@@ -38,6 +38,14 @@ namespace Strefa.Editor.Building
             rig.LeftGrip = Point("LeftGrip", t, new Vector3(-0.05f, -0.035f, 0.46f), Quaternion.Euler(0f, 0f, 180f));
             rig.Muzzle = Point("Muzzle", t, new Vector3(0f, 0.03f, definition != null ? definition.Length : 0.85f));
             rig.SightEye = Point("SightEye", t, new Vector3(0f, 0.075f, 0.12f));
+
+            // Tłumik greybox: domyślnie zdjęty, przełącznik w Inspectorze (WeaponRig.SuppressorAttached).
+            float muzzleZ = definition != null ? definition.Length : 0.85f;
+            rig.SuppressorLength = 0.15f;
+            var suppressor = GreyboxFactory.VisualBox("Suppressor", t, new Vector3(0f, 0.03f, muzzleZ + rig.SuppressorLength * 0.5f),
+                new Vector3(0.035f, 0.035f, rig.SuppressorLength), Quaternion.identity, body);
+            suppressor.SetActive(false);
+            rig.Suppressor = suppressor;
             return rig;
         }
 
