@@ -20,6 +20,8 @@ namespace Strefa.Player
         public LookState State => _state;
         public LookSettings Settings => settings;
         public Transform CameraTransform => cameraTransform;
+        /// <summary>Mnożnik czułości (celowanie zwęża pole widzenia, więc czułość spada proporcjonalnie).</summary>
+        public float SensitivityScale { get; set; } = 1f;
 
         public void Configure(PlayerInputReader reader, PlayerMotor playerMotor, Transform cam)
         {
@@ -35,7 +37,7 @@ namespace Strefa.Player
 
         private void Update()
         {
-            Vector2 delta = input != null ? input.LookDelta * settings.Sensitivity : Vector2.zero;
+            Vector2 delta = input != null ? input.LookDelta * settings.Sensitivity * SensitivityScale : Vector2.zero;
             bool freelook = input != null && input.Freelook;
             bool moving = motor != null && motor.IsMoving;
 

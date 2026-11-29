@@ -80,7 +80,9 @@ namespace Strefa.Editor.Building
             weapon.transform.SetParent(holder, false);
 
             var handler = player.AddComponent<WeaponHandler>();
-            handler.Configure(input, look, holder, weapon, pocket);
+            handler.Configure(input, look, motor, holder, weapon, pocket);
+            var shooter = player.AddComponent<WeaponShooter>();
+            shooter.Configure(input, handler);
 
             var legs = player.AddComponent<BodyRigController>();
             legs.Configure(look, motor, MannequinBuilder.FindDeep(root, MannequinBuilder.ArmatureName),
