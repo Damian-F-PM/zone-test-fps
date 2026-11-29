@@ -1,7 +1,7 @@
 {
   "name": "Strefa.Editor",
   "rootNamespace": "Strefa.Editor",
-  "references": ["Strefa.Runtime", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "references": ["Strefa.Runtime", "Unity.Animation.Rigging", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
   "includePlatforms": ["Editor"],
   "autoReferenced": true
 }

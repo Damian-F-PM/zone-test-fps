@@ -1,7 +1,7 @@
 {
   "name": "Strefa.Tests.EditMode",
   "rootNamespace": "Strefa.Tests",
-  "references": ["Strefa.Runtime", "Strefa.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "references": ["Strefa.Runtime", "Strefa.Editor", "Unity.Animation.Rigging", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
   "includePlatforms": ["Editor"],
   "overrideReferences": true,
   "precompiledReferences": ["nunit.framework.dll"],

@@ -1,0 +1,66 @@
+using UnityEngine;
+
+namespace Strefa.Player
+{
+    /// <summary>
+    /// Stan trzech niezależnych osi. Pitch dodatni = w górę.
+    /// Ciało: BodyYaw. Broń / celowanie: AimYaw, AimPitch. Kamera: celowanie + przesunięcie freelooka.
+    /// </summary>
+    public struct LookState
+    {
+        public float BodyYaw;
+        public float AimYaw;
+        public float AimPitch;
+        public float FreeYaw;
+        public float FreePitch;
+        public bool Freelook;
+
+        public float CameraYaw => AimYaw + FreeYaw;
+        public float CameraPitch => AimPitch + FreePitch;
+
+        public Quaternion BodyRotation => Quaternion.Euler(0f, BodyYaw, 0f);
+        public Quaternion AimRotation => Quaternion.Euler(-AimPitch, AimYaw, 0f);
+        public Quaternion CameraRotation => Quaternion.Euler(-CameraPitch, CameraYaw, 0f);
+    }
+
+    public static class LookSolver
+    {
+        private const float SnapEpsilon = 0.01f;
+
+        /// <param name="deltaDegrees">Obrót z myszy w stopniach (x = w prawo, y = w górę).</param>
+        /// <param name="moving">Czy postać się porusza (wtedy ciało dogania kierunek celowania).</param>
+        public static void Step(ref LookState s, Vector2 deltaDegrees, bool freelook, bool moving, float dt, LookSettings settings)
+        {
+            s.Freelook = freelook;
+            if (freelook)
+            {
+                s.FreeYaw = Mathf.Clamp(s.FreeYaw + deltaDegrees.x, -settings.FreelookYawLimit, settings.FreelookYawLimit);
+                float minPitch = Mathf.Max(-settings.FreelookPitchLimit, -settings.MaxPitch - s.AimPitch);
+                float maxPitch = Mathf.Min(settings.FreelookPitchLimit, settings.MaxPitch - s.AimPitch);
+                s.FreePitch = Mathf.Clamp(s.FreePitch + deltaDegrees.y, minPitch, maxPitch);
+            }
+            else
+            {
+                s.AimYaw = Mathf.Repeat(s.AimYaw + deltaDegrees.x + 180f, 360f) - 180f;
+                s.AimPitch = Mathf.Clamp(s.AimPitch + deltaDegrees.y, -settings.MaxPitch, settings.MaxPitch);
+
+                float decay = Mathf.Exp(-settings.FreelookReturnSpeed * dt);
+                s.FreeYaw *= decay;
+                s.FreePitch *= decay;
+                if (Mathf.Abs(s.FreeYaw) < SnapEpsilon) s.FreeYaw = 0f;
+                if (Mathf.Abs(s.FreePitch) < SnapEpsilon) s.FreePitch = 0f;
+            }
+
+            float diff = Mathf.DeltaAngle(s.BodyYaw, s.AimYaw);
+            if (moving)
+            {
+                s.BodyYaw = Mathf.MoveTowardsAngle(s.BodyYaw, s.AimYaw, settings.BodyTurnSpeed * dt);
+            }
+            else if (Mathf.Abs(diff) > settings.TurnInPlaceThreshold)
+            {
+                s.BodyYaw = s.AimYaw - Mathf.Sign(diff) * settings.TurnInPlaceThreshold;
+            }
+            s.BodyYaw = Mathf.Repeat(s.BodyYaw + 180f, 360f) - 180f;
+        }
+    }
+}
