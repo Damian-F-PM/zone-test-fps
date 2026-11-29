@@ -13,5 +13,40 @@ namespace Strefa.Weapons
         public Transform Muzzle;
         [Tooltip("Punkt oka za przyrządami (etap 4, ADS).")]
         public Transform SightEye;
+
+        [Header("Tłumik (greybox)")]
+        public GameObject Suppressor;
+        public float SuppressorLength = 0.15f;
+        [Tooltip("Przełącz w trakcie gry, żeby sprawdzić, że dłuższa broń cofa się wcześniej.")]
+        public bool SuppressorAttached;
+
+        [SerializeField, HideInInspector] private float baseMuzzleZ = -1f;
+        private bool _applied;
+
+        /// <summary>Odległość od stopki kolby do wylotu lufy, z dodatkami.</summary>
+        public float Length => Muzzle != null ? Muzzle.localPosition.z : (Definition != null ? Definition.Length : 0.85f);
+
+        private void Awake() => Apply();
+
+        private void Update()
+        {
+            if (SuppressorAttached != _applied) Apply();
+        }
+
+        public void SetSuppressor(bool attached)
+        {
+            SuppressorAttached = attached;
+            Apply();
+        }
+
+        private void Apply()
+        {
+            if (Muzzle == null) return;
+            if (baseMuzzleZ < 0f) baseMuzzleZ = Muzzle.localPosition.z;
+            var p = Muzzle.localPosition;
+            Muzzle.localPosition = new Vector3(p.x, p.y, baseMuzzleZ + (SuppressorAttached ? SuppressorLength : 0f));
+            if (Suppressor != null) Suppressor.SetActive(SuppressorAttached);
+            _applied = SuppressorAttached;
+        }
     }
 }
