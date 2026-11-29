@@ -144,7 +144,9 @@ namespace Strefa.Body
                 Vector3 restPos = leftHandRest != null ? leftHandRest.position : leftHand.position;
                 Quaternion restRot = leftHandRest != null ? leftHandRest.rotation : leftHand.rotation;
                 // Gdy lewa dłoń ma zadanie (np. magazynek przy przeładowaniu), idzie tam zamiast przy bok.
-                bool leftHasTask = weapon.LeftHandGoal != null && weapon.LeftHandGoal.TryGetLeftHandGoal(out var goalPos, out var goalRot);
+                Vector3 goalPos = default;
+                Quaternion goalRot = Quaternion.identity;
+                bool leftHasTask = weapon.LeftHandGoal != null && weapon.LeftHandGoal.TryGetLeftHandGoal(out goalPos, out goalRot);
                 if (leftHasTask)
                 {
                     restPos = goalPos;
