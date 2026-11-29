@@ -21,6 +21,9 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Strzał | lewy przycisk myszy |
 | Przeładowanie | R |
 | Freelook | lewy Alt (przytrzymany) |
+| Bieg | lewy Shift |
+| Kucanie | C (przełącznik) |
+| Zablokuj / zwolnij kursor | LPM / Escape |
 | Nakładka debugowa | F3 |
 
 ## Struktura

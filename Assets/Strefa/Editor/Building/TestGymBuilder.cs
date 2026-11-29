@@ -201,16 +201,8 @@ namespace Strefa.Editor.Building
 
         private static void CreatePlayer()
         {
-            var player = MannequinBuilder.Build("Player", _mannequin);
+            var player = PlayerBuilder.Build(_mannequin);
             player.transform.position = Vector3.zero;
-
-            var cameraRoot = MannequinBuilder.FindDeep(player.transform, MannequinBuilder.CameraRootName);
-            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
-            camGo.transform.SetParent(cameraRoot, false);
-            var cam = camGo.AddComponent<Camera>();
-            cam.fieldOfView = 75f;
-            cam.nearClipPlane = 0.03f;
-            camGo.AddComponent<AudioListener>();
         }
 
         private static void AddToBuildSettings(string path)
