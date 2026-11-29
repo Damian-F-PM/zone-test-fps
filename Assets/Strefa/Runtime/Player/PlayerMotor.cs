@@ -3,31 +3,30 @@ using UnityEngine;
 
 namespace Strefa.Player
 {
-    /// <summary>Ruch WSAD względem kierunku celowania, bieg, kucanie, grawitacja i bujanie kamery.</summary>
+    /// <summary>Ruch WSAD względem kierunku celowania, bieg, kucanie (wysokość kapsuły) i grawitacja.</summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerMotor : MonoBehaviour
     {
         [SerializeField] private MotorSettings settings = new MotorSettings();
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private LookController look;
-        [SerializeField] private Transform cameraRoot;
-        [SerializeField] private float eyeForward = 0.12f;
 
         private CharacterController _controller;
         private Vector3 _horizontalVelocity;
         private float _verticalVelocity;
         private float _height;
-        private float _bobPhase;
         private readonly Collider[] _overlap = new Collider[8];
 
         public bool Crouched { get; private set; }
         public float Speed => _horizontalVelocity.magnitude;
         public bool IsMoving => Speed > 0.1f;
         public MotorSettings Settings => settings;
+        /// <summary>0 = stoi, 1 = pełny przysiad.</summary>
+        public float CrouchAmount => Mathf.InverseLerp(settings.StandHeight, settings.CrouchHeight, _height);
 
-        public void Configure(PlayerInputReader reader, LookController lookController, Transform camRoot, float forward)
+        public void Configure(PlayerInputReader reader, LookController lookController)
         {
-            input = reader; look = lookController; cameraRoot = camRoot; eyeForward = forward;
+            input = reader; look = lookController;
         }
 
         private void Awake()
@@ -63,7 +62,6 @@ namespace Strefa.Player
             float targetHeight = Crouched ? settings.CrouchHeight : settings.StandHeight;
             _height = Mathf.MoveTowards(_height, targetHeight, settings.CrouchTransitionSpeed * dt * (settings.StandHeight - settings.CrouchHeight));
             ApplyHeight();
-            UpdateCameraRoot(dt);
 
             DebugOverlay.SetLine("Prędkość", $"{Speed:0.00} m/s{(Crouched ? " (kucanie)" : "")}");
             DebugOverlay.SetLine("Na ziemi", _controller.isGrounded ? "tak" : "nie");
@@ -73,21 +71,6 @@ namespace Strefa.Player
         {
             _controller.height = _height;
             _controller.center = new Vector3(0f, _height * 0.5f, 0f);
-        }
-
-        private void UpdateCameraRoot(float dt)
-        {
-            if (cameraRoot == null) return;
-            float t = Mathf.InverseLerp(settings.StandHeight, settings.CrouchHeight, _height);
-            float eye = Mathf.Lerp(settings.StandEyeHeight, settings.CrouchEyeHeight, t);
-
-            float bob = 0f;
-            if (settings.BobEnabled && _controller.isGrounded && IsMoving)
-            {
-                _bobPhase += dt * settings.BobFrequency * Speed / settings.WalkSpeed * Mathf.PI * 2f;
-                bob = Mathf.Sin(_bobPhase) * settings.BobAmplitude * Mathf.Clamp01(Speed / settings.WalkSpeed);
-            }
-            cameraRoot.localPosition = new Vector3(0f, eye + bob, eyeForward);
         }
 
         /// <summary>Czy nad postacią jest miejsce na wstanie z kucania.</summary>

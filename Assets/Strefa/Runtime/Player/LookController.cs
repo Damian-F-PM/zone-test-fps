@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Strefa.Player
 {
     /// <summary>
-    /// Steruje trzema osiami: obraca korzeń postaci (ciało) i kamerę (celowanie + freelook).
-    /// Kamera jest sterowana kodem i nie zależy od animacji głowy.
+    /// Liczy trzy osie (biodra, celowanie, wzrok) i obraca korzeń postaci (biodra).
+    /// Kręgosłup, szyję, głowę, broń i kamerę ustawia FirstPersonBodySolver.
     /// </summary>
     [DefaultExecutionOrder(-50)]
     public sealed class LookController : MonoBehaviour
@@ -42,7 +42,6 @@ namespace Strefa.Player
             LookSolver.Step(ref _state, delta, freelook, moving, Time.deltaTime, settings);
 
             transform.rotation = _state.BodyRotation;
-            if (cameraTransform != null) cameraTransform.rotation = _state.CameraRotation;
 
             DebugOverlay.SetLine("Ciało yaw", _state.BodyYaw.ToString("0.0"));
             DebugOverlay.SetLine("Celowanie yaw/pitch", $"{_state.AimYaw:0.0} / {_state.AimPitch:0.0}");

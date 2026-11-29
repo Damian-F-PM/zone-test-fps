@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Strefa.Weapons
 {
     /// <summary>
-    /// Położenie stopki kolby względem oka, w układzie kierunku celowania (+Z = przód, +Y = góra, +X = prawo).
+    /// Położenie stopki kolby względem punktu zaczepienia (dołek strzelecki), w układzie odniesienia (+Z = przód, +Y = góra, +X = prawo).
     /// Rotacja: X dodatnie = lufa w dół.
     /// </summary>
     [Serializable]
@@ -41,8 +41,8 @@ namespace Strefa.Weapons
 
     public static class WeaponPoseMath
     {
-        /// <summary>Pozycja i rotacja broni w świecie z oka, kierunku celowania i lokalnej pozy.</summary>
-        public static (Vector3 position, Quaternion rotation) Compose(Vector3 eye, Quaternion aim, Vector3 localPosition, Quaternion localRotation) =>
-            (eye + aim * localPosition, aim * localRotation);
+        /// <summary>Pozycja i rotacja broni w świecie z punktu zaczepienia, układu odniesienia i lokalnej pozy.</summary>
+        public static (Vector3 position, Quaternion rotation) Compose(Vector3 anchor, Quaternion frame, Vector3 localPosition, Quaternion localRotation) =>
+            (anchor + frame * localPosition, frame * localRotation);
     }
 }

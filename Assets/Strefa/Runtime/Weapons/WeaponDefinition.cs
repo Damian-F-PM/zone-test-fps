@@ -10,22 +10,25 @@ namespace Strefa.Weapons
         [Tooltip("Odległość od stopki kolby do wylotu lufy bez dodatków (m).")]
         public float Length = 0.85f;
 
-        [Header("Pozy (stopka kolby względem oka, w układzie celowania)")]
-        public WeaponPose ForwardPose = new WeaponPose(new Vector3(0.08f, -0.17f, 0.00f), Vector3.zero);
-        public WeaponPose LowReadyPose = new WeaponPose(new Vector3(0.08f, -0.20f, 0.02f), new Vector3(40f, -8f, 0f));
-        public WeaponPose HighReadyPose = new WeaponPose(new Vector3(0.10f, -0.36f, 0.10f), new Vector3(-45f, -5f, 0f));
+        [Header("Pozy z kolbą w dołku (stopka kolby względem dołka strzeleckiego, w układzie celowania)")]
+        public WeaponPose ForwardPose = new WeaponPose(Vector3.zero, Vector3.zero);
+        public WeaponPose LowReadyPose = new WeaponPose(new Vector3(0f, -0.03f, 0.02f), new Vector3(40f, -8f, 0f));
+        public WeaponPose HighReadyPose = new WeaponPose(new Vector3(0f, -0.20f, 0.10f), new Vector3(-45f, -5f, 0f));
+
+        [Header("Broń w prawej dłoni, kolba poza ramieniem (np. przeładowanie); względem dołka, w układzie tułowia")]
+        public WeaponPose HandHeldPose = new WeaponPose(new Vector3(-0.06f, -0.10f, 0.08f), new Vector3(10f, -35f, -30f));
 
         [Header("Przejścia")]
+        [Tooltip("Szybkość zmiany wagi kolby w dołku i wagi lewej dłoni (1/s).")]
+        public float AnchorBlendSpeed = 4f;
         public float PositionSmoothTime = 0.06f;
         public float RotationSharpness = 20f;
 
-        [Header("Sway i bujanie")]
+        [Header("Sway")]
         [Tooltip("Stopnie odchylenia broni na stopień obrotu myszy w klatce.")]
         public float SwayPerDegree = 0.6f;
         public float MaxSwayDegrees = 5f;
         public float SwaySmoothTime = 0.08f;
-        public float BobLateral = 0.008f;
-        public float BobVertical = 0.006f;
 
         public WeaponPose PoseFor(ReadyStance stance) => stance switch
         {

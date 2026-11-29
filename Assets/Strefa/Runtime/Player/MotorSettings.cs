@@ -13,13 +13,13 @@ namespace Strefa.Player
 
         public float StandHeight = 1.8f;
         public float CrouchHeight = 1.2f;
-        public float StandEyeHeight = 1.72f;
-        public float CrouchEyeHeight = 1.12f;
+        [UnityEngine.Tooltip("O ile obniżają się biodra w pełnym przysiadzie (m).")]
+        public float CrouchHipDrop = 0.55f;
         public float CrouchTransitionSpeed = 8f;
 
-        public float BobFrequency = 1.8f;
-        public float BobAmplitude = 0.03f;
-        public bool BobEnabled = true;
+        public float StepFrequency = 1.8f;
+        [UnityEngine.Tooltip("Pionowe bujanie bioder przy chodzie (m); kamera w oczach buja się razem z ciałem.")]
+        public float HipBob = 0.02f;
     }
 
     public static class MotorMath

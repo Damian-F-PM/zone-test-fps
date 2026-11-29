@@ -47,6 +47,14 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Grips_HaveHandOrientation()
+        {
+            // Prawa dłoń: palce (lokalne +X) w dół; lewa: wnętrze dłoni (lokalne -Y) do góry.
+            Assert.Less((_rig.RightGrip.localRotation * Vector3.right).y, -0.9f);
+            Assert.Greater((_rig.LeftGrip.localRotation * Vector3.down).y, 0.9f);
+        }
+
+        [Test]
         public void Weapon_HasNoColliders()
         {
             Assert.AreEqual(0, _rig.GetComponentsInChildren<Collider>().Length);

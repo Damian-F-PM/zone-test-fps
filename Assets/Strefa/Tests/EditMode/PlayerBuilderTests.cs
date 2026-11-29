@@ -1,9 +1,9 @@
 using NUnit.Framework;
+using Strefa.Body;
 using Strefa.Editor.Building;
 using Strefa.Player;
 using Strefa.Weapons;
 using UnityEngine;
-using UnityEngine.Animations.Rigging;
 
 namespace Strefa.Tests
 {
@@ -22,8 +22,16 @@ namespace Strefa.Tests
             Assert.IsNotNull(_player.GetComponent<PlayerMotor>());
             Assert.IsNotNull(_player.GetComponent<LookController>());
             Assert.IsNotNull(_player.GetComponent<BodyRigController>());
-            Assert.IsNotNull(_player.GetComponent<RigBuilder>());
             Assert.IsNotNull(_player.GetComponent<WeaponHandler>());
+            Assert.IsNotNull(_player.GetComponent<FirstPersonBodySolver>());
+        }
+
+        [Test]
+        public void Animator_HasHumanoidAvatar()
+        {
+            var animator = _player.GetComponent<Animator>();
+            Assert.IsNotNull(animator.avatar);
+            Assert.IsTrue(animator.avatar.isHuman);
         }
 
         [Test]
@@ -36,48 +44,46 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void SpineChain_HasAimConstraintPerBone()
+        public void Points_AttachedToHumanoidBones()
         {
-            var constraints = _player.GetComponentsInChildren<MultiAimConstraint>();
-            Assert.AreEqual(PlayerBuilder.SpineChain.Length, constraints.Length);
-            foreach (var c in constraints)
-            {
-                Assert.IsNotNull(c.data.constrainedObject);
-                Assert.AreEqual(1, c.data.sourceObjects.Count);
-            }
-        }
-    
-        [Test]
-        public void Hands_IKTargetsAreWeaponGrips()
-        {
-            var weapon = _player.GetComponentInChildren<WeaponRig>();
-            Assert.IsNotNull(weapon);
-            var iks = _player.GetComponentsInChildren<TwoBoneIKConstraint>();
-            Assert.AreEqual(2, iks.Length);
-            CollectionAssert.AreEquivalent(new[] { weapon.RightGrip, weapon.LeftGrip }, new[] { iks[0].data.target, iks[1].data.target });
+            var eye = MannequinBuilder.FindDeep(_player.transform, PlayerBuilder.EyePointName);
+            var pocket = MannequinBuilder.FindDeep(_player.transform, PlayerBuilder.ShoulderPocketName);
+            Assert.AreSame(MannequinBuilder.FindBone(_player, HumanBodyBones.Head), eye.parent);
+            Assert.AreSame(MannequinBuilder.FindBone(_player, HumanBodyBones.UpperChest), pocket.parent);
+            Assert.Greater(pocket.position.x, 0.05f, "Dołek strzelecki powinien być po prawej stronie");
+            Assert.Less(pocket.position.y, eye.position.y, "Dołek poniżej oka");
         }
 
         [Test]
-        public void Hands_CanReachGrips_InForwardPose()
+        public void FingerBones_AllFound()
         {
-            // Zasięg ramienia (bark → nadgarstek) musi pokryć odległość do chwytów w pozie „przed siebie”.
+            foreach (var b in PlayerBuilder.FingerBones(_player, true)) Assert.IsNotNull(b);
+            foreach (var b in PlayerBuilder.FingerBones(_player, false)) Assert.IsNotNull(b);
+        }
+
+        [Test]
+        public void Hands_CanReachGrips_InAllStances()
+        {
+            // Zasięg ramienia (bark → nadgarstek) musi pokryć odległość do chwytów z kolbą w dołku, w każdej pozie.
             var weapon = _player.GetComponentInChildren<WeaponRig>();
             var def = weapon.Definition;
-            var eye = new Vector3(0f, MannequinBuilder.EyeHeight, MannequinBuilder.EyeForward);
-            var holderPos = eye + def.ForwardPose.Position;
-            var holderRot = def.ForwardPose.Rotation;
-            foreach (var (upper, lower, hand, grip) in new[]
+            var pocket = MannequinBuilder.FindDeep(_player.transform, PlayerBuilder.ShoulderPocketName).position;
+            foreach (var stance in new[] { ReadyStance.LowReady, ReadyStance.Forward, ReadyStance.HighReady })
             {
-                (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, weapon.RightGrip),
-                (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, weapon.LeftGrip),
-            })
-            {
-                var u = MannequinBuilder.FindBone(_player, upper);
-                var l = MannequinBuilder.FindBone(_player, lower);
-                var h = MannequinBuilder.FindBone(_player, hand);
-                float reach = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
-                var gripWorld = holderPos + holderRot * grip.localPosition;
-                Assert.LessOrEqual(Vector3.Distance(u.position, gripWorld), reach, $"{hand} nie sięga chwytu");
+                var pose = def.PoseFor(stance);
+                foreach (var (upper, lower, hand, grip) in new[]
+                {
+                    (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, weapon.RightGrip),
+                    (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, weapon.LeftGrip),
+                })
+                {
+                    var u = MannequinBuilder.FindBone(_player, upper);
+                    var l = MannequinBuilder.FindBone(_player, lower);
+                    var h = MannequinBuilder.FindBone(_player, hand);
+                    float reach = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
+                    var gripWorld = pocket + pose.Position + pose.Rotation * grip.localPosition;
+                    Assert.LessOrEqual(Vector3.Distance(u.position, gripWorld), reach, $"{hand} nie sięga chwytu w pozie {stance}");
+                }
             }
         }
     }

@@ -204,7 +204,7 @@ namespace Strefa.Editor.Building
         {
             var weaponMat = MaterialLibrary.GetOrCreate("Greybox_Weapon", new Color(0.18f, 0.18f, 0.20f));
             var sightsMat = MaterialLibrary.GetOrCreate("Greybox_Sights", new Color(0.95f, 0.85f, 0.20f));
-            var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat);
+            var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat, GetOrCreateAvatar());
             player.transform.position = Vector3.zero;
         }
 
@@ -219,6 +219,21 @@ namespace Strefa.Editor.Building
             def = WeaponBuilder.CreateCarbineDefinition();
             AssetDatabase.CreateAsset(def, CarbineDefinitionPath);
             return def;
+        }
+
+        public const string AvatarPath = "Assets/Strefa/Generated/Avatars/Mannequin_Avatar.asset";
+
+        /// <summary>Avatar Humanoid manekina zapisany jako asset (żeby scena trzymała referencję).</summary>
+        private static Avatar GetOrCreateAvatar()
+        {
+            var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(AvatarPath);
+            if (avatar != null) return avatar;
+            Directory.CreateDirectory(Path.GetDirectoryName(AvatarPath));
+            var temp = MannequinBuilder.Build("Player", null);
+            avatar = MannequinBuilder.BuildAvatar(temp);
+            Object.DestroyImmediate(temp);
+            AssetDatabase.CreateAsset(avatar, AvatarPath);
+            return avatar;
         }
 
         private static void AddToBuildSettings(string path)

@@ -31,8 +31,11 @@ namespace Strefa.Editor.Building
 
             var rig = root.AddComponent<WeaponRig>();
             rig.Definition = definition;
-            rig.RightGrip = Point("RightGrip", t, new Vector3(0.02f, -0.07f, 0.26f));
-            rig.LeftGrip = Point("LeftGrip", t, new Vector3(-0.03f, -0.03f, 0.46f));
+            // Cele nadgarstków z orientacją dłoni manekina (palce wzdłuż lokalnego ±X, wnętrze dłoni = -Y, kciuk = +Z).
+            // Prawa: palce w dół wzdłuż chwytu, wnętrze dłoni do chwytu z prawej, kciuk do przodu.
+            rig.RightGrip = Point("RightGrip", t, new Vector3(0.03f, -0.015f, 0.28f), Quaternion.Euler(0f, 0f, -90f));
+            // Lewa: łoże od spodu, wnętrze dłoni do góry, palce obejmują łoże z prawej strony.
+            rig.LeftGrip = Point("LeftGrip", t, new Vector3(-0.05f, -0.035f, 0.46f), Quaternion.Euler(0f, 0f, 180f));
             rig.Muzzle = Point("Muzzle", t, new Vector3(0f, 0.03f, definition != null ? definition.Length : 0.85f));
             rig.SightEye = Point("SightEye", t, new Vector3(0f, 0.075f, 0.12f));
             return rig;
@@ -41,11 +44,12 @@ namespace Strefa.Editor.Building
         private static void Part(string name, Transform parent, Vector3 center, Vector3 size, Material material, Quaternion? rotation = null) =>
             GreyboxFactory.VisualBox(name, parent, center, size, rotation ?? Quaternion.identity, material);
 
-        private static Transform Point(string name, Transform parent, Vector3 localPosition)
+        private static Transform Point(string name, Transform parent, Vector3 localPosition, Quaternion? localRotation = null)
         {
             var p = new GameObject(name).transform;
             p.SetParent(parent, false);
             p.localPosition = localPosition;
+            p.localRotation = localRotation ?? Quaternion.identity;
             return p;
         }
     }

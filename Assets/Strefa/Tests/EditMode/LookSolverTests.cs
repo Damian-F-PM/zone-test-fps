@@ -53,9 +53,9 @@ namespace Strefa.Tests
         public void Freelook_YawClampedToLimit()
         {
             Step(new Vector2(500f, 0f), freelook: true);
-            Assert.AreEqual(100f, _state.FreeYaw, 0.001f);
+            Assert.AreEqual(_s.FreelookYawLimit, _state.FreeYaw, 0.001f);
             Step(new Vector2(-1000f, 0f), freelook: true);
-            Assert.AreEqual(-100f, _state.FreeYaw, 0.001f);
+            Assert.AreEqual(-_s.FreelookYawLimit, _state.FreeYaw, 0.001f);
         }
 
         [Test]
