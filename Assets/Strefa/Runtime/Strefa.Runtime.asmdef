@@ -1,0 +1,6 @@
+{
+  "name": "Strefa.Runtime",
+  "rootNamespace": "Strefa",
+  "references": ["Unity.InputSystem"],
+  "autoReferenced": true
+}

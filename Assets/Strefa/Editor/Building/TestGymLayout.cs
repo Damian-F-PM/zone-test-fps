@@ -1,0 +1,54 @@
+using UnityEngine;
+
+namespace Strefa.Editor.Building
+{
+    /// <summary>Wymiary sceny testowej (metry, stopnie). Jedno miejsce do strojenia.</summary>
+    public static class TestGymLayout
+    {
+        public const float WallHeight = 3.0f;
+        public const float WallThickness = 0.2f;
+
+        // Strzelnica: wzdłuż +Z od punktu startu gracza (0,0,0).
+        public const float RangeLaneHalfWidth = 5f;
+        public static readonly float[] RangeTargetDistances = { 10f, 20f, 30f, 40f, 50f };
+
+        // Korytarze: równoległe, wzdłuż +Z, na prawo od strzelnicy.
+        public static readonly Vector3 CorridorsOrigin = new Vector3(10f, 0f, 0f);
+        public const float CorridorLength = 12f;
+        public const float CorridorSpacing = 1.0f;
+        public static readonly float[] CorridorWidths = { 0.8f, 1.0f, 1.2f, 1.5f, 2.0f, 3.0f };
+
+        // Drzwi i framugi: jedna ściana z otworami.
+        public static readonly Vector3 DoorsOrigin = new Vector3(10f, 0f, 18f);
+        public const float DoorHeight = 2.0f;
+        public static readonly float[] DoorWidths = { 0.8f, 0.9f, 1.2f, 1.6f };
+
+        // Okna: ściana z otworami 1 x 1 m na różnych wysokościach parapetu.
+        public static readonly Vector3 WindowsOrigin = new Vector3(-30f, 0f, 18f);
+        public const float WindowSize = 1.0f;
+        public static readonly float[] WindowSillHeights = { 0.5f, 1.0f, 1.5f };
+
+        // Narożniki: dwie ściany po 4 m spotykające się pod kątem.
+        public static readonly Vector3 CornersOrigin = new Vector3(-30f, 0f, 2f);
+        public const float CornerWallLength = 4f;
+        public static readonly float[] CornerAngles = { 45f, 90f, 135f };
+
+        // Schody i rampy.
+        public static readonly Vector3 StairsOrigin = new Vector3(10f, 0f, 28f);
+        public const int StairSteps = 10;
+        public const float StairRise = 0.18f;
+        public const float StairRun = 0.28f;
+        public const float StairWidth = 1.5f;
+        public static readonly float[] RampAngles = { 10f, 20f, 30f };
+        public const float RampLength = 6f;
+        public const float RampWidth = 2f;
+
+        // Tunel z obniżającym się stropem.
+        public static readonly Vector3 TunnelOrigin = new Vector3(-30f, 0f, 30f);
+        public const float TunnelWidth = 2.0f;
+        public const float TunnelSegmentLength = 6f;
+        public static readonly float[] TunnelCeilingHeights = { 2.2f, 1.8f, 1.4f };
+
+        public const float FloorSize = 120f;
+    }
+}

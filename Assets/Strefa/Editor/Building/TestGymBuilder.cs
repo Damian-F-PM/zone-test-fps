@@ -1,0 +1,224 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Strefa.Debugging;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using L = Strefa.Editor.Building.TestGymLayout;
+
+namespace Strefa.Editor.Building
+{
+    /// <summary>Buduje od zera scenę testową (greybox) z manekinem gracza i nakładką debugową.</summary>
+    public static class TestGymBuilder
+    {
+        public const string ScenePath = "Assets/Strefa/Scenes/TestGym.unity";
+
+        private static Material _wall, _floor, _accent, _target, _mannequin;
+
+        [MenuItem("Strefa/Zbuduj scenę testową", priority = 1)]
+        public static void BuildFromMenu()
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            Build();
+        }
+
+        public static Scene Build()
+        {
+            ProjectSetup.EnsureRenderPipeline();
+            _wall = MaterialLibrary.GetOrCreate("Greybox_Wall", new Color(0.62f, 0.62f, 0.62f));
+            _floor = MaterialLibrary.GetOrCreate("Greybox_Floor", new Color(0.38f, 0.38f, 0.40f));
+            _accent = MaterialLibrary.GetOrCreate("Greybox_Accent", new Color(0.85f, 0.75f, 0.35f));
+            _target = MaterialLibrary.GetOrCreate("Greybox_Target", new Color(0.80f, 0.22f, 0.18f));
+            _mannequin = MaterialLibrary.GetOrCreate("Greybox_Mannequin", new Color(0.90f, 0.50f, 0.20f));
+
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            CreateLighting();
+            var level = new GameObject("Level").transform;
+            GreyboxFactory.Box("Floor", level, new Vector3(0f, -0.1f, 30f), new Vector3(L.FloorSize, 0.2f, L.FloorSize), _floor);
+            BuildRange(Group(level, "Range", Vector3.zero));
+            BuildCorridors(Group(level, "Corridors", L.CorridorsOrigin));
+            BuildDoors(Group(level, "Doors", L.DoorsOrigin));
+            BuildWindows(Group(level, "Windows", L.WindowsOrigin));
+            BuildCorners(Group(level, "Corners", L.CornersOrigin));
+            BuildStairsAndRamps(Group(level, "StairsAndRamps", L.StairsOrigin));
+            BuildTunnel(Group(level, "LowCeilingTunnel", L.TunnelOrigin));
+            foreach (var t in level.GetComponentsInChildren<Transform>())
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
+
+            CreatePlayer();
+            new GameObject("DebugOverlay").AddComponent<DebugOverlay>();
+
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AddToBuildSettings(ScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[Strefa] Zbudowano scenę testową: {ScenePath}");
+            return scene;
+        }
+
+        private static Transform Group(Transform parent, string name, Vector3 position)
+        {
+            var t = new GameObject(name).transform;
+            t.SetParent(parent, false);
+            t.localPosition = position;
+            return t;
+        }
+
+        private static void CreateLighting()
+        {
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.2f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.45f, 0.47f, 0.50f);
+        }
+
+        private static void BuildRange(Transform g)
+        {
+            float length = L.RangeTargetDistances.Max() + 5f;
+            GreyboxFactory.Box("LaneWall_L", g, new Vector3(-L.RangeLaneHalfWidth, 0.5f, length / 2f), new Vector3(L.WallThickness, 1f, length), _wall);
+            GreyboxFactory.Box("LaneWall_R", g, new Vector3(L.RangeLaneHalfWidth, 0.5f, length / 2f), new Vector3(L.WallThickness, 1f, length), _wall);
+            GreyboxFactory.Box("Backstop", g, new Vector3(0f, 2f, length), new Vector3(L.RangeLaneHalfWidth * 2f, 4f, 0.5f), _wall);
+
+            for (int i = 0; i < L.RangeTargetDistances.Length; i++)
+            {
+                float d = L.RangeTargetDistances[i];
+                float x = -3f + i * 1.5f;
+                var target = Group(g, $"Target_{d:0}m", new Vector3(x, 0f, d));
+                GreyboxFactory.Box("Post", target, new Vector3(0f, 0.35f, 0f), new Vector3(0.05f, 0.7f, 0.05f), _wall);
+                GreyboxFactory.Box("Plate", target, new Vector3(0f, 1.2f, 0f), new Vector3(0.5f, 1.0f, 0.05f), _target);
+                CreateLabel(target, $"{d:0} m", new Vector3(0f, 2.0f, 0f));
+            }
+        }
+
+        private static void CreateLabel(Transform parent, string text, Vector3 localPosition)
+        {
+            var go = new GameObject("Label");
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            var mesh = go.AddComponent<TextMesh>();
+            mesh.text = text;
+            mesh.anchor = TextAnchor.MiddleCenter;
+            mesh.characterSize = 0.1f;
+            mesh.fontSize = 48;
+            mesh.color = Color.white;
+        }
+
+        private static void BuildCorridors(Transform g)
+        {
+            float x = 0f;
+            foreach (float w in L.CorridorWidths)
+            {
+                var c = Group(g, $"Corridor_{w:0.0}m", new Vector3(x, 0f, 0f));
+                float h = L.WallHeight, t = L.WallThickness, len = L.CorridorLength;
+                GreyboxFactory.Box("Wall_L", c, new Vector3(t / 2f, h / 2f, len / 2f), new Vector3(t, h, len), _wall);
+                GreyboxFactory.Box("Wall_R", c, new Vector3(t * 1.5f + w, h / 2f, len / 2f), new Vector3(t, h, len), _wall);
+                GreyboxFactory.Box("FloorMark", c, new Vector3(t + w / 2f, 0.005f, -0.3f), new Vector3(w, 0.01f, 0.2f), _accent);
+                x += w + 2f * t + L.CorridorSpacing;
+            }
+        }
+
+        private static void BuildDoors(Transform g)
+        {
+            const float margin = 1.5f;
+            var openings = new List<Opening>();
+            float cursor = margin;
+            foreach (float w in L.DoorWidths)
+            {
+                openings.Add(new Opening(cursor + w / 2f, w, 0f, L.DoorHeight));
+                cursor += w + margin;
+            }
+            WallBuilder.Build("DoorWall", g, cursor, L.WallHeight, L.WallThickness, _wall, openings);
+        }
+
+        private static void BuildWindows(Transform g)
+        {
+            const float margin = 1.5f;
+            var openings = new List<Opening>();
+            float cursor = margin;
+            foreach (float sill in L.WindowSillHeights)
+            {
+                openings.Add(new Opening(cursor + L.WindowSize / 2f, L.WindowSize, sill, sill + L.WindowSize));
+                cursor += L.WindowSize + margin;
+            }
+            WallBuilder.Build("WindowWall", g, cursor, L.WallHeight, L.WallThickness, _wall, openings);
+        }
+
+        private static void BuildCorners(Transform g)
+        {
+            for (int i = 0; i < L.CornerAngles.Length; i++)
+            {
+                float angle = L.CornerAngles[i];
+                var corner = Group(g, $"Corner_{angle:0}deg", new Vector3(i * 8f, 0f, 0f));
+                WallBuilder.Build("Wall_A", corner, L.CornerWallLength, L.WallHeight, L.WallThickness, _wall);
+                var b = Group(corner, "Wall_B_Pivot", Vector3.zero);
+                b.localRotation = Quaternion.Euler(0f, -angle, 0f);
+                WallBuilder.Build("Wall_B", b, L.CornerWallLength, L.WallHeight, L.WallThickness, _wall);
+            }
+        }
+
+        private static void BuildStairsAndRamps(Transform g)
+        {
+            var stairs = Group(g, "Stairs", Vector3.zero);
+            for (int i = 0; i < L.StairSteps; i++)
+            {
+                float h = (i + 1) * L.StairRise;
+                GreyboxFactory.Box($"Step_{i}", stairs, new Vector3(L.StairWidth / 2f, h / 2f, i * L.StairRun + L.StairRun / 2f),
+                    new Vector3(L.StairWidth, h, L.StairRun), _wall);
+            }
+            float top = L.StairSteps * L.StairRise;
+            GreyboxFactory.Box("Landing", stairs, new Vector3(L.StairWidth / 2f, top / 2f, L.StairSteps * L.StairRun + 1f),
+                new Vector3(L.StairWidth, top, 2f), _wall);
+
+            for (int i = 0; i < L.RampAngles.Length; i++)
+            {
+                float a = L.RampAngles[i];
+                float rad = a * Mathf.Deg2Rad;
+                var ramp = Group(g, $"Ramp_{a:0}deg", new Vector3(4f + i * 4f, 0f, 0f));
+                GreyboxFactory.Box("Surface", ramp,
+                    new Vector3(L.RampWidth / 2f, Mathf.Sin(rad) * L.RampLength / 2f - 0.1f, Mathf.Cos(rad) * L.RampLength / 2f),
+                    new Vector3(L.RampWidth, 0.2f, L.RampLength), _wall, Quaternion.Euler(-a, 0f, 0f));
+            }
+        }
+
+        private static void BuildTunnel(Transform g)
+        {
+            float t = L.WallThickness, w = L.TunnelWidth, len = L.TunnelSegmentLength;
+            for (int i = 0; i < L.TunnelCeilingHeights.Length; i++)
+            {
+                float h = L.TunnelCeilingHeights[i];
+                var seg = Group(g, $"Segment_{h:0.0}m", new Vector3(0f, 0f, i * len));
+                GreyboxFactory.Box("Wall_L", seg, new Vector3(t / 2f, L.WallHeight / 2f, len / 2f), new Vector3(t, L.WallHeight, len), _wall);
+                GreyboxFactory.Box("Wall_R", seg, new Vector3(t * 1.5f + w, L.WallHeight / 2f, len / 2f), new Vector3(t, L.WallHeight, len), _wall);
+                GreyboxFactory.Box("Ceiling", seg, new Vector3(t + w / 2f, h + 0.1f, len / 2f), new Vector3(w, 0.2f, len), _accent);
+            }
+        }
+
+        private static void CreatePlayer()
+        {
+            var player = MannequinBuilder.Build("Player", _mannequin);
+            player.transform.position = Vector3.zero;
+
+            var cameraRoot = MannequinBuilder.FindDeep(player.transform, MannequinBuilder.CameraRootName);
+            var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
+            camGo.transform.SetParent(cameraRoot, false);
+            var cam = camGo.AddComponent<Camera>();
+            cam.fieldOfView = 75f;
+            cam.nearClipPlane = 0.03f;
+            camGo.AddComponent<AudioListener>();
+        }
+
+        private static void AddToBuildSettings(string path)
+        {
+            var scenes = EditorBuildSettings.scenes.ToList();
+            if (scenes.Any(s => s.path == path)) return;
+            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+        }
+    }
+}
