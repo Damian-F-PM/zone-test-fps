@@ -92,7 +92,12 @@ namespace Strefa.Editor.Building
                 float x = -3f + i * 1.5f;
                 var target = Group(g, $"Target_{d:0}m", new Vector3(x, 0f, d));
                 GreyboxFactory.Box("Post", target, new Vector3(0f, 0.35f, 0f), new Vector3(0.05f, 0.7f, 0.05f), _wall);
-                GreyboxFactory.Box("Plate", target, new Vector3(0f, 1.2f, 0f), new Vector3(0.5f, 1.0f, 0.05f), _target);
+                var plate = GreyboxFactory.Box("Plate", target, new Vector3(0f, 1.2f, 0f), new Vector3(0.5f, 1.0f, 0.05f), _target);
+                // Punkt celowania 8 × 8 cm na przedniej ściance płyty.
+                GreyboxFactory.VisualBox("AimPoint", target, new Vector3(0f, 1.2f, -0.0255f), new Vector3(0.08f, 0.08f, 0.001f), Quaternion.identity, _wall);
+                var rangeTarget = target.gameObject.AddComponent<RangeTarget>();
+                rangeTarget.Label = $"{d:0} m";
+                rangeTarget.Plate = plate.GetComponent<Renderer>();
                 CreateLabel(target, $"{d:0} m", new Vector3(0f, 2.0f, 0f));
             }
         }

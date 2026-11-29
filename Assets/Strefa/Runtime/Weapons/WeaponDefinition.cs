@@ -30,6 +30,29 @@ namespace Strefa.Weapons
         public float MaxSwayDegrees = 5f;
         public float SwaySmoothTime = 0.08f;
 
+        [Header("Celowanie przez przyrządy (PPM)")]
+        [Tooltip("Pole widzenia w pełnym celowaniu (stopnie, pionowo).")]
+        public float AdsFov = 55f;
+        [Tooltip("Szybkość wejścia i wyjścia z celowania (1/s).")]
+        public float AdsSpeed = 5f;
+        [Tooltip("Przesunięcie oka przy przyłożeniu policzka do kolby, w układzie celowania (prawo, góra, przód).")]
+        public Vector3 AdsCheekOffset = new Vector3(0.05f, -0.06f, 0.12f);
+        [Tooltip("Ile swayu zostaje w pełnym celowaniu (0..1).")]
+        public float AdsSwayScale = 0.3f;
+
+        [Header("Strzał (LPM)")]
+        [Tooltip("Odległość przystrzelania: tor pocisku przecina linię celowniczą tutaj (m).")]
+        public float ZeroDistance = 50f;
+        public float MaxRange = 300f;
+        [Tooltip("Najkrótszy odstęp między strzałami (s). Ogień pojedynczy: jeden strzał na kliknięcie.")]
+        public float FireInterval = 0.1f;
+
+        [Header("Odrzut")]
+        public float RecoilPitch = 2.5f;
+        public float RecoilBack = 0.025f;
+        public float RecoilYawJitter = 0.6f;
+        public float RecoilRecoverTime = 0.09f;
+
         public WeaponPose PoseFor(ReadyStance stance) => stance switch
         {
             ReadyStance.LowReady => LowReadyPose,

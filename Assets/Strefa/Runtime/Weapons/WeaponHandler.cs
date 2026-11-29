@@ -14,6 +14,7 @@ namespace Strefa.Weapons
     {
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private LookController look;
+        [SerializeField] private PlayerMotor motor;
         [SerializeField] private Transform holder;
         [SerializeField] private WeaponRig weapon;
         [SerializeField] private ReadyStance stance = ReadyStance.Forward;
@@ -35,12 +36,17 @@ namespace Strefa.Weapons
         private float _retract;
         private ReadyStance? _forced;
         private float _penetration;
+        private WeaponRecoil _recoil;
 
         /// <summary>Pozycja wybrana przez gracza (kółko myszy).</summary>
         public ReadyStance Stance => stance;
         /// <summary>Pozycja faktyczna: wymuszona przez przeszkodę albo wybrana przez gracza.</summary>
         public ReadyStance EffectiveStance => _forced ?? stance;
         public ReadyStance? ForcedStance => _forced;
+        /// <summary>0 = biodro, 1 = pełne celowanie przez przyrządy.</summary>
+        public float AdsWeight { get; private set; }
+        public bool AimRequested { get; private set; }
+        public WeaponRecoil Recoil => _recoil;
         public float Retract => _retract;
         public bool CanFire => ReadyStanceLogic.CanFire(EffectiveStance) && _retract < 0.01f && ShoulderWeight > 0.95f && LeftHandWeight > 0.95f;
         public WeaponRig Weapon => weapon;
@@ -48,7 +54,16 @@ namespace Strefa.Weapons
 
         /// <summary>Bieżąca poza z kolbą w dołku (układ celowania), z swayem.</summary>
         public Vector3 ShoulderPosition => _smoother.Position + Vector3.back * _retract;
-        public Quaternion ShoulderRotation => _smoother.Rotation * Quaternion.Euler(-_sway.y, _sway.x, 0f);
+        public Quaternion ShoulderRotation => _smoother.Rotation * SwayRotation;
+        /// <summary>Sway zmniejszony w celowaniu.</summary>
+        public Quaternion SwayRotation
+        {
+            get
+            {
+                float scale = weapon != null && weapon.Definition != null ? Mathf.Lerp(1f, weapon.Definition.AdsSwayScale, AdsWeight) : 1f;
+                return Quaternion.Euler(-_sway.y * scale, _sway.x * scale, 0f);
+            }
+        }
         public float ShoulderWeight { get; private set; } = 1f;
         public float LeftHandWeight { get; private set; } = 1f;
 
@@ -59,9 +74,17 @@ namespace Strefa.Weapons
             leftHandTarget = Mathf.Clamp01(leftHand);
         }
 
-        public void Configure(PlayerInputReader reader, LookController lookController, Transform weaponHolder, WeaponRig rig, Transform pocket)
+        public void Configure(PlayerInputReader reader, LookController lookController, PlayerMotor playerMotor, Transform weaponHolder, WeaponRig rig, Transform pocket)
         {
-            input = reader; look = lookController; holder = weaponHolder; weapon = rig; shoulderPocket = pocket;
+            input = reader; look = lookController; motor = playerMotor; holder = weaponHolder; weapon = rig; shoulderPocket = pocket;
+        }
+
+        /// <summary>Impuls odrzutu po strzale (wywołuje WeaponShooter).</summary>
+        public void AddRecoil()
+        {
+            if (weapon == null || weapon.Definition == null) return;
+            var def = weapon.Definition;
+            _recoil.Kick(def.RecoilPitch, def.RecoilBack, Random.Range(-def.RecoilYawJitter, def.RecoilYawJitter));
         }
 
         private void Update()
@@ -71,6 +94,8 @@ namespace Strefa.Weapons
             float dt = Time.deltaTime;
 
             if (input != null && input.StanceSteps != 0) stance = ReadyStanceLogic.Apply(stance, input.StanceSteps);
+            // PPM z low/high ready najpierw wyprowadza broń przed siebie.
+            if (input != null && input.AimPressedThisFrame) stance = ReadyStance.Forward;
 
             UpdateCollision(def, dt);
 
@@ -78,7 +103,7 @@ namespace Strefa.Weapons
             if (!_initialized) { _smoother.Snap(target); _initialized = true; }
             _smoother.Step(target, dt, def.PositionSmoothTime, def.RotationSharpness);
 
-            float sensitivity = look != null ? look.Settings.Sensitivity : 0.1f;
+            float sensitivity = look != null ? look.Settings.Sensitivity * look.SensitivityScale : 0.1f;
             Vector2 lookDeg = input != null && !input.Freelook ? input.LookDelta * sensitivity : Vector2.zero;
             Vector2 swayTarget = Vector2.ClampMagnitude(-lookDeg * def.SwayPerDegree, def.MaxSwayDegrees);
             _sway = Vector2.SmoothDamp(_sway, swayTarget, ref _swayVelocity, def.SwaySmoothTime, Mathf.Infinity, dt);
@@ -86,9 +111,16 @@ namespace Strefa.Weapons
             ShoulderWeight = Mathf.MoveTowards(ShoulderWeight, shoulderTarget, def.AnchorBlendSpeed * dt);
             LeftHandWeight = Mathf.MoveTowards(LeftHandWeight, leftHandTarget, def.AnchorBlendSpeed * dt);
 
+            bool sprinting = input != null && input.Sprint && motor != null && motor.IsMoving;
+            AimRequested = input != null && input.Aim;
+            bool aiming = AimRequested && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
+            AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * dt);
+            _recoil.Step(dt, def.RecoilRecoverTime);
+
             DebugOverlay.SetLine("Broń", $"{def.DisplayName}, {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");
             DebugOverlay.SetLine("Lufa", $"długość {weapon.Length:0.00} m{(weapon.SuppressorAttached ? " z tłumikiem" : "")}, wnikanie {_penetration * 100f:0} cm, cofnięcie {_retract * 100f:0} cm");
             DebugOverlay.SetLine("Kolba w dołku / lewa dłoń", $"{ShoulderWeight:0.00} / {LeftHandWeight:0.00}");
+            DebugOverlay.SetLine("Celowanie (ADS)", AimRequested && !aiming ? $"{AdsWeight:0.00}, zablokowane" : $"{AdsWeight:0.00}");
         }
     
         /// <summary>Sprawdza drogę lufy w pozie „przed siebie” i decyduje o cofnięciu lub wymuszonej pozycji.</summary>

@@ -8,8 +8,9 @@ namespace Strefa.Body
     /// <summary>
     /// Łańcuch od ciała, co klatkę po nogach:
     /// 1) tułów (3 kręgi) skręca się do kierunku celowania w limitach, 2) szyja i głowa do kierunku wzroku,
-    /// 3) broń: kolba w dołku strzeleckim albo w prawej dłoni (waga), 4) ręce przez IK do chwytów, palce w chwycie,
-    /// 5) kamera w oczach głowy (wygładzona pozycja, rotacja = kierunek wzroku).
+    /// 3) kamera w oczach głowy (wygładzona pozycja, rotacja = kierunek wzroku; w celowaniu policzek przy kolbie, węższe FOV),
+    /// 4) broń: kolba w dołku strzeleckim, przyrządy w oku (celowanie) albo w prawej dłoni (wagi), plus odrzut,
+    /// 5) ręce przez IK do chwytów, palce w chwycie.
     /// </summary>
     [DefaultExecutionOrder(100)]
     public sealed class FirstPersonBodySolver : MonoBehaviour
@@ -39,6 +40,8 @@ namespace Strefa.Body
         private Quaternion[] _restRotations;
         private Vector3 _cameraPosition, _cameraVelocity;
         private bool _cameraInitialized;
+        private Camera _camera;
+        private float _hipFov = 75f;
 
         public BodyLimits Limits => limits;
 
@@ -66,6 +69,8 @@ namespace Strefa.Body
             for (int i = 0; i < _restBones.Length; i++) _restRotations[i] = _restBones[i] != null ? _restBones[i].localRotation : Quaternion.identity;
             rightFingers.CaptureRest();
             leftFingers.CaptureRest();
+            _camera = cameraTransform != null ? cameraTransform.GetComponent<Camera>() : null;
+            if (_camera != null) _hipFov = _camera.fieldOfView;
         }
 
         private void LateUpdate()
@@ -85,17 +90,52 @@ namespace Strefa.Body
             Quaternion neckTotal = SpineSolver.NeckRotation(Quaternion.Inverse(torso) * gazeRelative, limits);
             SpineSolver.ApplyChain(new[] { neck, head }, new[] { limits.NeckShare, 1f - limits.NeckShare }, body * torso, neckTotal);
 
-            // 3) Broń.
             var rig = weapon != null ? weapon.Weapon : null;
-            if (rig != null && weapon.Holder != null && shoulderPocket != null && rig.Definition != null)
+            var def = rig != null ? rig.Definition : null;
+            float ads = weapon != null ? weapon.AdsWeight : 0f;
+            Quaternion aim = state.AimRotation;
+
+            // 3) Kamera w oczach; w celowaniu oko idzie do kolby (policzek przy kolbie).
+            if (cameraTransform != null && eyePoint != null)
             {
-                var (shoulderPos, shoulderRot) = WeaponPoseMath.Compose(shoulderPocket.position, state.AimRotation, weapon.ShoulderPosition, weapon.ShoulderRotation);
-                var held = rig.Definition.HandHeldPose;
+                Vector3 eyeTarget = eyePoint.position + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero);
+                if (!_cameraInitialized) { _cameraPosition = eyeTarget; _cameraInitialized = true; }
+                _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyeTarget, ref _cameraVelocity, cameraSmoothTime);
+                cameraTransform.SetPositionAndRotation(_cameraPosition, state.CameraRotation);
+                if (_camera != null && def != null)
+                {
+                    _camera.fieldOfView = AdsMath.Fov(_hipFov, def.AdsFov, ads);
+                    look.SensitivityScale = AdsMath.SensitivityScale(_hipFov, _camera.fieldOfView);
+                }
+            }
+
+            // 4) Broń.
+            if (rig != null && weapon.Holder != null && shoulderPocket != null && def != null)
+            {
+                var holder = weapon.Holder;
+                var (shoulderPos, shoulderRot) = WeaponPoseMath.Compose(shoulderPocket.position, aim, weapon.ShoulderPosition, weapon.ShoulderRotation);
+                if (ads > 0f && rig.SightEye != null)
+                {
+                    // Punkt oka przyrządów względem uchwytu (stały, niezależny od bieżącej pozy).
+                    Vector3 sightLocal = Quaternion.Inverse(holder.rotation) * (rig.SightEye.position - holder.position);
+                    Quaternion sightLocalRot = Quaternion.Inverse(holder.rotation) * rig.SightEye.rotation;
+                    Vector3 eye = cameraTransform != null ? _cameraPosition : eyePoint.position;
+                    var (adsPos, adsRot) = AdsMath.HolderPoseForSight(eye, aim * weapon.SwayRotation, sightLocal, sightLocalRot);
+                    adsPos += aim * (Vector3.back * weapon.Retract);
+                    float eased = Mathf.SmoothStep(0f, 1f, ads);
+                    shoulderPos = Vector3.Lerp(shoulderPos, adsPos, eased);
+                    shoulderRot = Quaternion.Slerp(shoulderRot, adsRot, eased);
+                }
+                var recoil = weapon.Recoil;
+                shoulderPos += aim * recoil.Offset;
+                shoulderRot *= recoil.Rotation;
+
+                var held = def.HandHeldPose;
                 var (handPos, handRot) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, held.Position, held.Rotation);
                 float w = weapon.ShoulderWeight;
-                weapon.Holder.SetPositionAndRotation(Vector3.Lerp(handPos, shoulderPos, w), Quaternion.Slerp(handRot, shoulderRot, w));
+                holder.SetPositionAndRotation(Vector3.Lerp(handPos, shoulderPos, w), Quaternion.Slerp(handRot, shoulderRot, w));
 
-                // 4) Ręce.
+                // 5) Ręce.
                 Vector3 rHint = rightElbowHint != null ? rightElbowHint.position : rightLowerArm.position + body * Vector3.down;
                 TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, rig.RightGrip.position, rHint, 1f);
                 if (rightHand != null) rightHand.rotation = rig.RightGrip.rotation;
@@ -112,14 +152,8 @@ namespace Strefa.Body
 
                 if (leftHand != null)
                     DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, rig.LeftGrip.position) * 100f * lw:0.0} cm");
-            }
-
-            // 5) Kamera w oczach.
-            if (cameraTransform != null && eyePoint != null)
-            {
-                if (!_cameraInitialized) { _cameraPosition = eyePoint.position; _cameraInitialized = true; }
-                _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyePoint.position, ref _cameraVelocity, cameraSmoothTime);
-                cameraTransform.SetPositionAndRotation(_cameraPosition, state.CameraRotation);
+                if (rightHand != null)
+                    DebugOverlay.SetLine("Prawa dłoń: brak do chwytu", $"{Vector3.Distance(rightHand.position, rig.RightGrip.position) * 100f:0.0} cm");
             }
 
             var (ty, tp) = SpineSolver.ToYawPitch(torso);

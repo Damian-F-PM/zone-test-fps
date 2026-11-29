@@ -24,6 +24,7 @@ namespace Strefa.Tests
             Assert.IsNotNull(_player.GetComponent<BodyRigController>());
             Assert.IsNotNull(_player.GetComponent<WeaponHandler>());
             Assert.IsNotNull(_player.GetComponent<FirstPersonBodySolver>());
+            Assert.IsNotNull(_player.GetComponent<WeaponShooter>());
         }
 
         [Test]
@@ -85,6 +86,42 @@ namespace Strefa.Tests
                     Assert.LessOrEqual(Vector3.Distance(u.position, gripWorld), reach, $"{hand} nie sięga chwytu w pozie {stance}");
                 }
             }
+        }
+
+        [Test]
+        public void Hands_CanReachGrips_WhenAiming()
+        {
+            // Pełne celowanie: oko z przesunięciem policzka, punkt oka przyrządów w oku, broń wzdłuż wzroku.
+            var weapon = _player.GetComponentInChildren<WeaponRig>();
+            var def = weapon.Definition;
+            var eye = MannequinBuilder.FindDeep(_player.transform, PlayerBuilder.EyePointName).position + def.AdsCheekOffset;
+            var (pos, rot) = AdsMath.HolderPoseForSight(eye, Quaternion.identity, weapon.SightEye.localPosition, weapon.SightEye.localRotation);
+            foreach (var (upper, lower, hand, grip) in new[]
+            {
+                (HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, weapon.RightGrip),
+                (HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, weapon.LeftGrip),
+            })
+            {
+                var u = MannequinBuilder.FindBone(_player, upper);
+                var l = MannequinBuilder.FindBone(_player, lower);
+                var h = MannequinBuilder.FindBone(_player, hand);
+                float reach = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
+                var gripWorld = pos + rot * grip.localPosition;
+                Assert.LessOrEqual(Vector3.Distance(u.position, gripWorld), reach * 0.97f, $"{hand} nie sięga chwytu w celowaniu");
+            }
+        }
+
+        [Test]
+        public void Aiming_StockStaysNearShoulder()
+        {
+            // Kolba w celowaniu nie może uciec daleko od dołka (podniesiona do policzka, ale wciąż przy barku).
+            var weapon = _player.GetComponentInChildren<WeaponRig>();
+            var def = weapon.Definition;
+            var eye = MannequinBuilder.FindDeep(_player.transform, PlayerBuilder.EyePointName).position + def.AdsCheekOffset;
+            var pocket = MannequinBuilder.FindDeep(_player.transform, PlayerBuilder.ShoulderPocketName).position;
+            var (pos, _) = AdsMath.HolderPoseForSight(eye, Quaternion.identity, weapon.SightEye.localPosition, weapon.SightEye.localRotation);
+            Assert.Less(Vector3.Distance(pos, pocket), 0.18f);
+            Assert.GreaterOrEqual(pos.z, pocket.z - 0.03f, "Stopka kolby nie może wchodzić w bark");
         }
     }
 }

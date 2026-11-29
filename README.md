@@ -17,13 +17,13 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | --- | --- |
 | Chodzenie | W, S, A, D |
 | Low ready / przed siebie / high ready | kółko myszy (w górę podnosi, w dół opuszcza) |
-| ADS | prawy przycisk myszy |
-| Strzał | lewy przycisk myszy |
+| Celowanie przez przyrządy (ADS) | prawy przycisk myszy (przytrzymany; z low/high ready najpierw wyprowadza broń przed siebie) |
+| Strzał (ogień pojedynczy) | lewy przycisk myszy, gdy kursor jest zablokowany |
 | Przeładowanie | R |
 | Freelook | lewy Alt (przytrzymany) |
 | Bieg | lewy Shift |
 | Kucanie | C (przełącznik) |
-| Zablokuj / zwolnij kursor | LPM / Escape |
+| Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
 | Nakładka debugowa | F3 |
 
 ## Struktura
