@@ -17,6 +17,10 @@ namespace Strefa.Editor.Building
         public const string EyePointName = "EyePoint";
         public const string ShoulderPocketName = "ShoulderPocket";
         public const string LeftHandRestName = "LeftHandRest";
+        public const string MagazinePouchName = "MagazinePouch";
+
+        /// <summary>Cel lewego nadgarstka przy ładownicy (z przodu po lewej, na kości Spine): palce w dół do ładownicy.</summary>
+        public static readonly Vector3 MagazinePouchOffset = new Vector3(-0.10f, 0.09f, 0.20f);
 
         /// <summary>Oko względem kości głowy.</summary>
         public static readonly Vector3 EyeOffset = new Vector3(0f, 0.09f, 0.10f);
@@ -83,6 +87,14 @@ namespace Strefa.Editor.Building
             handler.Configure(input, look, motor, holder, weapon, pocket);
             var shooter = player.AddComponent<WeaponShooter>();
             shooter.Configure(input, handler);
+
+            // Ładownica na magazynki: klocek z przodu tułowia po lewej i cel dłoni nad nim (wnętrze dłoni do ciała, palce w dół).
+            var spineBone = Bone(HumanBodyBones.Spine);
+            GreyboxFactory.VisualBox("MagazinePouchBox", spineBone, new Vector3(-0.10f, 0f, 0.155f), new Vector3(0.08f, 0.12f, 0.05f),
+                Quaternion.identity, weaponMaterial != null ? weaponMaterial : material);
+            var pouch = Point(MagazinePouchName, spineBone, MagazinePouchOffset, Quaternion.LookRotation(Vector3.right, Vector3.forward));
+            var reload = player.AddComponent<ReloadController>();
+            reload.Configure(input, handler, Bone(HumanBodyBones.LeftHand), pouch);
 
             var legs = player.AddComponent<BodyRigController>();
             legs.Configure(look, motor, MannequinBuilder.FindDeep(root, MannequinBuilder.ArmatureName),

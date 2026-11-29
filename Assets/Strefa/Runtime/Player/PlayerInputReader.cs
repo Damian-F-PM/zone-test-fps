@@ -5,13 +5,13 @@ namespace Strefa.Player
 {
     /// <summary>
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
-    /// lewy Shift bieg, C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał.
+    /// lewy Shift bieg, C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie.
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload;
 
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
@@ -24,6 +24,7 @@ namespace Strefa.Player
         public bool AimPressedThisFrame { get; private set; }
         /// <summary>LPM wciśnięty w tej klatce przy zablokowanym kursorze.</summary>
         public bool FirePressedThisFrame { get; private set; }
+        public bool ReloadPressedThisFrame { get; private set; }
         public bool CursorLocked => Cursor.lockState == CursorLockMode.Locked;
 
         private void Awake()
@@ -41,13 +42,14 @@ namespace Strefa.Player
             _stance = new InputAction("Stance", InputActionType.Value, "<Mouse>/scroll/y");
             _aim = new InputAction("Aim", InputActionType.Button, "<Mouse>/rightButton");
             _fire = new InputAction("Fire", InputActionType.Button, "<Mouse>/leftButton");
+            _reload = new InputAction("Reload", InputActionType.Button, "<Keyboard>/r");
         }
 
         private void OnEnable() { foreach (var a in All()) a.Enable(); }
         private void OnDisable() { foreach (var a in All()) a.Disable(); }
         private void OnDestroy() { foreach (var a in All()) a.Dispose(); }
 
-        private InputAction[] All() => new[] { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire };
+        private InputAction[] All() => new[] { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload };
 
         private void Update()
         {
@@ -58,6 +60,7 @@ namespace Strefa.Player
             FirePressedThisFrame = wasLocked && CursorLocked && _fire.WasPressedThisFrame();
             Aim = CursorLocked && _aim.IsPressed();
             AimPressedThisFrame = CursorLocked && _aim.WasPressedThisFrame();
+            ReloadPressedThisFrame = _reload.WasPressedThisFrame();
             Move = _move.ReadValue<Vector2>();
             LookDelta = CursorLocked ? _look.ReadValue<Vector2>() : Vector2.zero;
             Freelook = _freelook.IsPressed();

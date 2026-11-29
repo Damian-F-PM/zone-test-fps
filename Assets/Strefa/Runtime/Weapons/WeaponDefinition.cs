@@ -53,6 +53,11 @@ namespace Strefa.Weapons
         public float RecoilYawJitter = 0.6f;
         public float RecoilRecoverTime = 0.09f;
 
+        [Header("Przeładowanie (R)")]
+        public int MagazineCapacity = 30;
+        [Tooltip("Mnożnik czasu wszystkich faz przeładowania (1 = ok. 2,1 s z zatrzymaniem, 2,0 s z pustego).")]
+        public float ReloadTimeScale = 1f;
+
         public WeaponPose PoseFor(ReadyStance stance) => stance switch
         {
             ReadyStance.LowReady => LowReadyPose,
