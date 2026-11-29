@@ -3,3 +3,29 @@
 Demo technologiczne modułu FPS (greybox) dla gry o Strefie. Unity 6.6, URP, Input System, Animation Rigging.
 
 Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w projekcie Claude.
+
+## Pierwsze uruchomienie
+
+1. Sklonuj repo do `C:\claude\test_fps` i dodaj folder w Unity Hub (Add → Add project from disk), edytor Unity 6.6.
+2. W menu **Strefa → Konfiguruj projekt (URP i Input System)**. Jeśli pojawi się prośba o restart edytora, zrestartuj.
+3. **Strefa → Zbuduj scenę testową** tworzy `Assets/Strefa/Scenes/TestGym.unity`. Naciśnij Play.
+4. Testy: **Window → General → Test Runner → EditMode → Run All**.
+
+## Sterowanie (docelowe)
+
+| Akcja | Klawisz |
+| --- | --- |
+| Chodzenie | W, S, A, D |
+| Low ready / przed siebie / high ready | kółko myszy |
+| ADS | prawy przycisk myszy |
+| Strzał | lewy przycisk myszy |
+| Przeładowanie | R |
+| Freelook | lewy Alt (przytrzymany) |
+| Nakładka debugowa | F3 |
+
+## Struktura
+
+- `Assets/Strefa/Runtime` — kod gry (`Strefa.Runtime`).
+- `Assets/Strefa/Editor` — generatory sceny i manekina, konfiguracja projektu (`Strefa.Editor`).
+- `Assets/Strefa/Tests/EditMode` — testy EditMode.
+- `docs/superpowers/plans` — plany etapów.
