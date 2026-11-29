@@ -59,9 +59,9 @@ namespace Strefa.Editor.Building
             var toes = Pick(HumanBodyBones.LeftToes, HumanBodyBones.RightToes);
 
             b.Add(new BoneDef(shoulder, HumanBodyBones.Chest, new Vector3(0.04f * s, 0.18f, 0f), new Vector3(0.10f * s, 0f, 0f), 0.10f));
-            b.Add(new BoneDef(upperArm, shoulder, new Vector3(0.14f * s, 0f, 0f), new Vector3(0.28f * s, 0f, 0f), 0.09f));
-            b.Add(new BoneDef(lowerArm, upperArm, new Vector3(0.28f * s, 0f, 0f), new Vector3(0.26f * s, 0f, 0f), 0.08f));
-            b.Add(new BoneDef(hand, lowerArm, new Vector3(0.26f * s, 0f, 0f), new Vector3(0.16f * s, 0f, 0f), 0.07f));
+            b.Add(new BoneDef(upperArm, shoulder, new Vector3(0.12f * s, 0f, 0f), new Vector3(0.30f * s, 0f, 0f), 0.09f));
+            b.Add(new BoneDef(lowerArm, upperArm, new Vector3(0.30f * s, 0f, 0f), new Vector3(0.28f * s, 0f, 0f), 0.08f));
+            b.Add(new BoneDef(hand, lowerArm, new Vector3(0.28f * s, 0f, 0f), new Vector3(0.16f * s, 0f, 0f), 0.07f));
             b.Add(new BoneDef(upperLeg, HumanBodyBones.Hips, new Vector3(0.10f * s, -0.05f, 0f), new Vector3(0f, -0.45f, 0f), 0.14f));
             b.Add(new BoneDef(lowerLeg, upperLeg, new Vector3(0f, -0.45f, 0f), new Vector3(0f, -0.42f, 0f), 0.11f));
             b.Add(new BoneDef(foot, lowerLeg, new Vector3(0f, -0.42f, 0f), new Vector3(0f, -0.06f, 0.10f), 0.10f));

@@ -1,4 +1,5 @@
 using Strefa.Player;
+using Strefa.Weapons;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
@@ -18,7 +19,13 @@ namespace Strefa.Editor.Building
             (HumanBodyBones.Head, 1.0f, 80f),
         };
 
-        public static GameObject Build(Material material)
+        public const string WeaponHolderName = "WeaponHolder";
+
+        /// <summary>Kąt obrotu barku do przodu (stopnie), żeby lewa ręka sięgała łoża.</summary>
+        public const float LeftShoulderForward = 45f;
+        public const float RightShoulderForward = 15f;
+
+        public static GameObject Build(Material material, WeaponDefinition weaponDefinition = null, Material weaponMaterial = null, Material sightsMaterial = null)
         {
             var player = MannequinBuilder.Build("Player", material);
             var root = player.transform;
@@ -65,7 +72,55 @@ namespace Strefa.Editor.Building
                 MannequinBuilder.FindBone(player, HumanBodyBones.RightLowerLeg),
                 new[] { MannequinBuilder.FindBone(player, HumanBodyBones.Head), MannequinBuilder.FindBone(player, HumanBodyBones.Neck) });
 
+            // Broń: uchwyt ustawiany co klatkę przez WeaponHandler, karabinek w środku.
+            var holder = new GameObject(WeaponHolderName).transform;
+            holder.SetParent(root, false);
+            holder.localPosition = new Vector3(0.10f, MannequinBuilder.EyeHeight - 0.17f, 0.14f);
+            var definition = weaponDefinition != null ? weaponDefinition : WeaponBuilder.CreateCarbineDefinition();
+            var weapon = WeaponBuilder.BuildCarbine(definition, weaponMaterial != null ? weaponMaterial : material, sightsMaterial != null ? sightsMaterial : material);
+            weapon.transform.SetParent(holder, false);
+
+            var handler = player.AddComponent<WeaponHandler>();
+            handler.Configure(input, look, motor, holder, weapon);
+
+            // Barki lekko do przodu, żeby ręce sięgały broni.
+            MannequinBuilder.FindBone(player, HumanBodyBones.LeftShoulder).localRotation = Quaternion.Euler(0f, LeftShoulderForward, 0f);
+            MannequinBuilder.FindBone(player, HumanBodyBones.RightShoulder).localRotation = Quaternion.Euler(0f, -RightShoulderForward, 0f);
+
+            // Dłonie przez Two Bone IK do chwytów; podpowiedzi łokci jadą razem z bronią.
+            var rightHint = Hint("RightElbowHint", holder, new Vector3(0.25f, -0.25f, 0.05f));
+            var leftHint = Hint("LeftElbowHint", holder, new Vector3(-0.35f, -0.30f, 0.35f));
+            AddArmIK(rigGo.transform, "IK_RightArm", player, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, weapon.RightGrip, rightHint);
+            AddArmIK(rigGo.transform, "IK_LeftArm", player, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, weapon.LeftGrip, leftHint);
+
             return player;
+        }
+
+        private static Transform Hint(string name, Transform parent, Vector3 localPosition)
+        {
+            var h = new GameObject(name).transform;
+            h.SetParent(parent, false);
+            h.localPosition = localPosition;
+            return h;
+        }
+
+        private static void AddArmIK(Transform rig, string name, GameObject player, HumanBodyBones upper, HumanBodyBones lower, HumanBodyBones hand,
+            Transform target, Transform hint)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(rig, false);
+            var ik = go.AddComponent<TwoBoneIKConstraint>();
+            ik.weight = 1f;
+            ik.data.root = MannequinBuilder.FindBone(player, upper);
+            ik.data.mid = MannequinBuilder.FindBone(player, lower);
+            ik.data.tip = MannequinBuilder.FindBone(player, hand);
+            ik.data.target = target;
+            ik.data.hint = hint;
+            ik.data.targetPositionWeight = 1f;
+            ik.data.targetRotationWeight = 0f;
+            ik.data.hintWeight = 1f;
+            ik.data.maintainTargetPositionOffset = false;
+            ik.data.maintainTargetRotationOffset = false;
         }
 
         private static void AddAim(Transform rig, Transform bone, Transform target, float weight, float limit)

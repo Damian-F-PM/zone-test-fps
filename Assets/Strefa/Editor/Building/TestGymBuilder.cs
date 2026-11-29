@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Strefa.Debugging;
+using Strefa.Weapons;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -201,8 +202,23 @@ namespace Strefa.Editor.Building
 
         private static void CreatePlayer()
         {
-            var player = PlayerBuilder.Build(_mannequin);
+            var weaponMat = MaterialLibrary.GetOrCreate("Greybox_Weapon", new Color(0.18f, 0.18f, 0.20f));
+            var sightsMat = MaterialLibrary.GetOrCreate("Greybox_Sights", new Color(0.95f, 0.85f, 0.20f));
+            var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat);
             player.transform.position = Vector3.zero;
+        }
+
+        public const string CarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Carbine_Greybox.asset";
+
+        /// <summary>Asset z danymi karabinka. Istniejący zostaje (żeby nie tracić strojenia z Inspectora).</summary>
+        private static WeaponDefinition GetOrCreateCarbineDefinition()
+        {
+            var def = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(CarbineDefinitionPath);
+            if (def != null) return def;
+            Directory.CreateDirectory(Path.GetDirectoryName(CarbineDefinitionPath));
+            def = WeaponBuilder.CreateCarbineDefinition();
+            AssetDatabase.CreateAsset(def, CarbineDefinitionPath);
+            return def;
         }
 
         private static void AddToBuildSettings(string path)
