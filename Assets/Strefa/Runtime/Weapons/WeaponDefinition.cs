@@ -36,7 +36,7 @@ namespace Strefa.Weapons
         [Tooltip("Szybkość wejścia i wyjścia z celowania (1/s).")]
         public float AdsSpeed = 5f;
         [Tooltip("Przesunięcie oka przy przyłożeniu policzka do kolby, w układzie celowania (prawo, góra, przód).")]
-        public Vector3 AdsCheekOffset = new Vector3(0.05f, -0.06f, 0.10f);
+        public Vector3 AdsCheekOffset = new Vector3(0.05f, -0.06f, 0.12f);
         [Tooltip("Ile swayu zostaje w pełnym celowaniu (0..1).")]
         public float AdsSwayScale = 0.3f;
 
