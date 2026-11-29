@@ -16,7 +16,7 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Akcja | Klawisz |
 | --- | --- |
 | Chodzenie | W, S, A, D |
-| Low ready / przed siebie / high ready | kółko myszy |
+| Low ready / przed siebie / high ready | kółko myszy (w górę podnosi, w dół opuszcza) |
 | ADS | prawy przycisk myszy |
 | Strzał | lewy przycisk myszy |
 | Przeładowanie | R |
