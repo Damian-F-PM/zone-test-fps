@@ -38,6 +38,12 @@ MonoBehaviour:
       values:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 2
+  - Zone: 5
+    Layer: 2
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 2
   - Zone: 7
     Layer: 2
     Properties:
