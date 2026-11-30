@@ -31,9 +31,25 @@ namespace Strefa.Weapons
         /// <summary>Strzał: zużywa nabój z komory i dosyła kolejny z magazynka. False = suchy trzask.</summary>
         public bool TryFire()
         {
+            if (!FireChambered()) return false;
+            Feed();
+            return true;
+        }
+
+        /// <summary>Odpalenie naboju z komory (bez dosłania). False = komora pusta.</summary>
+        public bool FireChambered()
+        {
             if (!chambered) return false;
             chambered = false;
-            if (magazineInserted && magazine > 0) { magazine--; chambered = true; }
+            return true;
+        }
+
+        /// <summary>Dosłanie naboju z magazynka do pustej komory (cykl zamka po strzale). Zacięcie może je pominąć.</summary>
+        public bool Feed()
+        {
+            if (chambered || !magazineInserted || magazine <= 0) return false;
+            magazine--;
+            chambered = true;
             return true;
         }
 
@@ -53,12 +69,7 @@ namespace Strefa.Weapons
         }
 
         /// <summary>Zwolnienie zamka: dosyła nabój, jeśli komora pusta, a magazynek ma naboje.</summary>
-        public void ReleaseBolt()
-        {
-            if (chambered || !magazineInserted || magazine <= 0) return;
-            magazine--;
-            chambered = true;
-        }
+        public void ReleaseBolt() => Feed();
 
         public void Configure(int newCapacity)
         {

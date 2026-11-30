@@ -27,7 +27,26 @@ namespace Strefa.Weapons
         private bool _pendingShot;
         private MaterialPropertyBlock _markBlock;
 
+        private readonly ShotEvent _shot = new ShotEvent();
+
         public int ShotsFired { get; private set; }
+
+        /// <summary>Przed odpaleniem naboju z komory. Słuchacz może zablokować strzał (np. niewypał).</summary>
+        public event System.Action<ShotEvent> BeforeFire;
+        /// <summary>Po strzale, przed dosłaniem kolejnego naboju. Słuchacz może zablokować dosłanie (np. łuska w oknie).</summary>
+        public event System.Action<ShotEvent> Fired;
+        /// <summary>LPM przy pustej komorze.</summary>
+        public event System.Action Dry;
+
+        /// <summary>Bieżące zacięcie (blokuje strzał). Usuwanie zacięć: przyszły etap; na razie ClearMalfunction().</summary>
+        public MalfunctionType ActiveMalfunction { get; private set; }
+        public MalfunctionCause ActiveMalfunctionCause { get; private set; }
+
+        public void ClearMalfunction()
+        {
+            ActiveMalfunction = MalfunctionType.None;
+            ActiveMalfunctionCause = MalfunctionCause.None;
+        }
 
         public void Configure(PlayerInputReader reader, WeaponHandler weaponHandler)
         {
@@ -49,19 +68,46 @@ namespace Strefa.Weapons
             if (rig == null || rig.Definition == null || rig.Muzzle == null) return;
             if (!handler.CanFire) { DebugOverlay.SetLine("Strzał", "zablokowany (broń nie jest przed siebie)"); return; }
             if (Time.time < _nextShotTime) return;
-            if (!handler.Ammo.TryFire())
+            _nextShotTime = Time.time + rig.Definition.FireInterval;
+            var ammo = handler.Ammo;
+
+            if (ActiveMalfunction != MalfunctionType.None)
             {
-                _nextShotTime = Time.time + rig.Definition.FireInterval;
+                DebugOverlay.SetLine("Strzał", $"zacięcie: {MalfunctionCatalog.DisplayName(ActiveMalfunction)}");
+                return;
+            }
+            if (!ammo.Chambered)
+            {
+                Dry?.Invoke();
                 DebugOverlay.SetLine("Strzał", "klik: pusta komora, przeładuj (R)");
                 return;
             }
+
+            _shot.ShotNumber = ShotsFired + 1;
+            _shot.Ammo = ammo;
+            _shot.Reset(MalfunctionStage.BeforeFire);
+            BeforeFire?.Invoke(_shot);
+            if (_shot.Blocked) { SetMalfunction(_shot); return; }
+
+            ammo.FireChambered();
             Fire(rig);
+
+            _shot.Reset(MalfunctionStage.AfterFire);
+            Fired?.Invoke(_shot);
+            if (_shot.Blocked) SetMalfunction(_shot);
+            else ammo.Feed();
+        }
+
+        private void SetMalfunction(ShotEvent shot)
+        {
+            ActiveMalfunction = shot.Malfunction;
+            ActiveMalfunctionCause = shot.Cause;
+            DebugOverlay.SetLine("Strzał", $"zacięcie: {MalfunctionCatalog.DisplayName(shot.Malfunction)} ({MalfunctionCatalog.DisplayName(shot.Cause)})");
         }
 
         private void Fire(WeaponRig rig)
         {
             var def = rig.Definition;
-            _nextShotTime = Time.time + def.FireInterval;
             ShotsFired++;
 
             Vector3 origin = rig.Muzzle.position;

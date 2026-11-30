@@ -26,6 +26,7 @@ namespace Strefa.Tests
             Assert.IsNotNull(_player.GetComponent<FirstPersonBodySolver>());
             Assert.IsNotNull(_player.GetComponent<WeaponShooter>());
             Assert.IsNotNull(_player.GetComponent<ReloadController>());
+            Assert.IsNotNull(_player.GetComponent<MalfunctionSystem>());
         }
 
         [Test]
