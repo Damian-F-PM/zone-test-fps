@@ -93,7 +93,6 @@ for m, side in (('R', 'Left'), ('L', 'Right')):
                    'thigh.' + m: side + 'UpperLeg', 'lowerLeg.' + m: side + 'LowerLeg', 'foot.' + m: side + 'Foot'})
 torso_src = {'spine', 'spine2', 'spine3', 'spine4'}
 torso_bones = [('Hips', 1.00), ('Spine', 1.175), ('Chest', 1.325), ('UpperChest', 1.475)]  # środek odcinka (wys. Unity)
-finger_z = [('Index', 0.03), ('Middle', 0.01), ('Ring', -0.01), ('Little', -0.03)]
 seg_of = {'hand2': 'Proximal', 'hand3': 'Intermediate', 'hand4': 'Distal'}
 
 def tent(value, points):
@@ -119,7 +118,9 @@ for v in me.vertices:
         elif src_name.split('.')[0] in seg_of:
             base, m = src_name.split('.')
             side = 'Left' if m == 'R' else 'Right'
-            for f, x in tent(v.co.y - J[side + 'Hand'].y, finger_z).items(): add(side + f + seg_of[base], g.weight * x)
+            # Dłoń modelu to "rękawica": całość idzie za palcem środkowym. Rozkład na kilka palców rozrywał ją
+            # w szpice, gdy palce zginają się różnie (np. wskazujący na spuście).
+            add(side + 'Middle' + seg_of[base], g.weight)
         else:
             print('POMINIĘTA GRUPA', src_name)
     total = sum(w.values())

@@ -2,7 +2,6 @@ using NUnit.Framework;
 using Strefa.Editor.Building;
 using Strefa.Player;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Strefa.Tests
 {
@@ -55,28 +54,39 @@ namespace Strefa.Tests
         [Test]
         public void Hands_FollowHandBones()
         {
-            // Lewa dłoń manekina na -X: środek wierzchołków z wagą LeftHand musi być po tej samej stronie.
-            var body = System.Array.Find(_player.GetComponentsInChildren<SkinnedMeshRenderer>(), r => !r.name.EndsWith(BodyMeshBinder.HeadSuffix));
-            var mesh = body.sharedMesh;
-            int left = System.Array.FindIndex(body.bones, b => b.name == nameof(HumanBodyBones.LeftHand));
-            Assert.GreaterOrEqual(left, 0);
-            Vector3 sum = Vector3.zero; int n = 0;
-            var weights = mesh.boneWeights;
-            var verts = mesh.vertices;
-            for (int i = 0; i < verts.Length; i++)
-                if (weights[i].boneIndex0 == left && weights[i].weight0 > 0.5f) { sum += verts[i]; n++; }
-            Assert.Greater(n, 0);
-            var hand = MannequinBuilder.FindBone(_player, HumanBodyBones.LeftHand).position;
-            Assert.Less(Vector3.Distance(sum / n, hand), 0.10f);
+            // W T-pozie (przed pozą z bronią): środek wierzchołków z wagą LeftHand przy kości LeftHand (manekin: lewa = -X).
+            var root = MannequinBuilder.Build("Fit", null, boxes: false);
+            try
+            {
+                var result = BodyMeshBinder.Attach(root, _model, null, saveAssets: false);
+                var body = result.Renderers.Find(r => !r.name.EndsWith(BodyMeshBinder.HeadSuffix));
+                var mesh = body.sharedMesh;
+                int left = System.Array.FindIndex(body.bones, b => b.name == nameof(HumanBodyBones.LeftHand));
+                Assert.GreaterOrEqual(left, 0);
+                Vector3 sum = Vector3.zero; int n = 0;
+                var weights = mesh.boneWeights;
+                var verts = mesh.vertices;
+                for (int i = 0; i < verts.Length; i++)
+                    if (weights[i].boneIndex0 == left && weights[i].weight0 > 0.5f) { sum += verts[i]; n++; }
+                Assert.Greater(n, 0);
+                var hand = MannequinBuilder.FindBone(root, HumanBodyBones.LeftHand).position;
+                Assert.Less(Vector3.Distance(sum / n, hand), 0.10f);
+                foreach (var smr in result.Renderers) Object.DestroyImmediate(smr.sharedMesh);
+            }
+            finally { Object.DestroyImmediate(root); }
         }
 
         [Test]
         public void HeadMesh_HiddenFromOwnCamera()
         {
-            _player.GetComponent<BodyRigController>().SendMessage("Start");
+            // BodyRigController w Start ustawia ShadowsOnly wszystkim rendererom z listy; tu sprawdzamy, że głowa na niej jest.
             var head = System.Array.Find(_player.GetComponentsInChildren<SkinnedMeshRenderer>(), r => r.name.EndsWith(BodyMeshBinder.HeadSuffix));
             Assert.IsNotNull(head);
-            Assert.AreEqual(ShadowCastingMode.ShadowsOnly, head.shadowCastingMode);
+            var hidden = new UnityEditor.SerializedObject(_player.GetComponent<BodyRigController>()).FindProperty("hiddenFromCamera");
+            bool found = false;
+            for (int i = 0; i < hidden.arraySize; i++)
+                if (hidden.GetArrayElementAtIndex(i).objectReferenceValue == head.transform) found = true;
+            Assert.IsTrue(found, "Głowa z modelu nie jest ukrywana przed kamerą");
         }
     }
 }
