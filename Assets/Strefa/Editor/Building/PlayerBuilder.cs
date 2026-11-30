@@ -4,6 +4,7 @@ using Strefa.Body;
 using Strefa.Editor.Inventory;
 using Strefa.Inventory;
 using Strefa.Player;
+using Strefa.Vitals;
 using Strefa.Weapons;
 using UnityEngine;
 
@@ -129,6 +130,11 @@ namespace Strefa.Editor.Building
                 backpack.Configure(input, equipment, pockets, reload, handler, motor);
                 pockets.SetHandsAndSources(Bone(HumanBodyBones.RightHand), supply, backpack);
             }
+
+            // Statusy gracza (tętno, zmęczenie) i kołysanie broni od nich.
+            var vitals = player.AddComponent<PlayerVitals>();
+            vitals.Configure(input, motor, handler, equipment);
+            player.AddComponent<WeaponSway>().Configure(handler, vitals);
             return player;
         }
 

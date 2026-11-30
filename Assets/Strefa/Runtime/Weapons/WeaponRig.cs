@@ -27,6 +27,8 @@ namespace Strefa.Weapons
         [Header("Tłumik (greybox)")]
         public GameObject Suppressor;
         public float SuppressorLength = 0.15f;
+        [Tooltip("Masa tłumika (kg); jego środek masy jest przy wylocie, więc mocno zwiększa moment.")]
+        public float SuppressorMass = 0.5f;
         [Tooltip("Przełącz w trakcie gry, żeby sprawdzić, że dłuższa broń cofa się wcześniej.")]
         public bool SuppressorAttached;
 
@@ -35,6 +37,20 @@ namespace Strefa.Weapons
 
         /// <summary>Odległość od stopki kolby do wylotu lufy, z dodatkami.</summary>
         public float Length => Muzzle != null ? Muzzle.localPosition.z : (Definition != null ? Definition.Length : 0.85f);
+
+        /// <summary>Masa z dodatkami (kg).</summary>
+        public float Mass => (Definition != null ? Definition.Mass : 3.4f) + (SuppressorAttached ? SuppressorMass : 0f);
+
+        /// <summary>Moment siły względem dołka (kg·m): masa razy ramię środka masy; tłumik działa na końcu lufy.</summary>
+        public float HoldMoment
+        {
+            get
+            {
+                float m = Definition != null ? Definition.Mass * Definition.CenterOfMass : 3.4f * 0.4f;
+                if (SuppressorAttached) m += SuppressorMass * Length;
+                return m;
+            }
+        }
 
         private void Awake() => Apply();
 

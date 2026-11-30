@@ -138,7 +138,7 @@ namespace Strefa.Body
                     Quaternion sightLocalRot = Quaternion.Inverse(holder.rotation) * rig.SightEye.rotation;
                     Vector3 eye = cameraTransform != null ? _cameraPosition : eyePoint.position;
                     var (adsPos, adsRot) = AdsMath.HolderPoseForSight(eye, aim * weapon.SwayRotation, sightLocal, sightLocalRot);
-                    adsPos += aim * (Vector3.back * weapon.Retract);
+                    adsPos += aim * (Vector3.back * weapon.Retract + weapon.AdsEyeOffset);
                     float eased = Mathf.SmoothStep(0f, 1f, ads);
                     shoulderPos = Vector3.Lerp(shoulderPos, adsPos, eased);
                     shoulderRot = Quaternion.Slerp(shoulderRot, adsRot, eased);

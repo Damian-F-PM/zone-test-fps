@@ -10,6 +10,12 @@ namespace Strefa.Weapons
         [Tooltip("Odległość od stopki kolby do wylotu lufy bez dodatków (m).")]
         public float Length = 0.85f;
 
+        [Header("Masa (zmęczenie rąk)")]
+        [Tooltip("Masa broni bez dodatków (kg).")]
+        public float Mass = 3.4f;
+        [Tooltip("Odległość środka masy od stopki kolby wzdłuż lufy (m).")]
+        public float CenterOfMass = 0.40f;
+
         [Header("Pozy z kolbą w dołku (stopka kolby względem dołka strzeleckiego, w układzie celowania)")]
         public WeaponPose ForwardPose = new WeaponPose(Vector3.zero, Vector3.zero);
         public WeaponPose LowReadyPose = new WeaponPose(new Vector3(0f, -0.03f, 0.02f), new Vector3(40f, -8f, 0f));
