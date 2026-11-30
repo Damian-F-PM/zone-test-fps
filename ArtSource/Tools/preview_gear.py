@@ -16,9 +16,9 @@ def load(path):
         res.append((o.name,faces))
     return res
 P=load(packs); bodyfaces=[f for _,fs in load(body) for f in fs]
-# Blender pack coords: Unity (x,y,z)=(-xb, zb, -yb); body fitted blend: Unity=(xb, zb, yb) with chest at y=1.25
+# Unity (x,y,z) = Blender (x, z, y) dla plecaków; ciało (fitted blend) tak samo, kość Chest na y=1.25
 bodyU=[([Vector((v.x, v.z-1.25, v.y)) for v in vs], Vector((n.x,n.z,n.y)), c) for vs,n,c in bodyfaces]
-def U(faces): return [([Vector((-v.x, v.z, -v.y)) for v in vs], Vector((-n.x,n.z,-n.y)), c) for vs,n,c in faces]
+def U(faces): return [([Vector((v.x, v.z, v.y)) for v in vs], Vector((n.x,n.z,n.y)), c) for vs,n,c in faces]
 views={'tył (widok zza postaci)':(math.radians(180),0),'bok':(math.radians(90),0),'3/4 z tyłu':(math.radians(145),math.radians(15)),'przód (szelki)':(0,0)}
 L=Vector((0.4,0.7,0.6)).normalized()
 fig,axs=plt.subplots(len(P),4,figsize=(16,4.6*len(P)))

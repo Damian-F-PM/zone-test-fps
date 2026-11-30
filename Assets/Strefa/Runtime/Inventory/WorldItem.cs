@@ -162,6 +162,7 @@ namespace Strefa.Inventory
                 // Postawiony na ziemi (spód na y = 0) i wyśrodkowany.
                 var model = GearModel.Create(wearable, root, material);
                 model.name = "Visual";
+                GearModel.ShowHarness(model, false);
                 model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 var b = LocalBounds(root, model.GetComponentsInChildren<Renderer>());
                 model.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);

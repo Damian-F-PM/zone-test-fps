@@ -41,6 +41,13 @@ namespace Strefa.Inventory
             return go;
         }
 
+        /// <summary>Szelki modelu (obiekty z sufiksem _Harness): widoczne tylko na plecach, nie na ziemi i w rękach.</summary>
+        public static void ShowHarness(GameObject model, bool show)
+        {
+            foreach (var t in model.GetComponentsInChildren<Transform>(true))
+                if (t != model.transform && t.name.EndsWith("_Harness")) t.gameObject.SetActive(show);
+        }
+
         public static Color SlotColor(Color fabric, int slot) => slot switch
         {
             0 => fabric,

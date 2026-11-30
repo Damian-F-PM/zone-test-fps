@@ -7,7 +7,8 @@ Konwencja (wspólna dla wszystkich modeli oporządzenia na plecach):
 - pivot modelu = kość Chest; plecak leży za plecami (z < 0), panel przylega przy z = -0.17
   (za kamizelką greybox);
 - sloty materiałów: 0 = tkanina, 1 = taśmy/MOLLE/szelki, 2 = okucia (klamry, stelaż, suwaki).
-Każdy plecak trafia do osobnego FBX; Blender (x, y, z) = (-xu, -zu, yu), więc w Unity przód postaci = +Z.
+Każdy plecak trafia do osobnego FBX; Blender (x, y, z) = (xu, zu, yu) (sprawdzone importem w Unity 6.6).
+Szelki są osobnym obiektem <nazwa>_Harness (gra chowa je, gdy plecak leży albo jest w rękach).
 """
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
@@ -17,7 +18,7 @@ BACK = -0.17  # tył kamizelki: tu przylega panel plecaka
 
 def B(p):
     x, y, z = p
-    return Vector((-x, -z, y))
+    return Vector((x, z, y))
 
 MATS = []
 def materials():
@@ -32,7 +33,9 @@ class Part:
     """Zbiera geometrię jednego plecaka w jednym bmesh z indeksami materiałów."""
     def __init__(self, name):
         self.name = name
-        self.bm = bmesh.new()
+        self.main = bmesh.new()
+        self.harness_bm = bmesh.new()
+        self.bm = self.main
 
     def _add(self, other, mat):
         tmp = bpy.data.meshes.new('tmp')
@@ -113,37 +116,44 @@ class Part:
 
     def harness(self, top_y=0.22, bottom_y=-0.15, sternum=True, hip_belt=False):
         """Szelki: z góry panelu przez bark, po przodzie w dół, taśmą do dołu plecaka. Pasują do kamizelki greybox."""
+        self.bm = self.harness_bm
         for s in (-1, 1):
-            pad = [(0.085 * s, top_y, BACK - 0.005), (0.10 * s, 0.31, -0.13), (0.10 * s, 0.335, -0.04), (0.105 * s, 0.32, 0.06),
-                   (0.11 * s, 0.25, 0.155), (0.12 * s, 0.13, 0.19), (0.125 * s, 0.01, 0.19)]
-            self.strap(pad, 0.06, 0.016, FABRIC)
-            web = [(0.125 * s, 0.03, 0.195), (0.15 * s, -0.07, 0.17), (0.185 * s, -0.12, 0.06), (0.19 * s, -0.13, -0.08),
+            # Szelki nad kamizelką greybox (jej przód ~0.17), żeby były widoczne z oczu gracza.
+            pad = [(0.085 * s, top_y, BACK - 0.005), (0.10 * s, 0.315, -0.13), (0.10 * s, 0.345, -0.04), (0.105 * s, 0.33, 0.07),
+                   (0.11 * s, 0.26, 0.17), (0.12 * s, 0.14, 0.205), (0.125 * s, 0.01, 0.205)]
+            self.strap(pad, 0.07, 0.024, FABRIC)
+            web = [(0.125 * s, 0.03, 0.215), (0.15 * s, -0.07, 0.185), (0.185 * s, -0.12, 0.06), (0.19 * s, -0.13, -0.08),
                    (0.15 * s, bottom_y + 0.02, BACK - 0.01)]
-            self.strap(web, 0.025, 0.004)
-            self.buckle((0.125 * s, 0.015, 0.2), rot=None)
+            self.strap(web, 0.028, 0.005)
+            self.buckle((0.125 * s, 0.015, 0.22), rot=None)
             # Taśma regulacji na górze szelki.
             self.strap([(0.07 * s, top_y + 0.02, BACK - 0.01), (0.095 * s, 0.30, -0.15)], 0.022, 0.004)
         if sternum:
-            self.box((0, 0.15, 0.196), (0.20, 0.018, 0.004), WEB, bevel=0)
-            self.buckle((0, 0.15, 0.2), 0.035, 0.022)
+            self.box((0, 0.15, 0.218), (0.20, 0.018, 0.004), WEB, bevel=0)
+            self.buckle((0, 0.15, 0.222), 0.035, 0.022)
         if hip_belt:
             for s in (-1, 1):
                 self.strap([(0.14 * s, bottom_y + 0.02, BACK - 0.01), (0.19 * s, -0.24, -0.06), (0.17 * s, -0.25, 0.08),
                             (0.08 * s, -0.25, 0.14)], 0.03, 0.005)
             self.buckle((0, -0.25, 0.15), 0.045, 0.03)
+        self.bm = self.main
 
     def zipper(self, pts):
         self.strap(pts, 0.008, 0.004, HW)
 
     def finish(self):
-        me = bpy.data.meshes.new(self.name)
-        self.bm.to_mesh(me)
-        self.bm.free()
-        for m in MATS: me.materials.append(m)
-        ob = bpy.data.objects.new(self.name, me)
-        bpy.context.scene.collection.objects.link(ob)
-        for p in me.polygons: p.use_smooth = False
-        return ob
+        objs = []
+        for name, bm in ((self.name, self.main), (self.name + '_Harness', self.harness_bm)):
+            me = bpy.data.meshes.new(name)
+            bm.to_mesh(me)
+            bm.free()
+            for m in MATS: me.materials.append(m)
+            ob = bpy.data.objects.new(name, me)
+            bpy.context.scene.collection.objects.link(ob)
+            for p in me.polygons: p.use_smooth = False
+            objs.append(ob)
+        objs[1].parent = objs[0]
+        return objs[0]
 
 
 def alice_large():
@@ -267,12 +277,13 @@ if __name__ == '__main__':
     for ob in built:
         bpy.ops.object.select_all(action='DESELECT')
         ob.select_set(True)
+        for ch in ob.children: ch.select_set(True)
         bpy.context.view_layer.objects.active = ob
         bpy.ops.export_scene.fbx(filepath=os.path.join(out_dir, ob.name + '.fbx'), use_selection=True, object_types={'MESH'},
                                  apply_scale_options='FBX_SCALE_ALL', bake_space_transform=True, axis_forward='-Z', axis_up='Y',
                                  mesh_smooth_type='FACE', use_mesh_modifiers=True)
-        bb = [ob.matrix_world @ Vector(c) for c in ob.bound_box]
+        bb = [o.matrix_world @ Vector(c) for o in (ob, *ob.children) for c in o.bound_box]
         print(ob.name, 'tris', sum(len(p.vertices) - 2 for p in ob.data.polygons),
-              'Unity x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f' % (min(-v.x for v in bb), max(-v.x for v in bb), min(v.z for v in bb),
-                                                               max(v.z for v in bb), min(-v.y for v in bb), max(-v.y for v in bb)),
+              'Unity x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f' % (min(v.x for v in bb), max(v.x for v in bb), min(v.z for v in bb),
+                                                               max(v.z for v in bb), min(v.y for v in bb), max(v.y for v in bb)),
               'mats', sorted({p.material_index for p in ob.data.polygons}))

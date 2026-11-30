@@ -84,6 +84,8 @@ namespace Strefa.Tests
                 var b = Bounds(world.transform.Find("Visual").gameObject);
                 Assert.AreEqual(0f, b.min.y, 0.01f, "Spód plecaka na ziemi");
                 Assert.AreEqual(0f, b.center.x, 0.01f);
+                foreach (var r in world.GetComponentsInChildren<Renderer>())
+                    Assert.IsFalse(r.name.EndsWith("_Harness"), "Szelki widoczne poza plecami");
             }
             finally { world.Release(); }
         }
