@@ -26,11 +26,8 @@ namespace Strefa.Editor.Building
         /// <summary>Cel lewego nadgarstka przy ładownicy (z przodu po lewej, na kości Spine): palce w dół do ładownicy.</summary>
         public static readonly Vector3 MagazinePouchOffset = new Vector3(-0.10f, 0.09f, 0.20f);
 
-        /// <summary>
-        /// Oko względem kości głowy (staw u podstawy czaszki). Cofnięte z 0.10 do 0.065 i podniesione o 1 cm:
-        /// wcześniej kamera siedziała na samej powierzchni twarzy i przy schylaniu głowy wychodziła daleko przed szyję.
-        /// </summary>
-        public static readonly Vector3 EyeOffset = new Vector3(0f, 0.10f, 0.065f);
+        /// <summary>Oko względem kości głowy.</summary>
+        public static readonly Vector3 EyeOffset = new Vector3(0f, 0.09f, 0.10f);
         /// <summary>Dołek strzelecki (prawa strona klatki, przy obojczyku) względem UpperChest.</summary>
         public static readonly Vector3 ShoulderPocketOffset = new Vector3(0.14f, 0.08f, 0.12f);
 
