@@ -30,6 +30,12 @@ namespace Strefa.Inventory
         public string DisplayName => item != null && item.Definition != null ? item.Definition.DisplayName : name;
 
         private Vector3 _center;
+        private Bounds _bounds;
+
+        /// <summary>Bryła przedmiotu w jego układzie (do chwytu i kierunków ścian).</summary>
+        public Bounds LocalBounds => _bounds;
+        /// <summary>Punkt chwytu za górę (uchwyt / górna część szelek, od strony pleców), w układzie przedmiotu.</summary>
+        public Vector3 LocalGrip => new Vector3(_bounds.center.x, _bounds.max.y - 0.02f, _bounds.min.z + Mathf.Min(0.05f, _bounds.extents.z));
 
         public Transform AnchorOf(Pocket pocket) => pocket != null && _anchors.TryGetValue(pocket, out var t) ? t : null;
 
@@ -67,6 +73,7 @@ namespace Strefa.Inventory
             if (visualTemplate != null) local = CopyVisual(root.transform, visualTemplate);
             else local = BuildGreybox(root.transform, instance, container, material);
             world._center = local.center;
+            world._bounds = local;
 
             var box = root.AddComponent<BoxCollider>();
             box.center = local.center;
@@ -79,14 +86,27 @@ namespace Strefa.Inventory
             if (container)
             {
                 foreach (var p in InventoryQuery.PocketsOf(instance)) world._pockets.Add(p);
-                // Punkty kieszeni na przedniej ściance, od góry do dołu (przód plecaka = +z, zwrócony do gracza).
+                // Model z kieszeniami opisanymi w układzie noszenia: punkty tam, gdzie są kieszenie modelu.
+                var visual = root.transform.Find("Visual");
+                bool fromModel = instance.Definition is WearableDefinition wd && wd.Model != null && visual != null;
+                // Inaczej punkty kieszeni na przedniej ściance, od góry do dołu (przód plecaka = +z, zwrócony do gracza).
                 int n = world._pockets.Count;
                 for (int i = 0; i < n; i++)
                 {
+                    if (fromModel)
+                    {
+                        var a = new GameObject($"Pocket_{world._pockets[i].Spec.Id}").transform;
+                        a.SetParent(root.transform, false);
+                        a.localPosition = visual.localPosition + visual.localRotation * world._pockets[i].Spec.LocalOffset;
+                        a.localRotation = Quaternion.LookRotation(FaceNormal(local, a.localPosition));
+                        world._anchors[world._pockets[i]] = a;
+                        continue;
+                    }
                     float t = n == 1 ? 0.5f : i / (float)(n - 1);
                     var anchor = new GameObject($"Pocket_{world._pockets[i].Spec.Id}").transform;
                     anchor.SetParent(root.transform, false);
                     anchor.localPosition = local.center + new Vector3(0f, Mathf.Lerp(0.3f, -0.3f, t) * local.size.y, local.extents.z + 0.01f);
+                    anchor.localRotation = Quaternion.identity; // ściana +z
                     world._anchors[world._pockets[i]] = anchor;
                 }
             }
@@ -151,7 +171,7 @@ namespace Strefa.Inventory
             copy.transform.SetPositionAndRotation(template.position, template.rotation);
             copy.transform.localScale = template.lossyScale;
             foreach (var c in copy.GetComponentsInChildren<Collider>()) DestroyNow(c);
-            return LocalBounds(root, copy.GetComponentsInChildren<Renderer>());
+            return ComputeLocalBounds(root, copy.GetComponentsInChildren<Renderer>());
         }
 
         private static Bounds BuildGreybox(Transform root, ItemInstance instance, bool container, Material material)
@@ -164,9 +184,9 @@ namespace Strefa.Inventory
                 model.name = "Visual";
                 GearModel.ShowHarness(model, false);
                 model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-                var b = LocalBounds(root, model.GetComponentsInChildren<Renderer>());
+                var b = ComputeLocalBounds(root, model.GetComponentsInChildren<Renderer>());
                 model.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
-                return LocalBounds(root, model.GetComponentsInChildren<Renderer>());
+                return ComputeLocalBounds(root, model.GetComponentsInChildren<Renderer>());
             }
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Visual";
@@ -188,7 +208,7 @@ namespace Strefa.Inventory
             return new Bounds(go.transform.localPosition, scale);
         }
 
-        private static Bounds LocalBounds(Transform root, Renderer[] renderers)
+        private static Bounds ComputeLocalBounds(Transform root, Renderer[] renderers)
         {
             bool any = false;
             var b = new Bounds(Vector3.zero, Vector3.zero);
@@ -210,6 +230,37 @@ namespace Strefa.Inventory
         {
             if (o == null) return;
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+        /// <summary>Ściana bryły najbliższa punktowi (normalna na zewnątrz): bok, przód, tył, góra albo spód.</summary>
+        public static Vector3 FaceNormal(Bounds b, Vector3 p)
+        {
+            Vector3 d = p - b.center;
+            Vector3 e = Vector3.Max(b.extents, Vector3.one * 1e-3f);
+            float x = Mathf.Abs(d.x) / e.x, y = Mathf.Abs(d.y) / e.y, z = Mathf.Abs(d.z) / e.z;
+            if (x >= y && x >= z) return new Vector3(Mathf.Sign(d.x), 0f, 0f);
+            if (z >= y) return new Vector3(0f, 0f, Mathf.Sign(d.z));
+            return new Vector3(0f, Mathf.Sign(d.y), 0f);
+        }
+
+        /// <summary>
+        /// Kieszeń, na którą patrzy gracz: punkt na ścianie zwróconej do oka i najbliżej kierunku patrzenia (nie dalej niż maxAngle).
+        /// Zwraca indeks w <paramref name="anchors"/> albo -1.
+        /// </summary>
+        public static int PickPocket(Vector3 eye, Vector3 forward, IList<Transform> anchors, float maxAngle, float minFacing = 0.2f)
+        {
+            int best = -1;
+            float bestAngle = maxAngle;
+            for (int i = 0; i < anchors.Count; i++)
+            {
+                var a = anchors[i];
+                if (a == null) continue;
+                Vector3 toEye = eye - a.position;
+                if (Vector3.Dot(a.forward, toEye.normalized) < minFacing) continue; // ściana odwrócona od oka
+                float angle = Vector3.Angle(forward, a.position - eye);
+                if (angle <= bestAngle) { bestAngle = angle; best = i; }
+            }
+            return best;
         }
 
         /// <summary>

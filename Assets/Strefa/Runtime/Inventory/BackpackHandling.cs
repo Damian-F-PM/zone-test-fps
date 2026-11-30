@@ -10,7 +10,9 @@ namespace Strefa.Inventory
 
     /// <summary>
     /// Plecak pod B, z animacją. Zdejmowanie: broń przewieszona na prawe ramię (umowny pas dwupunktowy), dłonie do szelek, plecak przechodzi z pleców lewym bokiem
-    /// do przodu. Do progu masy zostaje w rękach (lewa trzyma, prawa sięga do komór, chodzenie wolniej);
+    /// do przodu. Do progu masy zostaje w ręce: lewa trzyma go za górę szelek na wysokości klatki, przed oczami (około 2/3 kadru).
+    /// Wzrok jest wtedy przypięty do plecaka: mysz rozgląda się po nim, a pchnięcie w bok obraca go skokowo (lewy bok, przód, prawy bok).
+    /// Kieszeń wybiera się spojrzeniem, potwierdza klawiszem interakcji (PocketInteraction); prawa ręka sięga do komór, chodzenie wolniej;
     /// powyżej progu postać kuca, kładzie go przed sobą i stoi w miejscu, przeglądając zawartość.
     /// B zakłada z powrotem (z rąk albo z ziemi); przy ciężkim plecaku także ruch. G odkłada plecak z rąk na ziemię.
     /// </summary>
@@ -23,6 +25,7 @@ namespace Strefa.Inventory
         [SerializeField] private ReloadController reload;
         [SerializeField] private WeaponHandler handler;
         [SerializeField] private PlayerMotor motor;
+        [SerializeField] private LookController look;
 
         [Header("Masa")]
         [Tooltip("Do tej masy (kg, z zawartością) plecak zostaje w rękach; cięższy postać kładzie na ziemi.")]
@@ -33,7 +36,11 @@ namespace Strefa.Inventory
         [Header("Położenia (układ gracza)")]
         [SerializeField] private Vector3 backPosition = new Vector3(0f, 1.22f, -0.27f);
         [SerializeField] private Vector3 sidePosition = new Vector3(-0.40f, 1.12f, 0.05f);
-        [SerializeField] private Vector3 holdPosition = new Vector3(0f, 1.02f, 0.38f);
+        [Tooltip("Punkt chwytu (lewa dłoń na górze szelek) w układzie gracza: wysokość klatki, przed oczami.")]
+        [SerializeField] private Vector3 gripPosition = new Vector3(-0.03f, 1.55f, 0.55f);
+        [Tooltip("Obrót plecaka o jedną ścianę (stopnie) i czas obrotu (s).")]
+        [SerializeField] private float faceStepDegrees = 90f;
+        [SerializeField] private float faceTurnTime = 0.15f;
         [SerializeField] private Vector3 groundPosition = new Vector3(0f, 0.05f, 0.65f);
         [SerializeField] private Vector3 leftStrap = new Vector3(-0.11f, 1.42f, 0.10f);
         [SerializeField] private Vector3 rightStrap = new Vector3(0.11f, 1.42f, 0.10f);
@@ -54,11 +61,17 @@ namespace Strefa.Inventory
         private bool _handsOnStraps;
         private bool _restoreStand;
         private string _status = "";
+        private int _face;          // -1 lewy bok, 0 przód, +1 prawy bok (zwrócony do gracza)
+        private float _faceYaw, _faceYawVelocity;
 
         public BackpackState State => _state;
         /// <summary>Plecak w rękach (lewa trzyma, prawa sięga do komór).</summary>
         public bool InHands => _state == BackpackState.InHands;
         public bool Busy => _state == BackpackState.Moving;
+        /// <summary>Ściana plecaka w ręce zwrócona do gracza: -1 lewy bok, 0 przód, +1 prawy bok.</summary>
+        public int Face => _face;
+
+        public void SetLook(LookController lookController) => look = lookController;
 
         public void Configure(PlayerInputReader reader, Equipment playerEquipment, PocketInteraction pocketInteraction, ReloadController reloadController,
             WeaponHandler weaponHandler, PlayerMotor playerMotor)
@@ -107,6 +120,15 @@ namespace Strefa.Inventory
                 return true;
             }
             if (!_handsOnPack || _world == null) return false;
+            if (_state == BackpackState.InHands)
+            {
+                // W ręce: tylko lewa, za górę szelek (dłoń z góry); prawa zostaje wolna do komór.
+                if (hand != Hand.Left) return false;
+                var grip = _world.transform.TransformPoint(_world.LocalGrip);
+                var pose = HandPoses.OnGround(grip, transform.forward, Hand.Left);
+                position = pose.position; rotation = pose.rotation;
+                return true;
+            }
             var side = _world.Center + transform.rotation * new Vector3(hand == Hand.Left ? -halfWidth : halfWidth, 0f, 0f);
             position = side;
             rotation = transform.rotation * Quaternion.Euler(0f, 0f, hand == Hand.Left ? 90f : -90f);
@@ -135,10 +157,12 @@ namespace Strefa.Inventory
             else if (input.BackpackPressedThisFrame) _status = "ręce zajęte";
 
             if (_state == BackpackState.OnGround && _world == null) { EndGround(); StartCoroutine(SlingWeapon(false)); } // np. podniesiony klawiszem testowym
+            if (_state == BackpackState.InHands && _world == null) { StopInspect(); End(BackpackState.None); }
+            UpdateHeld();
 
             string where = _state switch
             {
-                BackpackState.InHands => "w rękach (B: załóż, G: odłóż)",
+                BackpackState.InHands => $"w ręce, {(_face < 0 ? "lewy bok" : _face > 0 ? "prawy bok" : "przód")} (mysz w bok: obrót, E: kieszeń, B: załóż, G: odłóż)",
                 BackpackState.OnGround => "na ziemi, przeglądasz (B albo ruch: załóż)",
                 BackpackState.Moving => "w ruchu",
                 _ => WornBackpack() != null ? "na plecach (B: zdejmij)" : NearestBackpack() != null ? "leży obok (B: załóż)" : "brak",
@@ -165,13 +189,13 @@ namespace Strefa.Inventory
             _handsOnPack = true;
 
             // Z pleców lewym bokiem do przodu.
-            yield return Swing(backPosition, sidePosition, holdPosition, swingTime);
+            yield return Swing(backPosition, sidePosition, HoldCenter(), swingTime);
 
             if (IsHeavy(equipment.MassOf(backpack), heavyMass))
             {
                 _restoreStand = motor != null && !motor.Crouched;
                 if (motor != null) { motor.SetCrouched(true); motor.MovementLocked = true; }
-                yield return Swing(holdPosition, Vector3.Lerp(holdPosition, groundPosition, 0.5f), groundPosition, lowerTime);
+                yield return Swing(HoldCenter(), Vector3.Lerp(HoldCenter(), groundPosition, 0.5f), groundPosition, lowerTime);
                 _world.SetFree();
                 _handsOnPack = false;
                 _status = "plecak ciężki: leży przed tobą, spójrz na niego, cyfry otwierają komory";
@@ -180,7 +204,8 @@ namespace Strefa.Inventory
             else
             {
                 if (motor != null) motor.SpeedScale = carrySpeedScale;
-                _status = "plecak w rękach: spójrz na niego, cyfry otwierają komory (prawa ręka)";
+                _status = "plecak w ręce: mysz w bok obraca, spójrz na kieszeń i E";
+                _face = 0; _faceYaw = 0f; _faceYawVelocity = 0f;
                 End(BackpackState.InHands);
             }
         }
@@ -188,8 +213,9 @@ namespace Strefa.Inventory
         private IEnumerator PutOnFromHands()
         {
             Begin("zakładam plecak");
+            StopInspect();
             if (!CanWear()) yield break;
-            yield return Swing(holdPosition, sidePosition, backPosition, swingTime);
+            yield return Swing(HoldCenter(), sidePosition, backPosition, swingTime);
             Wear();
             yield return SlingWeapon(false);
             End(BackpackState.None);
@@ -206,9 +232,9 @@ namespace Strefa.Inventory
             _world.SetHeld(transform);
             Vector3 from = transform.InverseTransformPoint(_world.transform.position);
             _handsOnPack = true;
-            yield return Swing(from, Vector3.Lerp(from, holdPosition, 0.5f) + Vector3.up * 0.1f, holdPosition, lowerTime);
+            yield return Swing(from, Vector3.Lerp(from, HoldCenter(), 0.5f) + Vector3.up * 0.1f, HoldCenter(), lowerTime);
             EndGround();
-            yield return Swing(holdPosition, sidePosition, backPosition, swingTime);
+            yield return Swing(HoldCenter(), sidePosition, backPosition, swingTime);
             Wear();
             yield return SlingWeapon(false);
             End(BackpackState.None);
@@ -217,13 +243,52 @@ namespace Strefa.Inventory
         private IEnumerator PutDown()
         {
             Begin("odkładam plecak");
-            yield return Swing(holdPosition, Vector3.Lerp(holdPosition, groundPosition, 0.5f), groundPosition, lowerTime);
+            StopInspect();
+            yield return Swing(HoldCenter(), Vector3.Lerp(HoldCenter(), groundPosition, 0.5f), groundPosition, lowerTime);
             _world.SetFree();
             _handsOnPack = false;
             _world = null;
             if (motor != null) motor.SpeedScale = 1f;
             yield return SlingWeapon(false);
             End(BackpackState.None);
+        }
+
+        // --- Plecak w ręce ---
+
+        /// <summary>Środek plecaka (układ gracza), gdy wisi przodem do gracza z chwytem w <see cref="gripPosition"/>.</summary>
+        private Vector3 HoldCenter()
+        {
+            if (_world == null) return gripPosition + Vector3.down * 0.22f;
+            var rot = Quaternion.Euler(0f, 180f, 0f);
+            return gripPosition + rot * (_world.LocalBounds.center - _world.LocalGrip);
+        }
+
+        /// <summary>Co klatkę w ręce: krok obrotu z myszy, płynny obrót wokół pionu przez chwyt, cel wzroku na środek plecaka.</summary>
+        private void UpdateHeld()
+        {
+            if (_state != BackpackState.InHands || _world == null) return;
+            if (look != null)
+            {
+                if (!look.Inspecting) look.BeginInspect(_world.Center);
+                int step = look.ConsumeInspectStep();
+                if (step != 0)
+                {
+                    int next = Mathf.Clamp(_face + step, -1, 1);
+                    if (next != _face) { _face = next; look.RecenterInspect(); }
+                }
+            }
+            _faceYaw = Mathf.SmoothDamp(_faceYaw, _face * faceStepDegrees, ref _faceYawVelocity, faceTurnTime);
+            // Korzeń przedmiotu ma przód (kieszenie) na +z: obrót 180° zwraca go do gracza; +90° pokazuje prawy bok plecaka.
+            var rot = Quaternion.Euler(0f, 180f + _faceYaw, 0f);
+            _world.transform.localRotation = rot;
+            _world.transform.localPosition = gripPosition - rot * _world.LocalGrip;
+            if (look != null) look.SetInspectTarget(_world.Center);
+        }
+
+        private void StopInspect()
+        {
+            if (look != null) look.EndInspect();
+            _face = 0;
         }
 
         // --- Pomocnicze ---

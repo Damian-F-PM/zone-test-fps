@@ -38,6 +38,12 @@ MonoBehaviour:
       values:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 1
+  - Zone: 5
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
   - Zone: 7
     Layer: 1
     Properties:
@@ -63,7 +69,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 3
-    LocalOffset: {x: -0.08, y: 0.18, z: 0.14}
+    LocalOffset: {x: -0.08, y: 0.12, z: 0.14}
   references:
     version: 2
     RefIds: []

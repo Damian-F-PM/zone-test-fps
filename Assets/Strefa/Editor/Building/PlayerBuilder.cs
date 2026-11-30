@@ -131,6 +131,7 @@ namespace Strefa.Editor.Building
                 supply.Configure(equipment, handler, reload, catalog.Get<MagazineDefinition>("mag_stanag30"));
                 var backpack = player.AddComponent<BackpackHandling>();
                 backpack.Configure(input, equipment, pockets, reload, handler, motor);
+                backpack.SetLook(look);
                 pockets.SetHandsAndSources(Bone(HumanBodyBones.RightHand), supply, backpack);
             }
 

@@ -161,16 +161,16 @@ namespace Strefa.Editor.Inventory
             shirt.GreyboxColor = new Color(0.55f, 0.52f, 0.42f);
             shirt.Coverage = new List<ZoneCoverage>
             {
-                Zone(c, BodyZone.Chest, WearLayer.Clothing, 1f), Zone(c, BodyZone.Abdomen, WearLayer.Clothing, 1f),
+                Zone(c, BodyZone.Chest, WearLayer.Clothing, 1f), Zone(c, BodyZone.Abdomen, WearLayer.Clothing, 1f), Zone(c, BodyZone.Back, WearLayer.Clothing, 1f),
                 Zone(c, BodyZone.LeftArm, WearLayer.Clothing, 1f), Zone(c, BodyZone.RightArm, WearLayer.Clothing, 1f),
             };
-            shirt.IntegratedPockets = new List<PocketSpec> { new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.18f, 0.14f) };
+            shirt.IntegratedPockets = new List<PocketSpec> { new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.12f, 0.14f) };
 
             var jacket = Item<ClothingDefinition>(c, "jacket", "Kurtka polowa", 2, 2, 1.2f, "Clothing.Jacket");
             jacket.GreyboxColor = new Color(0.30f, 0.33f, 0.24f);
             jacket.Coverage = new List<ZoneCoverage>
             {
-                Zone(c, BodyZone.Chest, WearLayer.Outer, 2f), Zone(c, BodyZone.Abdomen, WearLayer.Outer, 2f),
+                Zone(c, BodyZone.Chest, WearLayer.Outer, 2f), Zone(c, BodyZone.Abdomen, WearLayer.Outer, 2f), Zone(c, BodyZone.Back, WearLayer.Outer, 2f),
                 Zone(c, BodyZone.LeftArm, WearLayer.Outer, 2f), Zone(c, BodyZone.RightArm, WearLayer.Outer, 2f),
             };
             jacket.IntegratedPockets = new List<PocketSpec>
