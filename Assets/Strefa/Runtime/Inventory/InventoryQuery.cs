@@ -1,0 +1,60 @@
+using System.Collections.Generic;
+
+namespace Strefa.Inventory
+{
+    /// <summary>Operacje na egzemplarzach z kieszeniami: wyliczanie kieszeni i montowanie ładownic.</summary>
+    public static class InventoryQuery
+    {
+        /// <summary>Wszystkie kieszenie egzemplarza: własne oraz kieszenie zamontowanych ładownic.</summary>
+        public static IEnumerable<Pocket> PocketsOf(ItemInstance item)
+        {
+            if (item == null) yield break;
+            var container = item.GetState<ContainerState>();
+            if (container != null)
+                foreach (var p in container.Pockets) yield return p;
+            var mounts = item.GetState<MountState>();
+            if (mounts != null)
+                foreach (var m in mounts.All)
+                    foreach (var p in PocketsOf(m.Pouch)) yield return p;
+        }
+
+        public static bool CanMount(ItemInstance gear, string slotId, ItemInstance pouch, out string reason)
+        {
+            reason = null;
+            if (gear == null || !(gear.Definition is GearDefinition def)) { reason = "to nie oporządzenie"; return false; }
+            var slot = def.FindSlot(slotId);
+            if (slot == null) { reason = $"brak slotu {slotId}"; return false; }
+            if (pouch == null || !(pouch.Definition is PouchDefinition pouchDef)) { reason = "to nie ładownica"; return false; }
+            if (pouchDef.MountWidth > slot.Width) { reason = $"ładownica za szeroka ({pouchDef.MountWidth} > {slot.Width})"; return false; }
+            if (!slot.Accepts.Matches(pouch.Tags)) { reason = "slot nie przyjmuje tej ładownicy"; return false; }
+            var mounts = gear.GetState<MountState>();
+            if (mounts == null) { reason = "brak stanu slotów"; return false; }
+            if (mounts.InSlot(slotId) != null) { reason = "slot zajęty"; return false; }
+            return true;
+        }
+
+        public static bool TryMount(ItemInstance gear, string slotId, ItemInstance pouch)
+        {
+            if (!CanMount(gear, slotId, pouch, out _)) return false;
+            gear.GetState<MountState>().Set(slotId, pouch);
+            return true;
+        }
+
+        /// <summary>Zdejmuje ładownicę ze slotu (razem z zawartością) i zwraca ją.</summary>
+        public static ItemInstance Unmount(ItemInstance gear, string slotId)
+        {
+            var mounts = gear?.GetState<MountState>();
+            var pouch = mounts?.InSlot(slotId);
+            if (pouch != null) mounts.Set(slotId, null);
+            return pouch;
+        }
+
+        /// <summary>Wkłada przedmiot do pierwszej kieszeni egzemplarza, która go przyjmie w całości.</summary>
+        public static Pocket TryStore(ItemInstance container, ItemInstance item)
+        {
+            foreach (var p in PocketsOf(container))
+                if (p.CanAdd(item) && p.TryAdd(item)) return p;
+            return null;
+        }
+    }
+}

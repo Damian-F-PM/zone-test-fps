@@ -29,6 +29,7 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 ## Struktura
 
 - `Assets/Strefa/Runtime` — kod gry (`Strefa.Runtime`).
+- `Assets/Strefa/Runtime/Inventory` — ekwipunek (`Strefa.Inventory`): definicje przedmiotów, tagi, właściwości, kieszenie z upakowaniem, sloty. Przedmioty testowe: **Strefa → Ekwipunek → Wygeneruj przedmioty testowe** (`Assets/Strefa/Generated/Items`), kontrola tagów: **Strefa → Ekwipunek → Sprawdź tagi**.
 - `Assets/Strefa/Editor` — generatory sceny i manekina, konfiguracja projektu (`Strefa.Editor`).
 - `Assets/Strefa/Tests/EditMode` — testy EditMode.
 - `docs/superpowers/plans` — plany etapów.
