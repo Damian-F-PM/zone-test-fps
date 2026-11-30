@@ -148,8 +148,8 @@ namespace Strefa.Editor.Inventory
             {
                 new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).At(BodyZone.Hips, -0.17f, 0.03f, 0.04f),
                 new PocketSpec("hip_right", "Kieszeń biodrowa prawa", 2, 1).At(BodyZone.Hips, 0.17f, 0.03f, 0.04f),
-                new PocketSpec("bib", "Kieszeń na brzuchu", 2, 1).At(BodyZone.Abdomen, 0f, 0.07f, 0.18f),
-                new PocketSpec("chest", "Kieszonka na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.18f, 0.20f),
+                new PocketSpec("bib", "Kieszeń na brzuchu", 2, 1).At(BodyZone.Abdomen, 0f, 0.07f, 0.13f),
+                new PocketSpec("chest", "Kieszonka na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.18f, 0.15f),
             };
 
             var shirt = Item<ClothingDefinition>(c, "shirt", "Koszula polowa", 2, 2, 0.4f, "Clothing.Shirt");
@@ -159,7 +159,7 @@ namespace Strefa.Editor.Inventory
                 Zone(c, BodyZone.Chest, WearLayer.Clothing, 1f), Zone(c, BodyZone.Abdomen, WearLayer.Clothing, 1f),
                 Zone(c, BodyZone.LeftArm, WearLayer.Clothing, 1f), Zone(c, BodyZone.RightArm, WearLayer.Clothing, 1f),
             };
-            shirt.IntegratedPockets = new List<PocketSpec> { new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.18f, 0.19f) };
+            shirt.IntegratedPockets = new List<PocketSpec> { new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.18f, 0.14f) };
 
             var jacket = Item<ClothingDefinition>(c, "jacket", "Kurtka polowa", 2, 2, 1.2f, "Clothing.Jacket");
             jacket.GreyboxColor = new Color(0.30f, 0.33f, 0.24f);
@@ -170,9 +170,9 @@ namespace Strefa.Editor.Inventory
             };
             jacket.IntegratedPockets = new List<PocketSpec>
             {
-                new PocketSpec("belly_left", "Kieszeń lewa", 2, 1).At(BodyZone.Abdomen, -0.09f, 0.04f, 0.19f),
-                new PocketSpec("belly_right", "Kieszeń prawa", 2, 1).At(BodyZone.Abdomen, 0.09f, 0.04f, 0.19f),
-                new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, 0.08f, 0.18f, 0.21f),
+                new PocketSpec("belly_left", "Kieszeń lewa", 2, 1).At(BodyZone.Abdomen, -0.09f, 0.04f, 0.14f),
+                new PocketSpec("belly_right", "Kieszeń prawa", 2, 1).At(BodyZone.Abdomen, 0.09f, 0.04f, 0.14f),
+                new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, 0.08f, 0.18f, 0.16f),
             };
 
             // Oporządzenie
@@ -181,11 +181,11 @@ namespace Strefa.Editor.Inventory
             rig.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Chest, WearLayer.Gear), new ZoneCoverage(BodyZone.Abdomen, WearLayer.Gear) };
             rig.FixedPockets = new List<PocketSpec>
             {
-                DoubleMagPocket("mag_1", "Ładownica 1").At(BodyZone.Chest, -0.10f, 0.07f, 0.23f),
-                DoubleMagPocket("mag_2", "Ładownica 2").At(BodyZone.Chest, 0f, 0.07f, 0.23f),
-                DoubleMagPocket("mag_3", "Ładownica 3").At(BodyZone.Chest, 0.10f, 0.07f, 0.23f),
-                new PocketSpec("small_left", "Kieszonka lewa", 1, 1).At(BodyZone.Abdomen, -0.09f, 0.06f, 0.21f),
-                new PocketSpec("small_right", "Kieszonka prawa", 1, 1).At(BodyZone.Abdomen, 0.09f, 0.06f, 0.21f),
+                DoubleMagPocket("mag_1", "Ładownica 1").At(BodyZone.Chest, -0.10f, 0.07f, 0.19f),
+                DoubleMagPocket("mag_2", "Ładownica 2").At(BodyZone.Chest, 0f, 0.07f, 0.19f),
+                DoubleMagPocket("mag_3", "Ładownica 3").At(BodyZone.Chest, 0.10f, 0.07f, 0.19f),
+                new PocketSpec("small_left", "Kieszonka lewa", 1, 1).At(BodyZone.Abdomen, -0.09f, 0.06f, 0.16f),
+                new PocketSpec("small_right", "Kieszonka prawa", 1, 1).At(BodyZone.Abdomen, 0.09f, 0.06f, 0.16f),
             };
 
             var carrier = Item<GearDefinition>(c, "plate_carrier", "Plate carrier (sloty)", 4, 4, 3.2f, "Gear.PlateCarrier");
@@ -196,9 +196,9 @@ namespace Strefa.Editor.Inventory
             };
             carrier.MountSlots = new List<MountSlotSpec>
             {
-                new MountSlotSpec("front_1", "Przód 1", 1, BodyZone.Chest).At(-0.10f, 0.07f, 0.24f),
-                new MountSlotSpec("front_2", "Przód 2", 1, BodyZone.Chest).At(0f, 0.07f, 0.24f),
-                new MountSlotSpec("front_3", "Przód 3", 1, BodyZone.Chest).At(0.10f, 0.07f, 0.24f),
+                new MountSlotSpec("front_1", "Przód 1", 1, BodyZone.Chest).At(-0.10f, 0.07f, 0.20f),
+                new MountSlotSpec("front_2", "Przód 2", 1, BodyZone.Chest).At(0f, 0.07f, 0.20f),
+                new MountSlotSpec("front_3", "Przód 3", 1, BodyZone.Chest).At(0.10f, 0.07f, 0.20f),
                 new MountSlotSpec("side_left", "Bok lewy", 1, BodyZone.Abdomen).At(-0.19f, 0.07f, 0.06f),
                 new MountSlotSpec("side_right", "Bok prawy", 1, BodyZone.Abdomen).At(0.19f, 0.07f, 0.06f),
             };
@@ -209,8 +209,8 @@ namespace Strefa.Editor.Inventory
             pack.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Back, WearLayer.Back) };
             pack.Compartments = new List<PocketSpec>
             {
-                new PocketSpec("main", "Komora główna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.20f, -0.42f),
-                new PocketSpec("lower", "Komora dolna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.00f, -0.42f),
+                new PocketSpec("main", "Komora główna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.20f, -0.37f),
+                new PocketSpec("lower", "Komora dolna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.00f, -0.37f),
             };
 
             // Zestaw startowy sceny testowej

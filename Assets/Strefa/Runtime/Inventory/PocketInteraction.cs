@@ -35,7 +35,9 @@ namespace Strefa.Inventory
         [SerializeField] private int fontSize = 13;
         [Tooltip("Przesunięcie kamery w trybie kieszeni, w układzie ciała (x w prawo, y w górę, z do przodu). " +
                  "Głowa przy patrzeniu w dół wysuwa się nad ładownice; cofnięcie oka pozwala je zobaczyć.")]
-        [SerializeField] private Vector3 viewOffset = new Vector3(0f, 0.04f, -0.22f);
+        [SerializeField] private Vector3 viewOffset = Vector3.zero;
+        [Tooltip("Ile pochylenia przejmuje tułów w trybie kieszeni (0 = tułów prosty, patrzy sama głowa).")]
+        [Range(0f, 1f)] [SerializeField] private float torsoPitchScale = 0.2f;
         [SerializeField] private float viewBlendSpeed = 4f;
         [SerializeField] private FirstPersonBodySolver bodySolver;
 
@@ -111,7 +113,12 @@ namespace Strefa.Inventory
             if (_modeActive && input.AimPressedThisFrame) { _modeActive = false; _openPocket = null; }
 
             _viewBlend = Mathf.MoveTowards(_viewBlend, _modeActive ? 1f : 0f, viewBlendSpeed * Time.deltaTime);
-            if (bodySolver != null) bodySolver.ViewOffset = viewOffset * Mathf.SmoothStep(0f, 1f, _viewBlend);
+            float blend = Mathf.SmoothStep(0f, 1f, _viewBlend);
+            if (bodySolver != null)
+            {
+                bodySolver.ViewOffset = viewOffset * blend;
+                bodySolver.TorsoPitchScale = Mathf.Lerp(1f, torsoPitchScale, blend);
+            }
 
             if (handler != null) handler.StanceOverride = _modeActive || _busy ? ReadyStance.LowReady : (ReadyStance?)null;
             if (reload != null) reload.InputBlocked = _modeActive || _busy || _held != null;

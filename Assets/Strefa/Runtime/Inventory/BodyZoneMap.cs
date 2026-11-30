@@ -15,7 +15,12 @@ namespace Strefa.Inventory
             public readonly HumanBodyBones From;
             public readonly HumanBodyBones To;
             public readonly float Thickness;
-            public Segment(HumanBodyBones from, HumanBodyBones to, float thickness) { From = from; To = to; Thickness = thickness; }
+            /// <summary>Głębokość przód–tył (tułów jest płytszy niż szeroki).</summary>
+            public readonly float Depth;
+            public Segment(HumanBodyBones from, HumanBodyBones to, float thickness, float depth = -1f)
+            {
+                From = from; To = to; Thickness = thickness; Depth = depth > 0f ? depth : thickness;
+            }
         }
 
         /// <summary>Kość, do której przypina się kieszenie i sloty strefy (ich LocalOffset jest w jej układzie).</summary>
@@ -45,9 +50,9 @@ namespace Strefa.Inventory
             switch (zone)
             {
                 case BodyZone.Neck: yield return new Segment(HumanBodyBones.Neck, HumanBodyBones.Head, 0.12f); break;
-                case BodyZone.Chest: yield return new Segment(HumanBodyBones.Chest, HumanBodyBones.Neck, 0.34f); break;
-                case BodyZone.Abdomen: yield return new Segment(HumanBodyBones.Spine, HumanBodyBones.Chest, 0.27f); break;
-                case BodyZone.Hips: yield return new Segment(HumanBodyBones.Hips, HumanBodyBones.Spine, 0.31f); break;
+                case BodyZone.Chest: yield return new Segment(HumanBodyBones.Chest, HumanBodyBones.Neck, 0.34f, 0.22f); break;
+                case BodyZone.Abdomen: yield return new Segment(HumanBodyBones.Spine, HumanBodyBones.Chest, 0.27f, 0.18f); break;
+                case BodyZone.Hips: yield return new Segment(HumanBodyBones.Hips, HumanBodyBones.Spine, 0.31f, 0.20f); break;
                 case BodyZone.LeftArm:
                     yield return new Segment(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, 0.10f);
                     yield return new Segment(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, 0.09f);

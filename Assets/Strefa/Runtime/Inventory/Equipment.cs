@@ -148,7 +148,7 @@ namespace Strefa.Inventory
                 {
                     var chest = Bone(HumanBodyBones.Chest);
                     if (chest != null)
-                        visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.30f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
+                        visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.25f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
                     continue;
                 }
                 foreach (var s in BodyZoneMap.Segments(c.Zone))
@@ -160,8 +160,9 @@ namespace Strefa.Inventory
                     float length = local.magnitude;
                     if (length < 0.001f) continue;
                     float t = s.Thickness + inflate * 2f;
+                    float d = s.Depth + inflate * 2f;
                     var rotation = Quaternion.FromToRotation(Vector3.up, local / length);
-                    visual.Parts.Add(Box($"{def.Id}_{c.Zone}_{s.From}", from, local * 0.5f, rotation, new Vector3(t, length * 0.98f, t), color));
+                    visual.Parts.Add(Box($"{def.Id}_{c.Zone}_{s.From}", from, local * 0.5f, rotation, new Vector3(t, length * 0.98f, d), color));
                 }
             }
 

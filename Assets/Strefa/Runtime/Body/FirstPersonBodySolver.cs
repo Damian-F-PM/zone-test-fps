@@ -64,6 +64,8 @@ namespace Strefa.Body
 
         /// <summary>Dodatkowe przesunięcie kamery w układzie ciała (m), np. cofnięcie oka przy patrzeniu na kieszenie.</summary>
         public Vector3 ViewOffset { get; set; }
+        /// <summary>Ile pochylenia celowania przejmuje tułów (1 = jak zwykle). Przy patrzeniu na kieszenie tułów zostaje prosty, schyla się głowa.</summary>
+        public float TorsoPitchScale { get; set; } = 1f;
 
         private void Start()
         {
@@ -85,7 +87,7 @@ namespace Strefa.Body
             Quaternion body = state.BodyRotation;
 
             // 1) Tułów.
-            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw), state.AimPitch, limits);
+            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw), state.AimPitch * TorsoPitchScale, limits);
             SpineSolver.ApplyChain(spine, limits.SpineWeights, body, torso);
 
             // 2) Szyja i głowa: reszta do kierunku wzroku.

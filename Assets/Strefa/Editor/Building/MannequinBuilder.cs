@@ -102,6 +102,10 @@ namespace Strefa.Editor.Building
             b.Add(new BoneDef(distal, intermediate, d * l2, d * l3, t * 0.9f));
         }
 
+        /// <summary>Tułów jest płytszy niż szeroki (przód–tył), żeby ładownice na piersi wystawały przed sylwetkę.</summary>
+        public static float DepthScale(HumanBodyBones bone) =>
+            bone == HumanBodyBones.Hips || bone == HumanBodyBones.Spine || bone == HumanBodyBones.Chest || bone == HumanBodyBones.UpperChest ? 0.65f : 1f;
+
         public static GameObject Build(string name, Material material)
         {
             var root = new GameObject(name);
@@ -121,7 +125,7 @@ namespace Strefa.Editor.Building
                 {
                     var rotation = Quaternion.FromToRotation(Vector3.up, def.Segment / length);
                     GreyboxFactory.VisualBox(def.Bone + "_Visual", bone, def.Segment * 0.5f,
-                        new Vector3(def.Thickness, length, def.Thickness), rotation, material);
+                        new Vector3(def.Thickness, length, def.Thickness * DepthScale(def.Bone)), rotation, material);
                 }
             }
             return root;
