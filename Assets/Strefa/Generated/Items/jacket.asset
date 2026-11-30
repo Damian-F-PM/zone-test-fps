@@ -51,6 +51,7 @@ MonoBehaviour:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 2
   GreyboxColor: {r: 0.3, g: 0.33, b: 0.24, a: 1}
+  Model: {fileID: 0}
   IntegratedPockets:
   - Id: belly_left
     DisplayName: "Kiesze\u0144 lewa"

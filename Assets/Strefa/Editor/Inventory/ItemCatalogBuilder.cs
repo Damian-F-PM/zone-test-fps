@@ -216,6 +216,27 @@ namespace Strefa.Editor.Inventory
                 new PocketSpec("lower", "Komora dolna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.00f, -0.37f),
             };
 
+            // Plecaki z modelami (placeholdery bez tekstur, ArtSource/Tools/make_backpacks.py). Kieszenie na zewnętrznej ściance.
+            Backpack(c, "backpack_alice_large", "Plecak ALICE duży (stelaż)", 3.6f, new Color(0.33f, 0.34f, 0.24f), "Backpack_AliceLarge",
+                Compartment("main", "Komora główna", 6, 6, 0f, 0.14f, -0.45f),
+                Compartment("pocket_left", "Kieszeń lewa", 2, 3, -0.15f, -0.02f, -0.50f),
+                Compartment("pocket_center", "Kieszeń środkowa", 2, 3, 0f, -0.02f, -0.50f),
+                Compartment("pocket_right", "Kieszeń prawa", 2, 3, 0.15f, -0.02f, -0.50f),
+                Compartment("side_left", "Kieszeń boczna lewa", 1, 2, -0.25f, 0.10f, -0.33f),
+                Compartment("side_right", "Kieszeń boczna prawa", 1, 2, 0.25f, 0.10f, -0.33f));
+            Backpack(c, "backpack_bundeswehr", "Plecak Bundeswehry", 2.0f, new Color(0.30f, 0.32f, 0.24f), "Backpack_Bundeswehr",
+                Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.39f),
+                Compartment("lid", "Klapa", 3, 1, 0f, 0.35f, -0.41f),
+                Compartment("front", "Kieszeń przednia", 3, 2, 0f, -0.08f, -0.45f),
+                Compartment("side_left", "Kieszeń boczna lewa", 1, 3, -0.20f, -0.08f, -0.28f),
+                Compartment("side_right", "Kieszeń boczna prawa", 1, 3, 0.20f, -0.08f, -0.28f));
+            Backpack(c, "backpack_assault", "Assault pack z MOLLE", 1.2f, new Color(0.36f, 0.33f, 0.24f), "Backpack_AssaultPack",
+                Compartment("main", "Komora główna", 4, 5, 0f, 0.04f, -0.36f),
+                Compartment("admin", "Kieszeń organizacyjna", 3, 1, 0f, 0.20f, -0.39f));
+            Backpack(c, "backpack_zipperfox40", "Zipperfox 40 l z MOLLE", 1.9f, new Color(0.31f, 0.31f, 0.27f), "Backpack_Zipperfox40",
+                Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.38f),
+                Compartment("front", "Kieszeń przednia", 4, 4, 0f, -0.02f, -0.45f));
+
             // Zestaw startowy sceny testowej
             c.Loadout = Make<LoadoutDefinition>("loadout_test");
             c.Loadout.Entries = new List<LoadoutDefinition.Entry>
@@ -264,6 +285,25 @@ namespace Strefa.Editor.Inventory
             p.Id = id; p.DisplayName = name; p.Unit = unit; p.Aggregation = aggregation;
             return p;
         }
+
+        public const string BackpackModelFolder = "Assets/Strefa/Art/Gear/Backpacks/";
+        /// <summary>Plecaki z modelami, do przełączania F9 w scenie testowej.</summary>
+        public static readonly string[] ModelBackpackIds = { "backpack_assault", "backpack_zipperfox40", "backpack_bundeswehr", "backpack_alice_large" };
+
+        private static BackpackDefinition Backpack(ItemCatalog c, string id, string name, float mass, Color color, string model,
+            params PocketSpec[] compartments)
+        {
+            var pack = Item<BackpackDefinition>(c, id, name, 4, 4, mass, "Backpack");
+            pack.GreyboxColor = color;
+            pack.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Back, WearLayer.Back) };
+            pack.Compartments = new List<PocketSpec>(compartments);
+            pack.Model = AssetDatabase.LoadAssetAtPath<GameObject>(BackpackModelFolder + model + ".fbx");
+            if (pack.Model == null) Debug.LogWarning($"[Strefa] Brak modelu {model}.fbx, plecak {id} będzie klockiem.");
+            return pack;
+        }
+
+        private static PocketSpec Compartment(string id, string name, int w, int h, float x, float y, float z) =>
+            new PocketSpec(id, name, w, h).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, x, y, z);
 
         private static T Item<T>(ItemCatalog c, string id, string name, int w, int h, float mass, params string[] tags) where T : ItemDefinition
         {

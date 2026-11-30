@@ -159,7 +159,9 @@ namespace Strefa.Inventory
                 if (c.Zone == BodyZone.Back && c.Layer == WearLayer.Back)
                 {
                     var chest = Bone(HumanBodyBones.Chest);
-                    if (chest != null)
+                    if (chest != null && def.Model != null)
+                        visual.Parts.Add(GearModel.Create(def, chest, greyboxMaterial));
+                    else if (chest != null)
                         visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.25f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
                     continue;
                 }
@@ -198,6 +200,16 @@ namespace Strefa.Inventory
         {
             var bone = Bone(BodyZoneMap.PrimaryBone(zone));
             if (bone == null) return;
+            if (def.Model != null)
+            {
+                // Model ma własne kieszenie: tylko niewidoczny punkt kieszeni (ikona, cel dłoni).
+                var anchor = new GameObject($"{def.Id}_Pocket_{pocket.Spec.Id}").transform;
+                anchor.SetParent(bone, false);
+                anchor.localPosition = offset;
+                visual.Parts.Add(anchor.gameObject);
+                visual.Anchors[pocket] = anchor;
+                return;
+            }
             var grid = pocket.Spec.Grid;
             var size = new Vector3(0.035f * grid.x + 0.02f, 0.045f * grid.y + 0.05f, 0.045f);
             var box = Box($"{def.Id}_Pocket_{pocket.Spec.Id}", bone, offset, Quaternion.identity, size, color);

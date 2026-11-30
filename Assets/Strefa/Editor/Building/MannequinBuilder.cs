@@ -106,7 +106,8 @@ namespace Strefa.Editor.Building
         public static float DepthScale(HumanBodyBones bone) =>
             bone == HumanBodyBones.Hips || bone == HumanBodyBones.Spine || bone == HumanBodyBones.Chest || bone == HumanBodyBones.UpperChest ? 0.65f : 1f;
 
-        public static GameObject Build(string name, Material material)
+        /// <param name="boxes">Klocki na kościach; false, gdy ciało daje skórowany mesh (<see cref="BodyMeshBinder"/>).</param>
+        public static GameObject Build(string name, Material material, bool boxes = true)
         {
             var root = new GameObject(name);
             var armature = new GameObject(ArmatureName);
@@ -121,7 +122,7 @@ namespace Strefa.Editor.Building
                 created[def.Bone] = bone;
 
                 float length = def.Segment.magnitude;
-                if (length > 0.0001f)
+                if (boxes && length > 0.0001f)
                 {
                     var rotation = Quaternion.FromToRotation(Vector3.up, def.Segment / length);
                     GreyboxFactory.VisualBox(def.Bone + "_Visual", bone, def.Segment * 0.5f,

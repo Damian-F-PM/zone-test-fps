@@ -1,0 +1,51 @@
+using UnityEditor;
+
+namespace Strefa.Editor.Building
+{
+    /// <summary>
+    /// Ustawienia importu modeli postaci (Assets/Strefa/Art/Characters): sam skórowany mesh z kośćmi,
+    /// bez Avatara, animacji i materiałów. Szkielet gracza jest proceduralny (MannequinBuilder),
+    /// a <see cref="BodyMeshBinder"/> przepina mesh na jego kości po nazwach.
+    /// </summary>
+    public sealed class CharacterModelImport : AssetPostprocessor
+    {
+        public const string Folder = "Assets/Strefa/Art/Characters/";
+
+        /// <summary>Modele oporządzenia (plecaki itd.): sztywne, bez riga; kolory nadaje greybox (sloty: tkanina, taśmy, okucia).</summary>
+        public const string GearFolder = "Assets/Strefa/Art/Gear/";
+
+        private void OnPreprocessModel()
+        {
+            if (assetPath.StartsWith(GearFolder))
+            {
+                var gear = (ModelImporter)assetImporter;
+                gear.bakeAxisConversion = true;
+                gear.useFileScale = true;
+                gear.globalScale = 1f;
+                gear.importCameras = false;
+                gear.importLights = false;
+                gear.importBlendShapes = false;
+                gear.importAnimation = false;
+                gear.materialImportMode = ModelImporterMaterialImportMode.None;
+                gear.animationType = ModelImporterAnimationType.None;
+                gear.importNormals = ModelImporterNormals.Import;
+                return;
+            }
+            if (!assetPath.StartsWith(Folder)) return;
+            var importer = (ModelImporter)assetImporter;
+            importer.isReadable = true;
+            importer.bakeAxisConversion = true;
+            importer.useFileScale = true;
+            importer.globalScale = 1f;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.importBlendShapes = false;
+            importer.importAnimation = false;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            importer.optimizeGameObjects = false;
+            importer.importNormals = ModelImporterNormals.Import;
+        }
+    }
+}

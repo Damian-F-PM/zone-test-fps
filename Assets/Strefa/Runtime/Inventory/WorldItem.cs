@@ -156,6 +156,18 @@ namespace Strefa.Inventory
 
         private static Bounds BuildGreybox(Transform root, ItemInstance instance, bool container, Material material)
         {
+            if (instance.Definition is WearableDefinition wearable && wearable.Model != null)
+            {
+                // Model noszony ma szelki na +Z (do pleców); na ziemi i w rękach przód plecaka ma być na +z, więc obrót o 180°.
+                // Postawiony na ziemi (spód na y = 0) i wyśrodkowany.
+                var model = GearModel.Create(wearable, root, material);
+                model.name = "Visual";
+                GearModel.ShowHarness(model, false);
+                model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                var b = LocalBounds(root, model.GetComponentsInChildren<Renderer>());
+                model.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
+                return LocalBounds(root, model.GetComponentsInChildren<Renderer>());
+            }
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Visual";
             DestroyNow(go.GetComponent<Collider>());

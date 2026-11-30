@@ -36,10 +36,13 @@ namespace Strefa.Editor.Building
         public const float RightShoulderForward = 15f;
 
         public static GameObject Build(Material material, WeaponDefinition weaponDefinition = null, Material weaponMaterial = null,
-            Material sightsMaterial = null, Avatar avatar = null, ItemCatalog catalog = null, Material gearMaterial = null)
+            Material sightsMaterial = null, Avatar avatar = null, ItemCatalog catalog = null, Material gearMaterial = null,
+            GameObject bodyModel = null, bool saveBodyMeshes = false)
         {
-            var player = MannequinBuilder.Build("Player", material);
+            // Z modelem ciała: szkielet manekina bez klocków, mesh przepięty na jego kości w T-pozie.
+            var player = MannequinBuilder.Build("Player", material, boxes: bodyModel == null);
             var root = player.transform;
+            var body = bodyModel != null ? BodyMeshBinder.Attach(player, bodyModel, material, saveBodyMeshes) : null;
             var animator = player.AddComponent<Animator>();
             animator.avatar = avatar != null ? avatar : MannequinBuilder.BuildAvatar(player);
             animator.applyRootMotion = false;
@@ -107,7 +110,7 @@ namespace Strefa.Editor.Building
             legs.Configure(look, motor, MannequinBuilder.FindDeep(root, MannequinBuilder.ArmatureName),
                 Bone(HumanBodyBones.LeftUpperLeg), Bone(HumanBodyBones.RightUpperLeg),
                 Bone(HumanBodyBones.LeftLowerLeg), Bone(HumanBodyBones.RightLowerLeg),
-                new[] { Bone(HumanBodyBones.Head), Bone(HumanBodyBones.Neck) });
+                HiddenFromCamera(Bone(HumanBodyBones.Head), Bone(HumanBodyBones.Neck), body));
 
             var solver = player.AddComponent<FirstPersonBodySolver>();
             solver.ConfigurePoints(look, handler, camGo.transform, eye, pocket, rightHint, leftHint, leftRest);
@@ -153,9 +156,18 @@ namespace Strefa.Editor.Building
                 DebugGroup("nogi", UnityEngine.InputSystem.Key.F6, catalog.Get<WearableDefinition>("pants_cargo"), catalog.Get<WearableDefinition>("overalls")),
                 DebugGroup("kurtka", UnityEngine.InputSystem.Key.F7, catalog.Get<WearableDefinition>("jacket")),
                 DebugGroup("oporządzenie", UnityEngine.InputSystem.Key.F8, catalog.Get<WearableDefinition>("plate_carrier"), catalog.Get<WearableDefinition>("chest_rig")),
-                DebugGroup("plecak", UnityEngine.InputSystem.Key.F9, catalog.Get<WearableDefinition>("backpack_small")),
+                DebugGroup("plecak", UnityEngine.InputSystem.Key.F9, new[] { catalog.Get<WearableDefinition>("backpack_small") }
+                    .Concat(ItemCatalogBuilder.ModelBackpackIds.Select(id => catalog.Get<WearableDefinition>(id))).Where(d => d != null).ToArray()),
             });
             return equipment;
+        }
+
+        /// <summary>Głowa i szyja (klocki manekina albo obiekt głowy z modelu) widoczne tylko w cieniu.</summary>
+        private static Transform[] HiddenFromCamera(Transform head, Transform neck, BodyMeshBinder.Result body)
+        {
+            var list = new List<Transform> { head, neck };
+            if (body != null) list.AddRange(body.HiddenFromCamera);
+            return list.ToArray();
         }
 
         private static EquipmentDebugKeys.Group DebugGroup(string name, UnityEngine.InputSystem.Key key, params WearableDefinition[] options) =>
