@@ -13,6 +13,8 @@ namespace Strefa.Inventory
     /// do low ready, przy kieszeniach pojawiają się ikony ze stałymi numerami 1–9/0 (kieszeń poza kadrem: ikona przy krawędzi).
     /// Cyfra: jeden przedmiot → akcja domyślna; kilka → lista przy kieszeni i druga cyfra; przedmiot w ręce → schowaj.
     /// Lewa dłoń sięga do punktu kieszeni (cel IK przez ILeftHandGoal). PPM albo spojrzenie w górę zamyka listę i tryb.
+    /// Przedmiot w świecie przed oczami i w zasięgu ręki (zdjęty plecak, zrzucony magazynek) przejmuje cyfry:
+    /// 1, 2... to jego kieszenie (luźny przedmiot: weź). G upuszcza przedmiot z lewej dłoni.
     /// </summary>
     [DefaultExecutionOrder(30)]
     public sealed class PocketInteraction : MonoBehaviour, ILeftHandGoal
@@ -41,6 +43,12 @@ namespace Strefa.Inventory
         [SerializeField] private float viewBlendSpeed = 4f;
         [SerializeField] private FirstPersonBodySolver bodySolver;
 
+        [Header("Przedmioty w świecie")]
+        [Tooltip("Zasięg ręki od ciała (m, w poziomie) dla przedmiotów na ziemi.")]
+        [SerializeField] private float reach = 1.3f;
+        [Tooltip("Największy kąt od kierunku patrzenia, przy którym przedmiot jest „przed oczami”.")]
+        [SerializeField] private float focusAngle = 22f;
+
         [Header("Ruch dłoni")]
         [SerializeField] private float moveTime = 0.3f;
         [SerializeField] private float blendTimeout = 1f;
@@ -59,8 +67,16 @@ namespace Strefa.Inventory
         private GameObject _heldVisual;
         private string _lastMessage = "";
         private GUIStyle _iconStyle, _listStyle;
+        private WorldItem _focus;
+        private readonly List<Vector3> _focusPoints = new List<Vector3>();
 
         public bool ModeActive => _modeActive;
+        /// <summary>Dłoń sięga albo wykonuje akcję.</summary>
+        public bool Busy => _busy;
+        /// <summary>Ręce zajęte przez inny system (np. zdejmowanie plecaka): cyfry nieaktywne, broń w low ready.</summary>
+        public bool ExternalBusy { get; set; }
+        /// <summary>Przedmiot w świecie, który przejął cyfry (null = kieszenie na ciele).</summary>
+        public WorldItem Focus => _focus;
         public ItemInstance Held => _held;
         public PocketHotkeyMap Hotkeys => _hotkeys;
 
@@ -120,13 +136,64 @@ namespace Strefa.Inventory
                 bodySolver.TorsoPitchScale = Mathf.Lerp(1f, torsoPitchScale, blend);
             }
 
-            if (handler != null) handler.StanceOverride = _modeActive || _busy ? ReadyStance.LowReady : (ReadyStance?)null;
-            if (reload != null) reload.InputBlocked = _modeActive || _busy || _held != null;
+            bool busy = _busy || ExternalBusy;
+            if (handler != null) handler.StanceOverride = _modeActive || busy ? ReadyStance.LowReady : (ReadyStance?)null;
+            if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null;
 
-            if (_modeActive && !_busy && input.DigitPressedThisFrame >= 0) OnDigit(input.DigitPressedThisFrame);
+            var focus = _modeActive && !_busy ? FindFocus() : (_busy ? _focus : null);
+            if (focus != _focus) { _focus = focus; _openPocket = null; }
 
-            DebugOverlay.SetLine("Kieszenie (tryb)", $"{(_modeActive ? "patrzysz na kieszenie" : "—")}{(_busy ? ", sięgam" : "")}" +
+            if (_modeActive && !busy && input.DigitPressedThisFrame >= 0) OnDigit(input.DigitPressedThisFrame);
+            if (!busy && _held != null && input.DropPressedThisFrame) DropHeld();
+
+            DebugOverlay.SetLine("Kieszenie (tryb)", $"{(_modeActive ? (_focus != null ? $"patrzysz na: {_focus.DisplayName}" : "patrzysz na kieszenie") : "—")}{(_busy ? ", sięgam" : "")}" +
                 $"{(_held != null ? $", w ręce: {_held}" : "")}{(string.IsNullOrEmpty(_lastMessage) ? "" : $" | {_lastMessage}")}");
+        }
+
+        /// <summary>Kieszeń pod cyfrą: przedmiotu w świecie przed oczami albo na ciele.</summary>
+        private Pocket Target(int digit)
+        {
+            if (_focus == null) return _hotkeys[digit];
+            return digit >= 0 && digit < _focus.Pockets.Count ? _focus.Pockets[digit] : null;
+        }
+
+        /// <summary>Punkt kieszeni: na ciele albo na przedmiocie w świecie.</summary>
+        private Transform AnchorOf(Pocket pocket)
+        {
+            if (pocket == null) return null;
+            var anchor = equipment != null ? equipment.AnchorOf(pocket) : null;
+            if (anchor != null) return anchor;
+            if (_focus != null && (anchor = _focus.AnchorOf(pocket)) != null) return anchor;
+            var owner = WorldItem.Owning(pocket);
+            return owner != null ? owner.AnchorOf(pocket) : null;
+        }
+
+        private WorldItem FindFocus()
+        {
+            var all = WorldItem.All;
+            if (all.Count == 0 || viewCamera == null) return null;
+            _focusPoints.Clear();
+            foreach (var w in all) _focusPoints.Add(w.Center);
+            var cam = viewCamera.transform;
+            int i = WorldItem.PickFocus(cam.position, cam.forward, transform.position, _focusPoints, reach, focusAngle);
+            if (i < 0) return null;
+            // Kieszeń na ciele bliżej kierunku patrzenia wygrywa (magazynek pod stopami nie zabiera cyfr ładownicom).
+            float itemAngle = Vector3.Angle(cam.forward, _focusPoints[i] - cam.position);
+            for (int k = 0; k < PocketHotkeyMap.SlotCount; k++)
+            {
+                var anchor = _hotkeys[k] != null ? equipment.AnchorOf(_hotkeys[k]) : null;
+                if (anchor != null && Vector3.Angle(cam.forward, anchor.position - cam.position) < itemAngle) return null;
+            }
+            return all[i];
+        }
+
+        private void DropHeld()
+        {
+            var at = _heldVisual != null ? _heldVisual.transform : (leftHand != null ? leftHand : transform);
+            WorldItem.Spawn(_held, at.position, at.rotation, equipment.GreyboxMaterial, null, transform.forward * 0.5f);
+            _lastMessage = $"Upuszczono: {_held.Definition.DisplayName}";
+            _held = null;
+            HideHeld();
         }
 
         private void OnDigit(int digit)
@@ -142,8 +209,8 @@ namespace Strefa.Inventory
 
             // Każda kieszeń z numerem jest pod ręką; ta poza kadrem (np. biodrowa – nie widać jej przy wysuniętej
             // głowie) ma ikonę przy krawędzi ekranu i też da się ją wybrać.
-            var target = _hotkeys[digit];
-            if (target == null || equipment.AnchorOf(target) == null) return;
+            var target = Target(digit);
+            if (target == null || AnchorOf(target) == null) return;
 
             if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
             int count = target.ItemCount;
@@ -156,7 +223,7 @@ namespace Strefa.Inventory
 
         private IEnumerator TakeRoutine(Pocket pocket, ItemInstance item)
         {
-            var anchor = equipment.AnchorOf(pocket);
+            var anchor = AnchorOf(pocket);
             if (anchor == null) yield break;
             var action = ItemActions.DefaultFor(item);
             _busy = true;
@@ -175,11 +242,13 @@ namespace Strefa.Inventory
             switch (action.Motion)
             {
                 case ActionMotion.TakeToHand:
+                    // Poza z chwili wyjęcia: luźny przedmiot z ziemi znika razem ze swoim punktem.
+                    var taken = PocketPose(anchor);
                     pocket.Remove(item);
                     _held = item;
                     ShowHeld(item);
                     _lastMessage = $"Wzięto: {item.Definition.DisplayName}";
-                    yield return Move(() => PocketPose(anchor), RestPose, moveTime);
+                    yield return Move(() => taken, RestPose, moveTime);
                     ClearGoal();
                     break;
 
@@ -200,7 +269,7 @@ namespace Strefa.Inventory
 
         private IEnumerator StoreRoutine(Pocket pocket)
         {
-            var anchor = equipment.AnchorOf(pocket);
+            var anchor = AnchorOf(pocket);
             if (anchor == null || _held == null) yield break;
             _busy = true;
             yield return Move(RestPose, () => PocketPose(anchor), moveTime);
@@ -268,14 +337,10 @@ namespace Strefa.Inventory
             return false;
         }
 
-        // Orientacja dłoni jak przy ładownicy w przeładowaniu: wnętrze dłoni do ciała, palce w dół.
-        private static readonly Quaternion PalmToBody = Quaternion.LookRotation(Vector3.right, Vector3.forward);
+        private static Quaternion PalmToBody => HandPoses.PalmToBody;
 
-        private static (Vector3, Quaternion) PocketPose(Transform anchor)
-        {
-            var bone = anchor.parent != null ? anchor.parent : anchor;
-            return (anchor.position + bone.forward * 0.04f, bone.rotation * PalmToBody);
-        }
+        private (Vector3, Quaternion) PocketPose(Transform anchor) =>
+            anchor != null ? HandPoses.AtPocket(anchor, transform.forward) : RestPose();
 
         private (Vector3, Quaternion) MouthPose()
         {
@@ -326,7 +391,7 @@ namespace Strefa.Inventory
         private bool TryScreenPoint(Pocket pocket, out Vector2 guiPoint, out bool onScreen)
         {
             guiPoint = default; onScreen = false;
-            var anchor = equipment != null ? equipment.AnchorOf(pocket) : null;
+            var anchor = AnchorOf(pocket);
             if (anchor == null || viewCamera == null) return false;
             Vector3 v = viewCamera.WorldToViewportPoint(anchor.position);
             if (v.z < 0.05f) { v.x = 1f - v.x; v.y = -1f; } // za kamerą: odbicie i w dół (kieszenie są pod nami)
@@ -354,10 +419,17 @@ namespace Strefa.Inventory
             }
 
             if (!_modeActive) return;
+            if (_focus != null)
+            {
+                string hint = _focus.Item.Definition is BackpackDefinition ? "  (B: załóż)" : "";
+                var title = new GUIContent($"{_focus.DisplayName} – na ziemi{hint}");
+                Vector2 ts = _iconStyle.CalcSize(title);
+                GUI.Box(new Rect((Screen.width - ts.x) * 0.5f, 16, ts.x, ts.y), title, _iconStyle);
+            }
             var placed = new List<Rect>();
             for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
             {
-                var pocket = _hotkeys[i];
+                var pocket = Target(i);
                 if (pocket == null || !TryScreenPoint(pocket, out var p, out bool onScreen)) continue;
                 var content = new GUIContent($"{PocketHotkeyMap.Label(i)}  {PocketHotkeyMap.Summary(pocket)}{(onScreen ? "" : "  ↓")}");
                 Vector2 size = _iconStyle.CalcSize(content);

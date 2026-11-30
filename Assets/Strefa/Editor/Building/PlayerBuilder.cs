@@ -93,9 +93,11 @@ namespace Strefa.Editor.Building
             player.AddComponent<MalfunctionSystem>().Configure(shooter);
 
             // Ładownica na magazynki: klocek z przodu tułowia po lewej i cel dłoni nad nim (wnętrze dłoni do ciała, palce w dół).
+            // Z katalogiem magazynki są w ładownicach ekwipunku; punkt zostaje jako cel awaryjny.
             var spineBone = Bone(HumanBodyBones.Spine);
-            GreyboxFactory.VisualBox("MagazinePouchBox", spineBone, new Vector3(-0.10f, 0f, 0.155f), new Vector3(0.08f, 0.12f, 0.05f),
-                Quaternion.identity, weaponMaterial != null ? weaponMaterial : material);
+            if (catalog == null)
+                GreyboxFactory.VisualBox("MagazinePouchBox", spineBone, new Vector3(-0.10f, 0f, 0.155f), new Vector3(0.08f, 0.12f, 0.05f),
+                    Quaternion.identity, weaponMaterial != null ? weaponMaterial : material);
             var pouch = Point(MagazinePouchName, spineBone, MagazinePouchOffset, Quaternion.LookRotation(Vector3.right, Vector3.forward));
             var reload = player.AddComponent<ReloadController>();
             reload.Configure(input, handler, Bone(HumanBodyBones.LeftHand), pouch);
@@ -119,6 +121,11 @@ namespace Strefa.Editor.Building
             var pockets = player.AddComponent<PocketInteraction>();
             pockets.Configure(input, look, handler, reload, equipment, cam, Bone(HumanBodyBones.LeftHand), leftRest, eye);
             pockets.SetBodySolver(solver);
+            if (catalog != null)
+            {
+                player.AddComponent<MagazineSupply>().Configure(equipment, handler, reload, catalog.Get<MagazineDefinition>("mag_stanag30"));
+                player.AddComponent<BackpackHandling>().Configure(input, equipment, pockets, reload);
+            }
             return player;
         }
 

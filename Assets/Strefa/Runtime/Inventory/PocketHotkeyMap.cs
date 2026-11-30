@@ -54,7 +54,7 @@ namespace Strefa.Inventory
             }
         }
 
-        /// <summary>Krótki opis zawartości na ikonę: „pusta”, „Woda”, „2× STANAG”, „3 przedm.”.</summary>
+        /// <summary>Krótki opis zawartości na ikonę: „pusta”, „Woda”, „STANAG 30/30”, „2× STANAG 30/30, 17/30”, „3 przedm.”.</summary>
         public static string Summary(Pocket pocket)
         {
             if (pocket == null || pocket.IsEmpty) return "pusta";
@@ -69,8 +69,29 @@ namespace Strefa.Inventory
                 units += item.Count;
             }
             if (mixed) return $"{count} przedm.";
-            if (count == 1) return units > 1 ? $"{first.Label} ×{units}" : first.Label;
-            return $"{count}× {first.Label}";
+            string states = States(pocket);
+            if (count == 1) return units > 1 ? $"{first.Label} ×{units}" : first.Label + states;
+            return $"{count}× {first.Label}{states}";
+        }
+
+        /// <summary>Opisy stanów (np. naboje w magazynkach) po przecinku, ze spacją na początku; pusty, gdy brak.</summary>
+        private static string States(Pocket pocket)
+        {
+            var parts = new List<string>();
+            foreach (var item in pocket.Items)
+            {
+                var sb = new System.Text.StringBuilder();
+                foreach (var state in item.States)
+                {
+                    if (!state.ShowOnIcon) continue;
+                    string d = state.Describe();
+                    if (string.IsNullOrEmpty(d)) continue;
+                    if (sb.Length > 0) sb.Append(' ');
+                    sb.Append(d);
+                }
+                if (sb.Length > 0) parts.Add(sb.ToString());
+            }
+            return parts.Count == 0 ? "" : " " + string.Join(", ", parts);
         }
     }
 }

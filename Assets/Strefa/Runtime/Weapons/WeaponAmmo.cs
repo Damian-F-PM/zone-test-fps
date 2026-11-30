@@ -3,7 +3,10 @@ using UnityEngine;
 
 namespace Strefa.Weapons
 {
-    /// <summary>Amunicja broni: naboje w magazynku i nabój w komorze. Bez zapasu w ładownicach (na razie bez limitu magazynków).</summary>
+    /// <summary>
+    /// Amunicja broni: naboje w magazynku i nabój w komorze. Magazynek może być osobnym przedmiotem (<see cref="IMagazine"/>):
+    /// wtedy jego naboje są jedynym źródłem prawdy, a dosłanie zmniejsza je wprost w przedmiocie.
+    /// </summary>
     [Serializable]
     public sealed class WeaponAmmo
     {
@@ -11,6 +14,7 @@ namespace Strefa.Weapons
         [SerializeField] private int magazine = 30;
         [SerializeField] private bool magazineInserted = true;
         [SerializeField] private bool chambered = true;
+        [NonSerialized] private IMagazine _inserted;
 
         public WeaponAmmo() { }
         public WeaponAmmo(int capacity, int magazine, bool chambered, bool magazineInserted = true)
@@ -20,13 +24,15 @@ namespace Strefa.Weapons
 
         public int Capacity => capacity;
         /// <summary>Naboje w magazynku (także wyjętym, póki jest w dłoni).</summary>
-        public int Magazine => magazine;
+        public int Magazine => _inserted != null && magazineInserted ? _inserted.Rounds : magazine;
+        /// <summary>Wpięty magazynek-przedmiot; null bez magazynka albo przy magazynku bez przedmiotu.</summary>
+        public IMagazine InsertedMagazine => magazineInserted ? _inserted : null;
         public bool MagazineInserted => magazineInserted;
         public bool Chambered => chambered;
-        public int Total => (magazineInserted ? magazine : 0) + (chambered ? 1 : 0);
+        public int Total => (magazineInserted ? Magazine : 0) + (chambered ? 1 : 0);
 
         /// <summary>Przeładowanie ma sens, gdy magazynek nie jest pełny albo komora pusta.</summary>
-        public bool CanReload => !magazineInserted || magazine < capacity || !chambered;
+        public bool CanReload => !magazineInserted || Magazine < capacity || !chambered;
 
         /// <summary>Strzał: zużywa nabój z komory i dosyła kolejny z magazynka. False = suchy trzask.</summary>
         public bool TryFire()
@@ -47,8 +53,9 @@ namespace Strefa.Weapons
         /// <summary>Dosłanie naboju z magazynka do pustej komory (cykl zamka po strzale). Zacięcie może je pominąć.</summary>
         public bool Feed()
         {
-            if (chambered || !magazineInserted || magazine <= 0) return false;
-            magazine--;
+            if (chambered || !magazineInserted || Magazine <= 0) return false;
+            if (_inserted != null) _inserted.Rounds--;
+            else magazine--;
             chambered = true;
             return true;
         }
@@ -56,15 +63,26 @@ namespace Strefa.Weapons
         /// <summary>Wyjęcie magazynka; zwraca liczbę naboi, które w nim zostały.</summary>
         public int RemoveMagazine()
         {
+            int left = Magazine;
             magazineInserted = false;
-            int left = magazine;
+            _inserted = null;
             magazine = 0;
             return left;
         }
 
         public void InsertMagazine(int rounds)
         {
+            _inserted = null;
             magazine = Mathf.Clamp(rounds, 0, capacity);
+            magazineInserted = true;
+        }
+
+        /// <summary>Wpina magazynek-przedmiot; naboje liczy odtąd przedmiot.</summary>
+        public void InsertMagazine(IMagazine item)
+        {
+            if (item == null) return;
+            _inserted = item;
+            magazine = Mathf.Clamp(item.Rounds, 0, capacity);
             magazineInserted = true;
         }
 
@@ -77,6 +95,6 @@ namespace Strefa.Weapons
             magazine = Mathf.Min(magazine, capacity);
         }
 
-        public override string ToString() => magazineInserted ? $"{magazine}+{(chambered ? 1 : 0)}" : $"brak magazynka +{(chambered ? 1 : 0)}";
+        public override string ToString() => magazineInserted ? $"{Magazine}+{(chambered ? 1 : 0)}" : $"brak magazynka +{(chambered ? 1 : 0)}";
     }
 }

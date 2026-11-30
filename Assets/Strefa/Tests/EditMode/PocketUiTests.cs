@@ -77,9 +77,9 @@ namespace Strefa.Tests
             var p = new Pocket(ItemCatalogBuilder.DoubleMagPocket("p", "p"));
             Assert.AreEqual("pusta", PocketHotkeyMap.Summary(p));
             p.TryAdd(New("mag_stanag30"));
-            Assert.AreEqual("STANAG", PocketHotkeyMap.Summary(p));
+            Assert.AreEqual("STANAG 30/30", PocketHotkeyMap.Summary(p));
             p.TryAdd(New("mag_stanag30"));
-            Assert.AreEqual("2× STANAG", PocketHotkeyMap.Summary(p));
+            Assert.AreEqual("2× STANAG 30/30, 30/30", PocketHotkeyMap.Summary(p));
 
             var cargo = new Pocket(new PocketSpec("c", "c", 4, 4));
             cargo.TryAdd(_c.Get<ItemDefinition>("ammo_556_loose").CreateItem(40));

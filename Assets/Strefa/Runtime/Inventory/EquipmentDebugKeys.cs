@@ -53,7 +53,11 @@ namespace Strefa.Inventory
                 int i = g.Options.IndexOf(WornSet.WearableOf(item));
                 if (i >= 0) { current = i; worn = item; break; }
             }
-            if (worn != null) equipment.TakeOff(worn);
+            if (worn != null)
+            {
+                equipment.TakeOff(worn);
+                _kept[WornSet.WearableOf(worn)] = worn; // wraca ten sam egzemplarz, z zawartością
+            }
 
             // Następny wariant, który da się założyć; po ostatnim „nic”.
             for (int step = 1; step <= g.Options.Count; step++)
@@ -63,6 +67,8 @@ namespace Strefa.Inventory
                 var def = g.Options[next];
                 if (def == null) continue;
                 if (!_kept.TryGetValue(def, out var item)) _kept[def] = item = def.CreateItem();
+                var lying = WorldItem.Find(item);
+                if (lying != null) lying.Release(); // leżał na ziemi (np. zdjęty plecak): podnosimy go
                 if (equipment.TryWear(item)) return;
                 equipment.CanWear(item, out var conflicts);
                 var names = new List<string>();
