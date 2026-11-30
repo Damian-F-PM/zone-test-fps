@@ -23,6 +23,6 @@
 *.mp3  filter=lfs diff=lfs merge=lfs -text
 
 # Małe modele testowe trzymane bez LFS (push LFS z sesji Claude jest zablokowany)
-ArtSource/Characters/*.blend -filter -diff -merge binary
-ArtSource/Characters/*.png -filter -diff -merge binary
-Assets/Strefa/Art/Characters/**/*.fbx -filter -diff -merge binary
+ArtSource/**/*.blend -filter -diff -merge binary
+ArtSource/**/*.png -filter -diff -merge binary
+Assets/Strefa/Art/**/*.fbx -filter -diff -merge binary

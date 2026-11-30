@@ -156,7 +156,8 @@ namespace Strefa.Editor.Building
                 DebugGroup("nogi", UnityEngine.InputSystem.Key.F6, catalog.Get<WearableDefinition>("pants_cargo"), catalog.Get<WearableDefinition>("overalls")),
                 DebugGroup("kurtka", UnityEngine.InputSystem.Key.F7, catalog.Get<WearableDefinition>("jacket")),
                 DebugGroup("oporządzenie", UnityEngine.InputSystem.Key.F8, catalog.Get<WearableDefinition>("plate_carrier"), catalog.Get<WearableDefinition>("chest_rig")),
-                DebugGroup("plecak", UnityEngine.InputSystem.Key.F9, catalog.Get<WearableDefinition>("backpack_small")),
+                DebugGroup("plecak", UnityEngine.InputSystem.Key.F9, new[] { catalog.Get<WearableDefinition>("backpack_small") }
+                    .Concat(ItemCatalogBuilder.ModelBackpackIds.Select(id => catalog.Get<WearableDefinition>(id))).Where(d => d != null).ToArray()),
             });
             return equipment;
         }
