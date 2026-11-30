@@ -53,6 +53,8 @@ namespace Strefa.Inventory
         [SerializeField] private float reach = 1.3f;
         [Tooltip("Największy kąt od kierunku patrzenia, przy którym przedmiot jest „przed oczami”.")]
         [SerializeField] private float focusAngle = 22f;
+        [Tooltip("Kąt „przed oczami” dla plecaka trzymanego w rękach (jest niżej i bliżej niż przedmiot na ziemi).")]
+        [SerializeField] private float heldFocusAngle = 40f;
 
         [Header("Ruch dłoni")]
         [SerializeField] private float moveTime = 0.3f;
@@ -196,6 +198,10 @@ namespace Strefa.Inventory
             foreach (var w in all) _focusPoints.Add(w.Center);
             var cam = viewCamera.transform;
             int i = WorldItem.PickFocus(cam.position, cam.forward, transform.position, _focusPoints, reach, focusAngle);
+            // Plecak w rękach jest tuż pod brodą: przy zwykłym spojrzeniu w dół leży poza wąskim kątem, więc dostaje szerszy.
+            if (i < 0 && BackpackInHands)
+                for (int k = 0; k < all.Count; k++)
+                    if (all[k].IsHeld && Vector3.Angle(cam.forward, _focusPoints[k] - cam.position) <= heldFocusAngle) { i = k; break; }
             if (i < 0) return null;
             // Kieszeń na ciele bliżej kierunku patrzenia wygrywa (magazynek pod stopami nie zabiera cyfr ładownicom).
             float itemAngle = Vector3.Angle(cam.forward, _focusPoints[i] - cam.position);
