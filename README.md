@@ -24,8 +24,9 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Bieg | lewy Shift |
 | Kucanie | C (przełącznik) |
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
-| Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ikonie bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach druga cyfra z listy; PPM lub spojrzenie w górę zamyka | 1–9, 0 |
-| Plecak: zdejmij (kładzie się przed tobą) / załóż leżący w zasięgu ręki | B |
+| Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ikonie bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach druga cyfra z listy; PPM lub spojrzenie w górę zamyka. Ręka wg zegara: przód i lewa strona lewą, od 1:30 do 6 prawą (puszcza chwyt). Magazynek z ładownicy: przeładowanie taktyczne (nowy w dłoni, wypięcie starego, wpięcie nowego, stary do tej ładownicy) | 1–9, 0 |
+| Plecak: zdejmij (broń na pas, plecak lewym bokiem do przodu; do 8 kg zostaje w rękach, cięższy: kucasz i kładziesz go przed sobą) / załóż (z rąk, z ziemi; przy ciężkim także ruch) | B |
+| Odłóż plecak z rąk na ziemię (gdy nic nie trzymasz) | G |
 | Przedmiot na ziemi: spójrz w dół na niego, cyfry 1, 2… to komory plecaka albo „weź” dla luźnego przedmiotu (np. zrzucony magazynek) | 1–9, 0 |
 | Upuść przedmiot z lewej dłoni | G |
 | Nakładka debugowa | F3 |

@@ -6,37 +6,73 @@ using UnityEngine;
 
 namespace Strefa.Inventory
 {
+    public enum BackpackState { None, Moving, InHands, OnGround }
+
     /// <summary>
-    /// Plecak pod B. Założony: zdejmowanie (broń w low ready, ręce zajęte), plecak ląduje na ziemi przed graczem
-    /// jako <see cref="WorldItem"/> i jego komory są dostępne (spojrzenie w dół na plecak, cyfry 1, 2...).
-    /// Leżący w zasięgu ręki: zakładanie z powrotem, z całą zawartością.
+    /// Plecak pod B, z animacją. Zdejmowanie: broń na pas, dłonie do szelek, plecak przechodzi z pleców lewym bokiem
+    /// do przodu. Do progu masy zostaje w rękach (lewa trzyma, prawa sięga do komór, chodzenie wolniej);
+    /// powyżej progu postać kuca, kładzie go przed sobą i stoi w miejscu, przeglądając zawartość.
+    /// B zakłada z powrotem (z rąk albo z ziemi); przy ciężkim plecaku także ruch. G odkłada plecak z rąk na ziemię.
     /// </summary>
+    [DefaultExecutionOrder(25)]
     public sealed class BackpackHandling : MonoBehaviour
     {
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private Equipment equipment;
         [SerializeField] private PocketInteraction pockets;
         [SerializeField] private ReloadController reload;
-        [SerializeField] private float takeOffTime = 1.2f;
-        [SerializeField] private float putOnTime = 1.5f;
-        [Tooltip("Gdzie kładziony jest plecak: przed graczem (m, w poziomie).")]
-        [SerializeField] private float dropDistance = 0.8f;
-        [Tooltip("Zasięg, z którego da się założyć leżący plecak (m, w poziomie).")]
+        [SerializeField] private WeaponHandler handler;
+        [SerializeField] private PlayerMotor motor;
+
+        [Header("Masa")]
+        [Tooltip("Do tej masy (kg, z zawartością) plecak zostaje w rękach; cięższy postać kładzie na ziemi.")]
+        [SerializeField] private float heavyMass = 8f;
+        [Tooltip("Mnożnik prędkości z plecakiem w rękach.")]
+        [SerializeField] private float carrySpeedScale = 0.6f;
+
+        [Header("Położenia (układ gracza)")]
+        [SerializeField] private Vector3 backPosition = new Vector3(0f, 1.22f, -0.27f);
+        [SerializeField] private Vector3 sidePosition = new Vector3(-0.40f, 1.12f, 0.05f);
+        [SerializeField] private Vector3 holdPosition = new Vector3(0f, 1.02f, 0.38f);
+        [SerializeField] private Vector3 groundPosition = new Vector3(0f, 0.05f, 0.65f);
+        [SerializeField] private Vector3 leftStrap = new Vector3(-0.11f, 1.42f, 0.10f);
+        [SerializeField] private Vector3 rightStrap = new Vector3(0.11f, 1.42f, 0.10f);
+        [Tooltip("Połowa szerokości plecaka (dłonie po bokach).")]
+        [SerializeField] private float halfWidth = 0.18f;
+
+        [Header("Czasy (s)")]
+        [SerializeField] private float slingTime = 0.4f;
+        [SerializeField] private float strapTime = 0.35f;
+        [SerializeField] private float swingTime = 0.9f;
+        [SerializeField] private float lowerTime = 0.6f;
+        [Tooltip("Zasięg, z którego da się podnieść leżący plecak (m, w poziomie).")]
         [SerializeField] private float pickUpReach = 1.5f;
 
-        private bool _busy;
+        private BackpackState _state;
+        private WorldItem _world;
+        private bool _handsOnPack;
+        private bool _handsOnStraps;
+        private bool _restoreStand;
         private string _status = "";
 
-        public bool Busy => _busy;
+        public BackpackState State => _state;
+        /// <summary>Plecak w rękach (lewa trzyma, prawa sięga do komór).</summary>
+        public bool InHands => _state == BackpackState.InHands;
+        public bool Busy => _state == BackpackState.Moving;
 
-        public void Configure(PlayerInputReader reader, Equipment playerEquipment, PocketInteraction pocketInteraction, ReloadController reloadController)
+        public void Configure(PlayerInputReader reader, Equipment playerEquipment, PocketInteraction pocketInteraction, ReloadController reloadController,
+            WeaponHandler weaponHandler, PlayerMotor playerMotor)
         {
             input = reader; equipment = playerEquipment; pockets = pocketInteraction; reload = reloadController;
+            handler = weaponHandler; motor = playerMotor;
         }
 
         private void OnDestroy() => DebugOverlay.RemoveLine("Plecak");
 
-        /// <summary>Pierwszy założony plecak (element z komorami wymagającymi zdjęcia).</summary>
+        /// <summary>Plecak cięższy niż próg trafia na ziemię zamiast do rąk.</summary>
+        public static bool IsHeavy(float mass, float threshold) => mass > threshold;
+
+        /// <summary>Pierwszy założony plecak.</summary>
         public ItemInstance WornBackpack()
         {
             if (equipment == null) return null;
@@ -52,7 +88,7 @@ namespace Strefa.Inventory
             float bestDistance = pickUpReach;
             foreach (var w in WorldItem.All)
             {
-                if (!(w.Item?.Definition is BackpackDefinition)) continue;
+                if (w.IsHeld || !(w.Item?.Definition is BackpackDefinition)) continue;
                 var flat = w.transform.position - transform.position; flat.y = 0f;
                 if (flat.magnitude > bestDistance) continue;
                 bestDistance = flat.magnitude; best = w;
@@ -60,67 +96,217 @@ namespace Strefa.Inventory
             return best;
         }
 
+        /// <summary>Cel dłoni trzymającej plecak (szelki przy zdejmowaniu, boki plecaka w rękach). False = dłoń wolna.</summary>
+        public bool TryGetHoldPose(Hand hand, out Vector3 position, out Quaternion rotation)
+        {
+            position = default; rotation = Quaternion.identity;
+            if (_handsOnStraps)
+            {
+                position = transform.TransformPoint(hand == Hand.Left ? leftStrap : rightStrap);
+                rotation = transform.rotation * HandPoses.Palm(hand) * Quaternion.Euler(180f, 0f, 0f);
+                return true;
+            }
+            if (!_handsOnPack || _world == null) return false;
+            var side = _world.Center + transform.rotation * new Vector3(hand == Hand.Left ? -halfWidth : halfWidth, 0f, 0f);
+            position = side;
+            rotation = transform.rotation * Quaternion.Euler(0f, 0f, hand == Hand.Left ? 90f : -90f);
+            return true;
+        }
+
         private void Update()
         {
             if (input == null || equipment == null) return;
-            bool handsFree = !_busy && (pockets == null || (!pockets.Busy && pockets.Held == null)) && (reload == null || !reload.IsReloading);
-            if (input.BackpackPressedThisFrame)
-            {
-                if (!handsFree) _status = "ręce zajęte";
-                else if (WornBackpack() is ItemInstance worn) StartCoroutine(TakeOff(worn));
-                else if (NearestBackpack() is WorldItem lying) StartCoroutine(PutOn(lying));
-                else _status = "brak plecaka w zasięgu";
-            }
+            bool handsFree = pockets == null || (!pockets.Busy && pockets.Held == null);
+            bool idle = _state != BackpackState.Moving && handsFree && (reload == null || !reload.IsReloading);
 
-            var current = WornBackpack();
-            DebugOverlay.SetLine("Plecak", (current != null ? "na plecach (B: zdejmij)" : NearestBackpack() != null ? "leży obok (B: załóż)" : "brak") +
-                (_busy ? ", ręce zajęte" : "") + (_status.Length > 0 ? $" | {_status}" : ""));
+            if (idle)
+            {
+                if (input.BackpackPressedThisFrame)
+                {
+                    if (_state == BackpackState.InHands) StartCoroutine(PutOnFromHands());
+                    else if (_state == BackpackState.OnGround && _world != null) StartCoroutine(PutOnFromGround(_world));
+                    else if (WornBackpack() is ItemInstance worn) StartCoroutine(TakeOff(worn));
+                    else if (NearestBackpack() is WorldItem lying) StartCoroutine(PutOnFromGround(lying));
+                    else _status = "brak plecaka w zasięgu";
+                }
+                else if (_state == BackpackState.InHands && input.DropPressedThisFrame) StartCoroutine(PutDown());
+                else if (_state == BackpackState.OnGround && input.Move.sqrMagnitude > 0.25f && _world != null) StartCoroutine(PutOnFromGround(_world));
+            }
+            else if (input.BackpackPressedThisFrame) _status = "ręce zajęte";
+
+            if (_state == BackpackState.OnGround && _world == null) { EndGround(); StartCoroutine(SlingWeapon(false)); } // np. podniesiony klawiszem testowym
+
+            string where = _state switch
+            {
+                BackpackState.InHands => "w rękach (B: załóż, G: odłóż)",
+                BackpackState.OnGround => "na ziemi, przeglądasz (B albo ruch: załóż)",
+                BackpackState.Moving => "w ruchu",
+                _ => WornBackpack() != null ? "na plecach (B: zdejmij)" : NearestBackpack() != null ? "leży obok (B: załóż)" : "brak",
+            };
+            float mass = _world != null ? equipment.MassOf(_world.Item) : equipment.MassOf(WornBackpack());
+            DebugOverlay.SetLine("Plecak", $"{where}{(mass > 0f ? $", {mass:0.0} kg (próg {heavyMass:0.#})" : "")}{(_status.Length > 0 ? $" | {_status}" : "")}");
         }
+
+        // --- Sekwencje ---
 
         private IEnumerator TakeOff(ItemInstance backpack)
         {
-            _busy = true;
-            if (pockets != null) pockets.ExternalBusy = true;
-            _status = "zdejmuję plecak";
-            yield return new WaitForSeconds(takeOffTime);
+            Begin("zdejmuję plecak");
+            yield return SlingWeapon(true);
 
-            if (equipment.TakeOff(backpack))
+            _handsOnStraps = true;
+            yield return new WaitForSeconds(strapTime);
+
+            if (!equipment.TakeOff(backpack)) { _handsOnStraps = false; yield return SlingWeapon(false); End(BackpackState.None); yield break; }
+            _world = WorldItem.Spawn(backpack, transform.TransformPoint(backPosition), transform.rotation * Quaternion.Euler(0f, 180f, 0f), equipment.GreyboxMaterial);
+            _world.SetHeld(transform);
+            PlaceLocal(backPosition);
+            _handsOnStraps = false;
+            _handsOnPack = true;
+
+            // Z pleców lewym bokiem do przodu.
+            yield return Swing(backPosition, sidePosition, holdPosition, swingTime);
+
+            if (IsHeavy(equipment.MassOf(backpack), heavyMass))
             {
-                var forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-                var position = transform.position + forward * dropDistance + Vector3.up * 0.05f;
-                // Przód plecaka (komory) zwrócony do gracza.
-                WorldItem.Spawn(backpack, position, Quaternion.LookRotation(-forward, Vector3.up), equipment.GreyboxMaterial);
-                _status = "plecak na ziemi: spójrz na niego, cyfry otwierają komory";
+                _restoreStand = motor != null && !motor.Crouched;
+                if (motor != null) { motor.SetCrouched(true); motor.MovementLocked = true; }
+                yield return Swing(holdPosition, Vector3.Lerp(holdPosition, groundPosition, 0.5f), groundPosition, lowerTime);
+                _world.SetFree();
+                _handsOnPack = false;
+                _status = "plecak ciężki: leży przed tobą, spójrz na niego, cyfry otwierają komory";
+                End(BackpackState.OnGround);
             }
-            Release();
+            else
+            {
+                if (motor != null) motor.SpeedScale = carrySpeedScale;
+                _status = "plecak w rękach: spójrz na niego, cyfry otwierają komory (prawa ręka)";
+                End(BackpackState.InHands);
+            }
         }
 
-        private IEnumerator PutOn(WorldItem lying)
+        private IEnumerator PutOnFromHands()
         {
-            var backpack = lying.Item;
-            if (!equipment.CanWear(backpack, out var conflicts))
-            {
-                _status = $"nie da się założyć: koliduje z {(conflicts.Count > 0 ? conflicts[0].Definition.DisplayName : "?")}";
-                yield break;
-            }
-            _busy = true;
-            if (pockets != null) pockets.ExternalBusy = true;
-            _status = "zakładam plecak";
-            yield return new WaitForSeconds(putOnTime);
-
-            if (lying != null && WorldItem.Find(backpack) == lying)
-            {
-                lying.Release();
-                equipment.TryWear(backpack);
-                _status = "";
-            }
-            Release();
+            Begin("zakładam plecak");
+            if (!CanWear()) yield break;
+            yield return Swing(holdPosition, sidePosition, backPosition, swingTime);
+            Wear();
+            yield return SlingWeapon(false);
+            End(BackpackState.None);
         }
 
-        private void Release()
+        private IEnumerator PutOnFromGround(WorldItem lying)
         {
-            _busy = false;
+            Begin("podnoszę plecak");
+            _world = lying;
+            if (!CanWear()) yield break;
+            if (handler != null && handler.SlingWeight < 0.95f) yield return SlingWeapon(true);
+
+            // Dłonie do plecaka na ziemi, potem w ręce i na plecy.
+            _world.SetHeld(transform);
+            Vector3 from = transform.InverseTransformPoint(_world.transform.position);
+            _handsOnPack = true;
+            yield return Swing(from, Vector3.Lerp(from, holdPosition, 0.5f) + Vector3.up * 0.1f, holdPosition, lowerTime);
+            EndGround();
+            yield return Swing(holdPosition, sidePosition, backPosition, swingTime);
+            Wear();
+            yield return SlingWeapon(false);
+            End(BackpackState.None);
+        }
+
+        private IEnumerator PutDown()
+        {
+            Begin("odkładam plecak");
+            yield return Swing(holdPosition, Vector3.Lerp(holdPosition, groundPosition, 0.5f), groundPosition, lowerTime);
+            _world.SetFree();
+            _handsOnPack = false;
+            _world = null;
+            if (motor != null) motor.SpeedScale = 1f;
+            yield return SlingWeapon(false);
+            End(BackpackState.None);
+        }
+
+        // --- Pomocnicze ---
+
+        private void Begin(string status)
+        {
+            _status = status;
+            _state = BackpackState.Moving;
+            if (pockets != null) pockets.ExternalBusy = true;
+        }
+
+        private void End(BackpackState state)
+        {
+            _state = state;
             if (pockets != null) pockets.ExternalBusy = false;
+            if (state == BackpackState.None) _status = "";
+        }
+
+        private bool CanWear()
+        {
+            if (equipment.CanWear(_world.Item, out var conflicts)) return true;
+            _status = $"nie da się założyć: koliduje z {(conflicts.Count > 0 ? conflicts[0].Definition.DisplayName : "?")}";
+            End(_world.IsHeld ? BackpackState.InHands : (_state == BackpackState.Moving && motor != null && motor.MovementLocked ? BackpackState.OnGround : BackpackState.None));
+            return false;
+        }
+
+        private void Wear()
+        {
+            var item = _world.Release();
+            _world = null;
+            _handsOnPack = false;
+            equipment.TryWear(item);
+            if (motor != null) motor.SpeedScale = 1f;
+        }
+
+        /// <summary>Koniec przeglądania ciężkiego plecaka: postać może iść, wstaje, jeśli stała.</summary>
+        private void EndGround()
+        {
+            if (motor != null)
+            {
+                motor.MovementLocked = false;
+                if (_restoreStand) motor.SetCrouched(false);
+            }
+            _restoreStand = false;
+            if (_state == BackpackState.OnGround) _state = BackpackState.None;
+        }
+
+        /// <summary>Broń na pas (obie ręce wolne) albo z powrotem w ręce.</summary>
+        private IEnumerator SlingWeapon(bool slung)
+        {
+            if (handler == null) yield break;
+            handler.SetSlingTarget(slung ? 1f : 0f);
+            handler.SetRightHandTarget(slung ? 0f : 1f);
+            handler.SetAnchorTargets(slung ? 0f : 1f, slung ? 0f : 1f);
+            yield return new WaitForSeconds(slingTime);
+        }
+
+        private void PlaceLocal(Vector3 local)
+        {
+            if (_world == null) return;
+            _world.transform.localPosition = local - _world.transform.localRotation * LocalCenter();
+        }
+
+        /// <summary>Środek bryły plecaka względem jego korzenia (żeby to środek szedł po torze, a nie spód).</summary>
+        private Vector3 LocalCenter() => _world.transform.InverseTransformPoint(_world.Center);
+
+        /// <summary>Środek plecaka po łuku (krzywa Béziera przez punkt pośredni), w układzie gracza.</summary>
+        private IEnumerator Swing(Vector3 a, Vector3 mid, Vector3 b, float duration)
+        {
+            if (_world != null) _world.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            for (float t = 0f; t < duration; t += Time.deltaTime)
+            {
+                float k = Mathf.SmoothStep(0f, 1f, t / duration);
+                PlaceLocal(Bezier(a, mid, b, k));
+                yield return null;
+            }
+            PlaceLocal(b);
+        }
+
+        public static Vector3 Bezier(Vector3 a, Vector3 mid, Vector3 b, float t)
+        {
+            float u = 1f - t;
+            return u * u * a + 2f * u * t * mid + t * t * b;
         }
     }
 }

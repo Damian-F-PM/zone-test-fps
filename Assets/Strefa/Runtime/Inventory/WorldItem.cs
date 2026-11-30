@@ -103,6 +103,28 @@ namespace Strefa.Inventory
             return world;
         }
 
+        /// <summary>Trzymany przez postać (np. plecak w rękach): bez fizyki i kolizji, przyczepiony do rodzica.</summary>
+        public void SetHeld(Transform parent)
+        {
+            var body = GetComponent<Rigidbody>();
+            if (body != null) { body.isKinematic = true; body.detectCollisions = false; }
+            var box = GetComponent<Collider>();
+            if (box != null) box.enabled = false;
+            transform.SetParent(parent, true);
+        }
+
+        /// <summary>Puszczony: znów leży w świecie z fizyką.</summary>
+        public void SetFree()
+        {
+            transform.SetParent(null, true);
+            var box = GetComponent<Collider>();
+            if (box != null) box.enabled = true;
+            var body = GetComponent<Rigidbody>();
+            if (body != null) { body.isKinematic = false; body.detectCollisions = true; }
+        }
+
+        public bool IsHeld => transform.parent != null;
+
         /// <summary>Zabiera egzemplarz ze świata (np. zakładany plecak) i usuwa obiekt. Zawartość kieszeni zostaje w egzemplarzu.</summary>
         public ItemInstance Release()
         {

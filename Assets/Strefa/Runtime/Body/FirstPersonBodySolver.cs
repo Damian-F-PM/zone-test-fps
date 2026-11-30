@@ -36,6 +36,18 @@ namespace Strefa.Body
         [SerializeField] private HandPose rightGrip = HandPose.RightGrip();
         [SerializeField] private HandPose leftSupport = HandPose.LeftSupport();
 
+        [Header("Broń bez prawej dłoni")]
+        [Tooltip("Broń w samej lewej dłoni (prawa puściła chwyt): przesunięcie względem pozy w prawej dłoni (układ tułowia).")]
+        [SerializeField] private Vector3 leftOnlyOffset = new Vector3(-0.08f, -0.10f, 0.02f);
+        [Tooltip("Obrót broni w samej lewej dłoni względem pozy w prawej dłoni (stopnie; x > 0 = lufa w dół).")]
+        [SerializeField] private Vector3 leftOnlyEuler = new Vector3(55f, -15f, 0f);
+        [Tooltip("Broń na pasie (obie ręce wolne): położenie względem dołka strzeleckiego (układ tułowia).")]
+        [SerializeField] private Vector3 slungPosition = new Vector3(-0.12f, -0.30f, 0.14f);
+        [Tooltip("Broń na pasie: obrót w układzie tułowia (stopnie).")]
+        [SerializeField] private Vector3 slungEuler = new Vector3(70f, -25f, 0f);
+        [Tooltip("Prawa dłoń przy boku (układ gracza), gdy puściła chwyt i nie ma zadania.")]
+        [SerializeField] private Vector3 rightHandRest = new Vector3(0.22f, 0.95f, 0.08f);
+
         private Transform[] _restBones;
         private Quaternion[] _restRotations;
         private Vector3 _cameraPosition, _cameraVelocity;
@@ -138,14 +150,41 @@ namespace Strefa.Body
                 var held = def.HandHeldPose;
                 var (handPos, handRot) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, held.Position, held.Rotation);
                 float w = weapon.ShoulderWeight;
-                holder.SetPositionAndRotation(Vector3.Lerp(handPos, shoulderPos, w), Quaternion.Slerp(handRot, shoulderRot, w));
+                Vector3 holderPos = Vector3.Lerp(handPos, shoulderPos, w);
+                Quaternion holderRot = Quaternion.Slerp(handRot, shoulderRot, w);
+
+                // Prawa dłoń puściła chwyt: broń w samej lewej, lufą w dół. Na pasie: zwisa na piersi.
+                float rw = weapon.RightHandWeight, sling = weapon.SlingWeight;
+                if (rw < 1f)
+                {
+                    var (lp, lr) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, held.Position + leftOnlyOffset, Quaternion.Euler(leftOnlyEuler) * held.Rotation);
+                    float k = Mathf.SmoothStep(0f, 1f, 1f - rw);
+                    holderPos = Vector3.Lerp(holderPos, lp, k);
+                    holderRot = Quaternion.Slerp(holderRot, lr, k);
+                }
+                if (sling > 0f)
+                {
+                    var (sp, sr) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, slungPosition, Quaternion.Euler(slungEuler));
+                    float k = Mathf.SmoothStep(0f, 1f, sling);
+                    holderPos = Vector3.Lerp(holderPos, sp, k);
+                    holderRot = Quaternion.Slerp(holderRot, sr, k);
+                }
+                holder.SetPositionAndRotation(holderPos, holderRot);
 
                 // 5) Ręce.
                 Vector3 rHint = rightElbowHint != null ? rightElbowHint.position : rightLowerArm.position + body * Vector3.down;
-                TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, rig.RightGrip.position, rHint, 1f);
-                if (rightHand != null) rightHand.rotation = rig.RightGrip.rotation;
+                float rGrip = rw * (1f - sling);
+                Vector3 rFreePos = transform.TransformPoint(rightHandRest);
+                Quaternion rFreeRot = transform.rotation * Quaternion.Euler(0f, 0f, -90f);
+                Vector3 rGoalPos = default;
+                Quaternion rGoalRot = Quaternion.identity;
+                bool rightHasTask = rGrip < 1f && weapon.RightHandGoal != null && weapon.RightHandGoal.TryGetRightHandGoal(out rGoalPos, out rGoalRot);
+                if (rightHasTask) { rFreePos = rGoalPos; rFreeRot = rGoalRot; }
+                TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, Vector3.Lerp(rFreePos, rig.RightGrip.position, rGrip), rHint, 1f);
+                if (rightHand != null) rightHand.rotation = Quaternion.Slerp(rFreeRot, rig.RightGrip.rotation, rGrip);
 
-                float lw = weapon.LeftHandWeight;
+                // Bez prawej dłoni broń trzyma lewa (chyba że broń jest na pasie).
+                float lw = Mathf.Max(weapon.LeftHandWeight, 1f - rw) * (1f - sling);
                 Vector3 restPos = leftHandRest != null ? leftHandRest.position : leftHand.position;
                 Quaternion restRot = leftHandRest != null ? leftHandRest.rotation : leftHand.rotation;
                 // Gdy lewa dłoń ma zadanie (np. magazynek przy przeładowaniu), idzie tam zamiast przy bok.
@@ -161,7 +200,7 @@ namespace Strefa.Body
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, rig.LeftGrip.position, lw), lHint, 1f);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, rig.LeftGrip.rotation, lw);
 
-                rightFingers.Apply(rightGrip, 1f);
+                rightFingers.Apply(rightGrip, rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip);
                 // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
                 leftFingers.Apply(leftSupport, leftHasTask ? Mathf.Max(lw, 0.7f) : lw);
 
