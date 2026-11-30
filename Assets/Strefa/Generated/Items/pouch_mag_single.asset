@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1dec5930abe89ce4a80259e7fc75be5a, type: 3}
+  m_Name: pouch_mag_single
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.PouchDefinition
+  Id: pouch_mag_single
+  DisplayName: "\u0141adownica pojedyncza M4"
+  Size: {x: 2, y: 1}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Pouch.Magazine.Rifle
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.08
+  Components: []
+  Pocket:
+    Id: pouch
+    DisplayName: "\u0141adownica pojedyncza M4"
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 3
+  MountWidth: 1
+  references:
+    version: 2
+    RefIds: []

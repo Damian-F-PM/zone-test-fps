@@ -1,0 +1,101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94e47f6187e09e940bc3e916a68793af, type: 3}
+  m_Name: pants_cargo
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.ClothingDefinition
+  Id: pants_cargo
+  DisplayName: "Spodnie boj\xF3wki"
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Clothing.Pants
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.7
+  Components: []
+  Coverage:
+  - Zone: 6
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  - Zone: 10
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  - Zone: 11
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  - Zone: 12
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  - Zone: 13
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  IntegratedPockets:
+  - Id: hip_left
+    DisplayName: "Kiesze\u0144 biodrowa lewa"
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 6
+  - Id: hip_right
+    DisplayName: "Kiesze\u0144 biodrowa prawa"
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 6
+  - Id: cargo_left
+    DisplayName: Cargo lewe udo
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 10
+  - Id: cargo_right
+    DisplayName: Cargo prawe udo
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 11
+  references:
+    version: 2
+    RefIds: []
