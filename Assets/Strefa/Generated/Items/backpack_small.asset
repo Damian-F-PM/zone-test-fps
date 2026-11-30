@@ -42,7 +42,7 @@ MonoBehaviour:
     Packing: []
     Access: 1
     Zone: 5
-    LocalOffset: {x: 0, y: 0.2, z: -0.42}
+    LocalOffset: {x: 0, y: 0.2, z: -0.37}
   - Id: lower
     DisplayName: Komora dolna
     Grid: {x: 4, y: 4}
@@ -53,7 +53,7 @@ MonoBehaviour:
     Packing: []
     Access: 1
     Zone: 5
-    LocalOffset: {x: 0, y: 0, z: -0.42}
+    LocalOffset: {x: 0, y: 0, z: -0.37}
   references:
     version: 2
     RefIds: []

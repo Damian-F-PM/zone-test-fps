@@ -34,8 +34,8 @@ namespace Strefa.Inventory
         [SerializeField] private float exitPitch = 28f;
         [SerializeField] private int fontSize = 13;
         [Tooltip("Przesunięcie kamery w trybie kieszeni, w układzie ciała (x w prawo, y w górę, z do przodu). " +
-                 "Głowa przy patrzeniu w dół wysuwa się nad ładownice; cofnięcie oka pozwala je zobaczyć.")]
-        [SerializeField] private Vector3 viewOffset = Vector3.zero;
+                 "Podniesienie oka trzyma kamerę z dala od kamizelki (bez przycinania brył).")]
+        [SerializeField] private Vector3 viewOffset = new Vector3(0f, 0.08f, 0f);
         [Tooltip("Ile pochylenia przejmuje tułów w trybie kieszeni (0 = tułów prosty, patrzy sama głowa).")]
         [Range(0f, 1f)] [SerializeField] private float torsoPitchScale = 0.2f;
         [SerializeField] private float viewBlendSpeed = 4f;
