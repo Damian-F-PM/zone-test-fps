@@ -49,6 +49,12 @@ namespace Strefa.Weapons
             if (rig == null || rig.Definition == null || rig.Muzzle == null) return;
             if (!handler.CanFire) { DebugOverlay.SetLine("Strzał", "zablokowany (broń nie jest przed siebie)"); return; }
             if (Time.time < _nextShotTime) return;
+            if (!handler.Ammo.TryFire())
+            {
+                _nextShotTime = Time.time + rig.Definition.FireInterval;
+                DebugOverlay.SetLine("Strzał", "klik: pusta komora, przeładuj (R)");
+                return;
+            }
             Fire(rig);
         }
 

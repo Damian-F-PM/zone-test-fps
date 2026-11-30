@@ -25,6 +25,7 @@ namespace Strefa.Tests
             Assert.IsNotNull(_player.GetComponent<WeaponHandler>());
             Assert.IsNotNull(_player.GetComponent<FirstPersonBodySolver>());
             Assert.IsNotNull(_player.GetComponent<WeaponShooter>());
+            Assert.IsNotNull(_player.GetComponent<ReloadController>());
         }
 
         [Test]
@@ -122,6 +123,34 @@ namespace Strefa.Tests
             var (pos, _) = AdsMath.HolderPoseForSight(eye, Quaternion.identity, weapon.SightEye.localPosition, weapon.SightEye.localRotation);
             Assert.Less(Vector3.Distance(pos, pocket), 0.18f);
             Assert.GreaterOrEqual(pos.z, pocket.z - 0.03f, "Stopka kolby nie może wchodzić w bark");
+        }
+
+        [Test]
+        public void LeftHand_CanReachReloadPoints()
+        {
+            // Przeładowanie: broń w prawej dłoni (HandHeldPose względem dołka, układ tułowia = korzeń w T-pozie).
+            var weapon = _player.GetComponentInChildren<WeaponRig>();
+            var held = weapon.Definition.HandHeldPose;
+            var pocket = MannequinBuilder.FindDeep(_player.transform, PlayerBuilder.ShoulderPocketName).position;
+            var pouch = MannequinBuilder.FindDeep(_player.transform, PlayerBuilder.MagazinePouchName).position;
+            var u = MannequinBuilder.FindBone(_player, HumanBodyBones.LeftUpperArm);
+            var l = MannequinBuilder.FindBone(_player, HumanBodyBones.LeftLowerArm);
+            var h = MannequinBuilder.FindBone(_player, HumanBodyBones.LeftHand);
+            float reach = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
+            Vector3 holder = pocket + held.Position;
+            foreach (var point in new[] { weapon.MagazineGrip, weapon.MagazineOut, weapon.BoltCatch })
+            {
+                var world = holder + held.Rotation * point.localPosition;
+                Assert.LessOrEqual(Vector3.Distance(u.position, world), reach * 0.97f, $"Lewa dłoń nie sięga {point.name}");
+            }
+            Assert.LessOrEqual(Vector3.Distance(u.position, pouch), reach * 0.97f, "Lewa dłoń nie sięga ładownicy");
+
+            var ru = MannequinBuilder.FindBone(_player, HumanBodyBones.RightUpperArm);
+            var rl = MannequinBuilder.FindBone(_player, HumanBodyBones.RightLowerArm);
+            var rh = MannequinBuilder.FindBone(_player, HumanBodyBones.RightHand);
+            float rReach = Vector3.Distance(ru.position, rl.position) + Vector3.Distance(rl.position, rh.position);
+            Assert.LessOrEqual(Vector3.Distance(ru.position, holder + held.Rotation * weapon.RightGrip.localPosition), rReach * 0.97f,
+                "Prawa dłoń nie sięga chwytu przy broni trzymanej jedną ręką");
         }
     }
 }

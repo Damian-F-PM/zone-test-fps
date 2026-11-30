@@ -14,6 +14,16 @@ namespace Strefa.Weapons
         [Tooltip("Punkt oka za przyrządami (etap 4, ADS).")]
         public Transform SightEye;
 
+        [Header("Przeładowanie")]
+        [Tooltip("Magazynek (obiekt przenoszony do dłoni i ładownicy). Musi być bezpośrednim dzieckiem broni.")]
+        public Transform Magazine;
+        [Tooltip("Cel lewego nadgarstka na magazynku w gnieździe. Bezpośrednie dziecko broni.")]
+        public Transform MagazineGrip;
+        [Tooltip("Cel lewego nadgarstka z magazynkiem wysuniętym pod gniazdem.")]
+        public Transform MagazineOut;
+        [Tooltip("Cel lewego nadgarstka przy zaczepie zamka.")]
+        public Transform BoltCatch;
+
         [Header("Tłumik (greybox)")]
         public GameObject Suppressor;
         public float SuppressorLength = 0.15f;

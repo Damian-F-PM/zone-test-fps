@@ -143,12 +143,22 @@ namespace Strefa.Body
                 float lw = weapon.LeftHandWeight;
                 Vector3 restPos = leftHandRest != null ? leftHandRest.position : leftHand.position;
                 Quaternion restRot = leftHandRest != null ? leftHandRest.rotation : leftHand.rotation;
+                // Gdy lewa dłoń ma zadanie (np. magazynek przy przeładowaniu), idzie tam zamiast przy bok.
+                Vector3 goalPos = default;
+                Quaternion goalRot = Quaternion.identity;
+                bool leftHasTask = weapon.LeftHandGoal != null && weapon.LeftHandGoal.TryGetLeftHandGoal(out goalPos, out goalRot);
+                if (leftHasTask)
+                {
+                    restPos = goalPos;
+                    restRot = goalRot;
+                }
                 Vector3 lHint = leftElbowHint != null ? leftElbowHint.position : leftLowerArm.position + body * Vector3.down;
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, rig.LeftGrip.position, lw), lHint, 1f);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, rig.LeftGrip.rotation, lw);
 
                 rightFingers.Apply(rightGrip, 1f);
-                leftFingers.Apply(leftSupport, lw);
+                // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
+                leftFingers.Apply(leftSupport, leftHasTask ? Mathf.Max(lw, 0.7f) : lw);
 
                 if (leftHand != null)
                     DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, rig.LeftGrip.position) * 100f * lw:0.0} cm");

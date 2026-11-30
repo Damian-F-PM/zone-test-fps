@@ -19,7 +19,7 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Low ready / przed siebie / high ready | kółko myszy (w górę podnosi, w dół opuszcza) |
 | Celowanie przez przyrządy (ADS) | prawy przycisk myszy (przytrzymany; z low/high ready najpierw wyprowadza broń przed siebie) |
 | Strzał (ogień pojedynczy) | lewy przycisk myszy, gdy kursor jest zablokowany |
-| Przeładowanie | R |
+| Przeładowanie | R (z zatrzymaniem, gdy w magazynku są naboje; z pustego: zrzut magazynka i zwolnienie zamka) |
 | Freelook | lewy Alt (przytrzymany) |
 | Bieg | lewy Shift |
 | Kucanie | C (przełącznik) |

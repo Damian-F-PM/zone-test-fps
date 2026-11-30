@@ -19,6 +19,8 @@ namespace Strefa.Weapons
         [SerializeField] private WeaponRig weapon;
         [SerializeField] private ReadyStance stance = ReadyStance.Forward;
 
+        [SerializeField] private WeaponAmmo ammo = new WeaponAmmo();
+
         [Header("Kolizja lufy")]
         [SerializeField] private WeaponCollisionSettings collision = new WeaponCollisionSettings();
         [SerializeField] private Transform shoulderPocket;
@@ -47,6 +49,9 @@ namespace Strefa.Weapons
         public float AdsWeight { get; private set; }
         public bool AimRequested { get; private set; }
         public WeaponRecoil Recoil => _recoil;
+        public WeaponAmmo Ammo => ammo;
+        /// <summary>Cel lewej dłoni, gdy nie trzyma łoża (przeładowanie). Null = dłoń opuszczona przy boku.</summary>
+        public ILeftHandGoal LeftHandGoal { get; set; }
         public float Retract => _retract;
         public bool CanFire => ReadyStanceLogic.CanFire(EffectiveStance) && _retract < 0.01f && ShoulderWeight > 0.95f && LeftHandWeight > 0.95f;
         public WeaponRig Weapon => weapon;

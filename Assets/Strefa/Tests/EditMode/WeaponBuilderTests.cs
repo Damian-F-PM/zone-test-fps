@@ -59,5 +59,21 @@ namespace Strefa.Tests
         {
             Assert.AreEqual(0, _rig.GetComponentsInChildren<Collider>().Length);
         }
+
+        [Test]
+        public void ReloadPoints_AreDirectChildrenOfWeapon()
+        {
+            var rig = WeaponBuilder.BuildCarbine(WeaponBuilder.CreateCarbineDefinition(), null, null);
+            try
+            {
+                foreach (var t in new[] { rig.Magazine, rig.MagazineGrip, rig.MagazineOut, rig.BoltCatch })
+                {
+                    Assert.IsNotNull(t);
+                    Assert.AreSame(rig.transform, t.parent, $"{t.name} musi być bezpośrednim dzieckiem broni");
+                }
+                Assert.Less(rig.MagazineOut.localPosition.y, rig.MagazineGrip.localPosition.y, "Wysunięcie magazynka w dół");
+            }
+            finally { Object.DestroyImmediate(rig.gameObject); }
+        }
     }
 }
