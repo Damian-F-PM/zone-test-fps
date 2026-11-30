@@ -24,6 +24,7 @@ MonoBehaviour:
   - Clothing.Pants
   - Clothing.Overalls
   - Clothing.Shirt
+  - Clothing.Jacket
   - Gear.ChestRig
   - Gear.PlateCarrier
   - Backpack

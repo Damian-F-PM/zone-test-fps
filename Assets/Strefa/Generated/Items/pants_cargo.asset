@@ -55,6 +55,7 @@ MonoBehaviour:
       values:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 1
+  GreyboxColor: {r: 0.33, g: 0.36, b: 0.27, a: 1}
   IntegratedPockets:
   - Id: hip_left
     DisplayName: "Kiesze\u0144 biodrowa lewa"
@@ -66,6 +67,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 6
+    LocalOffset: {x: -0.17, y: 0.03, z: 0.04}
   - Id: hip_right
     DisplayName: "Kiesze\u0144 biodrowa prawa"
     Grid: {x: 2, y: 1}
@@ -76,6 +78,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 6
+    LocalOffset: {x: 0.17, y: 0.03, z: 0.04}
   - Id: cargo_left
     DisplayName: Cargo lewe udo
     Grid: {x: 2, y: 1}
@@ -86,6 +89,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 10
+    LocalOffset: {x: -0.1, y: -0.2, z: 0.02}
   - Id: cargo_right
     DisplayName: Cargo prawe udo
     Grid: {x: 2, y: 1}
@@ -96,6 +100,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 11
+    LocalOffset: {x: 0.1, y: -0.2, z: 0.02}
   references:
     version: 2
     RefIds: []

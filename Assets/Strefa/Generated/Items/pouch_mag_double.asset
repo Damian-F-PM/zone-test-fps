@@ -40,6 +40,7 @@ MonoBehaviour:
       Depth: 2
     Access: 0
     Zone: 3
+    LocalOffset: {x: 0, y: 0, z: 0}
   MountWidth: 1
   references:
     version: 2
