@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.SimpleItemDefinition
   Id: water_bottle
   DisplayName: Butelka wody 0,5 l
+  ShortName: Woda
   Size: {x: 2, y: 1}
   MaxStack: 1
   Tags:
@@ -24,7 +25,14 @@ MonoBehaviour:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.55
-  Components: []
+  Components:
+  - rid: 5441646454272425986
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 5441646454272425986
+      type: {class: ConsumeAction, ns: Strefa.Inventory, asm: Strefa.Runtime}
+      data:
+        Verb: Pij
+        Seconds: 2
+        AtMouth: 1

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.ClothingDefinition
   Id: overalls
   DisplayName: Ogrodniczki robocze
+  ShortName: 
   Size: {x: 2, y: 2}
   MaxStack: 1
   Tags:

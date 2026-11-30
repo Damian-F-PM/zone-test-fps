@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.PouchDefinition
   Id: pouch_mag_double
   DisplayName: "\u0141adownica podw\xF3jna M4"
+  ShortName: 
   Size: {x: 2, y: 1}
   MaxStack: 1
   Tags:

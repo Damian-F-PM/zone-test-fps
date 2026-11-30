@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.BackpackDefinition
   Id: backpack_small
   DisplayName: "Plecak ma\u0142y"
+  ShortName: 
   Size: {x: 4, y: 4}
   MaxStack: 1
   Tags:

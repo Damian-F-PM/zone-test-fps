@@ -9,7 +9,7 @@ namespace Strefa.Inventory
 {
     /// <summary>
     /// Kieszenie w pierwszej osobie, bez ekranu ekwipunku. Spojrzenie w dół włącza tryb kieszeni: broń schodzi
-    /// do low ready, przy widocznych kieszeniach pojawiają się ikony ze stałymi numerami 1–9/0.
+    /// do low ready, przy kieszeniach pojawiają się ikony ze stałymi numerami 1–9/0 (kieszeń poza kadrem: ikona przy krawędzi).
     /// Cyfra: jeden przedmiot → akcja domyślna; kilka → lista przy kieszeni i druga cyfra; przedmiot w ręce → schowaj.
     /// Lewa dłoń sięga do punktu kieszeni (cel IK przez ILeftHandGoal). PPM albo spojrzenie w górę zamyka listę i tryb.
     /// </summary>
@@ -39,6 +39,7 @@ namespace Strefa.Inventory
 
         private readonly PocketHotkeyMap _hotkeys = new PocketHotkeyMap();
         private ILeftHandGoal _fallbackGoal;
+        private const int SlotCountGuard = PocketHotkeyMap.SlotCount;
         private bool _modeActive;
         private Pocket _openPocket;
         private bool _busy;
@@ -120,8 +121,10 @@ namespace Strefa.Inventory
                 return;
             }
 
+            // Każda kieszeń z numerem jest pod ręką; ta poza kadrem (np. biodrowa – nie widać jej przy wysuniętej
+            // głowie) ma ikonę przy krawędzi ekranu i też da się ją wybrać.
             var target = _hotkeys[digit];
-            if (target == null || !IsVisible(target)) return;
+            if (target == null || equipment.AnchorOf(target) == null) return;
 
             if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
             int count = target.ItemCount;
@@ -300,17 +303,17 @@ namespace Strefa.Inventory
 
         // --- Ikony (IMGUI, placeholder wyglądu) ---
 
-        private bool IsVisible(Pocket pocket) => TryScreenPoint(pocket, out _);
-
-        private bool TryScreenPoint(Pocket pocket, out Vector2 guiPoint)
+        /// <summary>Punkt ikony w układzie GUI. Kieszeń poza kadrem przypinana do krawędzi (onScreen = false).</summary>
+        private bool TryScreenPoint(Pocket pocket, out Vector2 guiPoint, out bool onScreen)
         {
-            guiPoint = default;
+            guiPoint = default; onScreen = false;
             var anchor = equipment != null ? equipment.AnchorOf(pocket) : null;
             if (anchor == null || viewCamera == null) return false;
             Vector3 v = viewCamera.WorldToViewportPoint(anchor.position);
-            if (v.z < 0.05f || v.x < 0.02f || v.x > 0.98f || v.y < 0.02f || v.y > 0.98f) return false;
-            Vector3 s = viewCamera.WorldToScreenPoint(anchor.position);
-            guiPoint = new Vector2(s.x, Screen.height - s.y);
+            if (v.z < 0.05f) { v.x = 1f - v.x; v.y = -1f; } // za kamerą: odbicie i w dół (kieszenie są pod nami)
+            onScreen = v.x >= 0.02f && v.x <= 0.98f && v.y >= 0.02f && v.y <= 0.98f;
+            float x = Mathf.Clamp(v.x, 0.04f, 0.96f), y = Mathf.Clamp(v.y, 0.04f, 0.96f);
+            guiPoint = new Vector2(x * Screen.width, (1f - y) * Screen.height);
             return true;
         }
 
@@ -332,13 +335,19 @@ namespace Strefa.Inventory
             }
 
             if (!_modeActive) return;
+            var placed = new List<Rect>();
             for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
             {
                 var pocket = _hotkeys[i];
-                if (pocket == null || !TryScreenPoint(pocket, out var p)) continue;
-                var content = new GUIContent($"{PocketHotkeyMap.Label(i)}  {PocketHotkeyMap.Summary(pocket)}");
+                if (pocket == null || !TryScreenPoint(pocket, out var p, out bool onScreen)) continue;
+                var content = new GUIContent($"{PocketHotkeyMap.Label(i)}  {PocketHotkeyMap.Summary(pocket)}{(onScreen ? "" : "  ↓")}");
                 Vector2 size = _iconStyle.CalcSize(content);
                 var rect = new Rect(p.x - size.x * 0.5f, p.y - size.y * 0.5f, size.x, size.y);
+                rect.x = Mathf.Clamp(rect.x, 2f, Screen.width - size.x - 2f);
+                rect.y = Mathf.Min(rect.y, Screen.height - size.y - 2f);
+                // Ikony przy krawędzi często na siebie wchodzą: przesuwamy w górę, aż się nie nakładają.
+                for (int guard = 0; guard < SlotCountGuard && placed.Exists(r => r.Overlaps(rect)); guard++) rect.y -= size.y + 2f;
+                placed.Add(rect);
                 GUI.Box(rect, content, _iconStyle);
 
                 if (pocket == _openPocket)

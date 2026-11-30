@@ -36,10 +36,20 @@ namespace Strefa.Inventory
         private void Start()
         {
             if (startingLoadout == null) { RefreshDebug(); return; }
-            foreach (var item in startingLoadout.CreateItems())
-                if (!TryWear(item))
-                    Debug.LogWarning($"[Strefa] Nie można założyć {item.Definition.DisplayName}: koliduje z {Names(_worn.Conflicts(item))}", this);
+            // Zestaw startowy zakładamy w całości i dopiero wtedy jedno Changed: słuchacze (np. numery kieszeni)
+            // widzą stan końcowy, a nie pośredni (kieszeń koszuli dostałaby numer, zanim zakryje ją kamizelka).
+            _suppressChanged = true;
+            try
+            {
+                foreach (var item in startingLoadout.CreateItems())
+                    if (!TryWear(item))
+                        Debug.LogWarning($"[Strefa] Nie można założyć {item.Definition.DisplayName}: koliduje z {Names(_worn.Conflicts(item))}", this);
+            }
+            finally { _suppressChanged = false; }
+            OnChanged();
         }
+
+        private bool _suppressChanged;
 
         private void OnDestroy()
         {
@@ -80,6 +90,7 @@ namespace Strefa.Inventory
 
         private void OnChanged()
         {
+            if (_suppressChanged) return;
             RefreshDebug();
             Changed?.Invoke();
         }
