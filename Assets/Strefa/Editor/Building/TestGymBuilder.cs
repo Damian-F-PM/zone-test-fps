@@ -209,7 +209,9 @@ namespace Strefa.Editor.Building
         {
             var weaponMat = MaterialLibrary.GetOrCreate("Greybox_Weapon", new Color(0.18f, 0.18f, 0.20f));
             var sightsMat = MaterialLibrary.GetOrCreate("Greybox_Sights", new Color(0.95f, 0.85f, 0.20f));
-            var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat, GetOrCreateAvatar());
+            var gearMat = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var catalog = Strefa.Editor.Inventory.ItemCatalogBuilder.Generate();
+            var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat, GetOrCreateAvatar(), catalog, gearMat);
             player.transform.position = Vector3.zero;
         }
 

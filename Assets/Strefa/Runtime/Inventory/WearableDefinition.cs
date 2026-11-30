@@ -8,6 +8,8 @@ namespace Strefa.Inventory
     public abstract class WearableDefinition : ItemDefinition
     {
         public List<ZoneCoverage> Coverage = new List<ZoneCoverage>();
+        [Tooltip("Kolor klocków greybox na postaci (do czasu prawdziwych modeli).")]
+        public Color GreyboxColor = new Color(0.35f, 0.40f, 0.30f);
 
         /// <summary>Kieszenie, które element ma od razu (wszyte lub komory). Sloty montażowe osobno.</summary>
         public abstract IEnumerable<PocketSpec> BuiltInPockets();

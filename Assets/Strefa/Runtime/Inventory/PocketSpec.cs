@@ -46,6 +46,8 @@ namespace Strefa.Inventory
         public PocketAccess Access = PocketAccess.Always;
         [Tooltip("Strefa ciała, przy której wisi kieszeń (miejsce ikony i cel dłoni w kolejnych etapach).")]
         public BodyZone Zone = BodyZone.Chest;
+        [Tooltip("Położenie kieszeni względem głównej kości strefy (BodyZoneMap.PrimaryBone): miejsce ikony i cel dłoni.")]
+        public Vector3 LocalOffset;
 
         public PocketSpec() { }
         public PocketSpec(string id, string displayName, int width, int height)
@@ -57,6 +59,7 @@ namespace Strefa.Inventory
         public PocketSpec WithAccepts(TagFilter filter) { Accepts = filter; return this; }
         public PocketSpec WithAccess(PocketAccess access) { Access = access; return this; }
         public PocketSpec WithZone(BodyZone zone) { Zone = zone; return this; }
+        public PocketSpec At(BodyZone zone, float x, float y, float z) { Zone = zone; LocalOffset = new Vector3(x, y, z); return this; }
 
         /// <summary>Pierwsza reguła upakowania pasująca do tagów; null = jeden przedmiot na miejsce.</summary>
         public PackingRule RuleFor(TagSet tags)

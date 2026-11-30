@@ -12,6 +12,7 @@ namespace Strefa.Editor.Inventory
         public TagRegistry Tags;
         public PropertyDefinition Mass;
         public PropertyDefinition Insulation;
+        public LoadoutDefinition Loadout;
         public readonly List<ItemDefinition> Items = new List<ItemDefinition>();
 
         public T Get<T>(string id) where T : ItemDefinition
@@ -26,6 +27,7 @@ namespace Strefa.Editor.Inventory
             yield return Tags;
             yield return Mass;
             yield return Insulation;
+            if (Loadout != null) yield return Loadout;
             foreach (var i in Items) yield return i;
         }
     }
@@ -92,7 +94,7 @@ namespace Strefa.Editor.Inventory
                 Stanag, Ammo556,
                 "Liquid.Water", "Consumable.Drink", "Consumable.Medical", "Explosive.Grenade",
                 "Pouch.Magazine.Rifle", "Pouch.Small",
-                "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt",
+                "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt", "Clothing.Jacket",
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
             };
 
@@ -119,67 +121,107 @@ namespace Strefa.Editor.Inventory
             var small = Item<PouchDefinition>(c, "pouch_small", "Kieszonka mała", 1, 1, 0.05f, "Pouch.Small");
             small.Pocket = new PocketSpec("pouch", "Kieszonka mała", 1, 1);
 
-            // Ubrania
+            // Ubrania. Położenia kieszeni są względem głównej kości strefy (BodyZoneMap.PrimaryBone), wymiary manekina.
             var pants = Item<ClothingDefinition>(c, "pants_cargo", "Spodnie bojówki", 2, 2, 0.7f, "Clothing.Pants");
+            pants.GreyboxColor = new Color(0.33f, 0.36f, 0.27f);
             pants.Coverage = Legs(c, WearLayer.Clothing, 1f);
             pants.IntegratedPockets = new List<PocketSpec>
             {
-                new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).WithZone(BodyZone.Hips),
-                new PocketSpec("hip_right", "Kieszeń biodrowa prawa", 2, 1).WithZone(BodyZone.Hips),
-                new PocketSpec("cargo_left", "Cargo lewe udo", 2, 1).WithZone(BodyZone.LeftThigh),
-                new PocketSpec("cargo_right", "Cargo prawe udo", 2, 1).WithZone(BodyZone.RightThigh),
+                new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).At(BodyZone.Hips, -0.17f, 0.03f, 0.04f),
+                new PocketSpec("hip_right", "Kieszeń biodrowa prawa", 2, 1).At(BodyZone.Hips, 0.17f, 0.03f, 0.04f),
+                new PocketSpec("cargo_left", "Cargo lewe udo", 2, 1).At(BodyZone.LeftThigh, -0.10f, -0.20f, 0.02f),
+                new PocketSpec("cargo_right", "Cargo prawe udo", 2, 1).At(BodyZone.RightThigh, 0.10f, -0.20f, 0.02f),
             };
 
             var overalls = Item<ClothingDefinition>(c, "overalls", "Ogrodniczki robocze", 2, 2, 1.1f, "Clothing.Overalls");
+            overalls.GreyboxColor = new Color(0.22f, 0.30f, 0.45f);
             overalls.Coverage = Legs(c, WearLayer.Clothing, 2f);
             overalls.Coverage.Add(Zone(c, BodyZone.Abdomen, WearLayer.Outer, 1f));
             overalls.Coverage.Add(Zone(c, BodyZone.Chest, WearLayer.Outer, 1f));
             overalls.IntegratedPockets = new List<PocketSpec>
             {
-                new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).WithZone(BodyZone.Hips),
-                new PocketSpec("hip_right", "Kieszeń biodrowa prawa", 2, 1).WithZone(BodyZone.Hips),
-                new PocketSpec("bib", "Kieszeń na brzuchu", 2, 1).WithZone(BodyZone.Abdomen),
-                new PocketSpec("chest", "Kieszonka na piersi", 1, 1).WithZone(BodyZone.Chest),
+                new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).At(BodyZone.Hips, -0.17f, 0.03f, 0.04f),
+                new PocketSpec("hip_right", "Kieszeń biodrowa prawa", 2, 1).At(BodyZone.Hips, 0.17f, 0.03f, 0.04f),
+                new PocketSpec("bib", "Kieszeń na brzuchu", 2, 1).At(BodyZone.Abdomen, 0f, 0.07f, 0.18f),
+                new PocketSpec("chest", "Kieszonka na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.18f, 0.20f),
             };
 
             var shirt = Item<ClothingDefinition>(c, "shirt", "Koszula polowa", 2, 2, 0.4f, "Clothing.Shirt");
+            shirt.GreyboxColor = new Color(0.55f, 0.52f, 0.42f);
             shirt.Coverage = new List<ZoneCoverage>
             {
                 Zone(c, BodyZone.Chest, WearLayer.Clothing, 1f), Zone(c, BodyZone.Abdomen, WearLayer.Clothing, 1f),
                 Zone(c, BodyZone.LeftArm, WearLayer.Clothing, 1f), Zone(c, BodyZone.RightArm, WearLayer.Clothing, 1f),
             };
-            shirt.IntegratedPockets = new List<PocketSpec> { new PocketSpec("chest", "Kieszeń na piersi", 1, 1).WithZone(BodyZone.Chest) };
+            shirt.IntegratedPockets = new List<PocketSpec> { new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.18f, 0.19f) };
+
+            var jacket = Item<ClothingDefinition>(c, "jacket", "Kurtka polowa", 2, 2, 1.2f, "Clothing.Jacket");
+            jacket.GreyboxColor = new Color(0.30f, 0.33f, 0.24f);
+            jacket.Coverage = new List<ZoneCoverage>
+            {
+                Zone(c, BodyZone.Chest, WearLayer.Outer, 2f), Zone(c, BodyZone.Abdomen, WearLayer.Outer, 2f),
+                Zone(c, BodyZone.LeftArm, WearLayer.Outer, 2f), Zone(c, BodyZone.RightArm, WearLayer.Outer, 2f),
+            };
+            jacket.IntegratedPockets = new List<PocketSpec>
+            {
+                new PocketSpec("belly_left", "Kieszeń lewa", 2, 1).At(BodyZone.Abdomen, -0.09f, 0.04f, 0.19f),
+                new PocketSpec("belly_right", "Kieszeń prawa", 2, 1).At(BodyZone.Abdomen, 0.09f, 0.04f, 0.19f),
+                new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, 0.08f, 0.18f, 0.21f),
+            };
 
             // Oporządzenie
             var rig = Item<GearDefinition>(c, "chest_rig", "Chest rig (3 ładownice)", 4, 2, 0.9f, "Gear.ChestRig");
+            rig.GreyboxColor = new Color(0.40f, 0.36f, 0.26f);
             rig.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Chest, WearLayer.Gear), new ZoneCoverage(BodyZone.Abdomen, WearLayer.Gear) };
             rig.FixedPockets = new List<PocketSpec>
             {
-                DoubleMagPocket("mag_1", "Ładownica 1"), DoubleMagPocket("mag_2", "Ładownica 2"), DoubleMagPocket("mag_3", "Ładownica 3"),
-                new PocketSpec("small_left", "Kieszonka lewa", 1, 1).WithZone(BodyZone.Abdomen),
-                new PocketSpec("small_right", "Kieszonka prawa", 1, 1).WithZone(BodyZone.Abdomen),
+                DoubleMagPocket("mag_1", "Ładownica 1").At(BodyZone.Chest, -0.10f, 0.07f, 0.23f),
+                DoubleMagPocket("mag_2", "Ładownica 2").At(BodyZone.Chest, 0f, 0.07f, 0.23f),
+                DoubleMagPocket("mag_3", "Ładownica 3").At(BodyZone.Chest, 0.10f, 0.07f, 0.23f),
+                new PocketSpec("small_left", "Kieszonka lewa", 1, 1).At(BodyZone.Abdomen, -0.09f, 0.06f, 0.21f),
+                new PocketSpec("small_right", "Kieszonka prawa", 1, 1).At(BodyZone.Abdomen, 0.09f, 0.06f, 0.21f),
             };
 
             var carrier = Item<GearDefinition>(c, "plate_carrier", "Plate carrier (sloty)", 4, 4, 3.2f, "Gear.PlateCarrier");
+            carrier.GreyboxColor = new Color(0.26f, 0.28f, 0.22f);
             carrier.Coverage = new List<ZoneCoverage>
             {
                 new ZoneCoverage(BodyZone.Chest, WearLayer.Armor), new ZoneCoverage(BodyZone.Abdomen, WearLayer.Armor), new ZoneCoverage(BodyZone.Back, WearLayer.Armor),
             };
             carrier.MountSlots = new List<MountSlotSpec>
             {
-                new MountSlotSpec("front_1", "Przód 1", 1, BodyZone.Chest), new MountSlotSpec("front_2", "Przód 2", 1, BodyZone.Chest),
-                new MountSlotSpec("front_3", "Przód 3", 1, BodyZone.Chest),
-                new MountSlotSpec("side_left", "Bok lewy", 1, BodyZone.Abdomen), new MountSlotSpec("side_right", "Bok prawy", 1, BodyZone.Abdomen),
+                new MountSlotSpec("front_1", "Przód 1", 1, BodyZone.Chest).At(-0.10f, 0.07f, 0.24f),
+                new MountSlotSpec("front_2", "Przód 2", 1, BodyZone.Chest).At(0f, 0.07f, 0.24f),
+                new MountSlotSpec("front_3", "Przód 3", 1, BodyZone.Chest).At(0.10f, 0.07f, 0.24f),
+                new MountSlotSpec("side_left", "Bok lewy", 1, BodyZone.Abdomen).At(-0.19f, 0.07f, 0.06f),
+                new MountSlotSpec("side_right", "Bok prawy", 1, BodyZone.Abdomen).At(0.19f, 0.07f, 0.06f),
             };
 
             // Plecak
             var pack = Item<BackpackDefinition>(c, "backpack_small", "Plecak mały", 4, 4, 1.3f, "Backpack");
+            pack.GreyboxColor = new Color(0.36f, 0.30f, 0.22f);
             pack.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Back, WearLayer.Back) };
             pack.Compartments = new List<PocketSpec>
             {
-                new PocketSpec("main", "Komora główna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).WithZone(BodyZone.Back),
-                new PocketSpec("lower", "Komora dolna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).WithZone(BodyZone.Back),
+                new PocketSpec("main", "Komora główna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.20f, -0.42f),
+                new PocketSpec("lower", "Komora dolna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.00f, -0.42f),
             };
+
+            // Zestaw startowy sceny testowej
+            c.Loadout = Make<LoadoutDefinition>("loadout_test");
+            c.Loadout.Entries = new List<LoadoutDefinition.Entry>
+            {
+                Entry(shirt),
+                Entry(pants, Water(c), c.Get<ItemDefinition>("ammo_556_loose")),
+                Entry(carrier, mag, mag, mag, mag, mag, c.Get<ItemDefinition>("grenade_frag"), c.Get<ItemDefinition>("bandage")),
+                Entry(pack, Water(c), mag, mag),
+            };
+            var mounts = c.Loadout.Entries[2].Mounts;
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_1", Pouch = doubleMag });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_2", Pouch = doubleMag });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_3", Pouch = singleMag });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_left", Pouch = small });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_right", Pouch = small });
 
             return c;
         }
@@ -187,6 +229,11 @@ namespace Strefa.Editor.Inventory
         /// <summary>Kieszeń 2x1, w której dwa magazynki STANAG leżą w jednym miejscu, a inne 2x1 tylko pojedynczo.</summary>
         public static PocketSpec DoubleMagPocket(string id, string name) =>
             new PocketSpec(id, name, 2, 1).WithPacking(TagFilter.Of(Stanag), 2).WithZone(BodyZone.Chest);
+
+        private static ItemDefinition Water(ItemCatalog c) => c.Get<ItemDefinition>("water_bottle");
+
+        private static LoadoutDefinition.Entry Entry(WearableDefinition wearable, params ItemDefinition[] contents) =>
+            new LoadoutDefinition.Entry { Wearable = wearable, Contents = new List<ItemDefinition>(contents) };
 
         private static List<ZoneCoverage> Legs(ItemCatalog c, WearLayer layer, float insulation) => new List<ZoneCoverage>
         {

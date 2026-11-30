@@ -1,5 +1,8 @@
 using System.Linq;
+using System.Collections.Generic;
 using Strefa.Body;
+using Strefa.Editor.Inventory;
+using Strefa.Inventory;
 using Strefa.Player;
 using Strefa.Weapons;
 using UnityEngine;
@@ -32,7 +35,7 @@ namespace Strefa.Editor.Building
         public const float RightShoulderForward = 15f;
 
         public static GameObject Build(Material material, WeaponDefinition weaponDefinition = null, Material weaponMaterial = null,
-            Material sightsMaterial = null, Avatar avatar = null)
+            Material sightsMaterial = null, Avatar avatar = null, ItemCatalog catalog = null, Material gearMaterial = null)
         {
             var player = MannequinBuilder.Build("Player", material);
             var root = player.transform;
@@ -112,8 +115,31 @@ namespace Strefa.Editor.Building
                 Bone(HumanBodyBones.LeftUpperArm), Bone(HumanBodyBones.LeftLowerArm), Bone(HumanBodyBones.LeftHand),
                 FingerBones(player, right: true), FingerBones(player, right: false));
 
+            AddEquipment(player, animator, catalog, gearMaterial != null ? gearMaterial : material);
             return player;
         }
+
+        /// <summary>
+        /// Ekwipunek gracza z zestawem startowym z katalogu i klawiszami testowymi (F6 nogi, F7 kurtka, F8 oporządzenie, F9 plecak).
+        /// Bez katalogu: pusty ekwipunek.
+        /// </summary>
+        private static void AddEquipment(GameObject player, Animator animator, ItemCatalog catalog, Material material)
+        {
+            var equipment = player.AddComponent<Equipment>();
+            equipment.Configure(animator, catalog?.Loadout, material, catalog?.Mass);
+            if (catalog == null) return;
+            var keys = player.AddComponent<EquipmentDebugKeys>();
+            keys.Configure(equipment, new List<EquipmentDebugKeys.Group>
+            {
+                DebugGroup("nogi", UnityEngine.InputSystem.Key.F6, catalog.Get<WearableDefinition>("pants_cargo"), catalog.Get<WearableDefinition>("overalls")),
+                DebugGroup("kurtka", UnityEngine.InputSystem.Key.F7, catalog.Get<WearableDefinition>("jacket")),
+                DebugGroup("oporządzenie", UnityEngine.InputSystem.Key.F8, catalog.Get<WearableDefinition>("plate_carrier"), catalog.Get<WearableDefinition>("chest_rig")),
+                DebugGroup("plecak", UnityEngine.InputSystem.Key.F9, catalog.Get<WearableDefinition>("backpack_small")),
+            });
+        }
+
+        private static EquipmentDebugKeys.Group DebugGroup(string name, UnityEngine.InputSystem.Key key, params WearableDefinition[] options) =>
+            new EquipmentDebugKeys.Group { Name = name, Key = key, Options = new List<WearableDefinition>(options) };
 
         /// <summary>15 kości palców w kolejności: kciuk, wskazujący, środkowy, serdeczny, mały × (proksymalny, środkowy, dystalny).</summary>
         public static Transform[] FingerBones(GameObject player, bool right)

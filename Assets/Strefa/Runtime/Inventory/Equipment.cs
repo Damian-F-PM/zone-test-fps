@@ -1,0 +1,247 @@
+using System;
+using System.Collections.Generic;
+using System.Text;
+using Strefa.Debugging;
+using UnityEngine;
+
+namespace Strefa.Inventory
+{
+    /// <summary>
+    /// Ekwipunek gracza: zakładanie i zdejmowanie elementów (reguły w <see cref="WornSet"/>), klocki greybox
+    /// na kościach Humanoid i punkty kieszeni (miejsce ikon i cel dłoni w kolejnych etapach). Linie na F3.
+    /// </summary>
+    public sealed class Equipment : MonoBehaviour
+    {
+        [SerializeField] private Animator animator;
+        [SerializeField] private LoadoutDefinition startingLoadout;
+        [Tooltip("Materiał klocków greybox; kolor z WearableDefinition.GreyboxColor przez MaterialPropertyBlock.")]
+        [SerializeField] private Material greyboxMaterial;
+        [Tooltip("Właściwość pokazywana na F3 jako masa niesiona.")]
+        [SerializeField] private PropertyDefinition massProperty;
+
+        private readonly WornSet _worn = new WornSet();
+        private readonly Dictionary<ItemInstance, WornVisual> _visuals = new Dictionary<ItemInstance, WornVisual>();
+        private MaterialPropertyBlock _block;
+
+        public WornSet Worn => _worn;
+        public IReadOnlyList<ItemInstance> Items => _worn.Items;
+        public event Action Changed;
+
+        public void Configure(Animator humanoid, LoadoutDefinition loadout, Material material, PropertyDefinition mass)
+        {
+            animator = humanoid; startingLoadout = loadout; greyboxMaterial = material; massProperty = mass;
+        }
+
+        private void Start()
+        {
+            if (startingLoadout == null) { RefreshDebug(); return; }
+            foreach (var item in startingLoadout.CreateItems())
+                if (!TryWear(item))
+                    Debug.LogWarning($"[Strefa] Nie można założyć {item.Definition.DisplayName}: koliduje z {Names(_worn.Conflicts(item))}", this);
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var v in _visuals.Values) v.Destroy();
+            _visuals.Clear();
+            foreach (var key in new[] { "Założone", "Masa niesiona", "Kieszenie", "Izolacja" }) DebugOverlay.RemoveLine(key);
+        }
+
+        public bool CanWear(ItemInstance item, out List<ItemInstance> conflicts)
+        {
+            conflicts = _worn.Conflicts(item);
+            return _worn.CanWear(item);
+        }
+
+        public bool TryWear(ItemInstance item)
+        {
+            if (!_worn.TryWear(item)) return false;
+            _visuals[item] = BuildVisual(item);
+            OnChanged();
+            return true;
+        }
+
+        public bool TakeOff(ItemInstance item)
+        {
+            if (!_worn.Remove(item)) return false;
+            if (_visuals.TryGetValue(item, out var v)) { v.Destroy(); _visuals.Remove(item); }
+            OnChanged();
+            return true;
+        }
+
+        /// <summary>Punkt kieszeni na postaci (ikona, cel dłoni); null, gdy kieszeń nie jest założona.</summary>
+        public Transform AnchorOf(Pocket pocket)
+        {
+            foreach (var v in _visuals.Values)
+                if (v.Anchors.TryGetValue(pocket, out var t)) return t;
+            return null;
+        }
+
+        private void OnChanged()
+        {
+            RefreshDebug();
+            Changed?.Invoke();
+        }
+
+        // --- Greybox na kościach ---
+
+        private sealed class WornVisual
+        {
+            public readonly List<GameObject> Parts = new List<GameObject>();
+            public readonly Dictionary<Pocket, Transform> Anchors = new Dictionary<Pocket, Transform>();
+
+            public void Destroy()
+            {
+                foreach (var p in Parts)
+                {
+                    if (p == null) continue;
+                    if (Application.isPlaying) UnityEngine.Object.Destroy(p); else UnityEngine.Object.DestroyImmediate(p);
+                }
+                Parts.Clear();
+                Anchors.Clear();
+            }
+        }
+
+        /// <summary>Kość z mapowania Humanoid; awaryjnie po nazwie (manekin nazywa kości jak HumanBodyBones).</summary>
+        private Transform Bone(HumanBodyBones bone)
+        {
+            if (animator == null) return null;
+            var t = animator.isHuman ? animator.GetBoneTransform(bone) : null;
+            return t != null ? t : FindDeep(animator.transform, bone.ToString());
+        }
+
+        private static Transform FindDeep(Transform parent, string name)
+        {
+            if (parent.name == name) return parent;
+            foreach (Transform child in parent)
+            {
+                var found = FindDeep(child, name);
+                if (found != null) return found;
+            }
+            return null;
+        }
+
+        private WornVisual BuildVisual(ItemInstance item)
+        {
+            var visual = new WornVisual();
+            var def = WornSet.WearableOf(item);
+            if (def == null) return visual;
+            Color color = def.GreyboxColor;
+            Color pocketColor = Color.Lerp(color, Color.black, 0.3f);
+
+            foreach (var c in def.Coverage)
+            {
+                float inflate = 0.012f + 0.015f * (int)c.Layer;
+                if (c.Zone == BodyZone.Back && c.Layer == WearLayer.Back)
+                {
+                    var chest = Bone(HumanBodyBones.Chest);
+                    if (chest != null)
+                        visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.30f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
+                    continue;
+                }
+                foreach (var s in BodyZoneMap.Segments(c.Zone))
+                {
+                    var from = Bone(s.From);
+                    var to = Bone(s.To);
+                    if (from == null || to == null) continue;
+                    Vector3 local = from.InverseTransformPoint(to.position);
+                    float length = local.magnitude;
+                    if (length < 0.001f) continue;
+                    float t = s.Thickness + inflate * 2f;
+                    var rotation = Quaternion.FromToRotation(Vector3.up, local / length);
+                    visual.Parts.Add(Box($"{def.Id}_{c.Zone}_{s.From}", from, local * 0.5f, rotation, new Vector3(t, length * 0.98f, t), color));
+                }
+            }
+
+            var container = item.GetState<ContainerState>();
+            if (container != null)
+                foreach (var pocket in container.Pockets) AddPocket(visual, def, pocket, pocket.Spec.Zone, pocket.Spec.LocalOffset, pocketColor);
+
+            var mounts = item.GetState<MountState>();
+            if (mounts != null && def is GearDefinition gear)
+                foreach (var m in mounts.All)
+                {
+                    var slot = gear.FindSlot(m.SlotId);
+                    if (slot == null) continue;
+                    foreach (var pocket in InventoryQuery.PocketsOf(m.Pouch))
+                        AddPocket(visual, def, pocket, slot.Zone, slot.LocalOffset, pocketColor);
+                }
+            return visual;
+        }
+
+        private void AddPocket(WornVisual visual, WearableDefinition def, Pocket pocket, BodyZone zone, Vector3 offset, Color color)
+        {
+            var bone = Bone(BodyZoneMap.PrimaryBone(zone));
+            if (bone == null) return;
+            var grid = pocket.Spec.Grid;
+            var size = new Vector3(0.035f * grid.x + 0.02f, 0.045f * grid.y + 0.05f, 0.045f);
+            var box = Box($"{def.Id}_Pocket_{pocket.Spec.Id}", bone, offset, Quaternion.identity, size, color);
+            visual.Parts.Add(box);
+            visual.Anchors[pocket] = box.transform;
+        }
+
+        private GameObject Box(string name, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector3 size, Color color)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            var collider = go.GetComponent<Collider>();
+            if (Application.isPlaying) UnityEngine.Object.Destroy(collider); else UnityEngine.Object.DestroyImmediate(collider);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPosition;
+            go.transform.localRotation = localRotation;
+            go.transform.localScale = size;
+            var renderer = go.GetComponent<Renderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (greyboxMaterial != null) renderer.sharedMaterial = greyboxMaterial;
+            _block ??= new MaterialPropertyBlock();
+            _block.Clear();
+            _block.SetColor("_BaseColor", color);
+            _block.SetColor("_Color", color);
+            renderer.SetPropertyBlock(_block);
+            return go;
+        }
+
+        // --- F3 ---
+
+        private void RefreshDebug()
+        {
+            DebugOverlay.SetLine("Założone", _worn.Items.Count == 0 ? "—" : Names(_worn.Items));
+            if (massProperty != null) DebugOverlay.SetLine("Masa niesiona", massProperty.Format(_worn.CarriedTotals().Get(massProperty)));
+
+            int open = 0, all = 0, items = 0;
+            foreach (var (_, p) in _worn.Pockets(true))
+            {
+                all++;
+                items += p.ItemCount;
+                if (p.Spec.Access != PocketAccess.RequiresRemoval) open++;
+            }
+            DebugOverlay.SetLine("Kieszenie", $"{open} pod ręką, {all - open} po zdjęciu, {items} przedmiotów");
+
+            // Właściwości per strefa: każda właściwość, która występuje w jakiejś strefie.
+            var properties = new List<PropertyDefinition>();
+            foreach (var worn in _worn.Items)
+                foreach (var c in WornSet.WearableOf(worn).Coverage)
+                    foreach (var v in c.Properties.Values)
+                        if (v.Property != null && !properties.Contains(v.Property)) properties.Add(v.Property);
+            foreach (var property in properties)
+            {
+                var sb = new StringBuilder();
+                foreach (BodyZone zone in Enum.GetValues(typeof(BodyZone)))
+                {
+                    var totals = _worn.ZoneTotals(zone);
+                    if (!totals.Values.ContainsKey(property)) continue;
+                    if (sb.Length > 0) sb.Append(", ");
+                    sb.Append(BodyZoneMap.DisplayName(zone)).Append(' ').Append(property.Format(totals.Get(property)));
+                }
+                DebugOverlay.SetLine(property.DisplayName, sb.ToString());
+            }
+        }
+
+        private static string Names(IEnumerable<ItemInstance> items)
+        {
+            var names = new List<string>();
+            foreach (var i in items) names.Add(i.Definition.DisplayName);
+            return string.Join(", ", names);
+        }
+    }
+}
