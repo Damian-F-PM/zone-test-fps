@@ -43,7 +43,7 @@ namespace Strefa.Weapons
         /// <summary>Pozycja wybrana przez gracza (kółko myszy).</summary>
         public ReadyStance Stance => stance;
         /// <summary>Pozycja faktyczna: wymuszona przez przeszkodę albo wybrana przez gracza.</summary>
-        public ReadyStance EffectiveStance => _forced ?? StanceOverride ?? stance;
+        public ReadyStance EffectiveStance => _forced ?? StanceOverride ?? (motor != null && motor.TacticalSprint ? ReadyStance.HighReady : stance);
         /// <summary>Pozycja narzucona przez inny system (np. low ready przy patrzeniu na kieszenie); przeszkoda ma pierwszeństwo.</summary>
         public ReadyStance? StanceOverride { get; set; }
         public ReadyStance? ForcedStance => _forced;
@@ -73,7 +73,7 @@ namespace Strefa.Weapons
         public Transform Holder => holder;
 
         /// <summary>Bieżąca poza z kolbą w dołku (układ celowania), z swayem.</summary>
-        public Vector3 ShoulderPosition => _smoother.Position + Vector3.back * _retract;
+        public Vector3 ShoulderPosition => _smoother.Position + Vector3.back * _retract + _vitalsPosition;
         public Quaternion ShoulderRotation => _smoother.Rotation * SwayRotation;
         /// <summary>Sway zmniejszony w celowaniu.</summary>
         public Quaternion SwayRotation
@@ -81,8 +81,27 @@ namespace Strefa.Weapons
             get
             {
                 float scale = weapon != null && weapon.Definition != null ? Mathf.Lerp(1f, weapon.Definition.AdsSwayScale, AdsWeight) : 1f;
-                return Quaternion.Euler(-_sway.y * scale, _sway.x * scale, 0f);
+                return Quaternion.Euler(-_sway.y * scale, _sway.x * scale, 0f) * _vitalsRotation;
             }
+        }
+
+        private Quaternion _vitalsRotation = Quaternion.identity;
+        private Vector3 _vitalsPosition;
+        private float _adsSpeedScale = 1f, _recoilRecoveryScale = 1f;
+        /// <summary>W ADS: przesunięcie broni względem idealnego ustawienia przyrządów przed okiem (zła pozycja strzelecka).</summary>
+        public Vector3 AdsEyeOffset { get; private set; }
+
+        /// <summary>
+        /// Odchyłka od statusów gracza (ustawia <see cref="WeaponSway"/>): obrót już przeskalowany w ADS, przesunięcie kolby
+        /// w dołku, przesunięcie przyrządów w ADS i mnożniki szybkości ADS oraz powrotu po odrzucie.
+        /// </summary>
+        public void SetVitalsSway(Quaternion rotation, Vector3 shoulderOffset, Vector3 adsEyeOffset, float adsSpeedScale, float recoilRecoveryScale)
+        {
+            _vitalsRotation = rotation;
+            _vitalsPosition = shoulderOffset;
+            AdsEyeOffset = adsEyeOffset;
+            _adsSpeedScale = Mathf.Max(0.05f, adsSpeedScale);
+            _recoilRecoveryScale = Mathf.Max(0.05f, recoilRecoveryScale);
         }
         public float ShoulderWeight { get; private set; } = 1f;
         public float LeftHandWeight { get; private set; } = 1f;
@@ -137,8 +156,8 @@ namespace Strefa.Weapons
             AimRequested = input != null && input.Aim;
             bool aiming = AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f
                           && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
-            AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * dt);
-            _recoil.Step(dt, def.RecoilRecoverTime);
+            AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * _adsSpeedScale * dt);
+            _recoil.Step(dt, def.RecoilRecoverTime / _recoilRecoveryScale);
 
             DebugOverlay.SetLine("Broń", $"{def.DisplayName}, {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");
             DebugOverlay.SetLine("Lufa", $"długość {weapon.Length:0.00} m{(weapon.SuppressorAttached ? " z tłumikiem" : "")}, wnikanie {_penetration * 100f:0} cm, cofnięcie {_retract * 100f:0} cm");

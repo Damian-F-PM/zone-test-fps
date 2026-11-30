@@ -21,7 +21,8 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Strzał (ogień pojedynczy) | lewy przycisk myszy, gdy kursor jest zablokowany |
 | Przeładowanie | R: najpełniejszy magazynek z ładownic pod ręką (plecak się nie liczy). Częściowy wraca do ładownicy, pusty spada na ziemię jako przedmiot. Każdy magazynek pamięta swoje naboje (F3: Magazynki) |
 | Freelook | lewy Alt (przytrzymany) |
-| Bieg | lewy Shift |
+| Bieg | lewy Shift; dwa razy Shift: sprint taktyczny (broń w górze, szybciej, kończy się przy wysokim tętnie) |
+| Wstrzymanie oddechu | lewy Shift w celowaniu na stojąco (3–8 s, krócej przy wysokim tętnie) |
 | Kucanie | C (przełącznik) |
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
 | Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ikonie bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach druga cyfra z listy; PPM lub spojrzenie w górę zamyka. Ręka wg zegara: przód i lewa strona lewą, od 1:30 do 6 prawą (puszcza chwyt). Magazynek z ładownicy: przeładowanie taktyczne (nowy w dłoni, wypięcie starego, wpięcie nowego, stary do tej ładownicy) | 1–9, 0 |
@@ -30,6 +31,7 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Przedmiot na ziemi: spójrz w dół na niego, cyfry 1, 2… to komory plecaka albo „weź” dla luźnego przedmiotu (np. zrzucony magazynek) | 1–9, 0 |
 | Upuść przedmiot z lewej dłoni | G |
 | Nakładka debugowa | F3 |
+| Statusy testowe: tętno +30, zmęczenie długie (0 / 0,4 / 0,8), zmęczone ręce | F10, F11, F12 |
 | Ekwipunek testowy: nogi (spodnie / ogrodniczki / nic), kurtka, oporządzenie (plate carrier / chest rig / nic), plecak | F6, F7, F8, F9 |
 
 ## Struktura

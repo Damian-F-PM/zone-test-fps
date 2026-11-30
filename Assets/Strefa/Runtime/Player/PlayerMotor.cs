@@ -27,6 +27,10 @@ namespace Strefa.Player
         public float SpeedScale { get; set; } = 1f;
         /// <summary>Postać stoi w miejscu (np. przegląda ciężki plecak na ziemi). Wejście ruchu dalej jest czytane przez inne systemy.</summary>
         public bool MovementLocked { get; set; }
+        /// <summary>Sprint taktyczny w toku (broń w górze, szybszy bieg).</summary>
+        public bool TacticalSprint { get; private set; }
+        /// <summary>Czy wolno zacząć lub ciągnąć sprint taktyczny (np. tętno poniżej limitu; ustawiają statusy gracza).</summary>
+        public bool TacticalSprintAllowed { get; set; } = true;
 
         /// <summary>Kucnięcie / wstanie z kodu (wstanie tylko, gdy jest miejsce). Zwraca stan po zmianie.</summary>
         public bool SetCrouched(bool crouched)
@@ -59,8 +63,10 @@ namespace Strefa.Player
                 else if (CanStand()) Crouched = false;
             }
 
+            TacticalSprint = input != null && MotorMath.TacticalSprint(TacticalSprint, input.SprintDoubleTappedThisFrame, input.Sprint, Crouched, move.y,
+                input.Aim, MovementLocked, TacticalSprintAllowed);
             if (MovementLocked) move = Vector2.zero;
-            float targetSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings) * Mathf.Max(0f, SpeedScale);
+            float targetSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings, TacticalSprint) * Mathf.Max(0f, SpeedScale);
             float aimYaw = look != null ? look.State.AimYaw : transform.eulerAngles.y;
             Vector3 dir = Quaternion.Euler(0f, aimYaw, 0f) * new Vector3(move.x, 0f, move.y);
             if (dir.sqrMagnitude > 1f) dir.Normalize();
@@ -76,7 +82,7 @@ namespace Strefa.Player
             _height = Mathf.MoveTowards(_height, targetHeight, settings.CrouchTransitionSpeed * dt * (settings.StandHeight - settings.CrouchHeight));
             ApplyHeight();
 
-            DebugOverlay.SetLine("Prędkość", $"{Speed:0.00} m/s{(Crouched ? " (kucanie)" : "")}");
+            DebugOverlay.SetLine("Prędkość", $"{Speed:0.00} m/s{(Crouched ? " (kucanie)" : "")}{(TacticalSprint ? " (sprint taktyczny)" : "")}");
             DebugOverlay.SetLine("Na ziemi", _controller.isGrounded ? "tak" : "nie");
         }
 

@@ -80,6 +80,9 @@ namespace Strefa.Inventory
             return true;
         }
 
+        /// <summary>Masa wszystkiego, co założone, z zawartością (kg); 0 bez właściwości masy. Liczy od nowa przy każdym wywołaniu.</summary>
+        public float CarriedMass => massProperty != null ? _worn.CarriedTotals().Get(massProperty) : 0f;
+
         /// <summary>Masa egzemplarza z zawartością (ładownice, kieszenie), wg właściwości masy; 0 bez niej.</summary>
         public float MassOf(ItemInstance item)
         {

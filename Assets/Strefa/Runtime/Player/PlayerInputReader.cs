@@ -5,7 +5,7 @@ namespace Strefa.Player
 {
     /// <summary>
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
-    /// lewy Shift bieg, C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
+    /// lewy Shift bieg (dwa razy: sprint taktyczny), C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
     /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni.
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.
@@ -20,6 +20,11 @@ namespace Strefa.Player
         public Vector2 LookDelta { get; private set; }
         public bool Freelook { get; private set; }
         public bool Sprint { get; private set; }
+        /// <summary>Drugie wciśnięcie Shift w krótkim odstępie (sprint taktyczny).</summary>
+        public bool SprintDoubleTappedThisFrame { get; private set; }
+        /// <summary>Maksymalny odstęp dwóch wciśnięć Shift (s).</summary>
+        public float DoubleTapWindow = 0.3f;
+        private float _lastSprintPress = -10f;
         public bool CrouchToggledThisFrame { get; private set; }
         /// <summary>+1 kółko w górę (podnieś broń), -1 w dół (opuść), 0 brak.</summary>
         public int StanceSteps { get; private set; }
@@ -86,6 +91,13 @@ namespace Strefa.Player
             LookDelta = CursorLocked ? _look.ReadValue<Vector2>() : Vector2.zero;
             Freelook = _freelook.IsPressed();
             Sprint = _sprint.IsPressed();
+            SprintDoubleTappedThisFrame = false;
+            if (_sprint.WasPressedThisFrame())
+            {
+                float now = Time.unscaledTime;
+                SprintDoubleTappedThisFrame = now - _lastSprintPress <= DoubleTapWindow;
+                _lastSprintPress = SprintDoubleTappedThisFrame ? -10f : now;
+            }
             CrouchToggledThisFrame = _crouch.WasPressedThisFrame();
             float scroll = _stance.ReadValue<float>();
             StanceSteps = scroll > 0.01f ? 1 : scroll < -0.01f ? -1 : 0;

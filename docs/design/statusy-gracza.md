@@ -1,0 +1,9 @@
+# Statusy gracza i kołysanie broni (etap 1)
+
+Pełny projekt z kolejnymi etapami: https://claude.ai/artifact/DfHmVT43DNNacigUcKpAkU
+
+- `Runtime/Vitals`: `PlayerVitals` (komponent), `VitalsModel` (logika bez MonoBehaviour), `PlayerStatus` (abstrakcyjny komponent, `[SerializeReference, SubclassPicker]`), kanały `StatChannel` i modyfikatory z czasem trwania.
+- Statusy: `HeartRateStatus`, `BreathHoldStatus`, `LongFatigueStatus`, `ArmFatigueStatus`. Wejście: `ExertionContext` (ruch, sprint taktyczny, masa niesiona / masa komfortowa 20 kg, moment broni, broń w górze, ADS).
+- Broń: `WeaponSway` składa warstwy `SwayLayer` (oddech, puls, drżenie, opadanie, dryf) i złą pozycję strzelecką; `WeaponHandler.SetVitalsSway` dokłada odchyłkę do pozy, a mnożniki do szybkości ADS i powrotu po odrzucie.
+- Kanały są zdefiniowane w kodzie (`VitalChannels`), nie jako assety: nowy kanał to jedno pole, bez generowania assetów.
+- Sprint taktyczny: dwa razy Shift przy ruchu do przodu; broń w high ready, 6,5 m/s, cel tętna 185; kończy się po puszczeniu Shift, kucnięciu, celowaniu albo przy 178 BPM (ponownie od 163).
