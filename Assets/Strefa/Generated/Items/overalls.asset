@@ -67,6 +67,7 @@ MonoBehaviour:
       values:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 1
+  GreyboxColor: {r: 0.22, g: 0.3, b: 0.45, a: 1}
   IntegratedPockets:
   - Id: hip_left
     DisplayName: "Kiesze\u0144 biodrowa lewa"
@@ -78,6 +79,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 6
+    LocalOffset: {x: -0.17, y: 0.03, z: 0.04}
   - Id: hip_right
     DisplayName: "Kiesze\u0144 biodrowa prawa"
     Grid: {x: 2, y: 1}
@@ -88,6 +90,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 6
+    LocalOffset: {x: 0.17, y: 0.03, z: 0.04}
   - Id: bib
     DisplayName: "Kiesze\u0144 na brzuchu"
     Grid: {x: 2, y: 1}
@@ -98,6 +101,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 4
+    LocalOffset: {x: 0, y: 0.07, z: 0.18}
   - Id: chest
     DisplayName: Kieszonka na piersi
     Grid: {x: 1, y: 1}
@@ -108,6 +112,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 3
+    LocalOffset: {x: -0.08, y: 0.18, z: 0.2}
   references:
     version: 2
     RefIds: []

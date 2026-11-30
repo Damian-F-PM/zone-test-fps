@@ -25,6 +25,7 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Kucanie | C (przełącznik) |
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
 | Nakładka debugowa | F3 |
+| Ekwipunek testowy: nogi (spodnie / ogrodniczki / nic), kurtka, oporządzenie (plate carrier / chest rig / nic), plecak | F6, F7, F8, F9 |
 
 ## Struktura
 

@@ -37,6 +37,7 @@ MonoBehaviour:
     Layer: 3
     Properties:
       values: []
+  GreyboxColor: {r: 0.26, g: 0.28, b: 0.22, a: 1}
   FixedPockets: []
   MountSlots:
   - Id: front_1
@@ -46,6 +47,7 @@ MonoBehaviour:
       Any: []
       None: []
     Zone: 3
+    LocalOffset: {x: -0.1, y: 0.07, z: 0.24}
   - Id: front_2
     DisplayName: "Prz\xF3d 2"
     Width: 1
@@ -53,6 +55,7 @@ MonoBehaviour:
       Any: []
       None: []
     Zone: 3
+    LocalOffset: {x: 0, y: 0.07, z: 0.24}
   - Id: front_3
     DisplayName: "Prz\xF3d 3"
     Width: 1
@@ -60,6 +63,7 @@ MonoBehaviour:
       Any: []
       None: []
     Zone: 3
+    LocalOffset: {x: 0.1, y: 0.07, z: 0.24}
   - Id: side_left
     DisplayName: Bok lewy
     Width: 1
@@ -67,6 +71,7 @@ MonoBehaviour:
       Any: []
       None: []
     Zone: 4
+    LocalOffset: {x: -0.19, y: 0.07, z: 0.06}
   - Id: side_right
     DisplayName: Bok prawy
     Width: 1
@@ -74,6 +79,7 @@ MonoBehaviour:
       Any: []
       None: []
     Zone: 4
+    LocalOffset: {x: 0.19, y: 0.07, z: 0.06}
   references:
     version: 2
     RefIds: []

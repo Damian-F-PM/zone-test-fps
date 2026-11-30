@@ -49,6 +49,7 @@ MonoBehaviour:
       values:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 1
+  GreyboxColor: {r: 0.55, g: 0.52, b: 0.42, a: 1}
   IntegratedPockets:
   - Id: chest
     DisplayName: "Kiesze\u0144 na piersi"
@@ -60,6 +61,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 3
+    LocalOffset: {x: -0.08, y: 0.18, z: 0.19}
   references:
     version: 2
     RefIds: []

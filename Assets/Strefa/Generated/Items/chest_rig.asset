@@ -33,6 +33,7 @@ MonoBehaviour:
     Layer: 4
     Properties:
       values: []
+  GreyboxColor: {r: 0.4, g: 0.36, b: 0.26, a: 1}
   FixedPockets:
   - Id: mag_1
     DisplayName: "\u0141adownica 1"
@@ -49,6 +50,7 @@ MonoBehaviour:
       Depth: 2
     Access: 0
     Zone: 3
+    LocalOffset: {x: -0.1, y: 0.07, z: 0.23}
   - Id: mag_2
     DisplayName: "\u0141adownica 2"
     Grid: {x: 2, y: 1}
@@ -64,6 +66,7 @@ MonoBehaviour:
       Depth: 2
     Access: 0
     Zone: 3
+    LocalOffset: {x: 0, y: 0.07, z: 0.23}
   - Id: mag_3
     DisplayName: "\u0141adownica 3"
     Grid: {x: 2, y: 1}
@@ -79,6 +82,7 @@ MonoBehaviour:
       Depth: 2
     Access: 0
     Zone: 3
+    LocalOffset: {x: 0.1, y: 0.07, z: 0.23}
   - Id: small_left
     DisplayName: Kieszonka lewa
     Grid: {x: 1, y: 1}
@@ -89,6 +93,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 4
+    LocalOffset: {x: -0.09, y: 0.06, z: 0.21}
   - Id: small_right
     DisplayName: Kieszonka prawa
     Grid: {x: 1, y: 1}
@@ -99,6 +104,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 4
+    LocalOffset: {x: 0.09, y: 0.06, z: 0.21}
   MountSlots: []
   references:
     version: 2

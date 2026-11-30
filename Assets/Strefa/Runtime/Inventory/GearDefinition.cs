@@ -15,12 +15,16 @@ namespace Strefa.Inventory
         [Tooltip("Jakie ładownice pasują (po tagach ładownicy). Pusto = każda.")]
         public TagFilter Accepts = new TagFilter();
         public BodyZone Zone = BodyZone.Chest;
+        [Tooltip("Położenie slotu względem głównej kości strefy (BodyZoneMap.PrimaryBone).")]
+        public Vector3 LocalOffset;
 
         public MountSlotSpec() { }
         public MountSlotSpec(string id, string displayName, int width, BodyZone zone)
         {
             Id = id; DisplayName = displayName; Width = Mathf.Max(1, width); Zone = zone;
         }
+
+        public MountSlotSpec At(float x, float y, float z) { LocalOffset = new Vector3(x, y, z); return this; }
     }
 
 

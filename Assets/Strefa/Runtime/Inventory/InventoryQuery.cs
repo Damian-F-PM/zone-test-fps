@@ -18,6 +18,25 @@ namespace Strefa.Inventory
                     foreach (var p in PocketsOf(m.Pouch)) yield return p;
         }
 
+        /// <summary>
+        /// Egzemplarz i wszystko, co niesie: zamontowane ładownice oraz zawartość kieszeni, rekurencyjnie
+        /// (np. ładownica z magazynkami schowana w plecaku).
+        /// </summary>
+        public static IEnumerable<ItemInstance> CarriedItems(ItemInstance root)
+        {
+            if (root == null) yield break;
+            yield return root;
+            var mounts = root.GetState<MountState>();
+            if (mounts != null)
+                foreach (var m in mounts.All)
+                    foreach (var i in CarriedItems(m.Pouch)) yield return i;
+            var container = root.GetState<ContainerState>();
+            if (container != null)
+                foreach (var p in container.Pockets)
+                    foreach (var item in p.Items)
+                        foreach (var i in CarriedItems(item)) yield return i;
+        }
+
         public static bool CanMount(ItemInstance gear, string slotId, ItemInstance pouch, out string reason)
         {
             reason = null;

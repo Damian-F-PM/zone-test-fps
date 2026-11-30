@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1d1619502738ac48accfa61348ebf4c, type: 3}
+  m_Name: loadout_test
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.LoadoutDefinition
+  Entries:
+  - Wearable: {fileID: 11400000, guid: 8534c5221cf4dc44d899ad27a37d4b9d, type: 2}
+    Mounts: []
+    Contents: []
+  - Wearable: {fileID: 11400000, guid: 975a5a52dc741b0459e03215375a187b, type: 2}
+    Mounts: []
+    Contents:
+    - {fileID: 11400000, guid: 798d449aa26807c45b74da86e16f1710, type: 2}
+    - {fileID: 11400000, guid: 51ec387c681543d4fb2ea6f06d699ab7, type: 2}
+  - Wearable: {fileID: 11400000, guid: f8185e0b087b96d42ad2e786ef4d8beb, type: 2}
+    Mounts:
+    - SlotId: front_1
+      Pouch: {fileID: 11400000, guid: 0d6852c99103f5b448aa5ec24401923f, type: 2}
+    - SlotId: front_2
+      Pouch: {fileID: 11400000, guid: 0d6852c99103f5b448aa5ec24401923f, type: 2}
+    - SlotId: front_3
+      Pouch: {fileID: 11400000, guid: 4c8a66347e41c1b46af4d2c1fc4128b3, type: 2}
+    - SlotId: side_left
+      Pouch: {fileID: 11400000, guid: d0d07a70e96917d45b9785b1d601828f, type: 2}
+    - SlotId: side_right
+      Pouch: {fileID: 11400000, guid: d0d07a70e96917d45b9785b1d601828f, type: 2}
+    Contents:
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 4d4625e7346daa54581055a994139aba, type: 2}
+    - {fileID: 11400000, guid: cdccf4d0af07e1648ae6e1d44b769c57, type: 2}
+  - Wearable: {fileID: 11400000, guid: ba4e4f6cbe13684489eed0d1f3951a2b, type: 2}
+    Mounts: []
+    Contents:
+    - {fileID: 11400000, guid: 798d449aa26807c45b74da86e16f1710, type: 2}
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
