@@ -19,11 +19,15 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Low ready / przed siebie / high ready | kółko myszy (w górę podnosi, w dół opuszcza) |
 | Celowanie przez przyrządy (ADS) | prawy przycisk myszy (przytrzymany; z low/high ready najpierw wyprowadza broń przed siebie) |
 | Strzał (ogień pojedynczy) | lewy przycisk myszy, gdy kursor jest zablokowany |
-| Przeładowanie | R (z zatrzymaniem, gdy w magazynku są naboje; z pustego: zrzut magazynka i zwolnienie zamka) |
+| Przeładowanie | R: najpełniejszy magazynek z ładownic pod ręką (plecak się nie liczy). Częściowy wraca do ładownicy, pusty spada na ziemię jako przedmiot. Każdy magazynek pamięta swoje naboje (F3: Magazynki) |
 | Freelook | lewy Alt (przytrzymany) |
 | Bieg | lewy Shift |
 | Kucanie | C (przełącznik) |
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
+| Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ikonie bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach druga cyfra z listy; PPM lub spojrzenie w górę zamyka | 1–9, 0 |
+| Plecak: zdejmij (kładzie się przed tobą) / załóż leżący w zasięgu ręki | B |
+| Przedmiot na ziemi: spójrz w dół na niego, cyfry 1, 2… to komory plecaka albo „weź” dla luźnego przedmiotu (np. zrzucony magazynek) | 1–9, 0 |
+| Upuść przedmiot z lewej dłoni | G |
 | Nakładka debugowa | F3 |
 | Ekwipunek testowy: nogi (spodnie / ogrodniczki / nic), kurtka, oporządzenie (plate carrier / chest rig / nic), plecak | F6, F7, F8, F9 |
 

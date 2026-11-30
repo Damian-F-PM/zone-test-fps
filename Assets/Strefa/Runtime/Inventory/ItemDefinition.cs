@@ -13,6 +13,8 @@ namespace Strefa.Inventory
         [Tooltip("Stały identyfikator (do zapisu gry i odwołań z kodu).")]
         public string Id = "item";
         public string DisplayName = "Przedmiot";
+        [Tooltip("Krótka nazwa do ikon przy kieszeniach. Pusto = pełna nazwa.")]
+        public string ShortName = "";
         [Tooltip("Rozmiar w kratkach kieszeni (szerokość × wysokość).")]
         public Vector2Int Size = Vector2Int.one;
         [Tooltip("Ile identycznych sztuk łączy się w jeden stos (1 = nie łączy się). Przedmioty ze stanem nigdy się nie łączą.")]
@@ -22,6 +24,8 @@ namespace Strefa.Inventory
         public PropertyBag Properties = new PropertyBag();
         [SerializeReference, SubclassPicker]
         public List<ItemComponent> Components = new List<ItemComponent>();
+
+        public string Label => string.IsNullOrEmpty(ShortName) ? DisplayName : ShortName;
 
         public T FindComponent<T>() where T : ItemComponent
         {

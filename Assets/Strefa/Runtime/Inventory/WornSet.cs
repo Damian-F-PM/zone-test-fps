@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Strefa.Inventory
 {
@@ -68,13 +69,56 @@ namespace Strefa.Inventory
             return totals;
         }
 
-        /// <summary>Kieszenie założonych elementów; bez <paramref name="includeRemovalRequired"/> pomija te, które wymagają zdjęcia (plecak).</summary>
-        public IEnumerable<(ItemInstance owner, Pocket pocket)> Pockets(bool includeRemovalRequired = false)
+        /// <summary>
+        /// Kieszenie założonych elementów. Domyślnie tylko te pod ręką: bez wymagających zdjęcia (plecak)
+        /// i bez zakrytych przez element na wyższej warstwie w tej samej strefie (np. kieszeń koszuli pod kamizelką).
+        /// </summary>
+        public IEnumerable<(ItemInstance owner, Pocket pocket)> Pockets(bool includeRemovalRequired = false, bool includeCovered = false)
         {
             foreach (var worn in _worn)
-                foreach (var p in InventoryQuery.PocketsOf(worn))
-                    if (includeRemovalRequired || p.Spec.Access != PocketAccess.RequiresRemoval)
-                        yield return (worn, p);
+            {
+                var def = WearableOf(worn);
+                var container = worn.GetState<ContainerState>();
+                if (container != null)
+                    foreach (var p in container.Pockets)
+                        if (Accessible(worn, def, p, p.Spec.Zone, includeRemovalRequired, includeCovered)) yield return (worn, p);
+
+                var mounts = worn.GetState<MountState>();
+                if (mounts != null && def is GearDefinition gear)
+                    foreach (var m in mounts.All)
+                    {
+                        var slot = gear.FindSlot(m.SlotId);
+                        if (slot == null) continue;
+                        foreach (var p in InventoryQuery.PocketsOf(m.Pouch))
+                            if (Accessible(worn, def, p, slot.Zone, includeRemovalRequired, includeCovered)) yield return (worn, p);
+                    }
+            }
+        }
+
+        /// <summary>Kieszeń w strefie jest zakryta, gdy inny założony element zajmuje tę strefę na wyższej warstwie niż właściciel.</summary>
+        public bool IsCovered(ItemInstance owner, BodyZone zone)
+        {
+            var def = WearableOf(owner);
+            if (def == null) return false;
+            int ownerLayer = -1;
+            foreach (var c in def.Coverage)
+                if (c.Zone == zone) ownerLayer = Mathf.Max(ownerLayer, (int)c.Layer);
+            if (ownerLayer < 0)
+                foreach (var c in def.Coverage) ownerLayer = Mathf.Max(ownerLayer, (int)c.Layer);
+            foreach (var other in _worn)
+            {
+                if (other == owner) continue;
+                foreach (var c in WearableOf(other).Coverage)
+                    if (c.Zone == zone && (int)c.Layer > ownerLayer && c.Layer != WearLayer.Back) return true;
+            }
+            return false;
+        }
+
+        private bool Accessible(ItemInstance owner, WearableDefinition def, Pocket p, BodyZone zone, bool includeRemovalRequired, bool includeCovered)
+        {
+            if (!includeRemovalRequired && p.Spec.Access == PocketAccess.RequiresRemoval) return false;
+            if (!includeCovered && IsCovered(owner, zone)) return false;
+            return true;
         }
 
         private static bool Overlaps(WearableDefinition a, WearableDefinition b)

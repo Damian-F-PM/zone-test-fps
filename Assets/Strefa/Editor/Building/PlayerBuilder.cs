@@ -93,9 +93,11 @@ namespace Strefa.Editor.Building
             player.AddComponent<MalfunctionSystem>().Configure(shooter);
 
             // Ładownica na magazynki: klocek z przodu tułowia po lewej i cel dłoni nad nim (wnętrze dłoni do ciała, palce w dół).
+            // Z katalogiem magazynki są w ładownicach ekwipunku; punkt zostaje jako cel awaryjny.
             var spineBone = Bone(HumanBodyBones.Spine);
-            GreyboxFactory.VisualBox("MagazinePouchBox", spineBone, new Vector3(-0.10f, 0f, 0.155f), new Vector3(0.08f, 0.12f, 0.05f),
-                Quaternion.identity, weaponMaterial != null ? weaponMaterial : material);
+            if (catalog == null)
+                GreyboxFactory.VisualBox("MagazinePouchBox", spineBone, new Vector3(-0.10f, 0f, 0.155f), new Vector3(0.08f, 0.12f, 0.05f),
+                    Quaternion.identity, weaponMaterial != null ? weaponMaterial : material);
             var pouch = Point(MagazinePouchName, spineBone, MagazinePouchOffset, Quaternion.LookRotation(Vector3.right, Vector3.forward));
             var reload = player.AddComponent<ReloadController>();
             reload.Configure(input, handler, Bone(HumanBodyBones.LeftHand), pouch);
@@ -115,7 +117,15 @@ namespace Strefa.Editor.Building
                 Bone(HumanBodyBones.LeftUpperArm), Bone(HumanBodyBones.LeftLowerArm), Bone(HumanBodyBones.LeftHand),
                 FingerBones(player, right: true), FingerBones(player, right: false));
 
-            AddEquipment(player, animator, catalog, gearMaterial != null ? gearMaterial : material);
+            var equipment = AddEquipment(player, animator, catalog, gearMaterial != null ? gearMaterial : material);
+            var pockets = player.AddComponent<PocketInteraction>();
+            pockets.Configure(input, look, handler, reload, equipment, cam, Bone(HumanBodyBones.LeftHand), leftRest, eye);
+            pockets.SetBodySolver(solver);
+            if (catalog != null)
+            {
+                player.AddComponent<MagazineSupply>().Configure(equipment, handler, reload, catalog.Get<MagazineDefinition>("mag_stanag30"));
+                player.AddComponent<BackpackHandling>().Configure(input, equipment, pockets, reload);
+            }
             return player;
         }
 
@@ -123,11 +133,11 @@ namespace Strefa.Editor.Building
         /// Ekwipunek gracza z zestawem startowym z katalogu i klawiszami testowymi (F6 nogi, F7 kurtka, F8 oporządzenie, F9 plecak).
         /// Bez katalogu: pusty ekwipunek.
         /// </summary>
-        private static void AddEquipment(GameObject player, Animator animator, ItemCatalog catalog, Material material)
+        private static Equipment AddEquipment(GameObject player, Animator animator, ItemCatalog catalog, Material material)
         {
             var equipment = player.AddComponent<Equipment>();
             equipment.Configure(animator, catalog?.Loadout, material, catalog?.Mass);
-            if (catalog == null) return;
+            if (catalog == null) return equipment;
             var keys = player.AddComponent<EquipmentDebugKeys>();
             keys.Configure(equipment, new List<EquipmentDebugKeys.Group>
             {
@@ -136,6 +146,7 @@ namespace Strefa.Editor.Building
                 DebugGroup("oporządzenie", UnityEngine.InputSystem.Key.F8, catalog.Get<WearableDefinition>("plate_carrier"), catalog.Get<WearableDefinition>("chest_rig")),
                 DebugGroup("plecak", UnityEngine.InputSystem.Key.F9, catalog.Get<WearableDefinition>("backpack_small")),
             });
+            return equipment;
         }
 
         private static EquipmentDebugKeys.Group DebugGroup(string name, UnityEngine.InputSystem.Key key, params WearableDefinition[] options) =>

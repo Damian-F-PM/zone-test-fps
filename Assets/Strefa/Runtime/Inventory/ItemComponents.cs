@@ -21,6 +21,8 @@ namespace Strefa.Inventory
     {
         /// <summary>Krótki opis do nakładki debugowej i UI; pusty = nic do pokazania.</summary>
         public virtual string Describe() => string.Empty;
+        /// <summary>Czy opis trafia na ikonę kieszeni (np. naboje w magazynku tak, stan techniczny nie).</summary>
+        public virtual bool ShowOnIcon => false;
     }
 
     /// <summary>Stan techniczny 0..1 (1 = nowy). Przykład mechaniki, którą dokleja się do dowolnego przedmiotu.</summary>

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.ClothingDefinition
   Id: shirt
   DisplayName: Koszula polowa
+  ShortName: 
   Size: {x: 2, y: 2}
   MaxStack: 1
   Tags:
@@ -61,7 +62,7 @@ MonoBehaviour:
     Packing: []
     Access: 0
     Zone: 3
-    LocalOffset: {x: -0.08, y: 0.18, z: 0.19}
+    LocalOffset: {x: -0.08, y: 0.18, z: 0.14}
   references:
     version: 2
     RefIds: []

@@ -24,6 +24,7 @@ namespace Strefa.Inventory
         private MaterialPropertyBlock _block;
 
         public WornSet Worn => _worn;
+        public Material GreyboxMaterial => greyboxMaterial;
         public IReadOnlyList<ItemInstance> Items => _worn.Items;
         public event Action Changed;
 
@@ -35,10 +36,20 @@ namespace Strefa.Inventory
         private void Start()
         {
             if (startingLoadout == null) { RefreshDebug(); return; }
-            foreach (var item in startingLoadout.CreateItems())
-                if (!TryWear(item))
-                    Debug.LogWarning($"[Strefa] Nie można założyć {item.Definition.DisplayName}: koliduje z {Names(_worn.Conflicts(item))}", this);
+            // Zestaw startowy zakładamy w całości i dopiero wtedy jedno Changed: słuchacze (np. numery kieszeni)
+            // widzą stan końcowy, a nie pośredni (kieszeń koszuli dostałaby numer, zanim zakryje ją kamizelka).
+            _suppressChanged = true;
+            try
+            {
+                foreach (var item in startingLoadout.CreateItems())
+                    if (!TryWear(item))
+                        Debug.LogWarning($"[Strefa] Nie można założyć {item.Definition.DisplayName}: koliduje z {Names(_worn.Conflicts(item))}", this);
+            }
+            finally { _suppressChanged = false; }
+            OnChanged();
         }
+
+        private bool _suppressChanged;
 
         private void OnDestroy()
         {
@@ -79,6 +90,7 @@ namespace Strefa.Inventory
 
         private void OnChanged()
         {
+            if (_suppressChanged) return;
             RefreshDebug();
             Changed?.Invoke();
         }
@@ -136,7 +148,7 @@ namespace Strefa.Inventory
                 {
                     var chest = Bone(HumanBodyBones.Chest);
                     if (chest != null)
-                        visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.30f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
+                        visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.25f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
                     continue;
                 }
                 foreach (var s in BodyZoneMap.Segments(c.Zone))
@@ -148,8 +160,9 @@ namespace Strefa.Inventory
                     float length = local.magnitude;
                     if (length < 0.001f) continue;
                     float t = s.Thickness + inflate * 2f;
+                    float d = s.Depth + inflate * 2f;
                     var rotation = Quaternion.FromToRotation(Vector3.up, local / length);
-                    visual.Parts.Add(Box($"{def.Id}_{c.Zone}_{s.From}", from, local * 0.5f, rotation, new Vector3(t, length * 0.98f, t), color));
+                    visual.Parts.Add(Box($"{def.Id}_{c.Zone}_{s.From}", from, local * 0.5f, rotation, new Vector3(t, length * 0.98f, d), color));
                 }
             }
 
@@ -209,13 +222,16 @@ namespace Strefa.Inventory
             if (massProperty != null) DebugOverlay.SetLine("Masa niesiona", massProperty.Format(_worn.CarriedTotals().Get(massProperty)));
 
             int open = 0, all = 0, items = 0;
-            foreach (var (_, p) in _worn.Pockets(true))
+            foreach (var (_, p) in _worn.Pockets(true, true))
             {
                 all++;
                 items += p.ItemCount;
                 if (p.Spec.Access != PocketAccess.RequiresRemoval) open++;
             }
-            DebugOverlay.SetLine("Kieszenie", $"{open} pod ręką, {all - open} po zdjęciu, {items} przedmiotów");
+            int covered = 0;
+            foreach (var _ in _worn.Pockets(false, true)) covered++;
+            foreach (var _ in _worn.Pockets()) covered--;
+            DebugOverlay.SetLine("Kieszenie", $"{open - covered} pod ręką, {covered} zakrytych, {all - open} po zdjęciu, {items} przedmiotów");
 
             // Właściwości per strefa: każda właściwość, która występuje w jakiejś strefie.
             var properties = new List<PropertyDefinition>();

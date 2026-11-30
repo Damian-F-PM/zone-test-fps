@@ -18,6 +18,7 @@ namespace Strefa.Inventory
         public bool IsEmpty => Rounds <= 0;
         public bool IsFull => Rounds >= Capacity;
         public override string Describe() => $"{Rounds}/{Capacity}";
+        public override bool ShowOnIcon => true;
     }
 
 

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.PouchDefinition
   Id: pouch_small
   DisplayName: "Kieszonka ma\u0142a"
+  ShortName: 
   Size: {x: 1, y: 1}
   MaxStack: 1
   Tags:

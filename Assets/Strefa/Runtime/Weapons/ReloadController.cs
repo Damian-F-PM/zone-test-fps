@@ -9,6 +9,8 @@ namespace Strefa.Weapons
     /// Przeładowanie pod R: wykonuje fazy z ReloadPlan. Ustawia cele wag kolby i lewej dłoni w WeaponHandler,
     /// prowadzi lewą dłoń między punktami (gniazdo magazynka, pod gniazdem, ładownica, zaczep zamka)
     /// i przenosi obiekt magazynka między bronią, dłonią i ładownicą. Pusty magazynek spada na ziemię.
+    /// Ze źródłem magazynków (<see cref="Supply"/>, np. ekwipunek) każdy magazynek jest przedmiotem: R bierze
+    /// najpełniejszy z ładownic, dłoń idzie do jego ładownicy, częściowy wraca do kieszeni, pusty spada jako przedmiot.
     /// </summary>
     [DefaultExecutionOrder(20)]
     public sealed class ReloadController : MonoBehaviour, ILeftHandGoal
@@ -27,9 +29,15 @@ namespace Strefa.Weapons
         private Vector3 _magazineLocalScale;
         private bool _magazineRestCaptured;
         private int _carriedRounds;
+        private IMagazine _old, _next;
+        private string _status = "";
 
         public bool IsReloading => _index >= 0;
+        /// <summary>Blokuje rozpoczęcie przeładowania (np. lewa dłoń sięga do kieszeni albo trzyma przedmiot).</summary>
+        public bool InputBlocked { get; set; }
         public ReloadPhase? Phase => IsReloading ? _steps[_index].Phase : (ReloadPhase?)null;
+        /// <summary>Źródło magazynków-przedmiotów; null = magazynki bez limitu.</summary>
+        public IMagazineSupply Supply { get; set; }
 
         public void Configure(PlayerInputReader reader, WeaponHandler weaponHandler, Transform leftHandBone, Transform magazinePouch)
         {
@@ -59,8 +67,8 @@ namespace Strefa.Weapons
             if (handler == null || handler.Weapon == null || handler.Weapon.Definition == null) return;
             var ammo = handler.Ammo;
 
-            if (!IsReloading && input != null && input.ReloadPressedThisFrame && ammo.CanReload)
-                Begin(ammo, handler.Weapon.Definition.ReloadTimeScale);
+            if (!IsReloading && !InputBlocked && input != null && input.ReloadPressedThisFrame && ammo.CanReload)
+                TryBegin(ammo, handler.Weapon.Definition.ReloadTimeScale);
 
             if (IsReloading)
             {
@@ -76,12 +84,26 @@ namespace Strefa.Weapons
             }
 
             DebugOverlay.SetLine("Amunicja", ammo.ToString());
-            DebugOverlay.SetLine("Przeładowanie", IsReloading ? $"{ReloadPlan.DisplayName(_steps[_index].Phase)} ({_index + 1}/{_steps.Count})" : "—");
+            DebugOverlay.SetLine("Przeładowanie", IsReloading ? $"{ReloadPlan.DisplayName(_steps[_index].Phase)} ({_index + 1}/{_steps.Count})" : (_status.Length > 0 ? _status : "—"));
+        }
+
+        private void TryBegin(WeaponAmmo ammo, float timeScale)
+        {
+            _next = null;
+            if (Supply != null)
+            {
+                int current = ammo.MagazineInserted ? ammo.Magazine : -1;
+                _next = Supply.PickReplacement(ammo.Capacity, current);
+                if (_next == null) { _status = "brak pełniejszego magazynka pod ręką"; return; }
+            }
+            _status = "";
+            Begin(ammo, timeScale);
         }
 
         private void Begin(WeaponAmmo ammo, float timeScale)
         {
             CaptureMagazineRest();
+            _old = ammo.InsertedMagazine;
             _steps = ReloadPlan.Build(ammo.MagazineInserted && ammo.Magazine > 0, ammo.Chambered, timeScale);
             _index = 0;
             _time = 0f;
@@ -96,8 +118,9 @@ namespace Strefa.Weapons
             {
                 case ReloadPhase.Unshoulder when step.To == ReloadPoint.Pouch:
                     // Z pustego: magazynek wypada od razu, dłoń idzie do ładownicy.
+                    bool hadMagazine = handler.Ammo.MagazineInserted;
                     handler.Ammo.RemoveMagazine();
-                    DropMagazineCopy(mag);
+                    if (hadMagazine) Drop(_old, mag);
                     if (mag != null) mag.gameObject.SetActive(false);
                     break;
                 case ReloadPhase.PullMagazine:
@@ -105,6 +128,7 @@ namespace Strefa.Weapons
                     AttachToHand(mag);
                     break;
                 case ReloadPhase.TakeFromPouch:
+                    if (_next != null) Supply.Take(_next);
                     if (mag != null) { mag.gameObject.SetActive(true); AttachToHand(mag); }
                     break;
             }
@@ -119,11 +143,16 @@ namespace Strefa.Weapons
                     if (mag != null) mag.gameObject.SetActive(false); // stary magazynek w ładownicy
                     break;
                 case ReloadPhase.SwapInPouch:
+                    // Nowy wychodzi z ładownicy, stary wchodzi na jego miejsce (albo do innej kieszeni; bez miejsca spada).
+                    if (_next != null) Supply.Take(_next);
+                    if (_old != null && Supply != null && !Supply.Store(_old)) Drop(_old, mag);
                     if (mag != null) mag.gameObject.SetActive(true); // nowy z ładownicy
                     break;
                 case ReloadPhase.Insert:
                     AttachToWeapon(mag);
-                    handler.Ammo.InsertMagazine(handler.Ammo.Capacity);
+                    if (_next != null) handler.Ammo.InsertMagazine(_next);
+                    else handler.Ammo.InsertMagazine(handler.Ammo.Capacity);
+                    _old = _next = null;
                     break;
                 case ReloadPhase.BoltRelease:
                     handler.Ammo.ReleaseBolt();
@@ -153,16 +182,24 @@ namespace Strefa.Weapons
             mag.gameObject.SetActive(true);
         }
 
-        private void DropMagazineCopy(Transform mag)
+        private void Drop(IMagazine item, Transform mag)
+        {
+            var velocity = handler.transform.forward * 0.3f + Vector3.down * 0.5f;
+            if (item != null && Supply != null) { Supply.Drop(item, mag, velocity); return; }
+            DropMagazineCopy(mag, velocity);
+        }
+
+        private void DropMagazineCopy(Transform mag, Vector3 velocity)
         {
             if (mag == null) return;
             var copy = Instantiate(mag.gameObject, mag.position, mag.rotation);
+            copy.SetActive(true);
             copy.name = "DroppedMagazine";
             copy.transform.localScale = mag.lossyScale;
             copy.AddComponent<BoxCollider>();
             var body = copy.AddComponent<Rigidbody>();
             body.mass = 0.4f;
-            body.linearVelocity = handler.transform.forward * 0.3f + Vector3.down * 0.5f;
+            body.linearVelocity = velocity;
             body.angularVelocity = Random.insideUnitSphere * 3f;
             Destroy(copy, droppedMagazineLifetime);
         }
@@ -173,19 +210,18 @@ namespace Strefa.Weapons
             position = default; rotation = Quaternion.identity;
             if (!IsReloading) return false;
             var step = _steps[_index];
-            var from = Resolve(step.From);
-            var to = Resolve(step.To);
-            if (from == null || to == null) return false;
+            if (!Resolve(step.From, out var pa, out var ra) || !Resolve(step.To, out var pb, out var rb)) return false;
             float t = step.Duration > 0f ? Mathf.SmoothStep(0f, 1f, _time / step.Duration) : 1f;
-            position = Vector3.Lerp(from.position, to.position, t);
-            rotation = Quaternion.Slerp(from.rotation, to.rotation, t);
+            position = Vector3.Lerp(pa, pb, t);
+            rotation = Quaternion.Slerp(ra, rb, t);
             return true;
         }
 
-        private Transform Resolve(ReloadPoint point)
+        private bool Resolve(ReloadPoint point, out Vector3 position, out Quaternion rotation)
         {
+            if (point == ReloadPoint.Pouch && Supply != null && Supply.TryGetPouchPose(out position, out rotation)) return true;
             var rig = handler.Weapon;
-            return point switch
+            var t = point switch
             {
                 ReloadPoint.MagazineGrip => rig.MagazineGrip,
                 ReloadPoint.MagazineOut => rig.MagazineOut,
@@ -193,6 +229,9 @@ namespace Strefa.Weapons
                 ReloadPoint.Pouch => pouch,
                 _ => null,
             };
+            position = t != null ? t.position : default;
+            rotation = t != null ? t.rotation : Quaternion.identity;
+            return t != null;
         }
     }
 }

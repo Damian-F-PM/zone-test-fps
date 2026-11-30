@@ -62,6 +62,11 @@ namespace Strefa.Body
             rightFingers.Bones = rightFingerBones; leftFingers.Bones = leftFingerBones;
         }
 
+        /// <summary>Dodatkowe przesunięcie kamery w układzie ciała (m), np. cofnięcie oka przy patrzeniu na kieszenie.</summary>
+        public Vector3 ViewOffset { get; set; }
+        /// <summary>Ile pochylenia celowania przejmuje tułów (1 = jak zwykle). Przy patrzeniu na kieszenie tułów zostaje prosty, schyla się głowa.</summary>
+        public float TorsoPitchScale { get; set; } = 1f;
+
         private void Start()
         {
             _restBones = new[] { spine[0], spine[1], spine[2], neck, head, rightUpperArm, rightLowerArm, rightHand, leftUpperArm, leftLowerArm, leftHand };
@@ -82,7 +87,7 @@ namespace Strefa.Body
             Quaternion body = state.BodyRotation;
 
             // 1) Tułów.
-            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw), state.AimPitch, limits);
+            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw), state.AimPitch * TorsoPitchScale, limits);
             SpineSolver.ApplyChain(spine, limits.SpineWeights, body, torso);
 
             // 2) Szyja i głowa: reszta do kierunku wzroku.
@@ -98,7 +103,7 @@ namespace Strefa.Body
             // 3) Kamera w oczach; w celowaniu oko idzie do kolby (policzek przy kolbie).
             if (cameraTransform != null && eyePoint != null)
             {
-                Vector3 eyeTarget = eyePoint.position + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero);
+                Vector3 eyeTarget = eyePoint.position + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero) + body * ViewOffset;
                 if (!_cameraInitialized) { _cameraPosition = eyeTarget; _cameraInitialized = true; }
                 _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyeTarget, ref _cameraVelocity, cameraSmoothTime);
                 cameraTransform.SetPositionAndRotation(_cameraPosition, state.CameraRotation);

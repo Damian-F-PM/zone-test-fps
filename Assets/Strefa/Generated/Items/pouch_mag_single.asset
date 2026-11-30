@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.PouchDefinition
   Id: pouch_mag_single
   DisplayName: "\u0141adownica pojedyncza M4"
+  ShortName: 
   Size: {x: 2, y: 1}
   MaxStack: 1
   Tags:
