@@ -44,8 +44,9 @@ namespace Strefa.Player
         /// <summary>Wzrok przypięty do przedmiotu: mysz rozgląda się po nim w stożku ±<see cref="inspectRange"/>.</summary>
         public bool Inspecting => _inspecting;
         [Tooltip("Pół-zakres rozglądania się po oglądanym przedmiocie (stopnie: yaw, pitch); sięga do strzałek obrotu przy krawędziach.")]
-        [SerializeField] private Vector2 inspectRange = new Vector2(28f, 26f);
+        [SerializeField] private Vector2 inspectRange = new Vector2(46f, 34f);
 
+        public Vector2 InspectRange => inspectRange;
         /// <summary>Włącza oglądanie; punkt (świat) aktualizować co klatkę przez <see cref="SetInspectTarget"/>.</summary>
         public void BeginInspect(Vector3 worldTarget) { _inspecting = true; _inspectTarget = worldTarget; _inspect = default; }
         public void SetInspectTarget(Vector3 worldTarget) => _inspectTarget = worldTarget;

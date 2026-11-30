@@ -50,12 +50,14 @@ namespace Strefa.Inventory
         [SerializeField] private Vector3 leftStrap = new Vector3(-0.11f, 1.42f, 0.10f);
         [SerializeField] private Vector3 rightStrap = new Vector3(0.11f, 1.42f, 0.10f);
         [Tooltip("Wychylenie kamery nad plecak w widoku z góry (układ ciała: x w prawo, y w górę, z do przodu).")]
-        [SerializeField] private Vector3 topLean = new Vector3(0f, 0.12f, 0.25f);
+        [SerializeField] private Vector3 topLean = new Vector3(0f, 0.06f, 0.35f);
         [Tooltip("Czas obejścia plecaka na ziemi i wychylenia (s).")]
         [SerializeField] private float viewMoveTime = 0.35f;
         [SerializeField] private float tipTime = 0.4f;
-        [Tooltip("Odstęp strzałek od krawędzi plecaka (m).")]
-        [SerializeField] private float controlMargin = 0.06f;
+        [Tooltip("Plecak położony na plecach: postać odsuwa się o tyle razy dalej, żeby spód nie chował się za kolanami.")]
+        [SerializeField] private float laidDistanceScale = 1.3f;
+        [Tooltip("Odstęp strzałek od obrysu plecaka (stopnie); strzałki zawsze zostają w zasięgu rozglądania.")]
+        [SerializeField] private float controlMarginDegrees = 4f;
         [Tooltip("Połowa szerokości plecaka (dłonie po bokach).")]
         [SerializeField] private float halfWidth = 0.18f;
 
@@ -79,6 +81,8 @@ namespace Strefa.Inventory
         private bool _laid, _tipping;
         private float _orbitAngle, _orbitVelocity, _baseYaw, _groundYaw;
         private Vector3 _orbitCenter, _orbitOffset, _leanVelocity;
+        private float _orbitScale = 1f, _orbitScaleVelocity;
+        private readonly Collider[] _overlap = new Collider[16];
         private CharacterController _controller;
         private readonly System.Collections.Generic.List<ViewControl> _controls = new System.Collections.Generic.List<ViewControl>();
         private readonly System.Collections.Generic.List<Vector3> _controlPoints = new System.Collections.Generic.List<Vector3>();
@@ -306,7 +310,7 @@ namespace Strefa.Inventory
             var rot = Quaternion.Euler(0f, 180f + _faceYaw, 0f);
             _world.transform.localRotation = rot;
             _world.transform.localPosition = gripPosition - rot * _world.LocalGrip;
-            if (look != null) look.SetInspectTarget(_world.Center);
+            if (look != null) look.SetInspectTarget(InspectPoint());
         }
 
         private void StopInspect()
@@ -321,7 +325,7 @@ namespace Strefa.Inventory
         {
             _view = GroundView.Front;
             _laid = false;
-            _orbitAngle = 0f; _orbitVelocity = 0f;
+            _orbitAngle = 0f; _orbitVelocity = 0f; _orbitScale = 1f; _orbitScaleVelocity = 0f;
             _orbitCenter = _world.Center; _orbitCenter.y = transform.position.y;
             _orbitOffset = transform.position - _orbitCenter; _orbitOffset.y = 0f;
             _baseYaw = look != null ? look.State.BodyYaw : transform.eulerAngles.y;
@@ -332,22 +336,59 @@ namespace Strefa.Inventory
 
         private void UpdateGround()
         {
-            var lean = _state == BackpackState.OnGround && _view == GroundView.Top ? topLean : Vector3.zero;
+            bool ground = _state == BackpackState.OnGround;
+            var lean = ground && (_view == GroundView.Top || _laid) ? topLean : Vector3.zero;
             ViewLean = Vector3.SmoothDamp(ViewLean, lean, ref _leanVelocity, viewMoveTime * 0.5f);
-            if (_state != BackpackState.OnGround || _world == null) return;
+            if (!ground || _world == null) return;
             _orbitAngle = Mathf.SmoothDamp(_orbitAngle, ViewAngle(_view), ref _orbitVelocity, viewMoveTime * 0.5f);
-            var target = OrbitPosition(_orbitCenter, _orbitOffset, _orbitAngle);
+            _orbitScale = Mathf.SmoothDamp(_orbitScale, _laid ? laidDistanceScale : 1f, ref _orbitScaleVelocity, viewMoveTime * 0.5f);
+            var target = OrbitPosition(_orbitCenter, _orbitOffset * _orbitScale, _orbitAngle);
             var delta = target - transform.position; delta.y = 0f;
             if (delta.sqrMagnitude > 1e-8f)
             {
-                if (_controller != null && _controller.enabled) _controller.Move(delta);
-                else transform.position += delta;
+                // Miejsce sprawdzone przed zmianą widoku (HasRoom): przesuwamy wprost, żeby kapsuła nie wspinała się na plecak.
+                bool cc = _controller != null && _controller.enabled;
+                if (cc) _controller.enabled = false;
+                transform.position += delta;
+                if (cc) _controller.enabled = true;
             }
             if (look != null)
             {
                 look.SetBodyYaw(_baseYaw + _orbitAngle);
-                look.SetInspectTarget(_world.Center);
+                look.SetInspectTarget(InspectPoint());
             }
+        }
+
+        /// <summary>Punkt, na który patrzy postać: środek plecaka, a położonego na plecach – środek spodu (zwróconego do gracza).</summary>
+        private Vector3 InspectPoint()
+        {
+            if (_world == null) return transform.position;
+            if (_state != BackpackState.OnGround || !_laid) return _world.Center;
+            var b = _world.LocalBounds;
+            return _world.transform.TransformPoint(b.center + Vector3.down * b.extents.y);
+        }
+
+        /// <summary>Czy postać zmieści się w miejscu obejścia (i w połowie drogi): bez ścian i innych brył, plecak się nie liczy.</summary>
+        private bool HasRoom(float angle, float scale)
+        {
+            if (_controller == null) return true;
+            float from = _orbitAngle;
+            for (int k = 1; k <= 2; k++)
+            {
+                var pos = OrbitPosition(_orbitCenter, _orbitOffset * scale, Mathf.Lerp(from, angle, k * 0.5f));
+                pos.y = transform.position.y;
+                float r = _controller.radius * 0.95f;
+                var bottom = pos + Vector3.up * (r + 0.08f);
+                var top = pos + Vector3.up * Mathf.Max(r + 0.09f, _controller.height - r);
+                int n = Physics.OverlapCapsuleNonAlloc(bottom, top, r, _overlap, ~0, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var t = _overlap[i].transform;
+                    if (t.IsChildOf(transform) || (_world != null && t.IsChildOf(_world.transform))) continue;
+                    return false;
+                }
+            }
+            return true;
         }
 
         /// <summary>Kąt obejścia plecaka (stopnie wokół pionu): lewa strona +90 (postać idzie w lewo), prawa −90.</summary>
@@ -415,9 +456,18 @@ namespace Strefa.Inventory
                 return;
             }
             if (_state != BackpackState.OnGround) return;
-            if (control == ViewControl.LayOnBack || control == ViewControl.StandUp) { StartCoroutine(Tip(control == ViewControl.LayOnBack)); return; }
+            if (control == ViewControl.LayOnBack || control == ViewControl.StandUp)
+            {
+                bool lay = control == ViewControl.LayOnBack;
+                if (lay && !HasRoom(_orbitAngle, laidDistanceScale)) { _status = "za mało miejsca, żeby położyć plecak"; return; }
+                StartCoroutine(Tip(lay));
+                return;
+            }
             var view = NextView(_view, control);
-            if (view != _view) { _view = view; if (look != null) look.RecenterInspect(); }
+            if (view == _view) return;
+            if (!HasRoom(ViewAngle(view), _laid ? laidDistanceScale : 1f)) { _status = "za mało miejsca, żeby obejść plecak"; return; }
+            _view = view;
+            if (look != null) look.RecenterInspect();
         }
 
         /// <summary>Indeks symbolu najbliżej kierunku patrzenia (nie dalej niż maxAngle) albo -1.</summary>
@@ -433,7 +483,11 @@ namespace Strefa.Inventory
             return best;
         }
 
-        /// <summary>Punkty symboli przy krawędziach plecaka, tak jak widzi go oko (strzałki po bokach, góra nad, położenie w rogu pod spodem).</summary>
+        /// <summary>
+        /// Punkty symboli przy krawędziach plecaka, tak jak widzi go oko: liczone w kątach od kierunku na plecak (tak samo jak
+        /// rozglądanie się w LookController), tuż za obrysem, ale zawsze w zasięgu wzroku. Strzałki po bokach, góra nad, dół pod,
+        /// położenie w prawym dolnym rogu.
+        /// </summary>
         private void UpdateControls()
         {
             _controlPoints.Clear();
@@ -442,36 +496,41 @@ namespace Strefa.Inventory
             ControlsFor(_state == BackpackState.InHands, _face, _view, _laid, _controls);
             var cam = look != null ? look.CameraTransform : null;
             Vector3 eye = cam != null ? cam.position : transform.position + Vector3.up * 1.5f;
-            Vector3 center = current.Center;
-            Vector3 fwd = center - eye;
-            if (fwd.sqrMagnitude < 1e-6f) fwd = transform.forward;
-            fwd.Normalize();
-            Vector3 right = Vector3.Cross(Vector3.up, fwd);
-            right = right.sqrMagnitude > 1e-6f ? right.normalized : transform.right;
-            Vector3 up = Vector3.Cross(fwd, right);
-            // Zasięg bryły w płaszczyźnie widoku.
+            Vector3 target = InspectPoint();
+            Vector3 dir = target - eye;
+            float distance = Mathf.Max(0.1f, dir.magnitude);
+            float baseYaw = Yaw(dir), basePitch = Pitch(dir);
+            // Obrys bryły w kątach.
             var b = current.LocalBounds;
-            float w = 0f, h = 0f;
+            float aw = 0f, ah = 0f;
             for (int i = 0; i < 8; i++)
             {
                 var corner = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
-                var d = current.transform.TransformPoint(corner) - center;
-                w = Mathf.Max(w, Mathf.Abs(Vector3.Dot(d, right)));
-                h = Mathf.Max(h, Mathf.Abs(Vector3.Dot(d, up)));
+                var d = current.transform.TransformPoint(corner) - eye;
+                aw = Mathf.Max(aw, Mathf.Abs(Mathf.DeltaAngle(baseYaw, Yaw(d))));
+                ah = Mathf.Max(ah, Mathf.Abs(Pitch(d) - basePitch));
             }
-            w += controlMargin; h += controlMargin;
+            Vector2 range = look != null ? look.InspectRange : new Vector2(28f, 26f);
+            float maxPitch = look != null ? look.Settings.MaxPitch : 85f;
+            float ox = Mathf.Min(aw + controlMarginDegrees, range.x - 3f);
+            float oy = Mathf.Min(ah + controlMarginDegrees, range.y - 3f);
             foreach (var c in _controls)
             {
-                _controlPoints.Add(c switch
+                Vector2 o = c switch
                 {
-                    ViewControl.TurnLeft => center - right * w,
-                    ViewControl.TurnRight => center + right * w,
-                    ViewControl.Up => center + up * h,
-                    ViewControl.Down => center - up * h,
-                    _ => center - up * h + right * (w - controlMargin),
-                });
+                    ViewControl.TurnLeft => new Vector2(-ox, 0f),
+                    ViewControl.TurnRight => new Vector2(ox, 0f),
+                    ViewControl.Up => new Vector2(0f, oy),
+                    ViewControl.Down => new Vector2(0f, -oy),
+                    _ => new Vector2(ox * 0.75f, -oy),
+                };
+                float pitch = Mathf.Clamp(basePitch + o.y, -maxPitch, maxPitch);
+                _controlPoints.Add(eye + Quaternion.Euler(-pitch, baseYaw + o.x, 0f) * Vector3.forward * distance);
             }
         }
+
+        private static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        private static float Pitch(Vector3 d) => Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
 
         /// <summary>Położenie plecaka na plecach (spód do gracza) albo postawienie z powrotem, obrót wokół środka.</summary>
         private IEnumerator Tip(bool lay)
