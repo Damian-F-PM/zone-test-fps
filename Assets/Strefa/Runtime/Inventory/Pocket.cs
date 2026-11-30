@@ -84,7 +84,7 @@ namespace Strefa.Inventory
         public PocketSlot FindSlot(ItemInstance item)
         {
             foreach (var s in slots)
-                if (s.Items.Contains(item)) return s;
+                if (s.MutableItems.Contains(item)) return s;
             return null;
         }
 

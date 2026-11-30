@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3e767bc044d8ea47a9d9bbed21445ef, type: 3}
+  m_Name: backpack_small
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.BackpackDefinition
+  Id: backpack_small
+  DisplayName: "Plecak ma\u0142y"
+  Size: {x: 4, y: 4}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Backpack
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 1.3
+  Components: []
+  Coverage:
+  - Zone: 5
+    Layer: 5
+    Properties:
+      values: []
+  Compartments:
+  - Id: main
+    DisplayName: "Komora g\u0142\xF3wna"
+    Grid: {x: 4, y: 4}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+  - Id: lower
+    DisplayName: Komora dolna
+    Grid: {x: 4, y: 4}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+  references:
+    version: 2
+    RefIds: []
