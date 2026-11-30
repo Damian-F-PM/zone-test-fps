@@ -42,9 +42,9 @@ namespace Strefa.Body
         [Tooltip("Obrót broni w samej lewej dłoni względem pozy w prawej dłoni (stopnie; x > 0 = lufa w dół).")]
         [SerializeField] private Vector3 leftOnlyEuler = new Vector3(55f, -15f, 0f);
         [Tooltip("Broń przewieszona na prawe ramię (umowny pas dwupunktowy, obie ręce wolne): położenie stopki kolby względem dołka strzeleckiego (układ tułowia). Stopka za barkiem, lufa w dół wzdłuż prawego boku za ramieniem.")]
-        [SerializeField] private Vector3 slungPosition = new Vector3(0.10f, 0.06f, -0.18f);
+        [SerializeField] private Vector3 slungPosition = new Vector3(0.08f, -0.03f, -0.27f);
         [Tooltip("Broń przewieszona na prawe ramię: obrót w układzie tułowia (stopnie; x = 90 to lufa pionowo w dół).")]
-        [SerializeField] private Vector3 slungEuler = new Vector3(80f, 8f, 0f);
+        [SerializeField] private Vector3 slungEuler = new Vector3(82f, 23f, 23f);
         [Tooltip("Prawa dłoń przy boku (układ gracza), gdy puściła chwyt i nie ma zadania.")]
         [SerializeField] private Vector3 rightHandRest = new Vector3(0.22f, 0.95f, 0.08f);
 
