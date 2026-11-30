@@ -225,13 +225,15 @@ namespace Strefa.Editor.Inventory
                 Compartment("pocket_center", "Kieszeń środkowa", 2, 3, 0f, -0.02f, -0.50f),
                 Compartment("pocket_right", "Kieszeń prawa", 2, 3, 0.15f, -0.02f, -0.50f),
                 Compartment("side_left", "Kieszeń boczna lewa", 1, 2, -0.25f, 0.10f, -0.33f),
-                Compartment("side_right", "Kieszeń boczna prawa", 1, 2, 0.25f, 0.10f, -0.33f));
+                Compartment("side_right", "Kieszeń boczna prawa", 1, 2, 0.25f, 0.10f, -0.33f),
+                Compartment("bottom", "Troki pod spodem (karimata)", 4, 2, 0f, -0.90f, -0.42f));
             Backpack(c, "backpack_bundeswehr", "Plecak Bundeswehry", 2.0f, new Color(0.30f, 0.32f, 0.24f), "Backpack_Bundeswehr",
                 Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.39f),
                 Compartment("lid", "Klapa", 3, 1, 0f, 0.35f, -0.41f),
                 Compartment("front", "Kieszeń przednia", 3, 2, 0f, -0.08f, -0.45f),
                 Compartment("side_left", "Kieszeń boczna lewa", 1, 3, -0.20f, -0.08f, -0.28f),
-                Compartment("side_right", "Kieszeń boczna prawa", 1, 3, 0.20f, -0.08f, -0.28f));
+                Compartment("side_right", "Kieszeń boczna prawa", 1, 3, 0.20f, -0.08f, -0.28f),
+                Compartment("bottom", "Komora dolna (od spodu)", 4, 2, 0f, -0.90f, -0.38f));
             Backpack(c, "backpack_assault", "Assault pack z MOLLE", 1.2f, new Color(0.36f, 0.33f, 0.24f), "Backpack_AssaultPack",
                 Compartment("main", "Komora główna", 4, 5, 0f, 0.04f, -0.36f),
                 Compartment("admin", "Kieszeń organizacyjna", 3, 1, 0f, 0.20f, -0.39f));

@@ -14,28 +14,44 @@ namespace Strefa.Tests
         // --- Oglądanie plecaka w ręce ---
 
         [Test]
-        public void Inspect_MovesWithinRange_ThenStepsOnPush()
+        public void Inspect_MovesWithinRange_ClampsAtEdge()
         {
             var s = new InspectState();
-            var range = new Vector2(14f, 16f);
-            Assert.AreEqual(0, InspectSolver.Step(ref s, new Vector2(10f, 5f), range, 6f));
-            Assert.AreEqual(10f, s.Offset.x, 1e-4f);
-            Assert.AreEqual(0, InspectSolver.Step(ref s, new Vector2(8f, 0f), range, 6f), "4° pchnięcia to za mało");
-            Assert.AreEqual(14f, s.Offset.x, 1e-4f);
-            Assert.AreEqual(1, InspectSolver.Step(ref s, new Vector2(3f, 0f), range, 6f), "7° pchnięcia w prawo: krok");
-            Assert.AreEqual(Vector2.zero, s.Offset, "Po kroku wzrok na środku");
-            Assert.AreEqual(0, InspectSolver.Step(ref s, new Vector2(-19f, 0f), range, 6f));
-            Assert.AreEqual(-1, InspectSolver.Step(ref s, new Vector2(-1f, 0f), range, 6f), "W lewo: krok -1");
+            var range = new Vector2(28f, 26f);
+            InspectSolver.Step(ref s, new Vector2(10f, 5f), range);
+            Assert.AreEqual(new Vector2(10f, 5f), s.Offset);
+            InspectSolver.Step(ref s, new Vector2(40f, -60f), range);
+            Assert.AreEqual(new Vector2(28f, -26f), s.Offset, "Wzrok nie wychodzi poza przedmiot, mysz go nie obraca");
         }
 
         [Test]
-        public void Inspect_MovingBack_CancelsPush()
+        public void GroundViews_ArrowsMoveAroundPack()
         {
-            var s = new InspectState();
-            var range = new Vector2(14f, 16f);
-            InspectSolver.Step(ref s, new Vector2(18f, 0f), range, 6f); // pchnięcie 4°
-            InspectSolver.Step(ref s, new Vector2(-2f, 0f), range, 6f); // wraca
-            Assert.AreEqual(0, InspectSolver.Step(ref s, new Vector2(5f, 0f), range, 6f), "Pchnięcie zaczyna się od nowa");
+            Assert.AreEqual(GroundView.Left, BackpackHandling.NextView(GroundView.Front, ViewControl.TurnLeft));
+            Assert.AreEqual(GroundView.Right, BackpackHandling.NextView(GroundView.Front, ViewControl.TurnRight));
+            Assert.AreEqual(GroundView.Front, BackpackHandling.NextView(GroundView.Left, ViewControl.TurnRight));
+            Assert.AreEqual(GroundView.Front, BackpackHandling.NextView(GroundView.Right, ViewControl.TurnLeft));
+            Assert.AreEqual(GroundView.Top, BackpackHandling.NextView(GroundView.Left, ViewControl.Up));
+            Assert.AreEqual(GroundView.Front, BackpackHandling.NextView(GroundView.Top, ViewControl.Down));
+            Assert.AreEqual(-90f, BackpackHandling.ViewAngle(GroundView.Right));
+            Assert.AreEqual(90f, BackpackHandling.ViewAngle(GroundView.Left));
+
+            var list = new List<ViewControl>();
+            BackpackHandling.ControlsFor(false, 0, GroundView.Front, false, list);
+            CollectionAssert.AreEquivalent(new[] { ViewControl.TurnLeft, ViewControl.TurnRight, ViewControl.Up, ViewControl.LayOnBack }, list);
+            BackpackHandling.ControlsFor(false, 0, GroundView.Top, true, list);
+            CollectionAssert.AreEquivalent(new[] { ViewControl.Down, ViewControl.StandUp }, list);
+            BackpackHandling.ControlsFor(true, -1, GroundView.Front, false, list);
+            CollectionAssert.AreEquivalent(new[] { ViewControl.TurnRight }, list, "Mały plecak na lewym boku: tylko powrót w prawo");
+        }
+
+        [Test]
+        public void Orbit_KeepsDistanceAndWalksLeft()
+        {
+            var center = new Vector3(0f, 0f, 1f);
+            var p = BackpackHandling.OrbitPosition(center, new Vector3(0f, 0f, -0.65f), 90f);
+            Assert.AreEqual(-0.65f, p.x, 1e-4f, "Widok lewy: postać przechodzi na lewo od plecaka");
+            Assert.AreEqual(1f, p.z, 1e-4f);
         }
 
         [Test]
