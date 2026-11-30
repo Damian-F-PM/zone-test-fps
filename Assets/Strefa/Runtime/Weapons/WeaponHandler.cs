@@ -61,7 +61,7 @@ namespace Strefa.Weapons
         public IRightHandGoal RightHandGoal { get; set; }
         /// <summary>1 = prawa dłoń na chwycie; 0 = puściła (broń trzyma sama lewa na łożu, lufą w dół).</summary>
         public float RightHandWeight { get; private set; } = 1f;
-        /// <summary>1 = broń zwisa na piersi jak na pasie (obie ręce wolne, np. plecak w rękach).</summary>
+        /// <summary>1 = broń przewieszona na prawe ramię (umowny pas dwupunktowy; obie ręce wolne, np. plecak w rękach).</summary>
         public float SlingWeight { get; private set; }
         private float _rightHandTarget = 1f, _slingTarget;
 
