@@ -106,12 +106,18 @@ namespace Strefa.Editor.Inventory
             mag.Capacity = 30;
             mag.DefaultAmmo = Ammo556;
             mag.Components.Add(new DurabilityComponent());
+            mag.ShortName = "STANAG";
 
-            Item<SimpleItemDefinition>(c, "water_bottle", "Butelka wody 0,5 l", 2, 1, 0.55f, "Liquid.Water", "Consumable.Drink");
-            Item<SimpleItemDefinition>(c, "grenade_frag", "Granat odłamkowy", 1, 1, 0.4f, "Explosive.Grenade");
-            Item<SimpleItemDefinition>(c, "bandage", "Bandaż", 1, 1, 0.05f, "Consumable.Medical");
+            var water = Item<SimpleItemDefinition>(c, "water_bottle", "Butelka wody 0,5 l", 2, 1, 0.55f, "Liquid.Water", "Consumable.Drink");
+            water.ShortName = "Woda";
+            water.Components.Add(new ConsumeAction { Verb = "Pij", Seconds = 2f, AtMouth = true });
+            var grenade = Item<SimpleItemDefinition>(c, "grenade_frag", "Granat odłamkowy", 1, 1, 0.4f, "Explosive.Grenade");
+            grenade.ShortName = "Granat";
+            var bandage = Item<SimpleItemDefinition>(c, "bandage", "Bandaż", 1, 1, 0.05f, "Consumable.Medical");
+            bandage.Components.Add(new ConsumeAction { Verb = "Opatrz", Seconds = 3f, AtMouth = false });
             var rounds = Item<SimpleItemDefinition>(c, "ammo_556_loose", "Naboje 5,56 luzem", 1, 1, 0.012f, Ammo556);
             rounds.MaxStack = 60;
+            rounds.ShortName = "5,56";
 
             // Ładownice (montowane w slotach)
             var doubleMag = Item<PouchDefinition>(c, "pouch_mag_double", "Ładownica podwójna M4", 2, 1, 0.12f, "Pouch.Magazine.Rifle");
@@ -261,6 +267,7 @@ namespace Strefa.Editor.Inventory
             var d = Make<T>(id);
             d.Id = id;
             d.DisplayName = name;
+            d.ShortName = "";
             d.Size = new Vector2Int(w, h);
             d.MaxStack = 1;
             d.Tags = new TagSet(tags);

@@ -115,7 +115,9 @@ namespace Strefa.Editor.Building
                 Bone(HumanBodyBones.LeftUpperArm), Bone(HumanBodyBones.LeftLowerArm), Bone(HumanBodyBones.LeftHand),
                 FingerBones(player, right: true), FingerBones(player, right: false));
 
-            AddEquipment(player, animator, catalog, gearMaterial != null ? gearMaterial : material);
+            var equipment = AddEquipment(player, animator, catalog, gearMaterial != null ? gearMaterial : material);
+            player.AddComponent<PocketInteraction>().Configure(input, look, handler, reload, equipment, cam,
+                Bone(HumanBodyBones.LeftHand), leftRest, eye);
             return player;
         }
 
@@ -123,11 +125,11 @@ namespace Strefa.Editor.Building
         /// Ekwipunek gracza z zestawem startowym z katalogu i klawiszami testowymi (F6 nogi, F7 kurtka, F8 oporządzenie, F9 plecak).
         /// Bez katalogu: pusty ekwipunek.
         /// </summary>
-        private static void AddEquipment(GameObject player, Animator animator, ItemCatalog catalog, Material material)
+        private static Equipment AddEquipment(GameObject player, Animator animator, ItemCatalog catalog, Material material)
         {
             var equipment = player.AddComponent<Equipment>();
             equipment.Configure(animator, catalog?.Loadout, material, catalog?.Mass);
-            if (catalog == null) return;
+            if (catalog == null) return equipment;
             var keys = player.AddComponent<EquipmentDebugKeys>();
             keys.Configure(equipment, new List<EquipmentDebugKeys.Group>
             {
@@ -136,6 +138,7 @@ namespace Strefa.Editor.Building
                 DebugGroup("oporządzenie", UnityEngine.InputSystem.Key.F8, catalog.Get<WearableDefinition>("plate_carrier"), catalog.Get<WearableDefinition>("chest_rig")),
                 DebugGroup("plecak", UnityEngine.InputSystem.Key.F9, catalog.Get<WearableDefinition>("backpack_small")),
             });
+            return equipment;
         }
 
         private static EquipmentDebugKeys.Group DebugGroup(string name, UnityEngine.InputSystem.Key key, params WearableDefinition[] options) =>

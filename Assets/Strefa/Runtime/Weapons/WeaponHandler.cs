@@ -43,7 +43,9 @@ namespace Strefa.Weapons
         /// <summary>Pozycja wybrana przez gracza (kółko myszy).</summary>
         public ReadyStance Stance => stance;
         /// <summary>Pozycja faktyczna: wymuszona przez przeszkodę albo wybrana przez gracza.</summary>
-        public ReadyStance EffectiveStance => _forced ?? stance;
+        public ReadyStance EffectiveStance => _forced ?? StanceOverride ?? stance;
+        /// <summary>Pozycja narzucona przez inny system (np. low ready przy patrzeniu na kieszenie); przeszkoda ma pierwszeństwo.</summary>
+        public ReadyStance? StanceOverride { get; set; }
         public ReadyStance? ForcedStance => _forced;
         /// <summary>0 = biodro, 1 = pełne celowanie przez przyrządy.</summary>
         public float AdsWeight { get; private set; }

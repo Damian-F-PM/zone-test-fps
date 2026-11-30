@@ -24,6 +24,7 @@ namespace Strefa.Inventory
         private MaterialPropertyBlock _block;
 
         public WornSet Worn => _worn;
+        public Material GreyboxMaterial => greyboxMaterial;
         public IReadOnlyList<ItemInstance> Items => _worn.Items;
         public event Action Changed;
 
@@ -209,13 +210,16 @@ namespace Strefa.Inventory
             if (massProperty != null) DebugOverlay.SetLine("Masa niesiona", massProperty.Format(_worn.CarriedTotals().Get(massProperty)));
 
             int open = 0, all = 0, items = 0;
-            foreach (var (_, p) in _worn.Pockets(true))
+            foreach (var (_, p) in _worn.Pockets(true, true))
             {
                 all++;
                 items += p.ItemCount;
                 if (p.Spec.Access != PocketAccess.RequiresRemoval) open++;
             }
-            DebugOverlay.SetLine("Kieszenie", $"{open} pod ręką, {all - open} po zdjęciu, {items} przedmiotów");
+            int covered = 0;
+            foreach (var _ in _worn.Pockets(false, true)) covered++;
+            foreach (var _ in _worn.Pockets()) covered--;
+            DebugOverlay.SetLine("Kieszenie", $"{open - covered} pod ręką, {covered} zakrytych, {all - open} po zdjęciu, {items} przedmiotów");
 
             // Właściwości per strefa: każda właściwość, która występuje w jakiejś strefie.
             var properties = new List<PropertyDefinition>();

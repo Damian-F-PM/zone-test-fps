@@ -29,6 +29,8 @@ namespace Strefa.Weapons
         private int _carriedRounds;
 
         public bool IsReloading => _index >= 0;
+        /// <summary>Blokuje rozpoczęcie przeładowania (np. lewa dłoń sięga do kieszeni albo trzyma przedmiot).</summary>
+        public bool InputBlocked { get; set; }
         public ReloadPhase? Phase => IsReloading ? _steps[_index].Phase : (ReloadPhase?)null;
 
         public void Configure(PlayerInputReader reader, WeaponHandler weaponHandler, Transform leftHandBone, Transform magazinePouch)
@@ -59,7 +61,7 @@ namespace Strefa.Weapons
             if (handler == null || handler.Weapon == null || handler.Weapon.Definition == null) return;
             var ammo = handler.Ammo;
 
-            if (!IsReloading && input != null && input.ReloadPressedThisFrame && ammo.CanReload)
+            if (!IsReloading && !InputBlocked && input != null && input.ReloadPressedThisFrame && ammo.CanReload)
                 Begin(ammo, handler.Weapon.Definition.ReloadTimeScale);
 
             if (IsReloading)

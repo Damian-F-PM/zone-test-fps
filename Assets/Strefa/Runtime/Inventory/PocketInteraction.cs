@@ -1,0 +1,362 @@
+using System.Collections;
+using System.Collections.Generic;
+using Strefa.Debugging;
+using Strefa.Player;
+using Strefa.Weapons;
+using UnityEngine;
+
+namespace Strefa.Inventory
+{
+    /// <summary>
+    /// Kieszenie w pierwszej osobie, bez ekranu ekwipunku. Spojrzenie w dół włącza tryb kieszeni: broń schodzi
+    /// do low ready, przy widocznych kieszeniach pojawiają się ikony ze stałymi numerami 1–9/0.
+    /// Cyfra: jeden przedmiot → akcja domyślna; kilka → lista przy kieszeni i druga cyfra; przedmiot w ręce → schowaj.
+    /// Lewa dłoń sięga do punktu kieszeni (cel IK przez ILeftHandGoal). PPM albo spojrzenie w górę zamyka listę i tryb.
+    /// </summary>
+    [DefaultExecutionOrder(30)]
+    public sealed class PocketInteraction : MonoBehaviour, ILeftHandGoal
+    {
+        [SerializeField] private PlayerInputReader input;
+        [SerializeField] private LookController look;
+        [SerializeField] private WeaponHandler handler;
+        [SerializeField] private ReloadController reload;
+        [SerializeField] private Equipment equipment;
+        [SerializeField] private Camera viewCamera;
+        [SerializeField] private Transform leftHand;
+        [SerializeField] private Transform leftHandRest;
+        [SerializeField] private Transform eye;
+
+        [Header("Tryb kieszeni")]
+        [Tooltip("Pochylenie kamery w dół (stopnie), od którego włącza się tryb kieszeni.")]
+        [SerializeField] private float enterPitch = 35f;
+        [Tooltip("Pochylenie, poniżej którego tryb się wyłącza (histereza).")]
+        [SerializeField] private float exitPitch = 28f;
+        [SerializeField] private int fontSize = 13;
+
+        [Header("Ruch dłoni")]
+        [SerializeField] private float moveTime = 0.3f;
+        [SerializeField] private float blendTimeout = 1f;
+
+        private readonly PocketHotkeyMap _hotkeys = new PocketHotkeyMap();
+        private ILeftHandGoal _fallbackGoal;
+        private bool _modeActive;
+        private Pocket _openPocket;
+        private bool _busy;
+        private bool _goalActive;
+        private Vector3 _goalPos;
+        private Quaternion _goalRot;
+        private ItemInstance _held;
+        private GameObject _heldVisual;
+        private string _lastMessage = "";
+        private GUIStyle _iconStyle, _listStyle;
+
+        public bool ModeActive => _modeActive;
+        public ItemInstance Held => _held;
+        public PocketHotkeyMap Hotkeys => _hotkeys;
+
+        public void Configure(PlayerInputReader reader, LookController lookController, WeaponHandler weaponHandler, ReloadController reloadController,
+            Equipment playerEquipment, Camera cam, Transform leftHandBone, Transform leftRest, Transform eyePoint)
+        {
+            input = reader; look = lookController; handler = weaponHandler; reload = reloadController;
+            equipment = playerEquipment; viewCamera = cam; leftHand = leftHandBone; leftHandRest = leftRest; eye = eyePoint;
+        }
+
+        private void OnEnable() { if (equipment != null) equipment.Changed += RefreshHotkeys; }
+        private void OnDisable() { if (equipment != null) equipment.Changed -= RefreshHotkeys; }
+
+        private void Start()
+        {
+            // ReloadController ustawia się jako cel lewej dłoni w swoim Start (wcześniej); tu przejmujemy i przekazujemy dalej.
+            if (handler != null)
+            {
+                _fallbackGoal = handler.LeftHandGoal;
+                handler.LeftHandGoal = this;
+            }
+            RefreshHotkeys();
+        }
+
+        /// <summary>Numery dla kieszeni dostępnych bez zdejmowania (plecak pomijany).</summary>
+        public void RefreshHotkeys()
+        {
+            if (equipment == null) return;
+            var list = new List<(Pocket, Vector3)>();
+            foreach (var (_, pocket) in equipment.Worn.Pockets())
+            {
+                var anchor = equipment.AnchorOf(pocket);
+                if (anchor != null) list.Add((pocket, transform.InverseTransformPoint(anchor.position)));
+            }
+            _hotkeys.Refresh(list);
+            if (_openPocket != null && _hotkeys.IndexOf(_openPocket) < 0) _openPocket = null;
+        }
+
+        private void Update()
+        {
+            if (input == null || look == null || equipment == null) return;
+
+            float down = -look.State.CameraPitch;
+            bool reloading = reload != null && reload.IsReloading;
+            if (!_modeActive && down >= enterPitch && !reloading) _modeActive = true;
+            else if (_modeActive && (down < exitPitch || reloading)) { _modeActive = false; _openPocket = null; }
+
+            if (_modeActive && input.AimPressedThisFrame) { _modeActive = false; _openPocket = null; }
+
+            if (handler != null) handler.StanceOverride = _modeActive || _busy ? ReadyStance.LowReady : (ReadyStance?)null;
+            if (reload != null) reload.InputBlocked = _modeActive || _busy || _held != null;
+
+            if (_modeActive && !_busy && input.DigitPressedThisFrame >= 0) OnDigit(input.DigitPressedThisFrame);
+
+            DebugOverlay.SetLine("Kieszenie (tryb)", $"{(_modeActive ? "patrzysz na kieszenie" : "—")}{(_busy ? ", sięgam" : "")}" +
+                $"{(_held != null ? $", w ręce: {_held}" : "")}{(string.IsNullOrEmpty(_lastMessage) ? "" : $" | {_lastMessage}")}");
+        }
+
+        private void OnDigit(int digit)
+        {
+            if (_openPocket != null)
+            {
+                var items = new List<ItemInstance>(_openPocket.Items);
+                var pocket = _openPocket;
+                _openPocket = null;
+                if (digit < items.Count) StartCoroutine(TakeRoutine(pocket, items[digit]));
+                return;
+            }
+
+            var target = _hotkeys[digit];
+            if (target == null || !IsVisible(target)) return;
+
+            if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
+            int count = target.ItemCount;
+            if (count == 0) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
+            if (count == 1) { foreach (var item in target.Items) { StartCoroutine(TakeRoutine(target, item)); break; } return; }
+            _openPocket = target;
+        }
+
+        // --- Sekwencje dłoni ---
+
+        private IEnumerator TakeRoutine(Pocket pocket, ItemInstance item)
+        {
+            var anchor = equipment.AnchorOf(pocket);
+            if (anchor == null) yield break;
+            var action = ItemActions.DefaultFor(item);
+            _busy = true;
+
+            // Dłoń puszcza łoże i idzie do kieszeni (waga lewej dłoni sama przenika od łoża do celu).
+            handler.SetAnchorTargets(1f, 0f);
+            for (float t = 0f; t < blendTimeout && handler.LeftHandWeight > 0.02f; t += Time.deltaTime)
+            {
+                SetGoal(PocketPose(anchor));
+                yield return null;
+            }
+            yield return Hold(() => PocketPose(anchor), 0.1f);
+
+            if (!pocket.Contains(item)) { yield return BackToWeapon(() => PocketPose(anchor)); _busy = false; yield break; }
+
+            switch (action.Motion)
+            {
+                case ActionMotion.TakeToHand:
+                    pocket.Remove(item);
+                    _held = item;
+                    ShowHeld(item);
+                    _lastMessage = $"Wzięto: {item.Definition.DisplayName}";
+                    yield return Move(() => PocketPose(anchor), RestPose, moveTime);
+                    ClearGoal();
+                    break;
+
+                default:
+                    ShowHeld(item);
+                    System.Func<(Vector3, Quaternion)> use = action.Motion == ActionMotion.ConsumeAtMouth
+                        ? (System.Func<(Vector3, Quaternion)>)MouthPose : FrontPose;
+                    yield return Move(() => PocketPose(anchor), use, moveTime);
+                    yield return Hold(use, action.Duration);
+                    _lastMessage = action.Apply(item, pocket) ?? "";
+                    HideHeld();
+                    yield return BackToWeapon(use);
+                    break;
+            }
+            _busy = false;
+            RefreshHotkeys();
+        }
+
+        private IEnumerator StoreRoutine(Pocket pocket)
+        {
+            var anchor = equipment.AnchorOf(pocket);
+            if (anchor == null || _held == null) yield break;
+            _busy = true;
+            yield return Move(RestPose, () => PocketPose(anchor), moveTime);
+            yield return Hold(() => PocketPose(anchor), 0.1f);
+            if (pocket.CanAdd(_held) && pocket.TryAdd(_held))
+            {
+                _lastMessage = $"Schowano: {_held.Definition.DisplayName} → {pocket.Spec.DisplayName}";
+                _held = null;
+                HideHeld();
+                yield return BackToWeapon(() => PocketPose(anchor));
+            }
+            else
+            {
+                _lastMessage = $"{_held.Definition.DisplayName} nie mieści się w: {pocket.Spec.DisplayName}";
+                yield return Move(() => PocketPose(anchor), RestPose, moveTime);
+                ClearGoal();
+            }
+            _busy = false;
+        }
+
+        /// <summary>Lewa dłoń wraca na łoże: cel stoi w miejscu, a waga przenika do chwytu.</summary>
+        private IEnumerator BackToWeapon(System.Func<(Vector3, Quaternion)> from)
+        {
+            handler.SetAnchorTargets(1f, 1f);
+            for (float t = 0f; t < blendTimeout && handler.LeftHandWeight < 0.98f; t += Time.deltaTime)
+            {
+                SetGoal(from());
+                yield return null;
+            }
+            ClearGoal();
+        }
+
+        private IEnumerator Move(System.Func<(Vector3, Quaternion)> from, System.Func<(Vector3, Quaternion)> to, float duration)
+        {
+            for (float t = 0f; t < duration; t += Time.deltaTime)
+            {
+                var (pa, ra) = from();
+                var (pb, rb) = to();
+                float k = Mathf.SmoothStep(0f, 1f, t / duration);
+                _goalActive = true;
+                _goalPos = Vector3.Lerp(pa, pb, k);
+                _goalRot = Quaternion.Slerp(ra, rb, k);
+                yield return null;
+            }
+            SetGoal(to());
+        }
+
+        private IEnumerator Hold(System.Func<(Vector3, Quaternion)> pose, float duration)
+        {
+            for (float t = 0f; t < duration; t += Time.deltaTime)
+            {
+                SetGoal(pose());
+                yield return null;
+            }
+        }
+
+        private void SetGoal((Vector3 pos, Quaternion rot) pose) { _goalActive = true; _goalPos = pose.pos; _goalRot = pose.rot; }
+        private void ClearGoal() => _goalActive = false;
+
+        public bool TryGetLeftHandGoal(out Vector3 position, out Quaternion rotation)
+        {
+            if (_goalActive) { position = _goalPos; rotation = _goalRot; return true; }
+            if (_fallbackGoal != null) return _fallbackGoal.TryGetLeftHandGoal(out position, out rotation);
+            position = default; rotation = Quaternion.identity;
+            return false;
+        }
+
+        // Orientacja dłoni jak przy ładownicy w przeładowaniu: wnętrze dłoni do ciała, palce w dół.
+        private static readonly Quaternion PalmToBody = Quaternion.LookRotation(Vector3.right, Vector3.forward);
+
+        private static (Vector3, Quaternion) PocketPose(Transform anchor)
+        {
+            var bone = anchor.parent != null ? anchor.parent : anchor;
+            return (anchor.position + bone.forward * 0.04f, bone.rotation * PalmToBody);
+        }
+
+        private (Vector3, Quaternion) MouthPose()
+        {
+            if (eye == null) return RestPose();
+            return (eye.TransformPoint(new Vector3(-0.03f, -0.10f, 0.12f)), eye.rotation * PalmToBody);
+        }
+
+        private (Vector3, Quaternion) FrontPose()
+        {
+            if (eye == null) return RestPose();
+            return (eye.TransformPoint(new Vector3(-0.08f, -0.35f, 0.30f)), eye.rotation * PalmToBody);
+        }
+
+        private (Vector3, Quaternion) RestPose()
+        {
+            if (leftHandRest != null) return (leftHandRest.position, leftHandRest.rotation);
+            return leftHand != null ? (leftHand.position, leftHand.rotation) : (transform.position, transform.rotation);
+        }
+
+        // --- Przedmiot w dłoni (greybox) ---
+
+        private void ShowHeld(ItemInstance item)
+        {
+            HideHeld();
+            if (leftHand == null) return;
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = $"Held_{item.Definition.Id}";
+            Object.Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(leftHand, false);
+            var size = item.Size;
+            go.transform.localPosition = new Vector3(-0.07f, -0.05f, 0f);
+            go.transform.localScale = new Vector3(0.04f * size.y + 0.02f, 0.04f, 0.05f * size.x + 0.02f);
+            var renderer = go.GetComponent<Renderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (equipment.GreyboxMaterial != null) renderer.sharedMaterial = equipment.GreyboxMaterial;
+            _heldVisual = go;
+        }
+
+        private void HideHeld()
+        {
+            if (_heldVisual != null) Object.Destroy(_heldVisual);
+            _heldVisual = null;
+        }
+
+        // --- Ikony (IMGUI, placeholder wyglądu) ---
+
+        private bool IsVisible(Pocket pocket) => TryScreenPoint(pocket, out _);
+
+        private bool TryScreenPoint(Pocket pocket, out Vector2 guiPoint)
+        {
+            guiPoint = default;
+            var anchor = equipment != null ? equipment.AnchorOf(pocket) : null;
+            if (anchor == null || viewCamera == null) return false;
+            Vector3 v = viewCamera.WorldToViewportPoint(anchor.position);
+            if (v.z < 0.05f || v.x < 0.02f || v.x > 0.98f || v.y < 0.02f || v.y > 0.98f) return false;
+            Vector3 s = viewCamera.WorldToScreenPoint(anchor.position);
+            guiPoint = new Vector2(s.x, Screen.height - s.y);
+            return true;
+        }
+
+        private void OnGUI()
+        {
+            if (equipment == null) return;
+            if (_iconStyle == null)
+            {
+                _iconStyle = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(6, 6, 3, 3) };
+                _listStyle = new GUIStyle(_iconStyle) { alignment = TextAnchor.UpperLeft };
+            }
+
+            if (_held != null)
+            {
+                string hint = _modeActive ? "wybierz kieszeń, żeby schować" : "spójrz w dół, żeby schować";
+                var c = new GUIContent($"W ręce: {_held}  ({hint})");
+                Vector2 size = _iconStyle.CalcSize(c);
+                GUI.Box(new Rect(16, Screen.height - size.y - 16, size.x, size.y), c, _iconStyle);
+            }
+
+            if (!_modeActive) return;
+            for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
+            {
+                var pocket = _hotkeys[i];
+                if (pocket == null || !TryScreenPoint(pocket, out var p)) continue;
+                var content = new GUIContent($"{PocketHotkeyMap.Label(i)}  {PocketHotkeyMap.Summary(pocket)}");
+                Vector2 size = _iconStyle.CalcSize(content);
+                var rect = new Rect(p.x - size.x * 0.5f, p.y - size.y * 0.5f, size.x, size.y);
+                GUI.Box(rect, content, _iconStyle);
+
+                if (pocket == _openPocket)
+                {
+                    var lines = new System.Text.StringBuilder();
+                    int n = 0;
+                    foreach (var item in pocket.Items)
+                    {
+                        if (n >= PocketHotkeyMap.SlotCount) break;
+                        if (n > 0) lines.Append('\n');
+                        lines.Append(PocketHotkeyMap.Label(n)).Append("  ").Append(item);
+                        n++;
+                    }
+                    var list = new GUIContent(lines.ToString());
+                    Vector2 ls = _listStyle.CalcSize(list);
+                    GUI.Box(new Rect(rect.xMax + 6, rect.y, ls.x, ls.y), list, _listStyle);
+                }
+            }
+        }
+    }
+}

@@ -5,13 +5,15 @@ namespace Strefa.Player
 {
     /// <summary>
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
-    /// lewy Shift bieg, C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie.
+    /// lewy Shift bieg, C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
+    /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół).
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
         private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload;
+        private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
         public Vector2 LookDelta { get; private set; }
@@ -25,6 +27,8 @@ namespace Strefa.Player
         /// <summary>LPM wciśnięty w tej klatce przy zablokowanym kursorze.</summary>
         public bool FirePressedThisFrame { get; private set; }
         public bool ReloadPressedThisFrame { get; private set; }
+        /// <summary>Klawisz cyfry wciśnięty w tej klatce: 0 = klawisz 1, ..., 8 = klawisz 9, 9 = klawisz 0; -1 = żaden.</summary>
+        public int DigitPressedThisFrame { get; private set; } = -1;
         public bool CursorLocked => Cursor.lockState == CursorLockMode.Locked;
 
         private void Awake()
@@ -43,13 +47,20 @@ namespace Strefa.Player
             _aim = new InputAction("Aim", InputActionType.Button, "<Mouse>/rightButton");
             _fire = new InputAction("Fire", InputActionType.Button, "<Mouse>/leftButton");
             _reload = new InputAction("Reload", InputActionType.Button, "<Keyboard>/r");
+            for (int i = 0; i < _digits.Length; i++)
+                _digits[i] = new InputAction($"Digit{(i + 1) % 10}", InputActionType.Button, $"<Keyboard>/{(i + 1) % 10}");
         }
 
         private void OnEnable() { foreach (var a in All()) a.Enable(); }
         private void OnDisable() { foreach (var a in All()) a.Disable(); }
         private void OnDestroy() { foreach (var a in All()) a.Dispose(); }
 
-        private InputAction[] All() => new[] { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload };
+        private InputAction[] All()
+        {
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload };
+            list.AddRange(_digits);
+            return list.ToArray();
+        }
 
         private void Update()
         {
@@ -61,6 +72,9 @@ namespace Strefa.Player
             Aim = CursorLocked && _aim.IsPressed();
             AimPressedThisFrame = CursorLocked && _aim.WasPressedThisFrame();
             ReloadPressedThisFrame = _reload.WasPressedThisFrame();
+            DigitPressedThisFrame = -1;
+            for (int i = 0; i < _digits.Length; i++)
+                if (_digits[i].WasPressedThisFrame()) { DigitPressedThisFrame = i; break; }
             Move = _move.ReadValue<Vector2>();
             LookDelta = CursorLocked ? _look.ReadValue<Vector2>() : Vector2.zero;
             Freelook = _freelook.IsPressed();
