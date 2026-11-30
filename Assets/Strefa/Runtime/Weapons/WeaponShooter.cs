@@ -30,6 +30,7 @@ namespace Strefa.Weapons
         private readonly ShotEvent _shot = new ShotEvent();
 
         public int ShotsFired { get; private set; }
+        public WeaponHandler Handler => handler;
 
         /// <summary>Przed odpaleniem naboju z komory. Słuchacz może zablokować strzał (np. niewypał).</summary>
         public event System.Action<ShotEvent> BeforeFire;

@@ -50,6 +50,13 @@ namespace Strefa.Weapons
             return true;
         }
 
+        /// <summary>Przeładowanie zamka ręką: nabój z komory wylatuje (np. niewypał), kolejny wchodzi z magazynka.</summary>
+        public void RackBolt()
+        {
+            chambered = false;
+            Feed();
+        }
+
         /// <summary>Dosłanie naboju z magazynka do pustej komory (cykl zamka po strzale). Zacięcie może je pominąć.</summary>
         public bool Feed()
         {

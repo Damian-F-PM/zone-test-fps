@@ -1,0 +1,140 @@
+using System;
+using System.Collections.Generic;
+using Strefa.Inventory;
+using UnityEngine;
+
+namespace Strefa.Devices
+{
+    /// <summary>
+    /// Slot na podzespół w innym podzespole (np. lufa w komorze zamkowej, chwyt na szynie łoża).
+    /// Pasuje część, której złącze leży pod <see cref="Connector"/> (twarda kompatybilność),
+    /// i której tagi przechodzą przez <see cref="Accepts"/> (rodzaj części, np. tylko chwyty przednie).
+    /// </summary>
+    [Serializable]
+    public sealed class PartSlotSpec
+    {
+        public string Id = "slot";
+        public string DisplayName = "Slot";
+        [Tooltip("Typ złącza slotu, np. Connector.Rail.Picatinny. Część musi mieć to złącze albo złącze pod nim.")]
+        public string Connector = "";
+        [Tooltip("Dodatkowy filtr rodzaju części (po jej tagach). Pusto = każda część z pasującym złączem.")]
+        public TagFilter Accepts = new TagFilter();
+        [Tooltip("Bez części w tym slocie urządzenie nie działa (np. lufa, zamek).")]
+        public bool Required;
+        [Tooltip("Położenie początku zamontowanej części względem początku tej części.")]
+        public Vector3 Position;
+        public Vector3 Euler;
+
+        public PartSlotSpec() { }
+
+        public PartSlotSpec(string id, string displayName, string connector, bool required = false)
+        {
+            Id = id; DisplayName = displayName; Connector = connector; Required = required;
+        }
+
+        public PartSlotSpec At(float x, float y, float z) { Position = new Vector3(x, y, z); return this; }
+        public PartSlotSpec Only(params string[] tags) { Accepts = TagFilter.Of(tags); return this; }
+
+        public Quaternion Rotation => Quaternion.Euler(Euler);
+
+        /// <summary>Czy część pasuje do slotu (złącze i rodzaj). Powód odmowy po polsku.</summary>
+        public bool Fits(PartDefinition part, out string reason)
+        {
+            reason = null;
+            if (part == null) { reason = "brak części"; return false; }
+            if (!TagPath.IsUnder(part.Connector, Connector))
+            {
+                reason = $"złącze {part.Connector} nie pasuje do {Connector}";
+                return false;
+            }
+            if (!Accepts.Matches(part.Tags))
+            {
+                reason = $"{part.DisplayName} to nie {Accepts}";
+                return false;
+            }
+            return true;
+        }
+    }
+
+    /// <summary>Nazwany punkt na części (wylot lufy, oko za celownikiem, chwyt dłoni...). Położenie względem części.</summary>
+    [Serializable]
+    public struct PartAnchor
+    {
+        public string Id;
+        public Vector3 Position;
+        public Vector3 Euler;
+
+        public PartAnchor(string id, Vector3 position, Vector3 euler = default) { Id = id; Position = position; Euler = euler; }
+        public Quaternion Rotation => Quaternion.Euler(Euler);
+    }
+
+    /// <summary>Klocek placeholdera (do czasu prawdziwych modeli). Położenie względem części.</summary>
+    [Serializable]
+    public struct PartVisualBox
+    {
+        public Vector3 Center;
+        public Vector3 Size;
+        public Vector3 Euler;
+        [Tooltip("Rysowany kolorem przyrządów celowniczych (żółty w greyboxie).")]
+        public bool Accent;
+
+        public PartVisualBox(Vector3 center, Vector3 size, Vector3 euler = default, bool accent = false)
+        {
+            Center = center; Size = size; Euler = euler; Accent = accent;
+        }
+    }
+
+    /// <summary>
+    /// Podzespół urządzenia (broni, detektora...). Jest zwykłym przedmiotem (masa, rozmiar, tagi, komponenty),
+    /// a dodatkowo ma złącze, którym wchodzi w slot, własne sloty na kolejne części, punkty i placeholder.
+    /// Parametry (ergonomia, odrzut, niezawodność...) to <see cref="ItemDefinition.Properties"/>, łączone wg
+    /// <see cref="PropertyAggregation"/> po całym drzewie; mechaniki (brud i zużycie, wpływ na zacięcia) to komponenty.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Strefa/Urządzenia/Podzespół", fileName = "Part")]
+    public sealed class PartDefinition : ItemDefinition
+    {
+        [Tooltip("Złącze, którym część wchodzi w slot, np. Connector.Barrel.Carbine. Pusto = tylko jako korzeń urządzenia.")]
+        public string Connector = "";
+        public List<PartSlotSpec> Slots = new List<PartSlotSpec>();
+        public List<PartAnchor> Anchors = new List<PartAnchor>();
+        public List<PartVisualBox> Visuals = new List<PartVisualBox>();
+
+        public PartSlotSpec FindSlot(string slotId)
+        {
+            foreach (var s in Slots)
+                if (s != null && s.Id == slotId) return s;
+            return null;
+        }
+
+        public bool TryGetAnchor(string id, out PartAnchor anchor)
+        {
+            foreach (var a in Anchors)
+                if (a.Id == id) { anchor = a; return true; }
+            anchor = default;
+            return false;
+        }
+
+        protected override void OnCreateInstance(ItemInstance item)
+        {
+            if (Slots.Count > 0) item.AddState(new PartSlotsState());
+        }
+
+        public override IEnumerable<string> ReferencedTags()
+        {
+            foreach (var t in base.ReferencedTags()) yield return t;
+            if (!string.IsNullOrEmpty(Connector)) yield return Connector;
+            foreach (var s in Slots)
+            {
+                if (s == null) continue;
+                if (!string.IsNullOrEmpty(s.Connector)) yield return s.Connector;
+                foreach (var t in s.Accepts.AllTags()) yield return t;
+            }
+        }
+
+        protected override void OnValidate()
+        {
+            base.OnValidate();
+            MaxStack = 1;
+        }
+    }
+}

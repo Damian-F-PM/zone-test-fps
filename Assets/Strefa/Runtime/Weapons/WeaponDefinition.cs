@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using Strefa.Devices;
 using UnityEngine;
 
 namespace Strefa.Weapons
@@ -10,7 +12,11 @@ namespace Strefa.Weapons
         [Tooltip("Odległość od stopki kolby do wylotu lufy bez dodatków (m).")]
         public float Length = 0.85f;
 
-        [Header("Masa (zmęczenie rąk)")]
+        [Header("Podzespoły")]
+        [Tooltip("Konfiguracje broni z podzespołów; pierwsza jest domyślna, F4 w grze przełącza. Pusto = broń bez podzespołów.")]
+        public List<DevicePreset> Builds = new List<DevicePreset>();
+
+        [Header("Masa (zmęczenie rąk; broń z podzespołów liczy ją z części)")]
         [Tooltip("Masa broni bez dodatków (kg).")]
         public float Mass = 3.4f;
         [Tooltip("Odległość środka masy od stopki kolby wzdłuż lufy (m).")]

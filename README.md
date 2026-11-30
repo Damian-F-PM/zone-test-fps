@@ -31,6 +31,8 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Przedmiot na ziemi: spójrz w dół na niego, cyfry 1, 2… to komory plecaka albo „weź” dla luźnego przedmiotu (np. zrzucony magazynek) | 1–9, 0 |
 | Upuść przedmiot z lewej dłoni | G |
 | Nakładka debugowa | F3 |
+| Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
+| Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |
 | Statusy testowe: tętno +30, zmęczenie długie (0 / 0,4 / 0,8), zmęczone ręce | F10, F11, F12 |
 | Ekwipunek testowy: nogi (spodnie / ogrodniczki / nic), kurtka, oporządzenie (plate carrier / chest rig / nic), plecak | F6, F7, F8, F9 |
 
@@ -38,6 +40,7 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 
 - `Assets/Strefa/Runtime` — kod gry (`Strefa.Runtime`).
 - `Assets/Strefa/Runtime/Inventory` — ekwipunek (`Strefa.Inventory`): definicje przedmiotów, tagi, właściwości, kieszenie z upakowaniem, sloty. Przedmioty testowe: **Strefa → Ekwipunek → Wygeneruj przedmioty testowe** (`Assets/Strefa/Generated/Items`), kontrola tagów: **Strefa → Ekwipunek → Sprawdź tagi**.
+- `Assets/Strefa/Runtime/Devices` — urządzenia z podzespołów w slotach (`Strefa.Devices`): broń, później detektory. Części testowe broni: **Strefa → Broń → Wygeneruj części testowe** (`Assets/Strefa/Generated/WeaponParts`). Opis: `docs/design/bron-modulowa.md`.
 - `Assets/Strefa/Editor` — generatory sceny i manekina, konfiguracja projektu (`Strefa.Editor`).
 - `Assets/Strefa/Tests/EditMode` — testy EditMode.
 - `docs/superpowers/plans` — plany etapów.
