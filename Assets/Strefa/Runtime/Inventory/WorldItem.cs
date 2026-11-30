@@ -171,7 +171,7 @@ namespace Strefa.Inventory
             copy.transform.SetPositionAndRotation(template.position, template.rotation);
             copy.transform.localScale = template.lossyScale;
             foreach (var c in copy.GetComponentsInChildren<Collider>()) DestroyNow(c);
-            return LocalBounds(root, copy.GetComponentsInChildren<Renderer>());
+            return ComputeLocalBounds(root, copy.GetComponentsInChildren<Renderer>());
         }
 
         private static Bounds BuildGreybox(Transform root, ItemInstance instance, bool container, Material material)
@@ -184,9 +184,9 @@ namespace Strefa.Inventory
                 model.name = "Visual";
                 GearModel.ShowHarness(model, false);
                 model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-                var b = LocalBounds(root, model.GetComponentsInChildren<Renderer>());
+                var b = ComputeLocalBounds(root, model.GetComponentsInChildren<Renderer>());
                 model.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
-                return LocalBounds(root, model.GetComponentsInChildren<Renderer>());
+                return ComputeLocalBounds(root, model.GetComponentsInChildren<Renderer>());
             }
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Visual";
@@ -208,7 +208,7 @@ namespace Strefa.Inventory
             return new Bounds(go.transform.localPosition, scale);
         }
 
-        private static Bounds LocalBounds(Transform root, Renderer[] renderers)
+        private static Bounds ComputeLocalBounds(Transform root, Renderer[] renderers)
         {
             bool any = false;
             var b = new Bounds(Vector3.zero, Vector3.zero);
