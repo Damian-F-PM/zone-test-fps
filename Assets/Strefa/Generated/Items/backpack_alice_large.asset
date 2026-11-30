@@ -99,6 +99,17 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0.25, y: 0.1, z: -0.33}
+  - Id: bottom
+    DisplayName: Troki pod spodem (karimata)
+    Grid: {x: 4, y: 2}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0, y: -0.9, z: -0.42}
   references:
     version: 2
     RefIds: []

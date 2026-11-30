@@ -572,8 +572,8 @@ namespace Strefa.Inventory
                     if (a == null || Vector3.Dot(a.forward, (eyePos - a.position).normalized) < minFacing) continue;
                     if (!TryGuiPoint(a.position, out var gp)) continue;
                     bool lit = p == _gazePocket;
-                    float size = lit ? dotSize * 1.6f : dotSize;
-                    DrawIcon(GazeIcons.Dot, gp, size, lit ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(0.62f, 0.62f, 0.6f, 0.5f));
+                    float dot = lit ? dotSize * 1.6f : dotSize;
+                    DrawIcon(GazeIcons.Dot, gp, dot,lit ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(0.62f, 0.62f, 0.6f, 0.5f));
                 }
             }
 
