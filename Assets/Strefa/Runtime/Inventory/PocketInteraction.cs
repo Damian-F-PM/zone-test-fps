@@ -15,6 +15,8 @@ namespace Strefa.Inventory
     /// Lewa dłoń sięga do punktu kieszeni (cel IK przez ILeftHandGoal). PPM albo spojrzenie w górę zamyka listę i tryb.
     /// Przedmiot w świecie przed oczami i w zasięgu ręki (zdjęty plecak, zrzucony magazynek): bez numerów. Kieszeń wybiera się
     /// spojrzeniem (pojawia się wyraźny opis zawartości), potwierdza klawiszem interakcji E; przy kilku przedmiotach lista i cyfra.
+    /// Pozostałe widoczne kieszenie mają szarą, przygaszoną kropkę. Przy oglądanym plecaku są też symbole (strzałki obrotu, góra,
+    /// położenie na plecach): spojrzenie na symbol i E zmienia widok (BackpackHandling.UseControl).
     /// Luźny przedmiot: spojrzenie i E bierze go do ręki. G upuszcza trzymany przedmiot.
     /// Ręka wg zegara (z góry, 12 na wprost): przód i lewa strona lewą ręką, od 1:30 do 6 prawą (puszcza chwyt,
     /// broń trzyma sama lewa). Zgodny magazynek z ładownicy nie trafia do ręki, tylko do broni (przeładowanie taktyczne).
@@ -59,6 +61,10 @@ namespace Strefa.Inventory
         [Tooltip("Największy kąt od kierunku patrzenia do kieszeni przedmiotu w świecie, żeby była „wskazana”.")]
         [SerializeField] private float pocketGazeAngle = 9f;
         [SerializeField] private int gazeFontSize = 18;
+        [Tooltip("Największy kąt od kierunku patrzenia do symbolu obrotu przy plecaku, żeby był „wskazany”.")]
+        [SerializeField] private float controlGazeAngle = 6f;
+        [SerializeField] private float dotSize = 10f;
+        [SerializeField] private float controlIconSize = 34f;
 
         [Header("Ruch dłoni")]
         [SerializeField] private float moveTime = 0.3f;
@@ -87,6 +93,7 @@ namespace Strefa.Inventory
         private Pocket _gazePocket;
         private readonly List<Transform> _gazeAnchors = new List<Transform>();
         private GUIStyle _gazeStyle;
+        private int _gazeControl = -1;
         private readonly List<Vector3> _focusPoints = new List<Vector3>();
 
         public bool ModeActive => _modeActive;
@@ -103,6 +110,10 @@ namespace Strefa.Inventory
         public Hand HeldHand => _heldHand;
         /// <summary>Plecak trzymany w rękach (lewa go trzyma, prawa sięga do komór).</summary>
         public bool BackpackInHands => backpack != null && backpack.InHands;
+        /// <summary>Plecak oglądany (w ręce albo na ziemi przed postacią): tryb kieszeni włączony, wzrok na plecaku.</summary>
+        public bool BackpackOpen => backpack != null && backpack.Current != null;
+        /// <summary>Indeks symbolu przy plecaku, na który gracz patrzy (-1 = żaden).</summary>
+        public int GazeControl => _gazeControl;
         public PocketHotkeyMap Hotkeys => _hotkeys;
 
         public void SetBodySolver(FirstPersonBodySolver solver) => bodySolver = solver;
@@ -154,16 +165,16 @@ namespace Strefa.Inventory
 
             float down = -look.State.CameraPitch;
             bool reloading = reload != null && reload.IsReloading;
-            if (!_modeActive && (down >= enterPitch || BackpackInHands) && !reloading) _modeActive = true;
-            else if (_modeActive && ((down < exitPitch && !BackpackInHands) || reloading)) { _modeActive = false; _openPocket = null; }
+            if (!_modeActive && (down >= enterPitch || BackpackOpen) && !reloading) _modeActive = true;
+            else if (_modeActive && ((down < exitPitch && !BackpackOpen) || reloading)) { _modeActive = false; _openPocket = null; }
 
-            if (_modeActive && input.AimPressedThisFrame) { _modeActive = false; _openPocket = null; }
+            if (_modeActive && input.AimPressedThisFrame && !BackpackOpen) { _modeActive = false; _openPocket = null; }
 
             _viewBlend = Mathf.MoveTowards(_viewBlend, _modeActive ? 1f : 0f, viewBlendSpeed * Time.deltaTime);
             float blend = Mathf.SmoothStep(0f, 1f, _viewBlend);
             if (bodySolver != null)
             {
-                bodySolver.ViewOffset = viewOffset * blend;
+                bodySolver.ViewOffset = viewOffset * blend + (backpack != null ? backpack.ViewLean : Vector3.zero);
                 bodySolver.TorsoPitchScale = Mathf.Lerp(1f, torsoPitchScale, blend);
             }
 
@@ -173,7 +184,9 @@ namespace Strefa.Inventory
 
             var focus = _modeActive && !_busy ? FindFocus() : (_busy ? _focus : null);
             if (focus != _focus) { _focus = focus; _openPocket = null; }
-            var gaze = _focus != null && !_busy ? FindGazePocket() : (_busy ? _gazePocket : null);
+            _gazeControl = _focus != null && !_busy && BackpackOpen && _focus == backpack.Current && viewCamera != null
+                ? backpack.PickControl(viewCamera.transform.position, viewCamera.transform.forward, controlGazeAngle) : -1;
+            var gaze = _gazeControl >= 0 ? null : _focus != null && !_busy ? FindGazePocket() : (_busy ? _gazePocket : null);
             if (gaze != _gazePocket) { _gazePocket = gaze; if (_openPocket != null && _openPocket != gaze && _focus != null) _openPocket = null; }
 
             if (_modeActive && !busy && input.InteractPressedThisFrame && _focus != null) OnInteract();
@@ -205,6 +218,7 @@ namespace Strefa.Inventory
 
         private WorldItem FindFocus()
         {
+            if (BackpackOpen) return backpack.Current; // oglądany plecak zawsze przed oczami
             var all = WorldItem.All;
             if (all.Count == 0 || viewCamera == null) return null;
             _focusPoints.Clear();
@@ -234,15 +248,19 @@ namespace Strefa.Inventory
             _gazeAnchors.Clear();
             foreach (var p in _focus.Pockets) _gazeAnchors.Add(_focus.AnchorOf(p));
             var cam = viewCamera.transform;
-            int i = WorldItem.PickPocket(cam.position, cam.forward, _gazeAnchors, pocketGazeAngle, _focus.IsHeld ? -0.1f : 0.2f); // trzymany: boki też, bo plecak obraca się skokowo
+            int i = WorldItem.PickPocket(cam.position, cam.forward, _gazeAnchors, pocketGazeAngle, MinFacing());
             return i >= 0 ? _focus.Pockets[i] : null;
         }
 
-        /// <summary>E przy przedmiocie w świecie: schowaj trzymany, weź jedyny, otwórz listę (drugie E zamyka).</summary>
+        /// <summary>Jak bardzo ściana kieszeni musi patrzeć na oko: plecak w ręce obraca się skokowo, więc i kieszenie na skos się liczą.</summary>
+        private float MinFacing() => _focus != null && _focus.IsHeld ? -0.1f : 0.2f;
+
+        /// <summary>E przy przedmiocie w świecie: symbol widoku plecaka, albo schowaj trzymany, weź jedyny, otwórz listę (drugie E zamyka).</summary>
         private void OnInteract()
         {
+            if (_gazeControl >= 0 && backpack != null) { _openPocket = null; backpack.UseControl(_gazeControl); return; }
             var target = _gazePocket;
-            if (target == null) { _lastMessage = "spójrz na kieszeń"; return; }
+            if (target == null) { _lastMessage = "spójrz na kieszeń albo strzałkę"; return; }
             if (_openPocket == target) { _openPocket = null; return; }
             if (AnchorOf(target) == null) return;
             if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
@@ -536,14 +554,53 @@ namespace Strefa.Inventory
         {
             _gazeStyle ??= new GUIStyle(GUI.skin.box) { fontSize = gazeFontSize, alignment = TextAnchor.MiddleCenter, wordWrap = false, padding = new RectOffset(12, 12, 8, 8) };
 
-            string where = _focus.IsHeld ? "w ręce" : "na ziemi";
-            string hint = _focus.Item.Definition is BackpackDefinition ? (_focus.IsHeld ? "  (mysz w bok: obrót, B: załóż, G: odłóż)" : "  (B: załóż)") : "";
+            bool open = BackpackOpen && _focus == backpack.Current;
+            string where = _focus.IsHeld ? "w ręce" : open ? $"na ziemi, {BackpackHandling.ViewName(backpack.View)}{(backpack.Laid ? ", na plecach" : "")}" : "na ziemi";
+            string hint = _focus.Item.Definition is BackpackDefinition ? (_focus.IsHeld ? "  (B: załóż, G: odłóż)" : "  (B: załóż)") : "";
             var title = new GUIContent($"{_focus.DisplayName} – {where}{hint}");
             Vector2 ts = _iconStyle.CalcSize(title);
             GUI.Box(new Rect((Screen.width - ts.x) * 0.5f, 16, ts.x, ts.y), title, _iconStyle);
 
+            // Kieszenie: wskazana jasna, pozostałe widoczne – szara, przygaszona kropka.
+            if (_focus.IsContainer && viewCamera != null)
+            {
+                var eyePos = viewCamera.transform.position;
+                float minFacing = MinFacing();
+                foreach (var p in _focus.Pockets)
+                {
+                    var a = _focus.AnchorOf(p);
+                    if (a == null || Vector3.Dot(a.forward, (eyePos - a.position).normalized) < minFacing) continue;
+                    if (!TryGuiPoint(a.position, out var gp)) continue;
+                    bool lit = p == _gazePocket;
+                    float dot = lit ? dotSize * 1.6f : dotSize;
+                    DrawIcon(GazeIcons.Dot, gp, dot,lit ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(0.62f, 0.62f, 0.6f, 0.5f));
+                }
+            }
+
+            // Symbole widoku plecaka (strzałki obrotu, góra/dół, położenie).
+            if (open)
+            {
+                var controls = backpack.Controls;
+                var points = backpack.ControlPoints;
+                for (int i = 0; i < controls.Count && i < points.Count; i++)
+                {
+                    if (!TryGuiPoint(points[i], out var gp)) continue;
+                    bool lit = i == _gazeControl;
+                    DrawControl(controls[i], gp, lit ? controlIconSize * 1.25f : controlIconSize,
+                        lit ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.85f, 0.85f, 0.82f, 0.7f));
+                }
+            }
+
             // Punkt wzroku na środku ekranu.
             GUI.Box(new Rect(Screen.width * 0.5f - 3f, Screen.height * 0.5f - 3f, 6f, 6f), GUIContent.none);
+
+            if (open && _gazeControl >= 0 && _gazeControl < backpack.Controls.Count)
+            {
+                var label = new GUIContent($"[E] {BackpackHandling.ControlLabel(backpack.Controls[_gazeControl], _focus.IsHeld)}");
+                Vector2 ls = _gazeStyle.CalcSize(label);
+                GUI.Box(new Rect((Screen.width - ls.x) * 0.5f, Screen.height * 0.5f + 24f, ls.x, ls.y), label, _gazeStyle);
+                return;
+            }
 
             if (_gazePocket == null) return;
             string action = _held != null ? $"[E] schowaj: {_held.Definition.DisplayName}"
@@ -569,6 +626,40 @@ namespace Strefa.Inventory
             var content = new GUIContent(sb.ToString());
             Vector2 size = _gazeStyle.CalcSize(content);
             GUI.Box(new Rect((Screen.width - size.x) * 0.5f, Screen.height * 0.5f + 24f, size.x, size.y), content, _gazeStyle);
+        }
+
+        private bool TryGuiPoint(Vector3 world, out Vector2 gui)
+        {
+            gui = default;
+            if (viewCamera == null) return false;
+            Vector3 v = viewCamera.WorldToViewportPoint(world);
+            if (v.z < 0.05f) return false;
+            gui = new Vector2(v.x * Screen.width, (1f - v.y) * Screen.height);
+            return true;
+        }
+
+        private static void DrawIcon(Texture2D tex, Vector2 center, float size, Color color)
+        {
+            var old = GUI.color;
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(center.x - size * 0.5f, center.y - size * 0.5f, size, size), tex);
+            GUI.color = old;
+        }
+
+        /// <summary>Symbol: obracana strzałka (w lewo – odbita), strzałka w górę/dół, położenie – obracana strzałka obrócona w dół.</summary>
+        private static void DrawControl(ViewControl control, Vector2 center, float size, Color color)
+        {
+            var matrix = GUI.matrix;
+            switch (control)
+            {
+                case ViewControl.TurnLeft: GUIUtility.ScaleAroundPivot(new Vector2(-1f, 1f), center); DrawIcon(GazeIcons.TurnArrow, center, size, color); break;
+                case ViewControl.TurnRight: DrawIcon(GazeIcons.TurnArrow, center, size, color); break;
+                case ViewControl.Up: DrawIcon(GazeIcons.StraightArrow, center, size, color); break;
+                case ViewControl.Down: GUIUtility.RotateAroundPivot(180f, center); DrawIcon(GazeIcons.StraightArrow, center, size, color); break;
+                case ViewControl.LayOnBack: GUIUtility.RotateAroundPivot(90f, center); DrawIcon(GazeIcons.TurnArrow, center, size * 0.85f, color); break;
+                default: GUIUtility.RotateAroundPivot(-90f, center); GUIUtility.ScaleAroundPivot(new Vector2(-1f, 1f), center); DrawIcon(GazeIcons.TurnArrow, center, size * 0.85f, color); break;
+            }
+            GUI.matrix = matrix;
         }
 
         // --- Ikony (IMGUI, placeholder wyglądu) ---

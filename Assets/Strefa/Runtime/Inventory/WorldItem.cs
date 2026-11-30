@@ -97,8 +97,11 @@ namespace Strefa.Inventory
                     {
                         var a = new GameObject($"Pocket_{world._pockets[i].Spec.Id}").transform;
                         a.SetParent(root.transform, false);
-                        a.localPosition = visual.localPosition + visual.localRotation * world._pockets[i].Spec.LocalOffset;
-                        a.localRotation = Quaternion.LookRotation(FaceNormal(local, a.localPosition));
+                        var at = visual.localPosition + visual.localRotation * world._pockets[i].Spec.LocalOffset;
+                        var normal = FaceNormal(local, at);
+                        a.localPosition = OnFace(local, at, normal);
+                        // LookRotation z przodem w pionie potrzebuje innej osi „w górę” (komora na spodzie albo pod klapą).
+                        a.localRotation = Quaternion.LookRotation(normal, Mathf.Abs(normal.y) > 0.5f ? Vector3.forward : Vector3.up);
                         world._anchors[world._pockets[i]] = a;
                         continue;
                     }
@@ -230,6 +233,16 @@ namespace Strefa.Inventory
         {
             if (o == null) return;
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+        /// <summary>Punkt przeniesiony na ścianę bryły o normalnej <paramref name="normal"/> (tuż nad nią), w obrysie ściany.</summary>
+        public static Vector3 OnFace(Bounds b, Vector3 p, Vector3 normal)
+        {
+            var q = new Vector3(Mathf.Clamp(p.x, b.min.x, b.max.x), Mathf.Clamp(p.y, b.min.y, b.max.y), Mathf.Clamp(p.z, b.min.z, b.max.z));
+            if (normal.x != 0f) q.x = normal.x > 0f ? b.max.x + 0.005f : b.min.x - 0.005f;
+            else if (normal.y != 0f) q.y = normal.y > 0f ? b.max.y + 0.005f : b.min.y - 0.005f;
+            else q.z = normal.z > 0f ? b.max.z + 0.005f : b.min.z - 0.005f;
+            return q;
         }
 
         /// <summary>Ściana bryły najbliższa punktowi (normalna na zewnątrz): bok, przód, tył, góra albo spód.</summary>
