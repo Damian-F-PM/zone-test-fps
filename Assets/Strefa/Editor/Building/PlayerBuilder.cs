@@ -116,8 +116,9 @@ namespace Strefa.Editor.Building
                 FingerBones(player, right: true), FingerBones(player, right: false));
 
             var equipment = AddEquipment(player, animator, catalog, gearMaterial != null ? gearMaterial : material);
-            player.AddComponent<PocketInteraction>().Configure(input, look, handler, reload, equipment, cam,
-                Bone(HumanBodyBones.LeftHand), leftRest, eye);
+            var pockets = player.AddComponent<PocketInteraction>();
+            pockets.Configure(input, look, handler, reload, equipment, cam, Bone(HumanBodyBones.LeftHand), leftRest, eye);
+            pockets.SetBodySolver(solver);
             return player;
         }
 

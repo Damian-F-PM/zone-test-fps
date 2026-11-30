@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using Strefa.Body;
 using Strefa.Debugging;
 using Strefa.Player;
 using Strefa.Weapons;
@@ -32,6 +33,11 @@ namespace Strefa.Inventory
         [Tooltip("Pochylenie, poniżej którego tryb się wyłącza (histereza).")]
         [SerializeField] private float exitPitch = 28f;
         [SerializeField] private int fontSize = 13;
+        [Tooltip("Przesunięcie kamery w trybie kieszeni, w układzie ciała (x w prawo, y w górę, z do przodu). " +
+                 "Głowa przy patrzeniu w dół wysuwa się nad ładownice; cofnięcie oka pozwala je zobaczyć.")]
+        [SerializeField] private Vector3 viewOffset = new Vector3(0f, 0.04f, -0.22f);
+        [SerializeField] private float viewBlendSpeed = 4f;
+        [SerializeField] private FirstPersonBodySolver bodySolver;
 
         [Header("Ruch dłoni")]
         [SerializeField] private float moveTime = 0.3f;
@@ -41,6 +47,7 @@ namespace Strefa.Inventory
         private ILeftHandGoal _fallbackGoal;
         private const int SlotCountGuard = PocketHotkeyMap.SlotCount;
         private bool _modeActive;
+        private float _viewBlend;
         private Pocket _openPocket;
         private bool _busy;
         private bool _goalActive;
@@ -54,6 +61,8 @@ namespace Strefa.Inventory
         public bool ModeActive => _modeActive;
         public ItemInstance Held => _held;
         public PocketHotkeyMap Hotkeys => _hotkeys;
+
+        public void SetBodySolver(FirstPersonBodySolver solver) => bodySolver = solver;
 
         public void Configure(PlayerInputReader reader, LookController lookController, WeaponHandler weaponHandler, ReloadController reloadController,
             Equipment playerEquipment, Camera cam, Transform leftHandBone, Transform leftRest, Transform eyePoint)
@@ -100,6 +109,9 @@ namespace Strefa.Inventory
             else if (_modeActive && (down < exitPitch || reloading)) { _modeActive = false; _openPocket = null; }
 
             if (_modeActive && input.AimPressedThisFrame) { _modeActive = false; _openPocket = null; }
+
+            _viewBlend = Mathf.MoveTowards(_viewBlend, _modeActive ? 1f : 0f, viewBlendSpeed * Time.deltaTime);
+            if (bodySolver != null) bodySolver.ViewOffset = viewOffset * Mathf.SmoothStep(0f, 1f, _viewBlend);
 
             if (handler != null) handler.StanceOverride = _modeActive || _busy ? ReadyStance.LowReady : (ReadyStance?)null;
             if (reload != null) reload.InputBlocked = _modeActive || _busy || _held != null;
