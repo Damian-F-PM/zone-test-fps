@@ -23,6 +23,18 @@ namespace Strefa.Player
         public MotorSettings Settings => settings;
         /// <summary>0 = stoi, 1 = pełny przysiad.</summary>
         public float CrouchAmount => Mathf.InverseLerp(settings.StandHeight, settings.CrouchHeight, _height);
+        /// <summary>Mnożnik prędkości (np. plecak niesiony w rękach).</summary>
+        public float SpeedScale { get; set; } = 1f;
+        /// <summary>Postać stoi w miejscu (np. przegląda ciężki plecak na ziemi). Wejście ruchu dalej jest czytane przez inne systemy.</summary>
+        public bool MovementLocked { get; set; }
+
+        /// <summary>Kucnięcie / wstanie z kodu (wstanie tylko, gdy jest miejsce). Zwraca stan po zmianie.</summary>
+        public bool SetCrouched(bool crouched)
+        {
+            if (crouched) Crouched = true;
+            else if (CanStand()) Crouched = false;
+            return Crouched;
+        }
 
         public void Configure(PlayerInputReader reader, LookController lookController)
         {
@@ -47,7 +59,8 @@ namespace Strefa.Player
                 else if (CanStand()) Crouched = false;
             }
 
-            float targetSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings);
+            if (MovementLocked) move = Vector2.zero;
+            float targetSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings) * Mathf.Max(0f, SpeedScale);
             float aimYaw = look != null ? look.State.AimYaw : transform.eulerAngles.y;
             Vector3 dir = Quaternion.Euler(0f, aimYaw, 0f) * new Vector3(move.x, 0f, move.y);
             if (dir.sqrMagnitude > 1f) dir.Normalize();

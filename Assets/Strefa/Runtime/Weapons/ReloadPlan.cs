@@ -22,6 +22,10 @@ namespace Strefa.Weapons
         BoltRelease,
         /// <summary>Kolba do dołka, lewa dłoń na łoże.</summary>
         Reshoulder,
+        /// <summary>Taktyczne: dłoń trzyma nowy magazynek i wypina nim stary (oba w dłoni).</summary>
+        PullOldHoldingNew,
+        /// <summary>Taktyczne: stary magazynek do ładownicy, z której wzięto nowy.</summary>
+        StoreOld,
     }
 
     /// <summary>Punkty, między którymi lewa dłoń przesuwa się w danej fazie.</summary>
@@ -75,6 +79,29 @@ namespace Strefa.Weapons
             return steps;
         }
 
+        /// <summary>
+        /// Przeładowanie taktyczne wybranym magazynkiem: nowy z ładownicy, z nowym w dłoni wypięcie starego,
+        /// wpięcie nowego, (zwolnienie zamka przy pustej komorze), stary do ładownicy, z której wzięto nowy.
+        /// </summary>
+        public static List<ReloadStep> BuildTactical(bool chambered, float timeScale = 1f)
+        {
+            float s = timeScale <= 0f ? 1f : timeScale;
+            var steps = new List<ReloadStep>();
+            void Add(ReloadPhase p, float d, ReloadPoint from, ReloadPoint to, float shoulder, float left) =>
+                steps.Add(new ReloadStep(p, d * s, from, to, shoulder, left));
+
+            Add(ReloadPhase.Unshoulder, 0.30f, ReloadPoint.Pouch, ReloadPoint.Pouch, 0f, 0f);
+            Add(ReloadPhase.TakeFromPouch, 0.25f, ReloadPoint.Pouch, ReloadPoint.Pouch, 0f, 0f);
+            Add(ReloadPhase.ToWeapon, 0.35f, ReloadPoint.Pouch, ReloadPoint.MagazineGrip, 0f, 0f);
+            Add(ReloadPhase.PullOldHoldingNew, 0.25f, ReloadPoint.MagazineGrip, ReloadPoint.MagazineOut, 0f, 0f);
+            Add(ReloadPhase.Insert, 0.25f, ReloadPoint.MagazineOut, ReloadPoint.MagazineGrip, 0f, 0f);
+            if (!chambered) Add(ReloadPhase.BoltRelease, 0.25f, ReloadPoint.MagazineGrip, ReloadPoint.BoltCatch, 0f, 0f);
+            Add(ReloadPhase.ToPouch, 0.35f, chambered ? ReloadPoint.MagazineGrip : ReloadPoint.BoltCatch, ReloadPoint.Pouch, 0f, 0f);
+            Add(ReloadPhase.StoreOld, 0.30f, ReloadPoint.Pouch, ReloadPoint.Pouch, 0f, 0f);
+            Add(ReloadPhase.Reshoulder, 0.30f, ReloadPoint.Pouch, ReloadPoint.Pouch, 1f, 1f);
+            return steps;
+        }
+
         public static float TotalDuration(List<ReloadStep> steps)
         {
             float t = 0f;
@@ -93,6 +120,8 @@ namespace Strefa.Weapons
             ReloadPhase.Insert => "wpięcie",
             ReloadPhase.BoltRelease => "zwolnienie zamka",
             ReloadPhase.Reshoulder => "kolba do ramienia",
+            ReloadPhase.PullOldHoldingNew => "wypięcie starego (nowy w dłoni)",
+            ReloadPhase.StoreOld => "stary do ładownicy",
             _ => p.ToString(),
         };
     }
@@ -101,5 +130,11 @@ namespace Strefa.Weapons
     public interface ILeftHandGoal
     {
         bool TryGetLeftHandGoal(out UnityEngine.Vector3 position, out UnityEngine.Quaternion rotation);
+    }
+
+    /// <summary>Cel prawej dłoni, gdy puściła chwyt (prawa kieszeń, plecak w rękach).</summary>
+    public interface IRightHandGoal
+    {
+        bool TryGetRightHandGoal(out UnityEngine.Vector3 position, out UnityEngine.Quaternion rotation);
     }
 }

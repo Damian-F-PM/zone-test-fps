@@ -31,6 +31,8 @@ namespace Strefa.Weapons
         private int _carriedRounds;
         private IMagazine _old, _next;
         private string _status = "";
+        private bool _tactical;
+        private GameObject _copy;
 
         public bool IsReloading => _index >= 0;
         /// <summary>Blokuje rozpoczęcie przeładowania (np. lewa dłoń sięga do kieszeni albo trzyma przedmiot).</summary>
@@ -38,6 +40,29 @@ namespace Strefa.Weapons
         public ReloadPhase? Phase => IsReloading ? _steps[_index].Phase : (ReloadPhase?)null;
         /// <summary>Źródło magazynków-przedmiotów; null = magazynki bez limitu.</summary>
         public IMagazineSupply Supply { get; set; }
+        /// <summary>Trwa przeładowanie taktyczne (wybranym magazynkiem, z nowym w dłoni przy wypinaniu starego).</summary>
+        public bool IsTactical => IsReloading && _tactical;
+
+        /// <summary>
+        /// Przeładowanie wybranym magazynkiem (np. cyfrą z ładownicy). Ze wpiętym magazynkiem: taktyczne
+        /// (stary wraca do ładownicy, z której wzięto nowy); bez magazynka: samo wpięcie. Źródło musi znać kieszeń wybranego.
+        /// </summary>
+        public bool BeginWith(IMagazine next)
+        {
+            if (IsReloading || next == null || handler == null || handler.Weapon == null || handler.Weapon.Definition == null) return false;
+            var ammo = handler.Ammo;
+            CaptureMagazineRest();
+            _next = next;
+            _old = ammo.InsertedMagazine;
+            _tactical = ammo.MagazineInserted;
+            float scale = handler.Weapon.Definition.ReloadTimeScale;
+            _steps = _tactical ? ReloadPlan.BuildTactical(ammo.Chambered, scale) : ReloadPlan.Build(false, ammo.Chambered, scale);
+            _status = "";
+            _index = 0;
+            _time = 0f;
+            Enter(_steps[0]);
+            return true;
+        }
 
         public void Configure(PlayerInputReader reader, WeaponHandler weaponHandler, Transform leftHandBone, Transform magazinePouch)
         {
@@ -78,7 +103,7 @@ namespace Strefa.Weapons
                     _time -= _steps[_index].Duration;
                     Exit(_steps[_index].Phase);
                     _index++;
-                    if (_index >= _steps.Count) { _index = -1; break; }
+                    if (_index >= _steps.Count) { _index = -1; Finish(); break; }
                     Enter(_steps[_index]);
                 }
             }
@@ -100,8 +125,16 @@ namespace Strefa.Weapons
             Begin(ammo, timeScale);
         }
 
+        private void Finish()
+        {
+            _tactical = false;
+            if (_copy != null) Destroy(_copy);
+            _copy = null;
+        }
+
         private void Begin(WeaponAmmo ammo, float timeScale)
         {
+            _tactical = false;
             CaptureMagazineRest();
             _old = ammo.InsertedMagazine;
             _steps = ReloadPlan.Build(ammo.MagazineInserted && ammo.Magazine > 0, ammo.Chambered, timeScale);
@@ -116,7 +149,7 @@ namespace Strefa.Weapons
             var mag = handler.Weapon.Magazine;
             switch (step.Phase)
             {
-                case ReloadPhase.Unshoulder when step.To == ReloadPoint.Pouch:
+                case ReloadPhase.Unshoulder when step.To == ReloadPoint.Pouch && !_tactical:
                     // Z pustego: magazynek wypada od razu, dłoń idzie do ładownicy.
                     bool hadMagazine = handler.Ammo.MagazineInserted;
                     handler.Ammo.RemoveMagazine();
@@ -129,7 +162,18 @@ namespace Strefa.Weapons
                     break;
                 case ReloadPhase.TakeFromPouch:
                     if (_next != null) Supply.Take(_next);
-                    if (mag != null) { mag.gameObject.SetActive(true); AttachToHand(mag); }
+                    if (_tactical)
+                    {
+                        // Stary zostaje w broni; w dłoni kopia wyglądu (nowy magazynek).
+                        if (mag != null) { _copy = Instantiate(mag.gameObject); _copy.name = "MagazineInHand"; _copy.SetActive(true); AttachToHand(_copy.transform); }
+                    }
+                    else if (mag != null) { mag.gameObject.SetActive(true); AttachToHand(mag); }
+                    break;
+                case ReloadPhase.PullOldHoldingNew:
+                    // Nowy w dłoni, stary wypięty: oba w dłoni, stary przesunięty obok.
+                    _carriedRounds = handler.Ammo.RemoveMagazine();
+                    AttachToHand(mag);
+                    if (mag != null) mag.localPosition += new Vector3(0f, 0f, 0.045f);
                     break;
             }
         }
@@ -140,7 +184,14 @@ namespace Strefa.Weapons
             switch (phase)
             {
                 case ReloadPhase.ToPouch:
-                    if (mag != null) mag.gameObject.SetActive(false); // stary magazynek w ładownicy
+                    if (!_tactical && mag != null) mag.gameObject.SetActive(false); // stary magazynek w ładownicy
+                    break;
+                case ReloadPhase.StoreOld:
+                    // Kopia w dłoni to teraz stary magazynek: do ładownicy, a bez miejsca na ziemię.
+                    if (_old != null && Supply != null && !Supply.Store(_old)) Drop(_old, _copy != null ? _copy.transform : mag);
+                    if (_copy != null) Destroy(_copy);
+                    _copy = null;
+                    _old = null;
                     break;
                 case ReloadPhase.SwapInPouch:
                     // Nowy wychodzi z ładownicy, stary wchodzi na jego miejsce (albo do innej kieszeni; bez miejsca spada).
@@ -152,7 +203,8 @@ namespace Strefa.Weapons
                     AttachToWeapon(mag);
                     if (_next != null) handler.Ammo.InsertMagazine(_next);
                     else handler.Ammo.InsertMagazine(handler.Ammo.Capacity);
-                    _old = _next = null;
+                    _next = null;
+                    if (!_tactical) _old = null;
                     break;
                 case ReloadPhase.BoltRelease:
                     handler.Ammo.ReleaseBolt();

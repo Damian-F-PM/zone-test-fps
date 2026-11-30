@@ -80,6 +80,15 @@ namespace Strefa.Inventory
             return true;
         }
 
+        /// <summary>Masa egzemplarza z zawartością (ładownice, kieszenie), wg właściwości masy; 0 bez niej.</summary>
+        public float MassOf(ItemInstance item)
+        {
+            if (massProperty == null || item == null) return 0f;
+            var totals = new PropertyTotals();
+            foreach (var i in InventoryQuery.CarriedItems(item)) totals.Add(i.Definition.Properties, i.Count);
+            return totals.Get(massProperty);
+        }
+
         /// <summary>Punkt kieszeni na postaci (ikona, cel dłoni); null, gdy kieszeń nie jest założona.</summary>
         public Transform AnchorOf(Pocket pocket)
         {

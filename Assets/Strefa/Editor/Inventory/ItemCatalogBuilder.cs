@@ -118,6 +118,9 @@ namespace Strefa.Editor.Inventory
             var rounds = Item<SimpleItemDefinition>(c, "ammo_556_loose", "Naboje 5,56 luzem", 1, 1, 0.012f, Ammo556);
             rounds.MaxStack = 60;
             rounds.ShortName = "5,56";
+            // Ciężki przedmiot do sprawdzenia progu masy plecaka (z nim plecak > 8 kg i ląduje na ziemi).
+            var can = Item<SimpleItemDefinition>(c, "ammo_can", "Skrzynka amunicyjna", 2, 2, 7f, Ammo556);
+            can.ShortName = "Skrzynka";
 
             // Ładownice (montowane w slotach)
             var doubleMag = Item<PouchDefinition>(c, "pouch_mag_double", "Ładownica podwójna M4", 2, 1, 0.12f, "Pouch.Magazine.Rifle");
@@ -220,7 +223,7 @@ namespace Strefa.Editor.Inventory
                 Entry(shirt),
                 Entry(pants, Water(c), c.Get<ItemDefinition>("ammo_556_loose")),
                 Entry(carrier, mag, mag, mag, mag, mag, c.Get<ItemDefinition>("grenade_frag"), c.Get<ItemDefinition>("bandage")),
-                Entry(pack, Water(c), mag, mag),
+                Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can")),
             };
             var mounts = c.Loadout.Entries[2].Mounts;
             mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_1", Pouch = doubleMag });

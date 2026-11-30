@@ -14,10 +14,12 @@ namespace Strefa.Inventory
     /// Cyfra: jeden przedmiot → akcja domyślna; kilka → lista przy kieszeni i druga cyfra; przedmiot w ręce → schowaj.
     /// Lewa dłoń sięga do punktu kieszeni (cel IK przez ILeftHandGoal). PPM albo spojrzenie w górę zamyka listę i tryb.
     /// Przedmiot w świecie przed oczami i w zasięgu ręki (zdjęty plecak, zrzucony magazynek) przejmuje cyfry:
-    /// 1, 2... to jego kieszenie (luźny przedmiot: weź). G upuszcza przedmiot z lewej dłoni.
+    /// 1, 2... to jego kieszenie (luźny przedmiot: weź). G upuszcza trzymany przedmiot.
+    /// Ręka wg zegara (z góry, 12 na wprost): przód i lewa strona lewą ręką, od 1:30 do 6 prawą (puszcza chwyt,
+    /// broń trzyma sama lewa). Zgodny magazynek z ładownicy nie trafia do ręki, tylko do broni (przeładowanie taktyczne).
     /// </summary>
     [DefaultExecutionOrder(30)]
-    public sealed class PocketInteraction : MonoBehaviour, ILeftHandGoal
+    public sealed class PocketInteraction : MonoBehaviour, ILeftHandGoal, IRightHandGoal
     {
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private LookController look;
@@ -28,6 +30,9 @@ namespace Strefa.Inventory
         [SerializeField] private Transform leftHand;
         [SerializeField] private Transform leftHandRest;
         [SerializeField] private Transform eye;
+        [SerializeField] private Transform rightHand;
+        [SerializeField] private MagazineSupply supply;
+        [SerializeField] private BackpackHandling backpack;
 
         [Header("Tryb kieszeni")]
         [Tooltip("Pochylenie kamery w dół (stopnie), od którego włącza się tryb kieszeni.")]
@@ -48,10 +53,16 @@ namespace Strefa.Inventory
         [SerializeField] private float reach = 1.3f;
         [Tooltip("Największy kąt od kierunku patrzenia, przy którym przedmiot jest „przed oczami”.")]
         [SerializeField] private float focusAngle = 22f;
+        [Tooltip("Kąt „przed oczami” dla plecaka trzymanego w rękach (jest niżej i bliżej niż przedmiot na ziemi).")]
+        [SerializeField] private float heldFocusAngle = 40f;
 
         [Header("Ruch dłoni")]
         [SerializeField] private float moveTime = 0.3f;
         [SerializeField] private float blendTimeout = 1f;
+        [Tooltip("Od którego kąta (zegar z góry, 0 = na wprost, 45 = 1:30) kieszeń obsługuje prawa ręka.")]
+        [SerializeField] private float rightHandFromDegrees = 45f;
+        [Tooltip("Prawa dłoń przy boku (układ gracza), gdy trzyma przedmiot.")]
+        [SerializeField] private Vector3 rightHandRest = new Vector3(0.20f, 1.00f, 0.22f);
 
         private readonly PocketHotkeyMap _hotkeys = new PocketHotkeyMap();
         private ILeftHandGoal _fallbackGoal;
@@ -60,9 +71,10 @@ namespace Strefa.Inventory
         private float _viewBlend;
         private Pocket _openPocket;
         private bool _busy;
-        private bool _goalActive;
-        private Vector3 _goalPos;
-        private Quaternion _goalRot;
+        private readonly bool[] _goalActive = new bool[2];
+        private readonly Vector3[] _goalPos = new Vector3[2];
+        private readonly Quaternion[] _goalRot = new Quaternion[2];
+        private Hand _hand, _heldHand;
         private ItemInstance _held;
         private GameObject _heldVisual;
         private string _lastMessage = "";
@@ -78,9 +90,18 @@ namespace Strefa.Inventory
         /// <summary>Przedmiot w świecie, który przejął cyfry (null = kieszenie na ciele).</summary>
         public WorldItem Focus => _focus;
         public ItemInstance Held => _held;
+        /// <summary>Ręka, w której jest trzymany przedmiot.</summary>
+        public Hand HeldHand => _heldHand;
+        /// <summary>Plecak trzymany w rękach (lewa go trzyma, prawa sięga do komór).</summary>
+        public bool BackpackInHands => backpack != null && backpack.InHands;
         public PocketHotkeyMap Hotkeys => _hotkeys;
 
         public void SetBodySolver(FirstPersonBodySolver solver) => bodySolver = solver;
+
+        public void SetHandsAndSources(Transform rightHandBone, MagazineSupply magazineSupply, BackpackHandling backpackHandling)
+        {
+            rightHand = rightHandBone; supply = magazineSupply; backpack = backpackHandling;
+        }
 
         public void Configure(PlayerInputReader reader, LookController lookController, WeaponHandler weaponHandler, ReloadController reloadController,
             Equipment playerEquipment, Camera cam, Transform leftHandBone, Transform leftRest, Transform eyePoint)
@@ -99,6 +120,7 @@ namespace Strefa.Inventory
             {
                 _fallbackGoal = handler.LeftHandGoal;
                 handler.LeftHandGoal = this;
+                handler.RightHandGoal = this;
             }
             RefreshHotkeys();
         }
@@ -138,7 +160,7 @@ namespace Strefa.Inventory
 
             bool busy = _busy || ExternalBusy;
             if (handler != null) handler.StanceOverride = _modeActive || busy ? ReadyStance.LowReady : (ReadyStance?)null;
-            if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null;
+            if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null || BackpackInHands;
 
             var focus = _modeActive && !_busy ? FindFocus() : (_busy ? _focus : null);
             if (focus != _focus) { _focus = focus; _openPocket = null; }
@@ -176,6 +198,10 @@ namespace Strefa.Inventory
             foreach (var w in all) _focusPoints.Add(w.Center);
             var cam = viewCamera.transform;
             int i = WorldItem.PickFocus(cam.position, cam.forward, transform.position, _focusPoints, reach, focusAngle);
+            // Plecak w rękach jest tuż pod brodą: przy zwykłym spojrzeniu w dół leży poza wąskim kątem, więc dostaje szerszy.
+            if (i < 0 && BackpackInHands)
+                for (int k = 0; k < all.Count; k++)
+                    if (all[k].IsHeld && Vector3.Angle(cam.forward, _focusPoints[k] - cam.position) <= heldFocusAngle) { i = k; break; }
             if (i < 0) return null;
             // Kieszeń na ciele bliżej kierunku patrzenia wygrywa (magazynek pod stopami nie zabiera cyfr ładownicom).
             float itemAngle = Vector3.Angle(cam.forward, _focusPoints[i] - cam.position);
@@ -189,11 +215,14 @@ namespace Strefa.Inventory
 
         private void DropHeld()
         {
-            var at = _heldVisual != null ? _heldVisual.transform : (leftHand != null ? leftHand : transform);
+            var hand = _heldHand == Hand.Right ? rightHand : leftHand;
+            var at = _heldVisual != null ? _heldVisual.transform : (hand != null ? hand : transform);
             WorldItem.Spawn(_held, at.position, at.rotation, equipment.GreyboxMaterial, null, transform.forward * 0.5f);
             _lastMessage = $"Upuszczono: {_held.Definition.DisplayName}";
             _held = null;
             HideHeld();
+            if (_heldHand == Hand.Right && !BackpackInHands) { handler.SetRightHandTarget(1f); handler.SetAnchorTargets(1f, 1f); }
+            if (_heldHand == Hand.Left) handler.SetAnchorTargets(1f, 1f);
         }
 
         private void OnDigit(int digit)
@@ -203,7 +232,7 @@ namespace Strefa.Inventory
                 var items = new List<ItemInstance>(_openPocket.Items);
                 var pocket = _openPocket;
                 _openPocket = null;
-                if (digit < items.Count) StartCoroutine(TakeRoutine(pocket, items[digit]));
+                if (digit < items.Count) Pick(pocket, items[digit]);
                 return;
             }
 
@@ -215,8 +244,36 @@ namespace Strefa.Inventory
             if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
             int count = target.ItemCount;
             if (count == 0) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
-            if (count == 1) { foreach (var item in target.Items) { StartCoroutine(TakeRoutine(target, item)); break; } return; }
+            if (count == 1) { foreach (var item in target.Items) { Pick(target, item); break; } return; }
             _openPocket = target;
+        }
+
+        /// <summary>Wybrany przedmiot: zgodny magazynek z kieszeni na ciele → przeładowanie (taktyczne, gdy jest wpięty); reszta → akcja przedmiotu.</summary>
+        private void Pick(Pocket pocket, ItemInstance item)
+        {
+            if (TryReloadWith(pocket, item)) return;
+            StartCoroutine(TakeRoutine(pocket, item));
+        }
+
+        private bool TryReloadWith(Pocket pocket, ItemInstance item)
+        {
+            if (supply == null || reload == null || handler == null || reload.IsReloading) return false;
+            if (BackpackInHands || handler.SlingWeight > 0.05f) return false;
+            if (equipment.AnchorOf(pocket) == null) return false; // tylko kieszenie na ciele (nie plecak na ziemi)
+            if (!MagazineRules.Compatible(item, handler.Ammo.Capacity)) return false;
+            var magazine = supply.Select(pocket, item);
+            if (magazine == null || !reload.BeginWith(magazine)) return false;
+            _lastMessage = handler.Ammo.MagazineInserted ? $"Przeładowanie taktyczne: {item}" : $"Wpinam: {item}";
+            _modeActive = false;
+            _openPocket = null;
+            return true;
+        }
+
+        /// <summary>Ręka do kieszeni: z plecakiem w rękach zawsze prawa; inaczej zegar (prawa od godziny 1:30 do 6).</summary>
+        private Hand HandFor(Transform anchor)
+        {
+            if (BackpackInHands) return Hand.Right;
+            return HandPoses.SideFor(transform.InverseTransformPoint(anchor.position), rightHandFromDegrees);
         }
 
         // --- Sekwencje dłoni ---
@@ -227,14 +284,10 @@ namespace Strefa.Inventory
             if (anchor == null) yield break;
             var action = ItemActions.DefaultFor(item);
             _busy = true;
+            _hand = HandFor(anchor);
 
-            // Dłoń puszcza łoże i idzie do kieszeni (waga lewej dłoni sama przenika od łoża do celu).
-            handler.SetAnchorTargets(1f, 0f);
-            for (float t = 0f; t < blendTimeout && handler.LeftHandWeight > 0.02f; t += Time.deltaTime)
-            {
-                SetGoal(PocketPose(anchor));
-                yield return null;
-            }
+            // Dłoń puszcza broń i idzie do kieszeni (waga sama przenika od chwytu do celu).
+            yield return Release(() => PocketPose(anchor));
             yield return Hold(() => PocketPose(anchor), 0.1f);
 
             if (!pocket.Contains(item)) { yield return BackToWeapon(() => PocketPose(anchor)); _busy = false; yield break; }
@@ -246,16 +299,17 @@ namespace Strefa.Inventory
                     var taken = PocketPose(anchor);
                     pocket.Remove(item);
                     _held = item;
-                    ShowHeld(item);
-                    _lastMessage = $"Wzięto: {item.Definition.DisplayName}";
-                    yield return Move(() => taken, RestPose, moveTime);
+                    _heldHand = _hand;
+                    ShowHeld(item, _hand);
+                    _lastMessage = $"Wzięto ({(_hand == Hand.Right ? "prawa" : "lewa")}): {item.Definition.DisplayName}";
+                    yield return Move(() => taken, () => RestPose(_hand), moveTime);
                     ClearGoal();
                     break;
 
                 default:
-                    ShowHeld(item);
+                    ShowHeld(item, _hand);
                     System.Func<(Vector3, Quaternion)> use = action.Motion == ActionMotion.ConsumeAtMouth
-                        ? (System.Func<(Vector3, Quaternion)>)MouthPose : FrontPose;
+                        ? (System.Func<(Vector3, Quaternion)>)(() => MouthPose(_hand)) : () => FrontPose(_hand);
                     yield return Move(() => PocketPose(anchor), use, moveTime);
                     yield return Hold(use, action.Duration);
                     _lastMessage = action.Apply(item, pocket) ?? "";
@@ -272,7 +326,8 @@ namespace Strefa.Inventory
             var anchor = AnchorOf(pocket);
             if (anchor == null || _held == null) yield break;
             _busy = true;
-            yield return Move(RestPose, () => PocketPose(anchor), moveTime);
+            _hand = _heldHand;
+            yield return Move(() => RestPose(_hand), () => PocketPose(anchor), moveTime);
             yield return Hold(() => PocketPose(anchor), 0.1f);
             if (pocket.CanAdd(_held) && pocket.TryAdd(_held))
             {
@@ -284,20 +339,47 @@ namespace Strefa.Inventory
             else
             {
                 _lastMessage = $"{_held.Definition.DisplayName} nie mieści się w: {pocket.Spec.DisplayName}";
-                yield return Move(() => PocketPose(anchor), RestPose, moveTime);
+                yield return Move(() => PocketPose(anchor), () => RestPose(_hand), moveTime);
                 ClearGoal();
             }
             _busy = false;
         }
 
-        /// <summary>Lewa dłoń wraca na łoże: cel stoi w miejscu, a waga przenika do chwytu.</summary>
+        /// <summary>Dłoń puszcza broń: lewa łoże (kolba zostaje w dołku), prawa chwyt (broń przejmuje lewa, lufą w dół).</summary>
+        private IEnumerator Release(System.Func<(Vector3, Quaternion)> goal)
+        {
+            if (_hand == Hand.Left)
+            {
+                handler.SetAnchorTargets(1f, 0f);
+                for (float t = 0f; t < blendTimeout && handler.LeftHandWeight > 0.02f; t += Time.deltaTime) { SetGoal(goal()); yield return null; }
+            }
+            else
+            {
+                handler.SetRightHandTarget(0f);
+                handler.SetAnchorTargets(0f, 1f);
+                for (float t = 0f; t < blendTimeout && handler.RightHandWeight > 0.02f; t += Time.deltaTime) { SetGoal(goal()); yield return null; }
+            }
+        }
+
+        /// <summary>Dłoń wraca na broń (cel stoi w miejscu, waga przenika do chwytu); z plecakiem w rękach wraca na plecak.</summary>
         private IEnumerator BackToWeapon(System.Func<(Vector3, Quaternion)> from)
         {
-            handler.SetAnchorTargets(1f, 1f);
-            for (float t = 0f; t < blendTimeout && handler.LeftHandWeight < 0.98f; t += Time.deltaTime)
+            if (_hand == Hand.Right && BackpackInHands && backpack.TryGetHoldPose(Hand.Right, out var bp, out var br))
             {
-                SetGoal(from());
-                yield return null;
+                yield return Move(from, () => backpack.TryGetHoldPose(Hand.Right, out var p, out var r) ? (p, r) : (bp, br), moveTime);
+                ClearGoal();
+                yield break;
+            }
+            if (_hand == Hand.Left)
+            {
+                handler.SetAnchorTargets(1f, 1f);
+                for (float t = 0f; t < blendTimeout && handler.LeftHandWeight < 0.98f; t += Time.deltaTime) { SetGoal(from()); yield return null; }
+            }
+            else
+            {
+                handler.SetRightHandTarget(1f);
+                handler.SetAnchorTargets(1f, 1f);
+                for (float t = 0f; t < blendTimeout && handler.RightHandWeight < 0.98f; t += Time.deltaTime) { SetGoal(from()); yield return null; }
             }
             ClearGoal();
         }
@@ -309,9 +391,7 @@ namespace Strefa.Inventory
                 var (pa, ra) = from();
                 var (pb, rb) = to();
                 float k = Mathf.SmoothStep(0f, 1f, t / duration);
-                _goalActive = true;
-                _goalPos = Vector3.Lerp(pa, pb, k);
-                _goalRot = Quaternion.Slerp(ra, rb, k);
+                SetGoal((Vector3.Lerp(pa, pb, k), Quaternion.Slerp(ra, rb, k)));
                 yield return null;
             }
             SetGoal(to());
@@ -326,52 +406,70 @@ namespace Strefa.Inventory
             }
         }
 
-        private void SetGoal((Vector3 pos, Quaternion rot) pose) { _goalActive = true; _goalPos = pose.pos; _goalRot = pose.rot; }
-        private void ClearGoal() => _goalActive = false;
+        private void SetGoal((Vector3 pos, Quaternion rot) pose)
+        {
+            int i = (int)_hand;
+            _goalActive[i] = true; _goalPos[i] = pose.pos; _goalRot[i] = pose.rot;
+        }
+
+        private void ClearGoal() => _goalActive[(int)_hand] = false;
 
         public bool TryGetLeftHandGoal(out Vector3 position, out Quaternion rotation)
         {
-            if (_goalActive) { position = _goalPos; rotation = _goalRot; return true; }
+            if (_goalActive[0]) { position = _goalPos[0]; rotation = _goalRot[0]; return true; }
+            if (backpack != null && backpack.TryGetHoldPose(Hand.Left, out position, out rotation)) return true;
             if (_fallbackGoal != null) return _fallbackGoal.TryGetLeftHandGoal(out position, out rotation);
             position = default; rotation = Quaternion.identity;
             return false;
         }
 
-        private static Quaternion PalmToBody => HandPoses.PalmToBody;
+        public bool TryGetRightHandGoal(out Vector3 position, out Quaternion rotation)
+        {
+            if (_goalActive[1]) { position = _goalPos[1]; rotation = _goalRot[1]; return true; }
+            if (backpack != null && backpack.TryGetHoldPose(Hand.Right, out position, out rotation)) return true;
+            position = default; rotation = Quaternion.identity;
+            return false;
+        }
 
         private (Vector3, Quaternion) PocketPose(Transform anchor) =>
-            anchor != null ? HandPoses.AtPocket(anchor, transform.forward) : RestPose();
+            anchor != null ? HandPoses.AtPocket(anchor, transform.forward, _hand) : RestPose(_hand);
 
-        private (Vector3, Quaternion) MouthPose()
+        private static Vector3 Mirror(Vector3 v, Hand hand) => hand == Hand.Right ? new Vector3(-v.x, v.y, v.z) : v;
+
+        private (Vector3, Quaternion) MouthPose(Hand hand)
         {
-            if (eye == null) return RestPose();
-            return (eye.TransformPoint(new Vector3(-0.03f, -0.10f, 0.12f)), eye.rotation * PalmToBody);
+            if (eye == null) return RestPose(hand);
+            return (eye.TransformPoint(Mirror(new Vector3(-0.03f, -0.10f, 0.12f), hand)), eye.rotation * HandPoses.Palm(hand));
         }
 
-        private (Vector3, Quaternion) FrontPose()
+        private (Vector3, Quaternion) FrontPose(Hand hand)
         {
-            if (eye == null) return RestPose();
-            return (eye.TransformPoint(new Vector3(-0.08f, -0.35f, 0.30f)), eye.rotation * PalmToBody);
+            if (eye == null) return RestPose(hand);
+            return (eye.TransformPoint(Mirror(new Vector3(-0.08f, -0.35f, 0.30f), hand)), eye.rotation * HandPoses.Palm(hand));
         }
 
-        private (Vector3, Quaternion) RestPose()
+        private (Vector3, Quaternion) RestPose(Hand hand)
         {
+            if (BackpackInHands && backpack.TryGetHoldPose(hand, out var bp, out var br)) return (bp, br);
+            if (hand == Hand.Right)
+                return (transform.TransformPoint(rightHandRest), transform.rotation * Quaternion.Euler(0f, 0f, -90f));
             if (leftHandRest != null) return (leftHandRest.position, leftHandRest.rotation);
             return leftHand != null ? (leftHand.position, leftHand.rotation) : (transform.position, transform.rotation);
         }
 
         // --- Przedmiot w dłoni (greybox) ---
 
-        private void ShowHeld(ItemInstance item)
+        private void ShowHeld(ItemInstance item, Hand hand)
         {
             HideHeld();
-            if (leftHand == null) return;
+            var bone = hand == Hand.Right ? rightHand : leftHand;
+            if (bone == null) return;
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = $"Held_{item.Definition.Id}";
             Object.Destroy(go.GetComponent<Collider>());
-            go.transform.SetParent(leftHand, false);
+            go.transform.SetParent(bone, false);
             var size = item.Size;
-            go.transform.localPosition = new Vector3(-0.07f, -0.05f, 0f);
+            go.transform.localPosition = Mirror(new Vector3(-0.07f, -0.05f, 0f), hand);
             go.transform.localScale = new Vector3(0.04f * size.y + 0.02f, 0.04f, 0.05f * size.x + 0.02f);
             var renderer = go.GetComponent<Renderer>();
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -422,7 +520,9 @@ namespace Strefa.Inventory
             if (_focus != null)
             {
                 string hint = _focus.Item.Definition is BackpackDefinition ? "  (B: załóż)" : "";
-                var title = new GUIContent($"{_focus.DisplayName} – na ziemi{hint}");
+                string where = _focus.transform.parent != null ? "w rękach" : "na ziemi";
+                if (_focus.transform.parent != null) hint = "  (B: załóż, G: odłóż)";
+                var title = new GUIContent($"{_focus.DisplayName} – {where}{hint}");
                 Vector2 ts = _iconStyle.CalcSize(title);
                 GUI.Box(new Rect((Screen.width - ts.x) * 0.5f, 16, ts.x, ts.y), title, _iconStyle);
             }

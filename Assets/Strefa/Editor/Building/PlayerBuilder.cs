@@ -123,8 +123,11 @@ namespace Strefa.Editor.Building
             pockets.SetBodySolver(solver);
             if (catalog != null)
             {
-                player.AddComponent<MagazineSupply>().Configure(equipment, handler, reload, catalog.Get<MagazineDefinition>("mag_stanag30"));
-                player.AddComponent<BackpackHandling>().Configure(input, equipment, pockets, reload);
+                var supply = player.AddComponent<MagazineSupply>();
+                supply.Configure(equipment, handler, reload, catalog.Get<MagazineDefinition>("mag_stanag30"));
+                var backpack = player.AddComponent<BackpackHandling>();
+                backpack.Configure(input, equipment, pockets, reload, handler, motor);
+                pockets.SetHandsAndSources(Bone(HumanBodyBones.RightHand), supply, backpack);
             }
             return player;
         }

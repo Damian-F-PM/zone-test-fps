@@ -134,6 +134,14 @@ namespace Strefa.Inventory
             return Wrap(item);
         }
 
+        /// <summary>Wybór konkretnego magazynka (np. cyfrą z ładownicy): zapamiętuje jego kieszeń (tam wróci stary). Null = niezgodny.</summary>
+        public IMagazine Select(Pocket pocket, ItemInstance item)
+        {
+            if (pocket == null || !pocket.Contains(item) || handler == null || !MagazineRules.Compatible(item, handler.Ammo.Capacity)) return null;
+            _lastPocket = pocket;
+            return Wrap(item);
+        }
+
         public bool TryGetPouchPose(out Vector3 position, out Quaternion rotation)
         {
             position = default; rotation = Quaternion.identity;

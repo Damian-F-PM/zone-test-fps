@@ -55,7 +55,20 @@ namespace Strefa.Weapons
         /// <summary>Cel lewej dłoni, gdy nie trzyma łoża (przeładowanie). Null = dłoń opuszczona przy boku.</summary>
         public ILeftHandGoal LeftHandGoal { get; set; }
         public float Retract => _retract;
-        public bool CanFire => ReadyStanceLogic.CanFire(EffectiveStance) && _retract < 0.01f && ShoulderWeight > 0.95f && LeftHandWeight > 0.95f;
+        public bool CanFire => ReadyStanceLogic.CanFire(EffectiveStance) && _retract < 0.01f && ShoulderWeight > 0.95f && LeftHandWeight > 0.95f
+                               && RightHandWeight > 0.95f && SlingWeight < 0.05f;
+        /// <summary>Cel prawej dłoni, gdy puściła chwyt (np. sięga do prawej kieszeni). Null = dłoń przy boku.</summary>
+        public IRightHandGoal RightHandGoal { get; set; }
+        /// <summary>1 = prawa dłoń na chwycie; 0 = puściła (broń trzyma sama lewa na łożu, lufą w dół).</summary>
+        public float RightHandWeight { get; private set; } = 1f;
+        /// <summary>1 = broń zwisa na piersi jak na pasie (obie ręce wolne, np. plecak w rękach).</summary>
+        public float SlingWeight { get; private set; }
+        private float _rightHandTarget = 1f, _slingTarget;
+
+        /// <summary>Prawa dłoń na chwyt (1) albo wolna (0).</summary>
+        public void SetRightHandTarget(float value) => _rightHandTarget = Mathf.Clamp01(value);
+        /// <summary>Broń na pas (1) albo w ręce (0).</summary>
+        public void SetSlingTarget(float value) => _slingTarget = Mathf.Clamp01(value);
         public WeaponRig Weapon => weapon;
         public Transform Holder => holder;
 
@@ -117,16 +130,19 @@ namespace Strefa.Weapons
 
             ShoulderWeight = Mathf.MoveTowards(ShoulderWeight, shoulderTarget, def.AnchorBlendSpeed * dt);
             LeftHandWeight = Mathf.MoveTowards(LeftHandWeight, leftHandTarget, def.AnchorBlendSpeed * dt);
+            RightHandWeight = Mathf.MoveTowards(RightHandWeight, _rightHandTarget, def.AnchorBlendSpeed * dt);
+            SlingWeight = Mathf.MoveTowards(SlingWeight, _slingTarget, def.AnchorBlendSpeed * 0.6f * dt);
 
             bool sprinting = input != null && input.Sprint && motor != null && motor.IsMoving;
             AimRequested = input != null && input.Aim;
-            bool aiming = AimRequested && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
+            bool aiming = AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f
+                          && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
             AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * dt);
             _recoil.Step(dt, def.RecoilRecoverTime);
 
             DebugOverlay.SetLine("Broń", $"{def.DisplayName}, {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");
             DebugOverlay.SetLine("Lufa", $"długość {weapon.Length:0.00} m{(weapon.SuppressorAttached ? " z tłumikiem" : "")}, wnikanie {_penetration * 100f:0} cm, cofnięcie {_retract * 100f:0} cm");
-            DebugOverlay.SetLine("Kolba w dołku / lewa dłoń", $"{ShoulderWeight:0.00} / {LeftHandWeight:0.00}");
+            DebugOverlay.SetLine("Kolba w dołku / lewa dłoń", $"{ShoulderWeight:0.00} / {LeftHandWeight:0.00}, prawa {RightHandWeight:0.00}, pas {SlingWeight:0.00}");
             DebugOverlay.SetLine("Celowanie (ADS)", AimRequested && !aiming ? $"{AdsWeight:0.00}, zablokowane" : $"{AdsWeight:0.00}");
         }
     
