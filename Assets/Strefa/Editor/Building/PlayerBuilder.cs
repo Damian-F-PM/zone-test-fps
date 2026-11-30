@@ -87,6 +87,7 @@ namespace Strefa.Editor.Building
             handler.Configure(input, look, motor, holder, weapon, pocket);
             var shooter = player.AddComponent<WeaponShooter>();
             shooter.Configure(input, handler);
+            player.AddComponent<MalfunctionSystem>().Configure(shooter);
 
             // Ładownica na magazynki: klocek z przodu tułowia po lewej i cel dłoni nad nim (wnętrze dłoni do ciała, palce w dół).
             var spineBone = Bone(HumanBodyBones.Spine);
