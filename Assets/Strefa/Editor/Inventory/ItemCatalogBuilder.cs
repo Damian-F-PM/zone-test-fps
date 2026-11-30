@@ -293,6 +293,8 @@ namespace Strefa.Editor.Inventory
         public const string BackpackModelFolder = "Assets/Strefa/Art/Gear/Backpacks/";
         /// <summary>Plecaki z modelami, do przełączania F9 w scenie testowej.</summary>
         public static readonly string[] ModelBackpackIds = { "backpack_assault", "backpack_zipperfox40", "backpack_bundeswehr", "backpack_alice_large" };
+        /// <summary>Duże plecaki: po zdjęciu zawsze na ziemię (oglądanie na kolanach), małe w rękę do progu masy.</summary>
+        public static readonly string[] LargeBackpackIds = { "backpack_bundeswehr", "backpack_alice_large" };
 
         private static BackpackDefinition Backpack(ItemCatalog c, string id, string name, float mass, Color color, string model,
             params PocketSpec[] compartments)
@@ -302,6 +304,7 @@ namespace Strefa.Editor.Inventory
             pack.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Back, WearLayer.Back) };
             pack.Compartments = new List<PocketSpec>(compartments);
             pack.Model = AssetDatabase.LoadAssetAtPath<GameObject>(BackpackModelFolder + model + ".fbx");
+            pack.Large = System.Array.IndexOf(LargeBackpackIds, id) >= 0;
             if (pack.Model == null) Debug.LogWarning($"[Strefa] Brak modelu {model}.fbx, plecak {id} będzie klockiem.");
             return pack;
         }

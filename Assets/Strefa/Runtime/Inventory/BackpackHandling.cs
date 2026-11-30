@@ -119,6 +119,10 @@ namespace Strefa.Inventory
         /// <summary>Plecak cięższy niż próg trafia na ziemię zamiast do rąk.</summary>
         public static bool IsHeavy(float mass, float threshold) => mass > threshold;
 
+        /// <summary>Po zdjęciu na ziemię: duży plecak zawsze, inny powyżej progu masy.</summary>
+        public static bool GoesToGround(ItemInstance backpack, float mass, float threshold) =>
+            (backpack?.Definition is BackpackDefinition def && def.Large) || IsHeavy(mass, threshold);
+
         /// <summary>Pierwszy założony plecak.</summary>
         public ItemInstance WornBackpack()
         {
@@ -227,7 +231,7 @@ namespace Strefa.Inventory
             // Z pleców lewym bokiem do przodu.
             yield return Swing(backPosition, sidePosition, HoldCenter(), swingTime);
 
-            if (IsHeavy(equipment.MassOf(backpack), heavyMass))
+            if (GoesToGround(backpack, equipment.MassOf(backpack), heavyMass))
             {
                 _restoreStand = motor != null && !motor.Crouched;
                 if (motor != null) { motor.SetCrouched(true); motor.MovementLocked = true; }
