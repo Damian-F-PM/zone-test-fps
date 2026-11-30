@@ -119,6 +119,10 @@ namespace Strefa.Inventory
                 foreach (var p in Parts)
                 {
                     if (p == null) continue;
+                    if (p.TryGetComponent<SkinnedMeshRenderer>(out var smr) && smr.sharedMesh != null && smr.name.EndsWith(ShellSuffix))
+                    {
+                        if (Application.isPlaying) UnityEngine.Object.Destroy(smr.sharedMesh); else UnityEngine.Object.DestroyImmediate(smr.sharedMesh);
+                    }
                     if (Application.isPlaying) UnityEngine.Object.Destroy(p); else UnityEngine.Object.DestroyImmediate(p);
                 }
                 Parts.Clear();
@@ -153,9 +157,30 @@ namespace Strefa.Inventory
             Color color = def.GreyboxColor;
             Color pocketColor = Color.Lerp(color, Color.black, 0.3f);
 
+            // Z meshem ciała: warstwy na kształcie ciała (jedna na warstwę), kieszenie przyklejone do ich powierzchni.
+            var body = BodyRenderer();
+            var surfaces = new List<SkinnedMeshRenderer>();
+            if (body != null)
+            {
+                var byLayer = new Dictionary<WearLayer, HashSet<BodyZone>>();
+                foreach (var c in def.Coverage)
+                {
+                    if (c.Layer == WearLayer.Back) continue;
+                    if (!byLayer.TryGetValue(c.Layer, out var set)) byLayer[c.Layer] = set = new HashSet<BodyZone>();
+                    set.Add(c.Zone);
+                }
+                foreach (var kv in byLayer)
+                {
+                    var shell = Shell(body, def, kv.Key, kv.Value, color);
+                    if (shell == null) continue;
+                    visual.Parts.Add(shell.gameObject);
+                    surfaces.Add(shell);
+                }
+            }
+
             foreach (var c in def.Coverage)
             {
-                float inflate = 0.012f + 0.015f * (int)c.Layer;
+                float inflate = 0.006f + 0.006f * (int)c.Layer;
                 if (c.Zone == BodyZone.Back && c.Layer == WearLayer.Back)
                 {
                     var chest = Bone(HumanBodyBones.Chest);
@@ -165,6 +190,7 @@ namespace Strefa.Inventory
                         visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.25f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
                     continue;
                 }
+                if (body != null) continue; // warstwa już jest z meshu ciała
                 foreach (var s in BodyZoneMap.Segments(c.Zone))
                 {
                     var from = Bone(s.From);
@@ -182,7 +208,7 @@ namespace Strefa.Inventory
 
             var container = item.GetState<ContainerState>();
             if (container != null)
-                foreach (var pocket in container.Pockets) AddPocket(visual, def, pocket, pocket.Spec.Zone, pocket.Spec.LocalOffset, pocketColor);
+                foreach (var pocket in container.Pockets) AddPocket(visual, def, pocket, pocket.Spec.Zone, pocket.Spec.LocalOffset, pocketColor, surfaces, body, false);
 
             var mounts = item.GetState<MountState>();
             if (mounts != null && def is GearDefinition gear)
@@ -191,12 +217,13 @@ namespace Strefa.Inventory
                     var slot = gear.FindSlot(m.SlotId);
                     if (slot == null) continue;
                     foreach (var pocket in InventoryQuery.PocketsOf(m.Pouch))
-                        AddPocket(visual, def, pocket, slot.Zone, slot.LocalOffset, pocketColor);
+                        AddPocket(visual, def, pocket, slot.Zone, slot.LocalOffset, pocketColor, surfaces, body, true);
                 }
             return visual;
         }
 
-        private void AddPocket(WornVisual visual, WearableDefinition def, Pocket pocket, BodyZone zone, Vector3 offset, Color color)
+        private void AddPocket(WornVisual visual, WearableDefinition def, Pocket pocket, BodyZone zone, Vector3 offset, Color color,
+            List<SkinnedMeshRenderer> surfaces, SkinnedMeshRenderer body, bool pouch)
         {
             var bone = Bone(BodyZoneMap.PrimaryBone(zone));
             if (bone == null) return;
@@ -210,11 +237,107 @@ namespace Strefa.Inventory
                 visual.Anchors[pocket] = anchor;
                 return;
             }
+            // Realne rozmiary: ładownica (np. podwójna na STANAG ok. 16 × 13 × 6 cm), kieszeń ubrania płaska (2 cm).
             var grid = pocket.Spec.Grid;
-            var size = new Vector3(0.035f * grid.x + 0.02f, 0.045f * grid.y + 0.05f, 0.045f);
-            var box = Box($"{def.Id}_Pocket_{pocket.Spec.Id}", bone, offset, Quaternion.identity, size, color);
+            var size = pouch
+                ? new Vector3(0.06f * grid.x + 0.035f, 0.035f * grid.y + 0.09f, 0.055f)
+                : new Vector3(0.035f * grid.x + 0.04f, 0.035f * grid.y + 0.06f, 0.02f);
+            var rotation = Quaternion.identity;
+            var axis = BoneAxis(zone, bone);
+            if (body != null && axis.sqrMagnitude > 1e-6f && !(def is BackpackDefinition))
+            {
+                var surface = SurfaceInBone(surfaces.Count > 0 ? surfaces : new List<SkinnedMeshRenderer> { body }, bone);
+                offset = ClothingShell.SnapToSurface(offset, axis, surface, size.z);
+                var radial = Vector3.ProjectOnPlane(offset, axis);
+                if (radial.sqrMagnitude > 1e-6f) rotation = Quaternion.LookRotation(radial.normalized, axis.normalized);
+            }
+            var box = Box($"{def.Id}_Pocket_{pocket.Spec.Id}", bone, offset, rotation, size, color);
             visual.Parts.Add(box);
             visual.Anchors[pocket] = box.transform;
+        }
+
+        // --- Warstwy z meshu ciała ---
+
+        /// <summary>Skórowany mesh ciała (największy renderer postaci poza głową i warstwami ubrań); null przy manekinie z klocków.</summary>
+        private SkinnedMeshRenderer BodyRenderer()
+        {
+            if (animator == null) return null;
+            SkinnedMeshRenderer best = null;
+            foreach (var r in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r.sharedMesh == null || !r.sharedMesh.isReadable || r.name.EndsWith("_Head") || r.name.EndsWith(ShellSuffix)) continue;
+                if (best == null || r.sharedMesh.vertexCount > best.sharedMesh.vertexCount) best = r;
+            }
+            return best;
+        }
+
+        private const string ShellSuffix = "_Shell";
+        private Dictionary<Transform, HumanBodyBones> _humanByTransform;
+
+        private HumanBodyBones? HumanOf(Transform t)
+        {
+            if (t == null) return null;
+            if (_humanByTransform == null)
+            {
+                _humanByTransform = new Dictionary<Transform, HumanBodyBones>();
+                for (int i = 0; i < (int)HumanBodyBones.LastBone; i++)
+                {
+                    var b = Bone((HumanBodyBones)i);
+                    if (b != null && !_humanByTransform.ContainsKey(b)) _humanByTransform[b] = (HumanBodyBones)i;
+                }
+            }
+            return _humanByTransform.TryGetValue(t, out var h) ? h : (HumanBodyBones?)null;
+        }
+
+        private SkinnedMeshRenderer Shell(SkinnedMeshRenderer body, WearableDefinition def, WearLayer layer, HashSet<BodyZone> zones, Color color)
+        {
+            var humans = new List<HumanBodyBones?>();
+            foreach (var b in body.bones) humans.Add(HumanOf(b));
+            var mesh = ClothingShell.Build(body.sharedMesh, humans, zones, ClothingShell.Offset(layer), $"{def.Id}_{layer}");
+            if (mesh == null) return null;
+            var go = new GameObject($"{def.Id}_{layer}{ShellSuffix}");
+            go.transform.SetParent(body.transform.parent, false);
+            go.transform.localPosition = body.transform.localPosition;
+            go.transform.localRotation = body.transform.localRotation;
+            go.transform.localScale = body.transform.localScale;
+            var smr = go.AddComponent<SkinnedMeshRenderer>();
+            smr.sharedMesh = mesh;
+            smr.bones = body.bones;
+            smr.rootBone = body.rootBone;
+            smr.updateWhenOffscreen = true;
+            smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (greyboxMaterial != null) smr.sharedMaterial = greyboxMaterial;
+            _block ??= new MaterialPropertyBlock();
+            _block.Clear();
+            _block.SetColor("_BaseColor", color);
+            _block.SetColor("_Color", color);
+            smr.SetPropertyBlock(_block);
+            return smr;
+        }
+
+        /// <summary>Oś kości strefy (do jej dziecka w odcinku strefy), w układzie kości; plecy i głowa: w górę.</summary>
+        private Vector3 BoneAxis(BodyZone zone, Transform bone)
+        {
+            foreach (var s in BodyZoneMap.Segments(zone))
+            {
+                var to = Bone(s.To);
+                if (Bone(s.From) == bone && to != null) return bone.InverseTransformPoint(to.position);
+            }
+            return Vector3.up;
+        }
+
+        /// <summary>Wierzchołki powierzchni (w pozie wiązania) w układzie kości: tu przyklejają się kieszenie.</summary>
+        private static List<Vector3> SurfaceInBone(List<SkinnedMeshRenderer> renderers, Transform bone)
+        {
+            var result = new List<Vector3>();
+            foreach (var r in renderers)
+            {
+                int index = System.Array.IndexOf(r.bones, bone);
+                if (index < 0 || r.sharedMesh == null) continue;
+                var bind = r.sharedMesh.bindposes[index];
+                foreach (var v in r.sharedMesh.vertices) result.Add(bind.MultiplyPoint3x4(v));
+            }
+            return result;
         }
 
         private GameObject Box(string name, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector3 size, Color color)

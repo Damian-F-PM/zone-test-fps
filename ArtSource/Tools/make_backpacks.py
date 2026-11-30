@@ -9,6 +9,7 @@ Konwencja (wspólna dla wszystkich modeli oporządzenia na plecach):
 - sloty materiałów: 0 = tkanina, 1 = taśmy/MOLLE/szelki, 2 = okucia (klamry, stelaż, suwaki).
 Każdy plecak trafia do osobnego FBX; Blender (x, y, z) = (xu, zu, yu) (sprawdzone importem w Unity 6.6).
 Szelki są osobnym obiektem <nazwa>_Harness (gra chowa je, gdy plecak leży albo jest w rękach).
+Worki są tylko lekko wypchnięte (bulge ok. 0.03–0.05): realne proporcje, bez efektu „pompki”.
 """
 import bpy, bmesh, sys, os, math
 from mathutils import Vector, Matrix
@@ -45,7 +46,7 @@ class Part:
         bpy.data.meshes.remove(tmp)
         other.free()
 
-    def box(self, center, size, mat=FABRIC, bevel=0.008, cuts=0, bulge=0.0, rot=None):
+    def box(self, center, size, mat=FABRIC, bevel=0.008, cuts=0, bulge=0, rot=None):
         """Prostopadłościan (Unity: środek, rozmiar). bulge: wypchnięcie ścian (wypchany worek)."""
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
@@ -166,22 +167,22 @@ def alice_large():
     p.box((0, 0.22, BACK - 0.004), (0.26, 0.07, 0.01), WEB, bevel=0.002)  # taśma oparcia
     # Worek: wypchany, wisi na górnej części stelaża.
     d = 0.25
-    p.box((0, 0.08, z0 - d / 2), (0.45, 0.44, d), FABRIC, cuts=3, bulge=0.12)
+    p.box((0, 0.08, z0 - d / 2), (0.45, 0.44, d), FABRIC, cuts=3, bulge=0.048)
     # Klapa z językiem na przodzie.
-    p.box((0, 0.31, z0 - d / 2 - 0.01), (0.46, 0.045, d + 0.04), FABRIC, cuts=2, bulge=0.05)
+    p.box((0, 0.31, z0 - d / 2 - 0.01), (0.46, 0.045, d + 0.04), FABRIC, cuts=2, bulge=0.02)
     p.box((0, 0.25, z0 - d - 0.02), (0.44, 0.13, 0.02), FABRIC, bevel=0.006)
     for s in (-1, 1):
         p.strap([(0.14 * s, 0.32, z0 - 0.05), (0.14 * s, 0.335, z0 - d / 2), (0.14 * s, 0.30, z0 - d - 0.035), (0.14 * s, 0.10, z0 - d - 0.025)], 0.025, 0.004)
         p.buckle((0.14 * s, 0.10, z0 - d - 0.03))
     # Trzy duże kieszenie z klapami w dolnym rzędzie.
     for x in (-0.15, 0.0, 0.15):
-        p.box((x, -0.02, z0 - d - 0.04), (0.135, 0.17, 0.08), FABRIC, cuts=2, bulge=0.12)
+        p.box((x, -0.02, z0 - d - 0.04), (0.135, 0.17, 0.08), FABRIC, cuts=2, bulge=0.048)
         p.box((x, 0.06, z0 - d - 0.045), (0.14, 0.05, 0.09), FABRIC, bevel=0.005)
         p.strap([(x, 0.08, z0 - d - 0.09), (x, -0.03, z0 - d - 0.085)], 0.02, 0.003)
         p.buckle((x, -0.03, z0 - d - 0.089), 0.022, 0.018)
     # Dwie mniejsze kieszenie po bokach.
     for s in (-1, 1):
-        p.box((0.25 * s, 0.10, z0 - d / 2), (0.06, 0.15, 0.12), FABRIC, cuts=2, bulge=0.1)
+        p.box((0.25 * s, 0.10, z0 - d / 2), (0.06, 0.15, 0.12), FABRIC, cuts=2, bulge=0.04)
     # Pętle na wyposażenie (rząd taśm pod klapą).
     for k in range(5):
         p.box((-0.18 + k * 0.09, 0.17, z0 - d - 0.004), (0.03, 0.02, 0.006), WEB, bevel=0)
@@ -192,16 +193,16 @@ def alice_large():
 def bundeswehr():
     p = Part('Backpack_Bundeswehr')
     d, z = 0.21, BACK - 0.005
-    p.box((0, 0.04, z - d / 2), (0.34, 0.50, d), FABRIC, cuts=3, bulge=0.1)
+    p.box((0, 0.04, z - d / 2), (0.34, 0.50, d), FABRIC, cuts=3, bulge=0.04)
     # Kołnierz ze ściągaczem i klapa (top-loader).
-    p.box((0, 0.31, z - d / 2), (0.30, 0.04, d - 0.02), FABRIC, cuts=1, bulge=0.15)
-    p.box((0, 0.345, z - d / 2 - 0.01), (0.36, 0.06, d + 0.04), FABRIC, cuts=2, bulge=0.08)
+    p.box((0, 0.31, z - d / 2), (0.30, 0.04, d - 0.02), FABRIC, cuts=1, bulge=0.06)
+    p.box((0, 0.345, z - d / 2 - 0.01), (0.36, 0.06, d + 0.04), FABRIC, cuts=2, bulge=0.032)
     p.box((0, 0.30, z - d - 0.03), (0.34, 0.08, 0.02), FABRIC, bevel=0.006)
     # Kieszeń przednia i dwie boczne.
-    p.box((0, -0.08, z - d - 0.035), (0.26, 0.22, 0.07), FABRIC, cuts=2, bulge=0.12)
+    p.box((0, -0.08, z - d - 0.035), (0.26, 0.22, 0.07), FABRIC, cuts=2, bulge=0.048)
     p.box((0, 0.025, z - d - 0.04), (0.27, 0.04, 0.08), FABRIC, bevel=0.005)
     for s in (-1, 1):
-        p.box((0.20 * s, -0.08, z - d / 2), (0.07, 0.24, 0.15), FABRIC, cuts=2, bulge=0.12)
+        p.box((0.20 * s, -0.08, z - d / 2), (0.07, 0.24, 0.15), FABRIC, cuts=2, bulge=0.048)
         p.box((0.20 * s, 0.045, z - d / 2), (0.075, 0.035, 0.155), FABRIC, bevel=0.005)
         # Pionowe taśmy kompresyjne przez klapę i kieszeń przednią.
         x = 0.09 * s
@@ -221,14 +222,14 @@ def bundeswehr():
 def assault_pack():
     p = Part('Backpack_AssaultPack')
     d, z = 0.17, BACK - 0.005
-    p.box((0, 0.06, z - d / 2), (0.28, 0.44, d), FABRIC, cuts=3, bulge=0.08)
+    p.box((0, 0.06, z - d / 2), (0.28, 0.44, d), FABRIC, cuts=3, bulge=0.032)
     front = z - d - 0.01
     # Suwak dookoła (clamshell) i dwa uchwyty suwaka.
     zl = z - d * 0.35
     p.zipper([(-0.14, -0.15, zl), (-0.145, 0.15, zl), (-0.11, 0.27, zl), (0.11, 0.27, zl), (0.145, 0.15, zl), (0.14, -0.15, zl)])
     for x in (-0.06, 0.06): p.box((x, 0.28, zl), (0.012, 0.03, 0.006), HW, bevel=0)
     # Kieszeń administracyjna u góry.
-    p.box((0, 0.20, front - 0.012), (0.22, 0.12, 0.035), FABRIC, cuts=1, bulge=0.15)
+    p.box((0, 0.20, front - 0.012), (0.22, 0.12, 0.035), FABRIC, cuts=1, bulge=0.06)
     p.zipper([(-0.10, 0.255, front - 0.03), (0.10, 0.255, front - 0.03)])
     # MOLLE na przodzie: 5 rzędów, i po 3 na bokach.
     p.molle(front, -0.12, 0.12, 0.13, 5)
@@ -246,12 +247,12 @@ def assault_pack():
 def zipperfox():
     p = Part('Backpack_Zipperfox40')
     d, z = 0.22, BACK - 0.005
-    p.box((0, 0.04, z - d / 2), (0.32, 0.52, d), FABRIC, cuts=3, bulge=0.08)
+    p.box((0, 0.04, z - d / 2), (0.32, 0.52, d), FABRIC, cuts=3, bulge=0.032)
     front = z - d - 0.01
     # Zamek „lisi”: kieszeń przednia otwierana dookoła, oraz główny clamshell.
     zl = z - d * 0.3
     p.zipper([(-0.16, -0.20, zl), (-0.165, 0.18, zl), (-0.12, 0.30, zl), (0.12, 0.30, zl), (0.165, 0.18, zl), (0.16, -0.20, zl)])
-    p.box((0, 0.0, front - 0.015), (0.27, 0.36, 0.04), FABRIC, cuts=2, bulge=0.1)
+    p.box((0, 0.0, front - 0.015), (0.27, 0.36, 0.04), FABRIC, cuts=2, bulge=0.04)
     p.zipper([(-0.13, -0.17, front - 0.036), (-0.135, 0.15, front - 0.036), (0.135, 0.15, front - 0.036), (0.13, -0.17, front - 0.036)])
     for x in (-0.04, 0.04): p.box((x, 0.16, front - 0.037), (0.012, 0.03, 0.006), HW, bevel=0)
     # MOLLE: 6 rzędów na kieszeni przedniej, 4 na bokach.
