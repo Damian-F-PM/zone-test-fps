@@ -60,7 +60,8 @@ namespace Strefa.Player
         {
             Vector3 eye = cameraTransform != null ? cameraTransform.position : transform.position + Vector3.up * 1.7f;
             Vector3 dir = _inspectTarget - eye;
-            float baseYaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+            // Prawie pionowo w dół kierunek w poziomie jest niestabilny: wtedy przód ciała.
+            float baseYaw = new Vector2(dir.x, dir.z).magnitude < 0.25f * dir.magnitude ? _state.BodyYaw : Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
             float basePitch = Mathf.Atan2(dir.y, new Vector2(dir.x, dir.z).magnitude) * Mathf.Rad2Deg;
             InspectSolver.Step(ref _inspect, delta, inspectRange);
             _state.AimYaw = Mathf.Repeat(baseYaw + _inspect.Offset.x + 180f, 360f) - 180f;

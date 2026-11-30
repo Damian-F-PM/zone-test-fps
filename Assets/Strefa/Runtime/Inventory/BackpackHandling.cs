@@ -337,7 +337,7 @@ namespace Strefa.Inventory
         private void UpdateGround()
         {
             bool ground = _state == BackpackState.OnGround;
-            var lean = ground && (_view == GroundView.Top || _laid) ? topLean : Vector3.zero;
+            var lean = ground && _view == GroundView.Top ? topLean : Vector3.zero; // położony plecak: bez wychylenia, postać się odsuwa
             ViewLean = Vector3.SmoothDamp(ViewLean, lean, ref _leanVelocity, viewMoveTime * 0.5f);
             if (!ground || _world == null) return;
             _orbitAngle = Mathf.SmoothDamp(_orbitAngle, ViewAngle(_view), ref _orbitVelocity, viewMoveTime * 0.5f);
@@ -499,7 +499,7 @@ namespace Strefa.Inventory
             Vector3 target = InspectPoint();
             Vector3 dir = target - eye;
             float distance = Mathf.Max(0.1f, dir.magnitude);
-            float baseYaw = Yaw(dir), basePitch = Pitch(dir);
+            float baseYaw = InspectYaw(dir, look != null ? look.State.BodyYaw : transform.eulerAngles.y), basePitch = Pitch(dir);
             // Obrys bryły w kątach.
             var b = current.LocalBounds;
             float aw = 0f, ah = 0f;
@@ -530,6 +530,8 @@ namespace Strefa.Inventory
         }
 
         private static float Yaw(Vector3 d) => Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        /// <summary>Kierunek w poziomie do celu; przy patrzeniu prawie pionowo w dół – kierunek ciała (jak w LookController).</summary>
+        public static float InspectYaw(Vector3 d, float bodyYaw) => new Vector2(d.x, d.z).magnitude < 0.25f * d.magnitude ? bodyYaw : Yaw(d);
         private static float Pitch(Vector3 d) => Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
 
         /// <summary>Położenie plecaka na plecach (spód do gracza) albo postawienie z powrotem, obrót wokół środka.</summary>
