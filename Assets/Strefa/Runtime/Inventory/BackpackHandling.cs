@@ -9,7 +9,7 @@ namespace Strefa.Inventory
     public enum BackpackState { None, Moving, InHands, OnGround }
 
     /// <summary>
-    /// Plecak pod B, z animacją. Zdejmowanie: broń na pas, dłonie do szelek, plecak przechodzi z pleców lewym bokiem
+    /// Plecak pod B, z animacją. Zdejmowanie: broń przewieszona na prawe ramię (umowny pas dwupunktowy), dłonie do szelek, plecak przechodzi z pleców lewym bokiem
     /// do przodu. Do progu masy zostaje w rękach (lewa trzyma, prawa sięga do komór, chodzenie wolniej);
     /// powyżej progu postać kuca, kładzie go przed sobą i stoi w miejscu, przeglądając zawartość.
     /// B zakłada z powrotem (z rąk albo z ziemi); przy ciężkim plecaku także ruch. G odkłada plecak z rąk na ziemię.
@@ -271,7 +271,7 @@ namespace Strefa.Inventory
             if (_state == BackpackState.OnGround) _state = BackpackState.None;
         }
 
-        /// <summary>Broń na pas (obie ręce wolne) albo z powrotem w ręce.</summary>
+        /// <summary>Broń na prawe ramię (obie ręce wolne) albo z powrotem w ręce.</summary>
         private IEnumerator SlingWeapon(bool slung)
         {
             if (handler == null) yield break;
