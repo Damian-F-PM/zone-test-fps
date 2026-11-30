@@ -14,6 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Weapons.WeaponDefinition
   DisplayName: Karabinek (greybox)
   Length: 0.85
+  Builds:
+  - {fileID: 11400000, guid: bb6387de4ace33648ad4c8b609062416, type: 2}
+  - {fileID: 11400000, guid: 0ccd3da22b3a44549a9853334e1e1dbf, type: 2}
+  - {fileID: 11400000, guid: 1c61418c29bdbbe4da1d65d0e94da5cd, type: 2}
+  Mass: 3.4
+  CenterOfMass: 0.4
   ForwardPose:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
@@ -32,3 +38,16 @@ MonoBehaviour:
   SwayPerDegree: 0.6
   MaxSwayDegrees: 5
   SwaySmoothTime: 0.08
+  AdsFov: 55
+  AdsSpeed: 5
+  AdsCheekOffset: {x: 0.05, y: -0.06, z: 0.12}
+  AdsSwayScale: 0.3
+  ZeroDistance: 50
+  MaxRange: 300
+  FireInterval: 0.1
+  RecoilPitch: 2.5
+  RecoilBack: 0.025
+  RecoilYawJitter: 0.6
+  RecoilRecoverTime: 0.09
+  MagazineCapacity: 30
+  ReloadTimeScale: 1

@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_carbine_standard
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: Karabinek standard
+  Root: {fileID: 11400000, guid: 0631f25507a59e6429a014b0fb4df3a7, type: 2}
+  Parts:
+  - Path: bolt
+    Part: {fileID: 11400000, guid: 27b46d3499668254ebcdb33132f27b2c, type: 2}
+  - Path: bolt/firing_pin
+    Part: {fileID: 11400000, guid: b8feb0ecea22e6041bbae19004f26cd2, type: 2}
+  - Path: spring
+    Part: {fileID: 11400000, guid: e6bb20361f4c6cf4d80a87749cf34f9f, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 1d5d5de9ebcf3f742ba03e7c5eec2aca, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: cd9a62829269efc4faf4603dc5e3d460, type: 2}
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 4bd9fcb9ce6c2b244bbfdd897b7d0e64, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: 97203c4d49781cc44840fe3a8612a564, type: 2}
+  - Path: top
+    Part: {fileID: 11400000, guid: dce659b17fab84945990cf2c5c93a905, type: 2}
