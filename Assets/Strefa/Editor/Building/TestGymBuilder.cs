@@ -218,14 +218,20 @@ namespace Strefa.Editor.Building
 
         public const string CarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Carbine_Greybox.asset";
 
-        /// <summary>Asset z danymi karabinka. Istniejący zostaje (żeby nie tracić strojenia z Inspectora).</summary>
+        /// <summary>Asset z danymi karabinka. Istniejący zostaje (żeby nie tracić strojenia z Inspectora), konfiguracje części są odświeżane.</summary>
         private static WeaponDefinition GetOrCreateCarbineDefinition()
         {
             var def = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(CarbineDefinitionPath);
-            if (def != null) return def;
-            Directory.CreateDirectory(Path.GetDirectoryName(CarbineDefinitionPath));
-            def = WeaponBuilder.CreateCarbineDefinition();
-            AssetDatabase.CreateAsset(def, CarbineDefinitionPath);
+            if (def == null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(CarbineDefinitionPath));
+                def = WeaponBuilder.CreateCarbineDefinition();
+                AssetDatabase.CreateAsset(def, CarbineDefinitionPath);
+            }
+            // Konfiguracje z podzespołów zawsze świeże (generowane); reszta strojenia z Inspectora zostaje.
+            def.Builds = new List<Strefa.Devices.DevicePreset>(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate().Presets);
+            EditorUtility.SetDirty(def);
+            AssetDatabase.SaveAssets();
             return def;
         }
 

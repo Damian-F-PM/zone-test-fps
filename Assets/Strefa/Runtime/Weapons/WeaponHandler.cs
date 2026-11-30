@@ -123,7 +123,8 @@ namespace Strefa.Weapons
         {
             if (weapon == null || weapon.Definition == null) return;
             var def = weapon.Definition;
-            _recoil.Kick(def.RecoilPitch, def.RecoilBack, Random.Range(-def.RecoilYawJitter, def.RecoilYawJitter));
+            float k = weapon.RecoilScale;
+            _recoil.Kick(def.RecoilPitch * k, def.RecoilBack * k, Random.Range(-def.RecoilYawJitter, def.RecoilYawJitter) * k);
         }
 
         private void Update()
@@ -156,7 +157,7 @@ namespace Strefa.Weapons
             AimRequested = input != null && input.Aim;
             bool aiming = AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f
                           && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
-            AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * _adsSpeedScale * dt);
+            AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale * dt);
             _recoil.Step(dt, def.RecoilRecoverTime / _recoilRecoveryScale);
 
             DebugOverlay.SetLine("Broń", $"{def.DisplayName}, {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");

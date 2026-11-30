@@ -32,6 +32,16 @@ namespace Strefa.Weapons
         [Tooltip("Przełącz w trakcie gry, żeby sprawdzić, że dłuższa broń cofa się wcześniej.")]
         public bool SuppressorAttached;
 
+        [Header("Broń modułowa (ustawia ModularWeapon)")]
+        [Tooltip("Masa złożonej broni (kg); ujemna = z definicji.")]
+        public float MassOverride = -1f;
+        [Tooltip("Środek masy złożonej broni od stopki kolby (m), gdy MassOverride ≥ 0.")]
+        public float CenterOfMassOverride = 0.4f;
+        [Tooltip("Mnożnik odrzutu z części (kolba, hamulec, tłumik...).")]
+        public float RecoilScale = 1f;
+        [Tooltip("Mnożnik szybkości celowania z ergonomii części.")]
+        public float AdsSpeedScale = 1f;
+
         [SerializeField, HideInInspector] private float baseMuzzleZ = -1f;
         private bool _applied;
 
@@ -39,14 +49,17 @@ namespace Strefa.Weapons
         public float Length => Muzzle != null ? Muzzle.localPosition.z : (Definition != null ? Definition.Length : 0.85f);
 
         /// <summary>Masa z dodatkami (kg).</summary>
-        public float Mass => (Definition != null ? Definition.Mass : 3.4f) + (SuppressorAttached ? SuppressorMass : 0f);
+        public float Mass => BaseMass + (SuppressorAttached ? SuppressorMass : 0f);
+
+        private float BaseMass => MassOverride >= 0f ? MassOverride : (Definition != null ? Definition.Mass : 3.4f);
 
         /// <summary>Moment siły względem dołka (kg·m): masa razy ramię środka masy; tłumik działa na końcu lufy.</summary>
         public float HoldMoment
         {
             get
             {
-                float m = Definition != null ? Definition.Mass * Definition.CenterOfMass : 3.4f * 0.4f;
+                float m = MassOverride >= 0f ? MassOverride * CenterOfMassOverride
+                    : Definition != null ? Definition.Mass * Definition.CenterOfMass : 3.4f * 0.4f;
                 if (SuppressorAttached) m += SuppressorMass * Length;
                 return m;
             }
@@ -63,6 +76,13 @@ namespace Strefa.Weapons
         {
             SuppressorAttached = attached;
             Apply();
+        }
+
+        /// <summary>Wylot lufy przestawiony z zewnątrz (broń modułowa): od teraz to położenie bez tłumika greybox.</summary>
+        public void RebaseMuzzle()
+        {
+            if (Muzzle == null) return;
+            baseMuzzleZ = Muzzle.localPosition.z - (_applied ? SuppressorLength : 0f);
         }
 
         private void Apply()

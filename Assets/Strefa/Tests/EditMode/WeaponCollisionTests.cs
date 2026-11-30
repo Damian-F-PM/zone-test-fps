@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Strefa.Editor.Building;
+using Strefa.Editor.WeaponParts;
 using Strefa.Weapons;
 using UnityEngine;
 
@@ -86,14 +87,23 @@ namespace Strefa.Tests
         {
             var def = WeaponBuilder.CreateCarbineDefinition();
             var rig = WeaponBuilder.BuildCarbine(def, null, null);
-            float baseLength = rig.Length;
-            rig.SetSuppressor(true);
-            Assert.AreEqual(baseLength + rig.SuppressorLength, rig.Length, 0.0001f);
-            Assert.IsTrue(rig.Suppressor.activeSelf);
-            rig.SetSuppressor(false);
-            Assert.AreEqual(baseLength, rig.Length, 0.0001f);
-            Object.DestroyImmediate(rig.gameObject);
-            Object.DestroyImmediate(def);
+            try
+            {
+                float baseLength = rig.Length;
+                var modular = rig.GetComponent<ModularWeapon>();
+                var suppressor = WeaponPartCatalogBuilder.Build().Get("suppressor_556");
+                Assert.IsTrue(modular.Assembly.TryInstallAt("barrel/muzzle", suppressor.CreateItem(), out string reason), reason);
+                modular.Rebuild();
+                Assert.AreEqual(baseLength + 0.15f, rig.Length, 0.0001f);
+                modular.Assembly.Remove(modular.Assembly.Find("barrel"), "muzzle");
+                modular.Rebuild();
+                Assert.AreEqual(baseLength, rig.Length, 0.0001f);
+            }
+            finally
+            {
+                Object.DestroyImmediate(rig.gameObject);
+                Object.DestroyImmediate(def);
+            }
         }
     }
 }

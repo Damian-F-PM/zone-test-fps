@@ -60,8 +60,10 @@ namespace Strefa.Editor.Inventory
             int problems = 0;
             foreach (var def in FindAssets<ItemDefinition>())
             {
+                // Tag jest nieznany, gdy nie zna go żaden rejestr (ekwipunek i części broni mają osobne).
                 var unknown = new List<string>();
-                foreach (var r in registries) unknown.AddRange(r.FindUnknown(def));
+                foreach (var tag in def.ReferencedTags())
+                    if (!registries.Exists(r => r.IsKnown(tag)) && !unknown.Contains(tag)) unknown.Add(tag);
                 if (unknown.Count == 0) continue;
                 problems++;
                 Debug.LogWarning($"[Strefa] {def.name}: nieznane tagi: {string.Join(", ", unknown)}", def);
