@@ -37,7 +37,7 @@ namespace Strefa.Inventory
         [SerializeField] private Vector3 backPosition = new Vector3(0f, 1.22f, -0.27f);
         [SerializeField] private Vector3 sidePosition = new Vector3(-0.40f, 1.12f, 0.05f);
         [Tooltip("Punkt chwytu (lewa dłoń na górze szelek) w układzie gracza: wysokość klatki, przed oczami.")]
-        [SerializeField] private Vector3 gripPosition = new Vector3(-0.03f, 1.42f, 0.42f);
+        [SerializeField] private Vector3 gripPosition = new Vector3(-0.03f, 1.55f, 0.55f);
         [Tooltip("Obrót plecaka o jedną ścianę (stopnie) i czas obrotu (s).")]
         [SerializeField] private float faceStepDegrees = 90f;
         [SerializeField] private float faceTurnTime = 0.15f;

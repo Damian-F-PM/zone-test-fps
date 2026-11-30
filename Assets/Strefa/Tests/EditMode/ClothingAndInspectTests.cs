@@ -24,7 +24,7 @@ namespace Strefa.Tests
             Assert.AreEqual(14f, s.Offset.x, 1e-4f);
             Assert.AreEqual(1, InspectSolver.Step(ref s, new Vector2(3f, 0f), range, 6f), "7° pchnięcia w prawo: krok");
             Assert.AreEqual(Vector2.zero, s.Offset, "Po kroku wzrok na środku");
-            Assert.AreEqual(0, InspectSolver.Step(ref s, new Vector2(-20f, 0f), range, 6f));
+            Assert.AreEqual(0, InspectSolver.Step(ref s, new Vector2(-19f, 0f), range, 6f));
             Assert.AreEqual(-1, InspectSolver.Step(ref s, new Vector2(-1f, 0f), range, 6f), "W lewo: krok -1");
         }
 

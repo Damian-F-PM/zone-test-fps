@@ -234,7 +234,7 @@ namespace Strefa.Inventory
             _gazeAnchors.Clear();
             foreach (var p in _focus.Pockets) _gazeAnchors.Add(_focus.AnchorOf(p));
             var cam = viewCamera.transform;
-            int i = WorldItem.PickPocket(cam.position, cam.forward, _gazeAnchors, pocketGazeAngle);
+            int i = WorldItem.PickPocket(cam.position, cam.forward, _gazeAnchors, pocketGazeAngle, _focus.IsHeld ? -0.1f : 0.2f); // trzymany: boki też, bo plecak obraca się skokowo
             return i >= 0 ? _focus.Pockets[i] : null;
         }
 

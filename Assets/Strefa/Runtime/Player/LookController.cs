@@ -45,7 +45,7 @@ namespace Strefa.Player
         /// <summary>Wzrok przypięty do przedmiotu w ręce: mysz rozgląda się po nim w małym stożku, a pchnięcie za krawędź obraca przedmiot.</summary>
         public bool Inspecting => _inspecting;
         [Tooltip("Pół-zakres rozglądania się po trzymanym przedmiocie (stopnie: yaw, pitch).")]
-        [SerializeField] private Vector2 inspectRange = new Vector2(14f, 16f);
+        [SerializeField] private Vector2 inspectRange = new Vector2(14f, 20f);
         [Tooltip("Ile stopni „pchnięcia” za krawędź zakresu obraca przedmiot o jedną ścianę.")]
         [SerializeField] private float inspectStepPush = 6f;
 

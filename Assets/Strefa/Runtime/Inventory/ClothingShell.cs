@@ -77,10 +77,11 @@ namespace Strefa.Inventory
             {
                 int a = triangles[t], b = triangles[t + 1], c = triangles[t + 2];
                 var faceNormal = Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
-                var bone = Dominant(weights[a].boneIndex0, weights[b].boneIndex0, weights[c].boneIndex0);
-                var human = bone >= 0 && bone < humanOf.Count ? humanOf[bone] : null;
-                var zone = human.HasValue ? ZoneOf(human.Value, faceNormal) : null;
-                if (!zone.HasValue || !zones.Contains(zone.Value)) continue;
+                // Trójkąt na granicy stref należy do warstwy, jeśli którykolwiek wierzchołek jest w zakrytej strefie:
+                // bez tego brzegi ubrań są poszarpane, a na szwach (pachy, boki, kostki) prześwituje skóra.
+                if (!Covered(weights[a].boneIndex0, faceNormal, humanOf, zones)
+                    && !Covered(weights[b].boneIndex0, faceNormal, humanOf, zones)
+                    && !Covered(weights[c].boneIndex0, faceNormal, humanOf, zones)) continue;
                 foreach (int v in new[] { a, b, c })
                 {
                     if (!map.TryGetValue(v, out int i))
@@ -105,7 +106,12 @@ namespace Strefa.Inventory
             return mesh;
         }
 
-        private static int Dominant(int a, int b, int c) => a == b || a == c ? a : b == c ? b : a;
+        private static bool Covered(int bone, Vector3 normal, IList<HumanBodyBones?> humanOf, ICollection<BodyZone> zones)
+        {
+            var human = bone >= 0 && bone < humanOf.Count ? humanOf[bone] : null;
+            var zone = human.HasValue ? ZoneOf(human.Value, normal) : null;
+            return zone.HasValue && zones.Contains(zone.Value);
+        }
 
         /// <summary>Normalne uśrednione po położeniu (eksport z płaskim cieniowaniem rozdziela wierzchołki na krawędziach).</summary>
         public static Vector3[] SmoothNormals(Vector3[] vertices, int[] triangles)

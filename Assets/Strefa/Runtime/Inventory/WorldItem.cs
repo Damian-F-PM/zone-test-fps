@@ -247,7 +247,7 @@ namespace Strefa.Inventory
         /// Kieszeń, na którą patrzy gracz: punkt na ścianie zwróconej do oka i najbliżej kierunku patrzenia (nie dalej niż maxAngle).
         /// Zwraca indeks w <paramref name="anchors"/> albo -1.
         /// </summary>
-        public static int PickPocket(Vector3 eye, Vector3 forward, IList<Transform> anchors, float maxAngle)
+        public static int PickPocket(Vector3 eye, Vector3 forward, IList<Transform> anchors, float maxAngle, float minFacing = 0.2f)
         {
             int best = -1;
             float bestAngle = maxAngle;
@@ -256,7 +256,7 @@ namespace Strefa.Inventory
                 var a = anchors[i];
                 if (a == null) continue;
                 Vector3 toEye = eye - a.position;
-                if (Vector3.Dot(a.forward, toEye.normalized) < 0.2f) continue; // ściana odwrócona od oka
+                if (Vector3.Dot(a.forward, toEye.normalized) < minFacing) continue; // ściana odwrócona od oka
                 float angle = Vector3.Angle(forward, a.position - eye);
                 if (angle <= bestAngle) { bestAngle = angle; best = i; }
             }

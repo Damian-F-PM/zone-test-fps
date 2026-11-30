@@ -241,7 +241,7 @@ namespace Strefa.Inventory
             var grid = pocket.Spec.Grid;
             var size = pouch
                 ? new Vector3(0.06f * grid.x + 0.035f, 0.035f * grid.y + 0.09f, 0.055f)
-                : new Vector3(0.035f * grid.x + 0.04f, 0.035f * grid.y + 0.06f, 0.02f);
+                : new Vector3(0.035f * grid.x + 0.04f, 0.035f * grid.y + 0.06f, 0.014f);
             var rotation = Quaternion.identity;
             var axis = BoneAxis(zone, bone);
             if (body != null && axis.sqrMagnitude > 1e-6f && !(def is BackpackDefinition))
