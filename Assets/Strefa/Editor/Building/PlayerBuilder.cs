@@ -139,6 +139,9 @@ namespace Strefa.Editor.Building
             var vitals = player.AddComponent<PlayerVitals>();
             vitals.Configure(input, motor, handler, equipment);
             player.AddComponent<WeaponSway>().Configure(handler, vitals);
+
+            // Drzwi: E (wytrych, łom z lewej dłoni), F kopniak.
+            player.AddComponent<Strefa.World.DoorInteraction>().Configure(input, camGo.transform, pockets, motor, vitals);
             return player;
         }
 

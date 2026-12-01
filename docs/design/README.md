@@ -8,7 +8,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Ekwipunek, kieszenie, plecaki | [ekwipunek.md](ekwipunek.md) | zrobione (placeholdery) |
 | Broń z podzespołów, brud i zużycie | [bron-modulowa.md](bron-modulowa.md) | rdzeń i placeholdery |
 | Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |
-| Drzwi i zamki | (do dodania) | planowane, priorytet 1 |
+| Drzwi i zamki, hałas | [drzwi.md](drzwi.md) | pierwsza wersja |
 | Lina | (do dodania) | planowane, priorytet 2 |
 | Rany | (do dodania) | planowane, priorytet 3 |
 | Leczenie | (do dodania) | planowane, priorytet 4 |

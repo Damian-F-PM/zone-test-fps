@@ -30,6 +30,9 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Odłóż plecak z rąk na ziemię (gdy nic nie trzymasz) | G |
 | Przedmiot na ziemi: spójrz w dół na niego, cyfry 1, 2… to komory plecaka albo „weź” dla luźnego przedmiotu (np. zrzucony magazynek) | 1–9, 0 |
 | Upuść przedmiot z lewej dłoni | G |
+| Drzwi: otwórz / zamknij (patrząc na drzwi) | E |
+| Drzwi zamknięte na klucz: wytrych albo łom w lewej dłoni (wyjmij z kieszeni cargo), praca przy przytrzymanym E. Wytrych cicho i wolno (puszczenie zeruje postęp), łom głośno i zostawia ślad | E (przytrzymane) |
+| Kopniak w drzwi (na stojąco, bardzo głośno) | F |
 | Nakładka debugowa | F3 |
 | Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |

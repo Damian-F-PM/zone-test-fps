@@ -98,6 +98,7 @@ namespace Strefa.Editor.Inventory
                 "Pouch.Magazine.Rifle", "Pouch.Small",
                 "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt", "Clothing.Jacket",
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
+                "Tool.Lockpick", "Tool.Crowbar",
             };
 
             c.Mass = Property("prop_mass", "Masa", "kg", PropertyAggregation.Sum);
@@ -117,6 +118,12 @@ namespace Strefa.Editor.Inventory
             grenade.ShortName = "Granat";
             var bandage = Item<SimpleItemDefinition>(c, "bandage", "Bandaż", 1, 1, 0.05f, "Consumable.Medical");
             bandage.Components.Add(new ConsumeAction { Verb = "Opatrz", Seconds = 3f, AtMouth = false });
+            var lockpick = Item<SimpleItemDefinition>(c, "lockpick_set", "Wytrychy w etui", 1, 1, 0.08f, "Tool.Lockpick");
+            lockpick.ShortName = "Wytrych";
+            lockpick.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Lockpick, Quality = 1f });
+            var crowbar = Item<SimpleItemDefinition>(c, "crowbar_short", "Łom krótki 45 cm", 2, 1, 1.1f, "Tool.Crowbar");
+            crowbar.ShortName = "Łom";
+            crowbar.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Crowbar, Quality = 1f });
             var rounds = Item<SimpleItemDefinition>(c, "ammo_556_loose", "Naboje 5,56 luzem", 1, 1, 0.012f, Ammo556);
             rounds.MaxStack = 60;
             rounds.ShortName = "5,56";
@@ -246,7 +253,7 @@ namespace Strefa.Editor.Inventory
             c.Loadout.Entries = new List<LoadoutDefinition.Entry>
             {
                 Entry(shirt),
-                Entry(pants, Water(c), c.Get<ItemDefinition>("ammo_556_loose")),
+                Entry(pants, Water(c), c.Get<ItemDefinition>("ammo_556_loose"), c.Get<ItemDefinition>("lockpick_set"), c.Get<ItemDefinition>("crowbar_short")),
                 Entry(carrier, mag, mag, mag, mag, mag, c.Get<ItemDefinition>("grenade_frag"), c.Get<ItemDefinition>("bandage")),
                 Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can")),
             };
