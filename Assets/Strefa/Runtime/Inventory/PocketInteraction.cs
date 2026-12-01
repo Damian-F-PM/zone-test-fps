@@ -67,7 +67,7 @@ namespace Strefa.Inventory
         [Tooltip("Największy kąt od kierunku patrzenia do kieszeni na ciele (ładownicy), żeby była „wskazana”.")]
         [SerializeField] private float bodyGazeAngle = 8f;
         [Tooltip("Ile pochylenia przejmuje tułów przy plecaku na ziemi (postać nachyla się nad nim).")]
-        [Range(0f, 1.5f)] [SerializeField] private float groundTorsoPitchScale = 1.2f;
+        [Range(0f, 1.5f)] [SerializeField] private float groundTorsoPitchScale = 1f;
         [SerializeField] private float dotSize = 10f;
         [SerializeField] private float controlIconSize = 34f;
 
@@ -286,6 +286,10 @@ namespace Strefa.Inventory
         {
             if (viewCamera == null) return null;
             var cam = viewCamera.transform;
+            // Głowa przy patrzeniu w dół wychodzi do przodu i oko ląduje nad ładownicą, więc kąt liczony od samego oka ucieka
+            // (gracz goni ładownicę). Kąt liczymy od punktu nad biodrami na wysokości oka, bez wysunięcia głowy do przodu.
+            var local = transform.InverseTransformPoint(cam.position);
+            var origin = transform.TransformPoint(new Vector3(0f, local.y, Mathf.Min(local.z, 0.05f)));
             Pocket best = null;
             float bestAngle = bodyGazeAngle;
             for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
@@ -293,7 +297,7 @@ namespace Strefa.Inventory
                 var pocket = _hotkeys[i];
                 var anchor = pocket != null ? equipment.AnchorOf(pocket) : null;
                 if (anchor == null) continue;
-                float a = Vector3.Angle(cam.forward, anchor.position - cam.position);
+                float a = Vector3.Angle(cam.forward, anchor.position - origin);
                 if (a <= bestAngle) { bestAngle = a; best = pocket; }
             }
             return best;

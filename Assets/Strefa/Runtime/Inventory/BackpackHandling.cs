@@ -52,12 +52,14 @@ namespace Strefa.Inventory
         [Tooltip("Wychylenie kamery nad plecak w widoku z góry (układ ciała: x w prawo, y w górę, z do przodu).")]
         [SerializeField] private Vector3 topLean = new Vector3(0f, 0.04f, 0.42f);
         [Tooltip("Wychylenie kamery nad plecakiem na ziemi w pozostałych widokach (do przodu i w dół, razem z pochyleniem tułowia).")]
-        [SerializeField] private Vector3 groundLean = new Vector3(0f, -0.04f, 0.20f);
+        [SerializeField] private Vector3 groundLean = new Vector3(0f, -0.06f, 0.08f);
         [Tooltip("Czas obejścia plecaka na ziemi i wychylenia (s).")]
         [SerializeField] private float viewMoveTime = 0.35f;
         [SerializeField] private float tipTime = 0.4f;
         [Tooltip("Plecak położony na plecach: postać odsuwa się o tyle razy dalej, żeby spód nie chował się za kolanami.")]
         [SerializeField] private float laidDistanceScale = 1.3f;
+        [Tooltip("Odległość postaci (biodra, w poziomie) od środka plecaka na ziemi; nachylona głowa wychodzi do przodu, więc trochę dalej niż sam plecak.")]
+        [SerializeField] private float groundDistance = 0.8f;
         [Tooltip("Odstęp strzałek od obrysu plecaka (stopnie); strzałki zawsze zostają w zasięgu rozglądania.")]
         [SerializeField] private float controlMarginDegrees = 4f;
         [Tooltip("Połowa szerokości plecaka (dłonie po bokach).")]
@@ -334,6 +336,12 @@ namespace Strefa.Inventory
             _orbitAngle = 0f; _orbitVelocity = 0f; _orbitScale = 1f; _orbitScaleVelocity = 0f;
             _orbitCenter = _world.Center; _orbitCenter.y = transform.position.y;
             _orbitOffset = transform.position - _orbitCenter; _orbitOffset.y = 0f;
+            if (_orbitOffset.sqrMagnitude < 1e-4f) _orbitOffset = -transform.forward;
+            if (_controller == null) _controller = GetComponent<CharacterController>();
+            var wanted = _orbitOffset.normalized * groundDistance;
+            var keep = _orbitOffset;
+            _orbitOffset = wanted;
+            if (!HasRoom(0f, 1f)) _orbitOffset = keep; // za plecami ściana: zostaje tam, gdzie postawił plecak
             _baseYaw = look != null ? look.State.BodyYaw : transform.eulerAngles.y;
             _groundYaw = _world.transform.eulerAngles.y;
             if (_controller == null) _controller = GetComponent<CharacterController>();
