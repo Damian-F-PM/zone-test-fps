@@ -325,6 +325,18 @@ namespace Strefa.Inventory
             _openedByGaze = _openPocket != null;
         }
 
+        /// <summary>Zabiera przedmiot z dłoni bez upuszczania go w świecie (np. lina zawiązana na punkcie kotwicznym).</summary>
+        public ItemInstance TakeHeld()
+        {
+            if (_held == null) return null;
+            var item = _held;
+            _held = null;
+            HideHeld();
+            if (_heldHand == Hand.Right && !BackpackInHands) { handler.SetRightHandTarget(1f); handler.SetAnchorTargets(1f, 1f); }
+            if (_heldHand == Hand.Left) handler.SetAnchorTargets(1f, 1f);
+            return item;
+        }
+
         private void DropHeld()
         {
             var hand = _heldHand == Hand.Right ? rightHand : leftHand;

@@ -9,7 +9,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Broń z podzespołów, brud i zużycie | [bron-modulowa.md](bron-modulowa.md) | rdzeń i placeholdery |
 | Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |
 | Drzwi i zamki, hałas | [drzwi.md](drzwi.md) | pierwsza wersja |
-| Lina | (do dodania) | planowane, priorytet 2 |
+| Lina: kotwiczenie, zjazd, wspinanie | [lina.md](lina.md) | pierwsza wersja |
 | Rany | (do dodania) | planowane, priorytet 3 |
 | Leczenie | (do dodania) | planowane, priorytet 4 |
 | Shader retro i efekty stanu | (do dodania) | planowane, priorytet 5 |

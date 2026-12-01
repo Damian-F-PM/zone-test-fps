@@ -73,6 +73,7 @@ namespace Strefa.Editor.Building
             BuildStairsAndRamps(Group(level, "StairsAndRamps", L.StairsOrigin));
             BuildTunnel(Group(level, "LowCeilingTunnel", L.TunnelOrigin));
             var doors = BuildDoorRoom(Group(level, "DoorRoom", L.DoorRoomOrigin));
+            BuildRopeRoom(Group(level, "RopeRoom", L.RopeRoomOrigin));
             foreach (var t in level.GetComponentsInChildren<Transform>())
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
             // Skrzydła drzwi się obracają, więc nie mogą być statyczne.
@@ -296,6 +297,78 @@ namespace Strefa.Editor.Building
                 doors.Add(pivot);
             }
             return doors;
+        }
+
+        /// <summary>
+        /// Pokój testowy liny z zadaniem: zjedź z każdej wysokości i wróć po linie. Stanowiska 4 m (pewny kaloryfer),
+        /// 8 m (niepewna rura) i 15 m (spróchniała belka przy krawędzi albo pewny hak daleko od niej, z którego lina 15 m
+        /// jest za krótka). Na górę prowadzi pole przeniesienia przed blokiem.
+        /// </summary>
+        private static void BuildRopeRoom(Transform g)
+        {
+            var concrete = MaterialLibrary.GetOrCreate("Greybox_Concrete", new Color(0.52f, 0.52f, 0.50f));
+            var ropeMat = MaterialLibrary.GetOrCreate("Greybox_Rope", new Color(0.80f, 0.62f, 0.25f));
+            var rotten = MaterialLibrary.GetOrCreate("Greybox_RottenWood", new Color(0.35f, 0.27f, 0.18f));
+            var padMat = MaterialLibrary.GetOrCreate("Greybox_Pad", new Color(0.25f, 0.55f, 0.85f));
+            float w = L.RopeStationWidth;
+            CreateLabel(g, "ZADANIE: zjedź z każdej wysokości i wróć po linie (LPM/PPM na przemian).\nLiny 15 m i 30 m są w plecaku, rękawice w kieszeni spodni. Niebieskie pole: na górę.",
+                new Vector3(L.RopeHeights.Length * L.RopeStationSpacing / 2f, 3.2f, -5f));
+            for (int i = 0; i < L.RopeHeights.Length; i++)
+            {
+                float h = L.RopeHeights[i];
+                bool far = i == L.RopeHeights.Length - 1;
+                float depth = far ? 7f : 4f;
+                var st = Group(g, $"Station_{h:0}m", new Vector3(i * L.RopeStationSpacing, 0f, 0f));
+                GreyboxFactory.Box("Block", st, new Vector3(w / 2f, h / 2f, depth / 2f), new Vector3(w, h, depth), concrete);
+                CreateLabel(st, $"{h:0} m", new Vector3(w / 2f, Mathf.Min(h - 0.4f, 2.4f), -0.12f));
+
+                switch (i)
+                {
+                    case 0:
+                        Anchor(st, "Kaloryfer", Strefa.World.AnchorGrade.Solid, new Vector3(w / 2f, h + 0.4f, 1.0f), new Vector3(1.2f, 0.6f, 0.15f), _accent, w / 2f, h, ropeMat);
+                        break;
+                    case 1:
+                        Anchor(st, "Rura", Strefa.World.AnchorGrade.Uncertain, new Vector3(w / 2f, h + 0.6f, 0.9f), new Vector3(0.12f, 1.2f, 0.12f), _accent, w / 2f, h, ropeMat);
+                        break;
+                    default:
+                        Anchor(st, "Spróchniała belka", Strefa.World.AnchorGrade.Weak, new Vector3(3.8f, h + 0.2f, 0.8f), new Vector3(1.6f, 0.25f, 0.25f), rotten, 3.8f, h, ropeMat);
+                        Anchor(st, "Hak w murze", Strefa.World.AnchorGrade.Solid, new Vector3(1.2f, h + 0.15f, depth - 1.5f), new Vector3(0.2f, 0.3f, 0.2f), _accent, 1.2f, h, ropeMat);
+                        break;
+                }
+
+                var top = new GameObject("TopArrival").transform;
+                top.SetParent(st, false);
+                top.localPosition = new Vector3(w / 2f, h + 0.05f, depth / 2f + 0.5f);
+                var bottom = new GameObject("BottomArrival").transform;
+                bottom.SetParent(st, false);
+                bottom.localPosition = new Vector3(w / 2f, 0.05f, -5f);
+                Pad(st, "Pad_Up", new Vector3(w / 2f, 0.01f, -2.5f), top, padMat, $"na górę ({h:0} m)");
+                Pad(st, "Pad_Down", new Vector3(w - 0.7f, h + 0.01f, depth - 0.7f), bottom, padMat, "na dół");
+            }
+        }
+
+        private static void Anchor(Transform st, string label, Strefa.World.AnchorGrade grade, Vector3 center, Vector3 size, Material material,
+            float edgeX, float edgeY, Material ropeMat)
+        {
+            var go = GreyboxFactory.Box($"Anchor_{label}", st, center, size, material);
+            var edge = new GameObject($"Edge_{label}").transform;
+            edge.SetParent(st, false);
+            edge.localPosition = new Vector3(edgeX, edgeY, 0f);
+            edge.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var anchor = go.AddComponent<Strefa.World.RopeAnchor>();
+            anchor.Label = label;
+            anchor.Spec = Strefa.World.AnchorSpec.Of(grade);
+            anchor.Edge = edge;
+            anchor.RopeMaterial = ropeMat;
+        }
+
+        private static void Pad(Transform st, string name, Vector3 center, Transform target, Material material, string label)
+        {
+            var pad = GreyboxFactory.VisualBox(name, st, center, new Vector3(1.0f, 0.02f, 1.0f), Quaternion.identity, material);
+            var tp = pad.AddComponent<Strefa.Debugging.TestTeleportPad>();
+            tp.Target = target;
+            tp.Radius = 0.5f;
+            CreateLabel(pad.transform.parent, label, center + new Vector3(0f, 0.6f, 0f));
         }
 
         private static void CreatePlayer()

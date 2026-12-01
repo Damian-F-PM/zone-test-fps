@@ -55,6 +55,12 @@ namespace Strefa.Editor.Building
         public const float DoorCellDepth = 3.0f;
         public const float DoorRoomDoorWidth = 0.9f;
 
+        // Pokój testowy liny: trzy stanowiska (bloki z krawędzią od strony -Z) o różnej wysokości, obok siebie wzdłuż +X.
+        public static readonly Vector3 RopeRoomOrigin = new Vector3(36f, 0f, 20f);
+        public const float RopeStationWidth = 5f;
+        public const float RopeStationSpacing = 6f;
+        public static readonly float[] RopeHeights = { 4f, 8f, 15f };
+
         public const float FloorSize = 120f;
     }
 }
