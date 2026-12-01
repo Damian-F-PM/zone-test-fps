@@ -99,5 +99,18 @@ namespace Strefa.Tests
             Step(new Vector2(190f, 0f));
             Assert.AreEqual(-170f, _state.AimYaw, 0.001f);
         }
+
+        [Test]
+        public void HoldBody_BodyDoesNotTurn_AimClampedAtLimit()
+        {
+            _s.TurnInPlaceThreshold = 60f;
+            _s.HoldBodyYawLimit = 100f;
+            LookSolver.Step(ref _state, new Vector2(80f, 0f), false, false, 0.016f, _s, holdBody: true);
+            Assert.AreEqual(0f, _state.BodyYaw, 0.001f, "ciało stoi");
+            Assert.AreEqual(80f, _state.AimYaw, 0.001f);
+            LookSolver.Step(ref _state, new Vector2(40f, 0f), false, false, 0.016f, _s, holdBody: true);
+            Assert.AreEqual(0f, _state.BodyYaw, 0.001f);
+            Assert.AreEqual(100f, _state.AimYaw, 0.001f, "wzrok nie dalej niż limit");
+        }
     }
 }

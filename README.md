@@ -26,12 +26,13 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Kucanie | C (przełącznik) |
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
 | Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ikonie bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach druga cyfra z listy; PPM lub spojrzenie w górę zamyka. Ręka wg zegara: przód i lewa strona lewą, od 1:30 do 6 prawą (puszcza chwyt). Magazynek z ładownicy: przeładowanie taktyczne (nowy w dłoni, wypięcie starego, wpięcie nowego, stary do tej ładownicy) | 1–9, 0 |
-| Plecak: zdejmij (broń na pas, plecak lewym bokiem do przodu; do 8 kg zostaje w rękach, cięższy: kucasz i kładziesz go przed sobą) / załóż (z rąk, z ziemi; przy ciężkim także ruch) | B |
+| Plecak: zdejmij (broń na pas, plecak lewym bokiem do przodu; do 8 kg zostaje w rękach, cięższy: kucasz i kładziesz go przed sobą) / załóż (z rąk, z ziemi; przy ciężkim także ruch). Przedmiot w dłoni (np. lina wyjęta z plecaka) nie blokuje zakładania; zdjęcie z pleców wymaga wolnych rąk | B |
+| Szybki dostęp: broń ↔ wybrane narzędzie (ostatnie wzięte do ręki; bez wyboru pierwsze narzędzie w kieszeniach na ciele). Drugie X chowa narzędzie do jego kieszeni i bierze broń z pasa | X |
 | Odłóż plecak z rąk na ziemię (gdy nic nie trzymasz) | G |
 | Przedmiot na ziemi: spójrz w dół na niego, cyfry 1, 2… to komory plecaka albo „weź” dla luźnego przedmiotu (np. zrzucony magazynek) | 1–9, 0 |
-| Upuść przedmiot z lewej dłoni | G |
+| Upuść przedmiot z dłoni. Narzędzie (wytrych, łom, lina) w dłoni: broń sama idzie na pas i wraca po schowaniu albo upuszczeniu narzędzia | G |
 | Drzwi: otwórz / zamknij (patrząc na drzwi) | E |
-| Drzwi zamknięte na klucz: wytrych albo łom w lewej dłoni (wyjmij z kieszeni cargo), praca przy przytrzymanym E. Wytrych cicho i wolno (puszczenie zeruje postęp), łom głośno i zostawia ślad | E (przytrzymane) |
+| Drzwi zamknięte na klucz: najpierw weź wytrych albo łom do ręki (X albo cyfrą z kieszeni), potem praca przy zamku przy przytrzymanym E (dłoń z narzędziem idzie do zamka). Wytrych cicho i wolno (puszczenie zeruje postęp), łom głośno i zostawia ślad | E (przytrzymane) |
 | Kopniak w drzwi (na stojąco, bardzo głośno) | F |
 | Lina: zawiąż na punkcie kotwicznym (lina w lewej dłoni, wyjmij z plecaka) / szarpnij, żeby sprawdzić punkt / zwiń | E (przytrzymane) / E / E (przytrzymane) |
 | Lina: zjazd przy krawędzi; W hamuje, S puszcza, spacja odbicie od ściany, na końcu liny spacja puszcza | E, W / S, spacja |

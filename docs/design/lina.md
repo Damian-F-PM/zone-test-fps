@@ -3,6 +3,7 @@
 Stan: pierwsza wersja (logika, interakcja, pokój testowy). Bez animacji dłoni i bez dźwięków; komunikaty tekstem, lina jako `LineRenderer`.
 
 ## Zasada
+- **Lina w dłoni**: wyjęta z plecaka (na ziemi albo w rękach) zostaje w dłoni, broń wisi na pasie; B zakłada plecak z liną w dłoni. Do kieszeni na ciele lina 2×2 się nie mieści (X odpowiada komunikatem).
 - **Kotwiczenie** tylko w punktach postawionych przez projektanta (kaloryfer, rura, belka, hak). Lina w lewej dłoni, E przytrzymane (~3 s). Punkt ma ocenę widoczną dla gracza (pewny / niepewny / słaby), a to, czy puści, losuje się przy kotwiczeniu.
 - **Szarpnięcie** (krótkie E na punkcie z liną): ujawnia, czy punkt trzyma; trochę hałasu. Niesprawdzony zły punkt puszcza po chwili pod obciążeniem: lina spada na dół, gracz spada.
 - **Zjazd** (E przy krawędzi): W hamuje, S puszcza, spacja odbicie od ściany (krótko szybciej i z mniejszym tarciem), broń wyłączona. Za szybko grzeje dłonie (bez rękawic parzy, później rana dłoni), powyżej prędkości ześlizgu chwyt puszcza. Za wolno męczą się ręce; bez sił nie da się hamować. Obciążenie (`LoadRatio` z `PlayerVitals`) przyspiesza zjazd i szybciej męczy.

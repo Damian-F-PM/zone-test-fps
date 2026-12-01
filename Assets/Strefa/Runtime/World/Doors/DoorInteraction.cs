@@ -29,11 +29,21 @@ namespace Strefa.World
         public float KickHeartSeconds = 8f;
         [Tooltip("Co ile sekund ciągła czynność (łom) zgłasza hałas.")]
         public float NoiseInterval = 0.5f;
+        [Header("Animacja narzędzia (placeholder)")]
+        [Tooltip("Łom: odległość dłoni od końca pazura wsuniętego w szczelinę (m) i wychylenie dźwigni (°) z okresem (s).")]
+        public float PryReach = 0.36f;
+        public float PryLeverDegrees = 16f;
+        public float PryLeverPeriod = 0.9f;
+        [Tooltip("Wytrych: odległość dłoni od zamka (m) i drgania przy pracy (°).")]
+        public float PickReach = 0.12f;
+        public float PickJiggleDegrees = 5f;
+        [Tooltip("Czas podejścia dłoni z narzędziem do zamka (s); w tym czasie postęp jeszcze nie rośnie.")]
+        public float ToolApproachTime = 0.35f;
 
         private Door _focus, _working;
         private DoorMethod _method;
         private bool _lockedMovement;
-        private float _kickTimer, _noiseTimer, _messageTimer;
+        private float _kickTimer, _noiseTimer, _messageTimer, _workTime;
         private string _message;
         private GUIStyle _style;
 
@@ -55,7 +65,8 @@ namespace Strefa.World
             _messageTimer -= dt;
             if (input == null || eye == null) return;
 
-            bool pocketsBusy = pockets != null && (pockets.ModeActive || pockets.Busy || pockets.ExternalBusy);
+            // Z narzędziem w dłoni drzwi działają też przy patrzeniu w dół (zamek z bliska jest nisko, włącza się tryb kieszeni).
+            bool pocketsBusy = pockets != null && ((pockets.ModeActive && !pockets.HoldsTool) || pockets.Busy || pockets.ExternalBusy);
             _focus = pocketsBusy ? null : FindDoor();
             if (_working != null && (_working != _focus || !input.InteractHeld)) Stop();
             if (_focus == null) { DebugOverlay.RemoveLine("Drzwi"); return; }
@@ -87,7 +98,7 @@ namespace Strefa.World
             var tool = HeldTool();
             if (tool == null)
             {
-                Show("Zamknięte na klucz. Wyjmij wytrych albo łom z kieszeni (cargo) albo kopnij (F).");
+                Show("Zamknięte na klucz. Weź łom albo wytrych do ręki: X (szybki dostęp) albo cyfrą z kieszeni. Albo kopnij (F).", 4f);
                 return;
             }
             if (tool.Kind == DoorToolKind.Crowbar && !model.Spec.CanPry)
@@ -98,6 +109,7 @@ namespace Strefa.World
             _working = _focus;
             _method = tool.Kind == DoorToolKind.Lockpick ? DoorMethod.Pick : DoorMethod.Pry;
             _noiseTimer = 0f;
+            _workTime = 0f;
             if (motor != null && !motor.MovementLocked) { motor.MovementLocked = true; _lockedMovement = true; }
         }
 
@@ -106,6 +118,9 @@ namespace Strefa.World
             var tool = HeldTool();
             var model = _working.Model;
             if (tool == null) { Stop(); return; }
+            _workTime += dt;
+            if (pockets != null) pockets.SetToolPose(ToolPose(_working, _method, _workTime));
+            if (_workTime < ToolApproachTime) { Show(_method == DoorMethod.Pick ? "Wytrych do zamka…" : "Łom w szczelinę…", 0.2f); return; }
             DoorStep step;
             if (_method == DoorMethod.Pick)
             {
@@ -143,6 +158,32 @@ namespace Strefa.World
             if (step.Message != null) Show(step.Message);
         }
 
+        /// <summary>
+        /// Placeholder animacji: dłoń z narzędziem przy zamku. Łom: pazur w szczelinie, dłoń odsunięta o długość pręta i kołysze nim
+        /// jak dźwignią (wokół pionu, coraz mocniej z postępem). Wytrych: dłoń tuż przy zamku, drobne drgania.
+        /// Narzędzie wychodzi wzdłuż osi Z dłoni (<see cref="Strefa.Inventory.HeldVisuals"/>).
+        /// </summary>
+        private (Vector3, Quaternion) ToolPose(Door door, DoorMethod method, float time)
+        {
+            Vector3 lockPos = door.LockPosition;
+            Vector3 into = lockPos - eye.position;
+            into.y = 0f;
+            into = into.sqrMagnitude > 1e-4f ? into.normalized : door.transform.forward;
+            float approach = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(time / Mathf.Max(0.01f, ToolApproachTime)));
+            if (method == DoorMethod.Pry)
+            {
+                float progress = door.Model.PryProgress;
+                float lever = approach * Mathf.Sin(time * Mathf.PI * 2f / PryLeverPeriod) * PryLeverDegrees * (0.6f + 0.4f * progress);
+                Vector3 dir = Quaternion.AngleAxis(lever, Vector3.up) * Quaternion.AngleAxis(-8f, Vector3.Cross(Vector3.up, into)) * into;
+                Vector3 pos = lockPos - dir * Mathf.Lerp(PryReach + 0.12f, PryReach, approach);
+                return (pos, Quaternion.LookRotation(dir, Vector3.up));
+            }
+            float jiggle = Mathf.Sin(time * 23f) * PickJiggleDegrees * approach;
+            Vector3 pickDir = Quaternion.AngleAxis(jiggle * 0.3f, Vector3.up) * into;
+            Vector3 pickPos = lockPos + Vector3.down * 0.05f - pickDir * Mathf.Lerp(PickReach + 0.1f, PickReach, approach);
+            return (pickPos, Quaternion.LookRotation(pickDir, Vector3.up) * Quaternion.AngleAxis(jiggle, Vector3.forward));
+        }
+
         private DoorToolComponent HeldTool() => pockets != null ? pockets.Held?.Definition?.FindComponent<DoorToolComponent>() : null;
 
         private void Stop()
@@ -153,6 +194,7 @@ namespace Strefa.World
                 Show("Wytrych wypadł z zamka. Postęp stracony.");
             }
             _working = null;
+            if (pockets != null) pockets.SetToolPose(null);
             if (_lockedMovement && motor != null) motor.MovementLocked = false;
             _lockedMovement = false;
         }
@@ -168,7 +210,7 @@ namespace Strefa.World
             if (_working != null) return null;
             if (model.CanOpen) return $"{_focus.Label}: E {(model.IsOpen ? "zamknij" : "otwórz")}";
             var tool = HeldTool();
-            string withTool = tool == null ? "E: sprawdź" : tool.Kind == DoorToolKind.Lockpick ? "E (trzymaj): wytrych, cicho i wolno" : "E (trzymaj): łom, głośno, zostaje ślad";
+            string withTool = tool == null ? "potrzebny łom albo wytrych w ręce (X: szybki dostęp)" : tool.Kind == DoorToolKind.Lockpick ? "E (trzymaj): wytrych, cicho i wolno" : "E (trzymaj): łom, głośno, zostaje ślad";
             return $"{_focus.Label} (zamknięte)   {withTool}   F: kopniak, bardzo głośno";
         }
 

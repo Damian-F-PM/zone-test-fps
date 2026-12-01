@@ -29,7 +29,8 @@ namespace Strefa.Player
 
         /// <param name="deltaDegrees">Obrót z myszy w stopniach (x = w prawo, y = w górę).</param>
         /// <param name="moving">Czy postać się porusza (wtedy ciało dogania kierunek celowania).</param>
-        public static void Step(ref LookState s, Vector2 deltaDegrees, bool freelook, bool moving, float dt, LookSettings settings)
+        /// <param name="holdBody">Ciało stoi w miejscu (np. patrzenie na własne kieszenie): bez obrotu w miejscu, celowanie (głowa) nie odchodzi od ciała dalej niż HoldBodyYawLimit.</param>
+        public static void Step(ref LookState s, Vector2 deltaDegrees, bool freelook, bool moving, float dt, LookSettings settings, bool holdBody = false)
         {
             s.Freelook = freelook;
             if (freelook)
@@ -58,7 +59,8 @@ namespace Strefa.Player
             }
             else if (Mathf.Abs(diff) > settings.TurnInPlaceThreshold)
             {
-                s.BodyYaw = s.AimYaw - Mathf.Sign(diff) * settings.TurnInPlaceThreshold;
+                if (holdBody) { if (Mathf.Abs(diff) > settings.HoldBodyYawLimit) s.AimYaw = Mathf.Repeat(s.BodyYaw + Mathf.Sign(diff) * settings.HoldBodyYawLimit + 180f, 360f) - 180f; }
+                else s.BodyYaw = s.AimYaw - Mathf.Sign(diff) * settings.TurnInPlaceThreshold;
             }
             s.BodyYaw = Mathf.Repeat(s.BodyYaw + 180f, 360f) - 180f;
         }

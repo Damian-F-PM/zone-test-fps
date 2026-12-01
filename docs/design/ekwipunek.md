@@ -10,11 +10,13 @@ Stan: działające placeholdery (ubrania, oporządzenie, ładownice, plecaki, wy
 - Kieszenie: `PocketSpec` (definicja), `ContainerState` (kieszenie egzemplarza, ładownice w slotach MOLLE), `Pocket` (zajęte miejsce, upakowanie kilku egzemplarzy).
 - Interakcja: `PocketInteraction`, `GazeIcons` (wybór wzrokiem), `PocketHotkeyMap`, `ItemActions`, `HandPoses` (która ręka wg kierunku), `MagazineSupply` (magazynki do przeładowania), `WorldItem` (przedmiot na ziemi).
 - Plecak: `BackpackHandling` (zdejmowanie pod B, broń na ramię, ciężki plecak na ziemię i oglądanie go).
-- `Equipment`: komponent gracza spinający całość, klocki greybox na kościach. `LoadoutDefinition`: zestaw startowy. `EquipmentDebugKeys`: F6–F9.
+- Narzędzia w dłoni (`ToolRules`: tag `Tool`, np. wytrych, łom, lina): przy wzięciu broń idzie na pas (`PocketInteraction.SlingRoutine`), dłoń trzyma narzędzie przed sobą w kadrze; schowanie albo upuszczenie oddaje broń do rąk. Inny system może ustawić cel dłoni z narzędziem (`SetToolPose`, np. łom przy drzwiach). Wygląd w dłoni: `HeldVisuals` (greybox: pręt z pazurem, etui z wytrychem, zwój liny).
+- Szybki dostęp (X): `QuickAccess` pamięta ostatnio wzięte narzędzie i jego kieszeń; X bierze je z kieszeni na ciele albo chowa z powrotem (bez miejsca, np. lina 2×2: komunikat).
+- Patrzenie na kieszenie na ciele: oko zostaje w głowie (bez cofania za kamizelkę); stabilność wzroku daje mały skręt tułowia (`pocketTorsoYawScale`), oko trzymane na wprost szyi (`FirstPersonBodySolver.EyeYawPin`), ciało bez obrotu w miejscu (`LookController.HoldBody`, limit `HoldBodyYawLimit`) i histereza wskazania (`GazePick`: wskazanie od 8°, gaśnie powyżej 14°). Kieszenie biodrowe są za okiem: tylko cyfrą.- `Equipment`: komponent gracza spinający całość, klocki greybox na kościach. `LoadoutDefinition`: zestaw startowy. `EquipmentDebugKeys`: F6–F9.
 
 ## Dane
 - Przedmioty testowe generowane: **Strefa → Ekwipunek → Wygeneruj przedmioty testowe** → `Assets/Strefa/Generated/Items` (m.in. bandaż, magazynek STANAG, plecaki ALICE/Bundeswehra, chest rig, plate carrier).
 
 ## Dalej
 - Leczenie użyje istniejącego sięgania do kieszeni (czas zależny od kieszeni) i komponentów przedmiotów (opatrunek, opaska, leki).
-- Narzędzia do przeszkód (wytrych, łom, lina) jako przedmioty z komponentami, zajmujące kieszenie.
+- Modele narzędzi zamiast placeholderów, druga dłoń na narzędziu, wybór narzędzia szybkiego dostępu z listy.

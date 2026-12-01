@@ -78,6 +78,13 @@ namespace Strefa.Body
         public Vector3 ViewOffset { get; set; }
         /// <summary>Ile pochylenia celowania przejmuje tułów (1 = jak zwykle). Przy patrzeniu na kieszenie tułów zostaje prosty, schyla się głowa.</summary>
         public float TorsoPitchScale { get; set; } = 1f;
+        /// <summary>Ile skrętu celowania w bok przejmuje tułów (1 = jak zwykle). Przy patrzeniu na kieszenie skręca się głowa, nie tułów.</summary>
+        public float TorsoYawScale { get; set; } = 1f;
+        /// <summary>
+        /// Jak mocno oko nie krąży wokół szyi przy obrocie w bok (0..1). Oko jest przed szyją, więc przy patrzeniu stromo w dół obrót
+        /// głowy przesuwa je w bok i punkt na ciele ucieka spod wzroku; przy patrzeniu na kieszenie oko obraca się w miejscu.
+        /// </summary>
+        public float EyeYawPin { get; set; }
 
         private void Start()
         {
@@ -99,7 +106,7 @@ namespace Strefa.Body
             Quaternion body = state.BodyRotation;
 
             // 1) Tułów.
-            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw), state.AimPitch * TorsoPitchScale, limits);
+            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * TorsoPitchScale, limits);
             SpineSolver.ApplyChain(spine, limits.SpineWeights, body, torso);
 
             // 2) Szyja i głowa: reszta do kierunku wzroku.
@@ -115,7 +122,15 @@ namespace Strefa.Body
             // 3) Kamera w oczach; w celowaniu oko idzie do kolby (policzek przy kolbie).
             if (cameraTransform != null && eyePoint != null)
             {
-                Vector3 eyeTarget = eyePoint.position + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero) + body * ViewOffset;
+                Vector3 eyeBase = eyePoint.position;
+                if (EyeYawPin > 0f && neck != null)
+                {
+                    // Oko zostaje na wprost szyi (w układzie ciała), tylko z obrotem głowy w bok nie krąży wokół niej.
+                    Vector3 v = Quaternion.Inverse(body) * (eyeBase - neck.position);
+                    Vector3 straight = new Vector3(0f, v.y, new Vector2(v.x, v.z).magnitude);
+                    eyeBase = neck.position + body * Vector3.Lerp(v, straight, Mathf.Clamp01(EyeYawPin));
+                }
+                Vector3 eyeTarget = eyeBase + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero) + body * ViewOffset;
                 if (!_cameraInitialized) { _cameraPosition = eyeTarget; _cameraInitialized = true; }
                 _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyeTarget, ref _cameraVelocity, cameraSmoothTime);
                 cameraTransform.SetPositionAndRotation(_cameraPosition, state.CameraRotation);

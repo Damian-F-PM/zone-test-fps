@@ -13,6 +13,11 @@ namespace Strefa.World
         [Tooltip("Kąt otwarcia wokół osi Y (°); znak wybiera stronę.")]
         public float OpenAngle = -95f;
         [Min(1f)] public float SwingSpeed = 220f;
+        [Tooltip("Punkt zamka od strony gracza (szczelina przy klamce): tu idzie łom i wytrych. Bez niego oś drzwi na wysokości 1 m.")]
+        public Transform LockPoint;
+
+        /// <summary>Położenie zamka w świecie (cel dłoni z narzędziem).</summary>
+        public Vector3 LockPosition => LockPoint != null ? LockPoint.position : transform.position + Vector3.up;
 
         private DoorModel _model;
         private Quaternion _closed;
