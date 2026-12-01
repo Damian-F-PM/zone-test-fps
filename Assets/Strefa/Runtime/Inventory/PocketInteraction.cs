@@ -68,9 +68,9 @@ namespace Strefa.Inventory
         [SerializeField] private float bodyGazeAngle = 8f;
         [Tooltip("Tryb kieszeni na ciele: oko nie wychodzi dalej do przodu niż tyle (m, układ ciała). Bez tego głowa przy patrzeniu w dół " +
                  "wysuwa oko nad ładownice i punkt, na który patrzy gracz, ucieka.")]
-        [SerializeField] private float pocketEyeMaxForward = 0.06f;
+        [SerializeField] private float pocketEyeMaxForward = 0.02f;
         [Tooltip("Tryb kieszeni na ciele: oko nie wychodzi na boki dalej niż tyle (m, układ ciała).")]
-        [SerializeField] private float pocketEyeMaxSide = 0.03f;
+        [SerializeField] private float pocketEyeMaxSide = 0.01f;
         [Tooltip("Ile pochylenia przejmuje tułów przy plecaku na ziemi (postać nachyla się nad nim).")]
         [Range(0f, 1.5f)] [SerializeField] private float groundTorsoPitchScale = 1f;
         [SerializeField] private float dotSize = 10f;
