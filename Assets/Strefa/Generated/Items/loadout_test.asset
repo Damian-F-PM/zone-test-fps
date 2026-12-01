@@ -21,6 +21,8 @@ MonoBehaviour:
     Contents:
     - {fileID: 11400000, guid: 798d449aa26807c45b74da86e16f1710, type: 2}
     - {fileID: 11400000, guid: 51ec387c681543d4fb2ea6f06d699ab7, type: 2}
+    - {fileID: 11400000, guid: e8d7de9c301c2cb4f81562cc31e000ef, type: 2}
+    - {fileID: 11400000, guid: 76a1038ccf9d3504eb9e74adb6f51661, type: 2}
   - Wearable: {fileID: 11400000, guid: f8185e0b087b96d42ad2e786ef4d8beb, type: 2}
     Mounts:
     - SlotId: front_1
