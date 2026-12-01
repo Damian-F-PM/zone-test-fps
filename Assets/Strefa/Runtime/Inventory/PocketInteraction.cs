@@ -340,14 +340,22 @@ namespace Strefa.Inventory
         }
 
         /// <summary>Zabiera przedmiot z dłoni bez upuszczania go w świecie (np. lina zawiązana na punkcie kotwicznym).</summary>
-        public ItemInstance TakeHeld()
+        /// <param name="keepSling">Ręce dalej zajęte (np. lina zawiązana, ale trzymana do zjazdu): broń zostaje na pasie do <see cref="EndExternalHold"/>.</param>
+        public ItemInstance TakeHeld(bool keepSling = false)
         {
             if (_held == null) return null;
             var item = _held;
             _held = null;
             HideHeld();
-            ReleaseHands();
+            _toolPose = null;
+            if (!(keepSling && _toolSlung)) ReleaseHands();
             return item;
+        }
+
+        /// <summary>Inny system skończył trzymać coś w rękach (lina po zjeździe albo puszczona): broń wraca z pasa, jeśli dłoń jest pusta.</summary>
+        public void EndExternalHold()
+        {
+            if (_held == null && _toolSlung && !_busy) UnslingNow();
         }
 
         private void DropHeld()
