@@ -238,7 +238,7 @@ namespace Strefa.Inventory
                 yield return Swing(HoldCenter(), Vector3.Lerp(HoldCenter(), groundPosition, 0.5f), groundPosition, lowerTime);
                 _world.SetFree();
                 _handsOnPack = false;
-                _status = "plecak ciężki: stoi przed tobą, spójrz na kieszeń albo strzałkę i E";
+                _status = $"{(backpack.Definition is BackpackDefinition { Large: true } ? "plecak duży" : "plecak ciężki")}: stoi przed tobą, spójrz na kieszeń albo strzałkę i E";
                 BeginGround();
                 End(BackpackState.OnGround);
             }
