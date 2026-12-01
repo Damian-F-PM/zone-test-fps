@@ -18,6 +18,9 @@ namespace Strefa.Editor.Building
 
         private static Material _wall, _floor, _accent, _target, _mannequin;
 
+        /// <summary>Odcisk wejść ostatniej przebudowy (zob. <see cref="BuildFingerprint"/>).</summary>
+        public const string FingerprintPath = "Assets/Strefa/Generated/TestGym.fingerprint.txt";
+
         [MenuItem("Strefa/Zbuduj scenę testową", priority = 1)]
         public static void BuildFromMenu()
         {
@@ -25,7 +28,30 @@ namespace Strefa.Editor.Building
             Build();
         }
 
+        [MenuItem("Strefa/Zbuduj scenę testową od nowa (wymuś)", priority = 2)]
+        public static void BuildForcedFromMenu()
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            BuildForced();
+        }
+
+        /// <summary>
+        /// Buduje scenę tylko wtedy, gdy zmienił się kod albo modele od ostatniej przebudowy (albo sceny brak).
+        /// Inaczej otwiera istniejącą scenę i niczego nie zapisuje, więc repo zostaje czyste.
+        /// </summary>
         public static Scene Build()
+        {
+            string fingerprint = BuildFingerprint.ComputeFromDisk("Assets/Strefa");
+            if (File.Exists(ScenePath) && File.Exists(FingerprintPath) && File.ReadAllText(FingerprintPath).Trim() == fingerprint)
+            {
+                Debug.Log("[Strefa] Scena testowa aktualna (kod i modele bez zmian), nic nie przebudowano. Wymuszenie: Strefa → Zbuduj scenę testową od nowa.");
+                return Application.isBatchMode ? default : EditorSceneManager.OpenScene(ScenePath);
+            }
+            return BuildForced();
+        }
+
+        /// <summary>Buduje scenę od zera zawsze (nowe identyfikatory w scenie i zasobach).</summary>
+        public static Scene BuildForced()
         {
             ProjectSetup.EnsureRenderPipeline();
             _wall = MaterialLibrary.GetOrCreate("Greybox_Wall", new Color(0.62f, 0.62f, 0.62f));
@@ -61,6 +87,9 @@ namespace Strefa.Editor.Building
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuildSettings(ScenePath);
             AssetDatabase.SaveAssets();
+            // Odcisk liczony po budowie: import modeli w trakcie mógł poprawić ich ustawienia.
+            File.WriteAllText(FingerprintPath, BuildFingerprint.ComputeFromDisk("Assets/Strefa") + "\n");
+            AssetDatabase.ImportAsset(FingerprintPath);
             Debug.Log($"[Strefa] Zbudowano scenę testową: {ScenePath}");
             return scene;
         }

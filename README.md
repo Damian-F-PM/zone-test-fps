@@ -8,7 +8,7 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 
 1. Sklonuj repo do `C:\claude\test_fps` i dodaj folder w Unity Hub (Add → Add project from disk), edytor Unity 6.6.
 2. W menu **Strefa → Konfiguruj projekt (URP i Input System)**. Jeśli pojawi się prośba o restart edytora, zrestartuj.
-3. **Strefa → Zbuduj scenę testową** tworzy `Assets/Strefa/Scenes/TestGym.unity`. Naciśnij Play.
+3. **Strefa → Zbuduj scenę testową** tworzy `Assets/Strefa/Scenes/TestGym.unity`. Naciśnij Play. Gdy kod i modele się nie zmieniły od ostatniej przebudowy (odcisk w `Assets/Strefa/Generated/TestGym.fingerprint.txt`), tylko otwiera istniejącą scenę i nie zmienia plików; **Zbuduj scenę testową od nowa (wymuś)** buduje zawsze.
 4. Testy: **Window → General → Test Runner → EditMode → Run All**.
 
 ## Sterowanie (docelowe)
