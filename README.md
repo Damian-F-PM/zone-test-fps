@@ -2,7 +2,7 @@
 
 Demo technologiczne modułu FPS (greybox) dla gry o Strefie. Unity 6.6, URP, Input System, Animation Rigging.
 
-Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w projekcie Claude.
+Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w projekcie Claude. Ustalenia projektowe gry: Claude Doc „Strefa: dokument gry” (https://claude.ai/artifact/B4wdCetmJAVkPvnR6ViQLR).
 
 ## Pierwsze uruchomienie
 
@@ -43,4 +43,6 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 - `Assets/Strefa/Runtime/Devices` — urządzenia z podzespołów w slotach (`Strefa.Devices`): broń, później detektory. Części testowe broni: **Strefa → Broń → Wygeneruj części testowe** (`Assets/Strefa/Generated/WeaponParts`). Opis: `docs/design/bron-modulowa.md`.
 - `Assets/Strefa/Editor` — generatory sceny i manekina, konfiguracja projektu (`Strefa.Editor`).
 - `Assets/Strefa/Tests/EditMode` — testy EditMode.
+- `docs/design` — krótkie notatki techniczne per system (indeks: `docs/design/README.md`).
 - `docs/superpowers/plans` — plany etapów.
+- `CLAUDE.md` — architektura i zasady pracy dla Claude.

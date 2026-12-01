@@ -1,0 +1,16 @@
+# Notatki techniczne systemów
+
+Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Każdy PR zmieniający system aktualizuje jego notatkę. Ustalenia projektowe (co i dlaczego) są w dokumencie gry: https://claude.ai/artifact/B4wdCetmJAVkPvnR6ViQLR
+
+| System | Notatka | Stan |
+| --- | --- | --- |
+| Statusy gracza, kołysanie broni | [statusy-gracza.md](statusy-gracza.md) | zrobione (etap 1) |
+| Ekwipunek, kieszenie, plecaki | [ekwipunek.md](ekwipunek.md) | zrobione (placeholdery) |
+| Broń z podzespołów, brud i zużycie | [bron-modulowa.md](bron-modulowa.md) | rdzeń i placeholdery |
+| Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |
+| Drzwi i zamki | (do dodania) | planowane, priorytet 1 |
+| Lina | (do dodania) | planowane, priorytet 2 |
+| Rany | (do dodania) | planowane, priorytet 3 |
+| Leczenie | (do dodania) | planowane, priorytet 4 |
+| Shader retro i efekty stanu | (do dodania) | planowane, priorytet 5 |
+| Obóz i zapis gry | (do dodania) | planowane, priorytet 6 |
