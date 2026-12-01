@@ -50,7 +50,9 @@ namespace Strefa.Inventory
         [SerializeField] private Vector3 leftStrap = new Vector3(-0.11f, 1.42f, 0.10f);
         [SerializeField] private Vector3 rightStrap = new Vector3(0.11f, 1.42f, 0.10f);
         [Tooltip("Wychylenie kamery nad plecak w widoku z góry (układ ciała: x w prawo, y w górę, z do przodu).")]
-        [SerializeField] private Vector3 topLean = new Vector3(0f, 0.06f, 0.35f);
+        [SerializeField] private Vector3 topLean = new Vector3(0f, 0.04f, 0.42f);
+        [Tooltip("Wychylenie kamery nad plecakiem na ziemi w pozostałych widokach (do przodu i w dół, razem z pochyleniem tułowia).")]
+        [SerializeField] private Vector3 groundLean = new Vector3(0f, -0.04f, 0.20f);
         [Tooltip("Czas obejścia plecaka na ziemi i wychylenia (s).")]
         [SerializeField] private float viewMoveTime = 0.35f;
         [SerializeField] private float tipTime = 0.4f;
@@ -341,7 +343,8 @@ namespace Strefa.Inventory
         private void UpdateGround()
         {
             bool ground = _state == BackpackState.OnGround;
-            var lean = ground && _view == GroundView.Top ? topLean : Vector3.zero; // położony plecak: bez wychylenia, postać się odsuwa
+            // Nad plecakiem na ziemi postać się nachyla; z góry mocniej. Położony na plecach: słabiej, bo spód jest przy kolanach.
+            var lean = !ground ? Vector3.zero : _view == GroundView.Top ? topLean : _laid ? groundLean * 0.5f : groundLean;
             ViewLean = Vector3.SmoothDamp(ViewLean, lean, ref _leanVelocity, viewMoveTime * 0.5f);
             if (!ground || _world == null) return;
             _orbitAngle = Mathf.SmoothDamp(_orbitAngle, ViewAngle(_view), ref _orbitVelocity, viewMoveTime * 0.5f);
