@@ -46,8 +46,13 @@ namespace Strefa.Editor.Building
             BuildCorners(Group(level, "Corners", L.CornersOrigin));
             BuildStairsAndRamps(Group(level, "StairsAndRamps", L.StairsOrigin));
             BuildTunnel(Group(level, "LowCeilingTunnel", L.TunnelOrigin));
+            var doors = BuildDoorRoom(Group(level, "DoorRoom", L.DoorRoomOrigin));
             foreach (var t in level.GetComponentsInChildren<Transform>())
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
+            // Skrzydła drzwi się obracają, więc nie mogą być statyczne.
+            foreach (var d in doors)
+                foreach (var t in d.GetComponentsInChildren<Transform>())
+                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
 
             CreatePlayer();
             new GameObject("DebugOverlay").AddComponent<DebugOverlay>();
@@ -203,6 +208,65 @@ namespace Strefa.Editor.Building
                 GreyboxFactory.Box("Wall_R", seg, new Vector3(t * 1.5f + w, L.WallHeight / 2f, len / 2f), new Vector3(t, L.WallHeight, len), _wall);
                 GreyboxFactory.Box("Ceiling", seg, new Vector3(t + w / 2f, h + 0.1f, len / 2f), new Vector3(w, 0.2f, len), _accent);
             }
+        }
+
+        /// <summary>Jedna komórka pokoju testowego drzwi: nazwa, parametry drzwi i opis decyzji.</summary>
+        private readonly struct DoorCell
+        {
+            public readonly string Name;
+            public readonly string Hint;
+            public readonly Strefa.World.DoorSpec Spec;
+            public DoorCell(string name, string hint, Strefa.World.DoorSpec spec) { Name = name; Hint = hint; Spec = spec; }
+        }
+
+        private static DoorCell[] DoorCells() => new[]
+        {
+            new DoorCell("Pakamera", "niezamknięte (E)", new Strefa.World.DoorSpec { StartsLocked = false }),
+            new DoorCell("Schowek", "słaby zamek, cienkie drzwi", new Strefa.World.DoorSpec { PickSeconds = 4f, PrySeconds = 2.5f, KickStrength = 0.6f }),
+            new DoorCell("Biuro", "dobry zamek, solidne drzwi", new Strefa.World.DoorSpec { PickSeconds = 12f, PrySeconds = 5f, KickStrength = 1.6f }),
+            new DoorCell("Magazyn", "stalowe: tylko wytrych", new Strefa.World.DoorSpec { PickSeconds = 20f, CanPry = false, KickStrength = 100f }),
+        };
+
+        /// <summary>
+        /// Pokój testowy drzwi z zadaniem: dostań się do magazynu. Każda komórka ma inne drzwi, więc wybór
+        /// między wytrychem (cicho, wolno), łomem (głośno, ślad) i kopniakiem (natychmiast, bardzo głośno) ma znaczenie.
+        /// Zwraca osie drzwi (nie mogą być statyczne).
+        /// </summary>
+        private static List<GameObject> BuildDoorRoom(Transform g)
+        {
+            var doorMat = MaterialLibrary.GetOrCreate("Greybox_Door", new Color(0.45f, 0.32f, 0.22f));
+            var steelMat = MaterialLibrary.GetOrCreate("Greybox_DoorSteel", new Color(0.30f, 0.33f, 0.36f));
+            float h = L.WallHeight, t = L.WallThickness, w = L.DoorCellWidth, d = L.DoorCellDepth, dw = L.DoorRoomDoorWidth;
+            var cells = DoorCells();
+            var doors = new List<GameObject>();
+            CreateLabel(g, "ZADANIE: dostań się do magazynu. Wytrych i łom masz w kieszeniach spodni (cargo). F: kopniak.",
+                new Vector3(cells.Length * w / 2f, 2.6f, -1.2f));
+            for (int i = 0; i < cells.Length; i++)
+            {
+                var cell = Group(g, $"Cell_{cells[i].Name}", new Vector3(i * w, 0f, 0f));
+                WallBuilder.Build("Front", cell, w, h, t, _wall, new[] { new Opening(w / 2f, dw, 0f, L.DoorHeight) });
+                GreyboxFactory.Box("Back", cell, new Vector3(w / 2f, h / 2f, d), new Vector3(w, h, t), _wall);
+                GreyboxFactory.Box("Side_L", cell, new Vector3(0f, h / 2f, d / 2f), new Vector3(t, h, d), _wall);
+                if (i == cells.Length - 1)
+                    GreyboxFactory.Box("Side_R", cell, new Vector3(w, h / 2f, d / 2f), new Vector3(t, h, d), _wall);
+                GreyboxFactory.Box("Ceiling", cell, new Vector3(w / 2f, h + 0.1f, d / 2f), new Vector3(w, 0.2f, d), _wall);
+                GreyboxFactory.Box("Goal", cell, new Vector3(w / 2f, 0.4f, d - 0.6f), new Vector3(0.6f, 0.8f, 0.6f), _accent);
+                CreateLabel(cell, $"{cells[i].Name}\n{cells[i].Hint}", new Vector3(w / 2f, L.DoorHeight + 0.35f, -0.15f));
+
+                // Oś na lewej krawędzi otworu, skrzydło otwiera się do środka (+Z).
+                var pivot = new GameObject($"Door_{cells[i].Name}");
+                pivot.transform.SetParent(cell, false);
+                pivot.transform.localPosition = new Vector3(w / 2f - dw / 2f, 0f, 0f);
+                var leaf = GreyboxFactory.Box("Leaf", pivot.transform, new Vector3(dw / 2f, (L.DoorHeight - 0.01f) / 2f, 0f),
+                    new Vector3(dw - 0.02f, L.DoorHeight - 0.01f, 0.05f), cells[i].Spec.KickStrength > 10f ? steelMat : doorMat);
+                GreyboxFactory.VisualBox("Handle", leaf.transform.parent, new Vector3(dw - 0.1f, 1.0f, -0.05f), new Vector3(0.12f, 0.03f, 0.03f), Quaternion.identity, _accent);
+                var door = pivot.AddComponent<Strefa.World.Door>();
+                door.Label = cells[i].Name;
+                door.Spec = cells[i].Spec;
+                door.OpenAngle = -95f;
+                doors.Add(pivot);
+            }
+            return doors;
         }
 
         private static void CreatePlayer()

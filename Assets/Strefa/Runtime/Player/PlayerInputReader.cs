@@ -7,13 +7,13 @@ namespace Strefa.Player
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
     /// lewy Shift bieg (dwa razy: sprint taktyczny), C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
-    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni.
+    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, E interakcja (przytrzymane: wytrych, łom), F kopniak.
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick;
         private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
@@ -37,6 +37,10 @@ namespace Strefa.Player
         public bool DropPressedThisFrame { get; private set; }
         /// <summary>Interakcja (E): potwierdzenie kieszeni, na którą się patrzy.</summary>
         public bool InteractPressedThisFrame { get; private set; }
+        /// <summary>E przytrzymane (czynności przy drzwiach: wytrych, łom).</summary>
+        public bool InteractHeld { get; private set; }
+        /// <summary>Kopniak (F).</summary>
+        public bool KickPressedThisFrame { get; private set; }
         /// <summary>Klawisz cyfry wciśnięty w tej klatce: 0 = klawisz 1, ..., 8 = klawisz 9, 9 = klawisz 0; -1 = żaden.</summary>
         public int DigitPressedThisFrame { get; private set; } = -1;
         public bool CursorLocked => Cursor.lockState == CursorLockMode.Locked;
@@ -60,6 +64,7 @@ namespace Strefa.Player
             _backpack = new InputAction("Backpack", InputActionType.Button, "<Keyboard>/b");
             _drop = new InputAction("Drop", InputActionType.Button, "<Keyboard>/g");
             _interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
+            _kick = new InputAction("Kick", InputActionType.Button, "<Keyboard>/f");
             for (int i = 0; i < _digits.Length; i++)
                 _digits[i] = new InputAction($"Digit{(i + 1) % 10}", InputActionType.Button, $"<Keyboard>/{(i + 1) % 10}");
         }
@@ -70,7 +75,7 @@ namespace Strefa.Player
 
         private InputAction[] All()
         {
-            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact };
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick };
             list.AddRange(_digits);
             return list.ToArray();
         }
@@ -88,6 +93,8 @@ namespace Strefa.Player
             BackpackPressedThisFrame = _backpack.WasPressedThisFrame();
             DropPressedThisFrame = _drop.WasPressedThisFrame();
             InteractPressedThisFrame = _interact.WasPressedThisFrame();
+            InteractHeld = _interact.IsPressed();
+            KickPressedThisFrame = CursorLocked && _kick.WasPressedThisFrame();
             DigitPressedThisFrame = -1;
             for (int i = 0; i < _digits.Length; i++)
                 if (_digits[i].WasPressedThisFrame()) { DigitPressedThisFrame = i; break; }

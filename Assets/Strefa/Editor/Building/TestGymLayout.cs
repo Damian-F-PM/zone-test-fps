@@ -49,6 +49,12 @@ namespace Strefa.Editor.Building
         public const float TunnelSegmentLength = 6f;
         public static readonly float[] TunnelCeilingHeights = { 2.2f, 1.8f, 1.4f };
 
+        // Pokój testowy drzwi: rząd komórek z drzwiami w ścianie frontowej (od strony -Z), za korytarzami.
+        public static readonly Vector3 DoorRoomOrigin = new Vector3(32f, 0f, 2f);
+        public const float DoorCellWidth = 3.4f;
+        public const float DoorCellDepth = 3.0f;
+        public const float DoorRoomDoorWidth = 0.9f;
+
         public const float FloorSize = 120f;
     }
 }

@@ -2,7 +2,7 @@
 
 Demo technologiczne modułu FPS (greybox) dla gry o Strefie. Unity 6.6, URP, Input System, Animation Rigging.
 
-Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w projekcie Claude.
+Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w projekcie Claude. Ustalenia projektowe gry: Claude Doc „Strefa: dokument gry” (https://claude.ai/artifact/B4wdCetmJAVkPvnR6ViQLR).
 
 ## Pierwsze uruchomienie
 
@@ -30,6 +30,9 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Odłóż plecak z rąk na ziemię (gdy nic nie trzymasz) | G |
 | Przedmiot na ziemi: spójrz w dół na niego, cyfry 1, 2… to komory plecaka albo „weź” dla luźnego przedmiotu (np. zrzucony magazynek) | 1–9, 0 |
 | Upuść przedmiot z lewej dłoni | G |
+| Drzwi: otwórz / zamknij (patrząc na drzwi) | E |
+| Drzwi zamknięte na klucz: wytrych albo łom w lewej dłoni (wyjmij z kieszeni cargo), praca przy przytrzymanym E. Wytrych cicho i wolno (puszczenie zeruje postęp), łom głośno i zostawia ślad | E (przytrzymane) |
+| Kopniak w drzwi (na stojąco, bardzo głośno) | F |
 | Nakładka debugowa | F3 |
 | Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |
@@ -43,4 +46,6 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 - `Assets/Strefa/Runtime/Devices` — urządzenia z podzespołów w slotach (`Strefa.Devices`): broń, później detektory. Części testowe broni: **Strefa → Broń → Wygeneruj części testowe** (`Assets/Strefa/Generated/WeaponParts`). Opis: `docs/design/bron-modulowa.md`.
 - `Assets/Strefa/Editor` — generatory sceny i manekina, konfiguracja projektu (`Strefa.Editor`).
 - `Assets/Strefa/Tests/EditMode` — testy EditMode.
+- `docs/design` — krótkie notatki techniczne per system (indeks: `docs/design/README.md`).
 - `docs/superpowers/plans` — plany etapów.
+- `CLAUDE.md` — architektura i zasady pracy dla Claude.
