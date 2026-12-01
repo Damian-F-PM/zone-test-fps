@@ -46,7 +46,7 @@ namespace Strefa.Inventory
         [SerializeField] private int fontSize = 13;
         [Tooltip("Przesunięcie kamery w trybie kieszeni, w układzie ciała (x w prawo, y w górę, z do przodu). " +
                  "Podniesienie oka trzyma kamerę z dala od kamizelki (bez przycinania brył).")]
-        [SerializeField] private Vector3 viewOffset = new Vector3(0f, 0.08f, 0f);
+        [SerializeField] private Vector3 viewOffset = Vector3.zero; // kamera zostaje w oczach (bez przesunięcia przy patrzeniu na kieszenie)
         [Tooltip("Ile pochylenia przejmuje tułów w trybie kieszeni (0 = tułów prosty, patrzy sama głowa).")]
         [Range(0f, 1f)] [SerializeField] private float torsoPitchScale = 0.2f;
         [SerializeField] private float viewBlendSpeed = 4f;
@@ -210,7 +210,6 @@ namespace Strefa.Inventory
                 bool overGround = BackpackOpen && !BackpackInHands;
                 bodySolver.TorsoPitchScale = Mathf.Lerp(1f, overGround ? groundTorsoPitchScale : torsoPitchScale, blend);
                 bodySolver.TorsoYawScale = Mathf.Lerp(1f, BackpackOpen ? 1f : pocketTorsoYawScale, blend);
-                bodySolver.EyeYawPin = BackpackOpen ? 0f : blend;
                 look.HoldBody = _modeActive && !BackpackOpen;
             }
 
