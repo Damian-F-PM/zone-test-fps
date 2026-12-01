@@ -9,6 +9,8 @@ namespace Strefa.Inventory
     public sealed class BackpackDefinition : WearableDefinition
     {
         public List<PocketSpec> Compartments = new List<PocketSpec>();
+        [Tooltip("Duży plecak (wyprawowy, ze stelażem): po zdjęciu postać zawsze stawia go na ziemi i ogląda na kolanach, nawet pusty.")]
+        public bool Large;
 
         public override IEnumerable<PocketSpec> BuiltInPockets() => Compartments;
 

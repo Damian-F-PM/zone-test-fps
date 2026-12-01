@@ -55,6 +55,7 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: 0.2, z: -0.39}
+  Large: 0
   references:
     version: 2
     RefIds: []

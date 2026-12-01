@@ -34,6 +34,19 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void LargeBackpacks_GoToGround_EvenEmpty()
+        {
+            foreach (var id in ItemCatalogBuilder.LargeBackpackIds)
+            {
+                var item = _c.Get<BackpackDefinition>(id).CreateItem();
+                Assert.IsTrue(BackpackHandling.GoesToGround(item, 2f, 8f), id + ": duży plecak ma iść na ziemię");
+            }
+            var small = _c.Get<BackpackDefinition>("backpack_assault").CreateItem();
+            Assert.IsFalse(BackpackHandling.GoesToGround(small, 2f, 8f), "Mały plecak zostaje w ręce");
+            Assert.IsTrue(BackpackHandling.GoesToGround(small, 9f, 8f), "Przeładowany mały plecak też na ziemię");
+        }
+
+        [Test]
         public void Models_SitBehindChest_UpRight()
         {
             // Konwencja: pivot = kość Chest, worek za plecami (−Z), szelki sięgają przed klatkę (+Z), góra nad barkami.

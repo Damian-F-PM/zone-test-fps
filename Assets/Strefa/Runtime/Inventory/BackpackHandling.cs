@@ -50,12 +50,16 @@ namespace Strefa.Inventory
         [SerializeField] private Vector3 leftStrap = new Vector3(-0.11f, 1.42f, 0.10f);
         [SerializeField] private Vector3 rightStrap = new Vector3(0.11f, 1.42f, 0.10f);
         [Tooltip("Wychylenie kamery nad plecak w widoku z góry (układ ciała: x w prawo, y w górę, z do przodu).")]
-        [SerializeField] private Vector3 topLean = new Vector3(0f, 0.06f, 0.35f);
+        [SerializeField] private Vector3 topLean = new Vector3(0f, 0.08f, 0.15f);
+        [Tooltip("Wychylenie kamery nad plecakiem na ziemi w pozostałych widokach (do przodu i w dół, razem z pochyleniem tułowia).")]
+        [SerializeField] private Vector3 groundLean = new Vector3(0f, -0.06f, 0.08f);
         [Tooltip("Czas obejścia plecaka na ziemi i wychylenia (s).")]
         [SerializeField] private float viewMoveTime = 0.35f;
         [SerializeField] private float tipTime = 0.4f;
         [Tooltip("Plecak położony na plecach: postać odsuwa się o tyle razy dalej, żeby spód nie chował się za kolanami.")]
         [SerializeField] private float laidDistanceScale = 1.3f;
+        [Tooltip("Odległość postaci (biodra, w poziomie) od środka plecaka na ziemi; nachylona głowa wychodzi do przodu, więc trochę dalej niż sam plecak.")]
+        [SerializeField] private float groundDistance = 0.8f;
         [Tooltip("Odstęp strzałek od obrysu plecaka (stopnie); strzałki zawsze zostają w zasięgu rozglądania.")]
         [SerializeField] private float controlMarginDegrees = 4f;
         [Tooltip("Połowa szerokości plecaka (dłonie po bokach).")]
@@ -118,6 +122,10 @@ namespace Strefa.Inventory
 
         /// <summary>Plecak cięższy niż próg trafia na ziemię zamiast do rąk.</summary>
         public static bool IsHeavy(float mass, float threshold) => mass > threshold;
+
+        /// <summary>Po zdjęciu na ziemię: duży plecak zawsze, inny powyżej progu masy.</summary>
+        public static bool GoesToGround(ItemInstance backpack, float mass, float threshold) =>
+            (backpack?.Definition is BackpackDefinition def && def.Large) || IsHeavy(mass, threshold);
 
         /// <summary>Pierwszy założony plecak.</summary>
         public ItemInstance WornBackpack()
@@ -227,14 +235,14 @@ namespace Strefa.Inventory
             // Z pleców lewym bokiem do przodu.
             yield return Swing(backPosition, sidePosition, HoldCenter(), swingTime);
 
-            if (IsHeavy(equipment.MassOf(backpack), heavyMass))
+            if (GoesToGround(backpack, equipment.MassOf(backpack), heavyMass))
             {
                 _restoreStand = motor != null && !motor.Crouched;
                 if (motor != null) { motor.SetCrouched(true); motor.MovementLocked = true; }
                 yield return Swing(HoldCenter(), Vector3.Lerp(HoldCenter(), groundPosition, 0.5f), groundPosition, lowerTime);
                 _world.SetFree();
                 _handsOnPack = false;
-                _status = "plecak ciężki: stoi przed tobą, spójrz na kieszeń albo strzałkę i E";
+                _status = $"{(backpack.Definition is BackpackDefinition { Large: true } ? "plecak duży" : "plecak ciężki")}: stoi przed tobą, spójrz na kieszeń albo strzałkę i E";
                 BeginGround();
                 End(BackpackState.OnGround);
             }
@@ -328,6 +336,12 @@ namespace Strefa.Inventory
             _orbitAngle = 0f; _orbitVelocity = 0f; _orbitScale = 1f; _orbitScaleVelocity = 0f;
             _orbitCenter = _world.Center; _orbitCenter.y = transform.position.y;
             _orbitOffset = transform.position - _orbitCenter; _orbitOffset.y = 0f;
+            if (_orbitOffset.sqrMagnitude < 1e-4f) _orbitOffset = -transform.forward;
+            if (_controller == null) _controller = GetComponent<CharacterController>();
+            var wanted = _orbitOffset.normalized * groundDistance;
+            var keep = _orbitOffset;
+            _orbitOffset = wanted;
+            if (!HasRoom(0f, 1f)) _orbitOffset = keep; // za plecami ściana: zostaje tam, gdzie postawił plecak
             _baseYaw = look != null ? look.State.BodyYaw : transform.eulerAngles.y;
             _groundYaw = _world.transform.eulerAngles.y;
             if (_controller == null) _controller = GetComponent<CharacterController>();
@@ -337,7 +351,8 @@ namespace Strefa.Inventory
         private void UpdateGround()
         {
             bool ground = _state == BackpackState.OnGround;
-            var lean = ground && _view == GroundView.Top ? topLean : Vector3.zero; // położony plecak: bez wychylenia, postać się odsuwa
+            // Nad plecakiem na ziemi postać się nachyla; z góry mocniej. Położony na plecach: słabiej, bo spód jest przy kolanach.
+            var lean = !ground ? Vector3.zero : _view == GroundView.Top ? topLean : _laid ? groundLean * 0.5f : groundLean;
             ViewLean = Vector3.SmoothDamp(ViewLean, lean, ref _leanVelocity, viewMoveTime * 0.5f);
             if (!ground || _world == null) return;
             _orbitAngle = Mathf.SmoothDamp(_orbitAngle, ViewAngle(_view), ref _orbitVelocity, viewMoveTime * 0.5f);
@@ -521,7 +536,7 @@ namespace Strefa.Inventory
                     ViewControl.TurnLeft => new Vector2(-ox, 0f),
                     ViewControl.TurnRight => new Vector2(ox, 0f),
                     ViewControl.Up => new Vector2(0f, oy),
-                    ViewControl.Down => new Vector2(0f, -oy),
+                    ViewControl.Down => _view == GroundView.Top ? new Vector2(-ox * 0.75f, -oy) : new Vector2(0f, -oy),
                     _ => new Vector2(ox * 0.75f, -oy),
                 };
                 float pitch = Mathf.Clamp(basePitch + o.y, -maxPitch, maxPitch);

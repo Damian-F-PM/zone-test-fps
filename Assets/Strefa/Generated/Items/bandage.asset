@@ -25,11 +25,11 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.05
   Components:
-  - rid: 5441646475085873152
+  - rid: 508706670082785280
   references:
     version: 2
     RefIds:
-    - rid: 5441646475085873152
+    - rid: 508706670082785280
       type: {class: ConsumeAction, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Verb: Opatrz
