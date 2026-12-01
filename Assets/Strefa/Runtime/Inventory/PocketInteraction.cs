@@ -66,6 +66,9 @@ namespace Strefa.Inventory
         [SerializeField] private float controlGazeAngle = 6f;
         [Tooltip("Największy kąt od kierunku patrzenia do kieszeni na ciele (ładownicy), żeby była „wskazana”.")]
         [SerializeField] private float bodyGazeAngle = 8f;
+        [Tooltip("Tryb kieszeni na ciele: oko nie wychodzi dalej do przodu niż tyle (m, układ ciała). Bez tego głowa przy patrzeniu w dół " +
+                 "wysuwa oko nad ładownice i punkt, na który patrzy gracz, ucieka.")]
+        [SerializeField] private float pocketEyeMaxForward = 0.06f;
         [Tooltip("Ile pochylenia przejmuje tułów przy plecaku na ziemi (postać nachyla się nad nim).")]
         [Range(0f, 1.5f)] [SerializeField] private float groundTorsoPitchScale = 1f;
         [SerializeField] private float dotSize = 10f;
@@ -181,7 +184,10 @@ namespace Strefa.Inventory
             float blend = Mathf.SmoothStep(0f, 1f, _viewBlend);
             if (bodySolver != null)
             {
-                bodySolver.ViewOffset = viewOffset * blend + (backpack != null ? backpack.ViewLean : Vector3.zero);
+                // Kieszenie na ciele: oko cofnięte nad biodra, jeśli głowa wysunęła je do przodu.
+                float pull = 0f;
+                if (!BackpackOpen && eye != null) pull = Mathf.Max(0f, transform.InverseTransformPoint(eye.position).z - pocketEyeMaxForward);
+                bodySolver.ViewOffset = (viewOffset + Vector3.back * pull) * blend + (backpack != null ? backpack.ViewLean : Vector3.zero);
                 bool overGround = BackpackOpen && !BackpackInHands;
                 bodySolver.TorsoPitchScale = Mathf.Lerp(1f, overGround ? groundTorsoPitchScale : torsoPitchScale, blend);
             }
@@ -286,10 +292,7 @@ namespace Strefa.Inventory
         {
             if (viewCamera == null) return null;
             var cam = viewCamera.transform;
-            // Głowa przy patrzeniu w dół wychodzi do przodu i oko ląduje nad ładownicą, więc kąt liczony od samego oka ucieka
-            // (gracz goni ładownicę). Kąt liczymy od punktu nad biodrami na wysokości oka, bez wysunięcia głowy do przodu.
-            var local = transform.InverseTransformPoint(cam.position);
-            var origin = transform.TransformPoint(new Vector3(0f, local.y, Mathf.Min(local.z, 0.05f)));
+            var origin = cam.position; // oko nie wychodzi nad ładownice (pocketEyeMaxForward), więc wskazanie nie ucieka
             Pocket best = null;
             float bestAngle = bodyGazeAngle;
             for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
