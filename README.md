@@ -33,6 +33,9 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Drzwi: otwórz / zamknij (patrząc na drzwi) | E |
 | Drzwi zamknięte na klucz: wytrych albo łom w lewej dłoni (wyjmij z kieszeni cargo), praca przy przytrzymanym E. Wytrych cicho i wolno (puszczenie zeruje postęp), łom głośno i zostawia ślad | E (przytrzymane) |
 | Kopniak w drzwi (na stojąco, bardzo głośno) | F |
+| Lina: zawiąż na punkcie kotwicznym (lina w lewej dłoni, wyjmij z plecaka) / szarpnij, żeby sprawdzić punkt / zwiń | E (przytrzymane) / E / E (przytrzymane) |
+| Lina: zjazd przy krawędzi; W hamuje, S puszcza, spacja odbicie od ściany, na końcu liny spacja puszcza | E, W / S, spacja |
+| Lina: wspinanie (pod liną albo w trakcie zjazdu) na przemian lewą i prawą ręką w rytmie; S zjazd; na górze E wyjście | LPM / PPM, S, E |
 | Nakładka debugowa | F3 |
 | Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |

@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 602c08c1f9444534c947871d4b545e43, type: 3}
+  m_Name: rope_15
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.SimpleItemDefinition
+  Id: rope_15
+  DisplayName: Lina statyczna 15 m
+  ShortName: Lina 15 m
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Tool.Rope
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 1
+  Components:
+  - rid: 508706685142433798
+  references:
+    version: 2
+    RefIds:
+    - rid: 508706685142433798
+      type: {class: RopeGearComponent, ns: Strefa.World, asm: Strefa.Runtime}
+      data:
+        Kind: 0
+        Length: 15

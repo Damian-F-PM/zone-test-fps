@@ -7,13 +7,14 @@ namespace Strefa.Player
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
     /// lewy Shift bieg (dwa razy: sprint taktyczny), C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
-    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, E interakcja (przytrzymane: wytrych, łom), F kopniak.
+    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, E interakcja (przytrzymane: wytrych, łom, lina), F kopniak, spacja odbicie od ściany na linie.
+    /// Gdy ręce są zajęte (<see cref="HandsBusy"/>, np. lina), LPM i PPM nie strzelają ani nie celują, tylko trafiają do LeftClick/RightClick.
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump;
         private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
@@ -41,6 +42,13 @@ namespace Strefa.Player
         public bool InteractHeld { get; private set; }
         /// <summary>Kopniak (F).</summary>
         public bool KickPressedThisFrame { get; private set; }
+        /// <summary>Spacja (na linie: odbicie od ściany, puszczenie końca liny).</summary>
+        public bool JumpPressedThisFrame { get; private set; }
+        /// <summary>LPM / PPM wciśnięte w tej klatce przy zablokowanym kursorze, niezależnie od broni (QTE wspinania).</summary>
+        public bool LeftClickPressedThisFrame { get; private set; }
+        public bool RightClickPressedThisFrame { get; private set; }
+        /// <summary>Ręce zajęte (np. lina): strzał, celowanie i zmiana pozycji broni wyłączone.</summary>
+        public bool HandsBusy { get; set; }
         /// <summary>Klawisz cyfry wciśnięty w tej klatce: 0 = klawisz 1, ..., 8 = klawisz 9, 9 = klawisz 0; -1 = żaden.</summary>
         public int DigitPressedThisFrame { get; private set; } = -1;
         public bool CursorLocked => Cursor.lockState == CursorLockMode.Locked;
@@ -65,6 +73,7 @@ namespace Strefa.Player
             _drop = new InputAction("Drop", InputActionType.Button, "<Keyboard>/g");
             _interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
             _kick = new InputAction("Kick", InputActionType.Button, "<Keyboard>/f");
+            _jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
             for (int i = 0; i < _digits.Length; i++)
                 _digits[i] = new InputAction($"Digit{(i + 1) % 10}", InputActionType.Button, $"<Keyboard>/{(i + 1) % 10}");
         }
@@ -75,7 +84,7 @@ namespace Strefa.Player
 
         private InputAction[] All()
         {
-            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick };
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump };
             list.AddRange(_digits);
             return list.ToArray();
         }
@@ -86,15 +95,18 @@ namespace Strefa.Player
             if (_lockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             if (_unlockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
 
-            FirePressedThisFrame = wasLocked && CursorLocked && _fire.WasPressedThisFrame();
-            Aim = CursorLocked && _aim.IsPressed();
-            AimPressedThisFrame = CursorLocked && _aim.WasPressedThisFrame();
+            LeftClickPressedThisFrame = wasLocked && CursorLocked && _fire.WasPressedThisFrame();
+            RightClickPressedThisFrame = CursorLocked && _aim.WasPressedThisFrame();
+            FirePressedThisFrame = !HandsBusy && LeftClickPressedThisFrame;
+            Aim = !HandsBusy && CursorLocked && _aim.IsPressed();
+            AimPressedThisFrame = !HandsBusy && RightClickPressedThisFrame;
             ReloadPressedThisFrame = _reload.WasPressedThisFrame();
             BackpackPressedThisFrame = _backpack.WasPressedThisFrame();
             DropPressedThisFrame = _drop.WasPressedThisFrame();
             InteractPressedThisFrame = _interact.WasPressedThisFrame();
             InteractHeld = _interact.IsPressed();
             KickPressedThisFrame = CursorLocked && _kick.WasPressedThisFrame();
+            JumpPressedThisFrame = CursorLocked && _jump.WasPressedThisFrame();
             DigitPressedThisFrame = -1;
             for (int i = 0; i < _digits.Length; i++)
                 if (_digits[i].WasPressedThisFrame()) { DigitPressedThisFrame = i; break; }
@@ -111,7 +123,7 @@ namespace Strefa.Player
             }
             CrouchToggledThisFrame = _crouch.WasPressedThisFrame();
             float scroll = _stance.ReadValue<float>();
-            StanceSteps = scroll > 0.01f ? 1 : scroll < -0.01f ? -1 : 0;
+            StanceSteps = HandsBusy ? 0 : scroll > 0.01f ? 1 : scroll < -0.01f ? -1 : 0;
         }
     }
 }

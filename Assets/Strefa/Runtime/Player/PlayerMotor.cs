@@ -31,6 +31,19 @@ namespace Strefa.Player
         public bool TacticalSprint { get; private set; }
         /// <summary>Czy wolno zacząć lub ciągnąć sprint taktyczny (np. tętno poniżej limitu; ustawiają statusy gracza).</summary>
         public bool TacticalSprintAllowed { get; set; } = true;
+        /// <summary>Pozycją steruje inny system (np. lina): bez ruchu WSAD i grawitacji; pozycję ustawia <see cref="Teleport"/>.</summary>
+        public bool ExternalControl { get; set; }
+        public bool Grounded => _controller != null && _controller.isGrounded;
+
+        /// <summary>Przenosi postać (stopy) w punkt, z wyzerowaną prędkością.</summary>
+        public void Teleport(Vector3 feet)
+        {
+            _horizontalVelocity = Vector3.zero;
+            _verticalVelocity = 0f;
+            if (_controller != null) _controller.enabled = false;
+            transform.position = feet;
+            if (_controller != null) _controller.enabled = true;
+        }
 
         /// <summary>Kucnięcie / wstanie z kodu (wstanie tylko, gdy jest miejsce). Zwraca stan po zmianie.</summary>
         public bool SetCrouched(bool crouched)
@@ -65,7 +78,7 @@ namespace Strefa.Player
 
             TacticalSprint = input != null && MotorMath.TacticalSprint(TacticalSprint, input.SprintDoubleTappedThisFrame, input.Sprint, Crouched, move.y,
                 input.Aim, MovementLocked, TacticalSprintAllowed);
-            if (MovementLocked) move = Vector2.zero;
+            if (MovementLocked || ExternalControl) move = Vector2.zero;
             float targetSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings, TacticalSprint) * Mathf.Max(0f, SpeedScale);
             float aimYaw = look != null ? look.State.AimYaw : transform.eulerAngles.y;
             Vector3 dir = Quaternion.Euler(0f, aimYaw, 0f) * new Vector3(move.x, 0f, move.y);
@@ -73,10 +86,17 @@ namespace Strefa.Player
             Vector3 targetVelocity = dir.sqrMagnitude > 0f ? dir.normalized * targetSpeed : Vector3.zero;
             _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, targetVelocity, settings.Acceleration * dt);
 
-            if (_controller.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
-            _verticalVelocity += settings.Gravity * dt;
-
-            _controller.Move((_horizontalVelocity + Vector3.up * _verticalVelocity) * dt);
+            if (ExternalControl)
+            {
+                _horizontalVelocity = Vector3.zero;
+                _verticalVelocity = 0f;
+            }
+            else
+            {
+                if (_controller.isGrounded && _verticalVelocity < 0f) _verticalVelocity = -2f;
+                _verticalVelocity += settings.Gravity * dt;
+                _controller.Move((_horizontalVelocity + Vector3.up * _verticalVelocity) * dt);
+            }
 
             float targetHeight = Crouched ? settings.CrouchHeight : settings.StandHeight;
             _height = Mathf.MoveTowards(_height, targetHeight, settings.CrouchTransitionSpeed * dt * (settings.StandHeight - settings.CrouchHeight));

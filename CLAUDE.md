@@ -19,7 +19,7 @@ Moduł FPP gry o Strefie (jednoosobowa gra FPP, Unity 6.6, URP, Input System, An
 - **Scena i zasoby testowe są generowane skryptami edytora** (`Editor/Building`, `Editor/Inventory`, `Editor/WeaponParts`): `TestGym.unity` i `Assets/Strefa/Generated/**` nie edytuje się ręcznie; zmienia się generator i przebudowuje.
 
 ## Zasady pracy
-- Każda mechanika na osobnej gałęzi od aktualnego `main` (`claude/fpp-<nazwa>`), osobny PR. Damian testuje i scala; Claude nie scala sam.
+- Każda mechanika na osobnej gałęzi od aktualnego `main` (`claude/fpp-<nazwa>`), osobny PR. Po zielonych testach (na komputerze Damiana) Claude scala PR zwykłym merge do `main` i zostawia `C:\claude\test_fps` na najnowszym `main`.
 - Każda mechanika dostaje **pokój testowy z zadaniem** w scenie testowej (np. zamknięta piwnica: wytrych, łom, lina). Sprawdzian: jaką decyzję podejmuje gracz?
 - Strzelanie zostaje w obecnej formie; czas idzie w mechaniki, które odróżniają grę od typowego FPS-a.
 - Testy EditMode do każdej logiki modelu. Uruchamianie: Unity Test Runner (EditMode → Run All) albo Unity w trybie batch na komputerze Damiana (`C:\claude\test_fps`). W chmurze nie ma Unity: bez urządzenia PR musi wyraźnie mówić, że nie był kompilowany ani testowany.

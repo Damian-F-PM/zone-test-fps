@@ -98,7 +98,7 @@ namespace Strefa.Editor.Inventory
                 "Pouch.Magazine.Rifle", "Pouch.Small",
                 "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt", "Clothing.Jacket",
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
-                "Tool.Lockpick", "Tool.Crowbar",
+                "Tool.Lockpick", "Tool.Crowbar", "Tool.Rope", "Clothing.Gloves",
             };
 
             c.Mass = Property("prop_mass", "Masa", "kg", PropertyAggregation.Sum);
@@ -124,6 +124,15 @@ namespace Strefa.Editor.Inventory
             var crowbar = Item<SimpleItemDefinition>(c, "crowbar_short", "Łom krótki 45 cm", 2, 1, 1.1f, "Tool.Crowbar");
             crowbar.ShortName = "Łom";
             crowbar.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Crowbar, Quality = 1f });
+            var rope15 = Item<SimpleItemDefinition>(c, "rope_15", "Lina statyczna 15 m", 2, 2, 1.0f, "Tool.Rope");
+            rope15.ShortName = "Lina 15 m";
+            rope15.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Rope, Length = 15f });
+            var rope30 = Item<SimpleItemDefinition>(c, "rope_30", "Lina statyczna 30 m", 2, 3, 2.0f, "Tool.Rope");
+            rope30.ShortName = "Lina 30 m";
+            rope30.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Rope, Length = 30f });
+            var gloves = Item<SimpleItemDefinition>(c, "gloves_work", "Rękawice robocze", 1, 1, 0.15f, "Clothing.Gloves");
+            gloves.ShortName = "Rękawice";
+            gloves.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Gloves });
             var rounds = Item<SimpleItemDefinition>(c, "ammo_556_loose", "Naboje 5,56 luzem", 1, 1, 0.012f, Ammo556);
             rounds.MaxStack = 60;
             rounds.ShortName = "5,56";
@@ -253,9 +262,9 @@ namespace Strefa.Editor.Inventory
             c.Loadout.Entries = new List<LoadoutDefinition.Entry>
             {
                 Entry(shirt),
-                Entry(pants, Water(c), c.Get<ItemDefinition>("ammo_556_loose"), c.Get<ItemDefinition>("lockpick_set"), c.Get<ItemDefinition>("crowbar_short")),
+                Entry(pants, Water(c), c.Get<ItemDefinition>("ammo_556_loose"), c.Get<ItemDefinition>("lockpick_set"), c.Get<ItemDefinition>("crowbar_short"), c.Get<ItemDefinition>("gloves_work")),
                 Entry(carrier, mag, mag, mag, mag, mag, c.Get<ItemDefinition>("grenade_frag"), c.Get<ItemDefinition>("bandage")),
-                Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can")),
+                Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can"), c.Get<ItemDefinition>("rope_15"), c.Get<ItemDefinition>("rope_30")),
             };
             var mounts = c.Loadout.Entries[2].Mounts;
             mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_1", Pouch = doubleMag });

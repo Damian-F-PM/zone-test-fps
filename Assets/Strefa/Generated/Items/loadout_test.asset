@@ -23,6 +23,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 51ec387c681543d4fb2ea6f06d699ab7, type: 2}
     - {fileID: 11400000, guid: e8d7de9c301c2cb4f81562cc31e000ef, type: 2}
     - {fileID: 11400000, guid: 76a1038ccf9d3504eb9e74adb6f51661, type: 2}
+    - {fileID: 11400000, guid: 86ff1f6c8ab70da418cc45b4b0b29a72, type: 2}
   - Wearable: {fileID: 11400000, guid: f8185e0b087b96d42ad2e786ef4d8beb, type: 2}
     Mounts:
     - SlotId: front_1
@@ -50,3 +51,5 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
     - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
     - {fileID: 11400000, guid: b0093c44630506c429c749b4caeeb0f0, type: 2}
+    - {fileID: 11400000, guid: 9f193cbca4fb16f49abcc3a9fbff85ed, type: 2}
+    - {fileID: 11400000, guid: 2368698ce7b25dd4b80b5df630ef5b0b, type: 2}
