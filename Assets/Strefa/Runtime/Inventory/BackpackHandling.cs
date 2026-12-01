@@ -50,7 +50,7 @@ namespace Strefa.Inventory
         [SerializeField] private Vector3 leftStrap = new Vector3(-0.11f, 1.42f, 0.10f);
         [SerializeField] private Vector3 rightStrap = new Vector3(0.11f, 1.42f, 0.10f);
         [Tooltip("Wychylenie kamery nad plecak w widoku z góry (układ ciała: x w prawo, y w górę, z do przodu).")]
-        [SerializeField] private Vector3 topLean = new Vector3(0f, 0.04f, 0.42f);
+        [SerializeField] private Vector3 topLean = new Vector3(0f, 0.08f, 0.15f);
         [Tooltip("Wychylenie kamery nad plecakiem na ziemi w pozostałych widokach (do przodu i w dół, razem z pochyleniem tułowia).")]
         [SerializeField] private Vector3 groundLean = new Vector3(0f, -0.06f, 0.08f);
         [Tooltip("Czas obejścia plecaka na ziemi i wychylenia (s).")]
@@ -536,7 +536,7 @@ namespace Strefa.Inventory
                     ViewControl.TurnLeft => new Vector2(-ox, 0f),
                     ViewControl.TurnRight => new Vector2(ox, 0f),
                     ViewControl.Up => new Vector2(0f, oy),
-                    ViewControl.Down => new Vector2(0f, -oy),
+                    ViewControl.Down => _view == GroundView.Top ? new Vector2(-ox * 0.75f, -oy) : new Vector2(0f, -oy),
                     _ => new Vector2(ox * 0.75f, -oy),
                 };
                 float pitch = Mathf.Clamp(basePitch + o.y, -maxPitch, maxPitch);

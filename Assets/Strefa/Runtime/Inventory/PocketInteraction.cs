@@ -69,6 +69,8 @@ namespace Strefa.Inventory
         [Tooltip("Tryb kieszeni na ciele: oko nie wychodzi dalej do przodu niż tyle (m, układ ciała). Bez tego głowa przy patrzeniu w dół " +
                  "wysuwa oko nad ładownice i punkt, na który patrzy gracz, ucieka.")]
         [SerializeField] private float pocketEyeMaxForward = 0.06f;
+        [Tooltip("Tryb kieszeni na ciele: oko nie wychodzi na boki dalej niż tyle (m, układ ciała).")]
+        [SerializeField] private float pocketEyeMaxSide = 0.03f;
         [Tooltip("Ile pochylenia przejmuje tułów przy plecaku na ziemi (postać nachyla się nad nim).")]
         [Range(0f, 1.5f)] [SerializeField] private float groundTorsoPitchScale = 1f;
         [SerializeField] private float dotSize = 10f;
@@ -185,9 +187,14 @@ namespace Strefa.Inventory
             if (bodySolver != null)
             {
                 // Kieszenie na ciele: oko cofnięte nad biodra, jeśli głowa wysunęła je do przodu.
-                float pull = 0f;
-                if (!BackpackOpen && eye != null) pull = Mathf.Max(0f, transform.InverseTransformPoint(eye.position).z - pocketEyeMaxForward);
-                bodySolver.ViewOffset = (viewOffset + Vector3.back * pull) * blend + (backpack != null ? backpack.ViewLean : Vector3.zero);
+                // Głowa skręca się i pochyla za wzrokiem, więc oko wychodzi do przodu i na boki; trzymamy je w małym obszarze nad biodrami.
+                Vector3 pull = Vector3.zero;
+                if (!BackpackOpen && eye != null)
+                {
+                    var e = transform.InverseTransformPoint(eye.position);
+                    pull = new Vector3(Mathf.Clamp(e.x, -pocketEyeMaxSide, pocketEyeMaxSide) - e.x, 0f, Mathf.Min(0f, pocketEyeMaxForward - e.z));
+                }
+                bodySolver.ViewOffset = (viewOffset + pull) * blend + (backpack != null ? backpack.ViewLean : Vector3.zero);
                 bool overGround = BackpackOpen && !BackpackInHands;
                 bodySolver.TorsoPitchScale = Mathf.Lerp(1f, overGround ? groundTorsoPitchScale : torsoPitchScale, blend);
             }
