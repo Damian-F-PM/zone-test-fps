@@ -30,3 +30,5 @@ MonoBehaviour:
   - Backpack
   - Tool.Lockpick
   - Tool.Crowbar
+  - Tool.Rope
+  - Clothing.Gloves
