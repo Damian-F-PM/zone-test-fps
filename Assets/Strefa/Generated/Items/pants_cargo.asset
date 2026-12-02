@@ -59,6 +59,7 @@ MonoBehaviour:
   GreyboxColor: {r: 0.33, g: 0.36, b: 0.27, a: 1}
   Model: {fileID: 4105836252999405610, guid: bb028d142eb291c4795949c70a61be98, type: 3}
   MolleGrids: []
+  AttachPoints: []
   IntegratedPockets:
   - Id: hip_left
     DisplayName: "Kiesze\u0144 biodrowa lewa"
@@ -71,6 +72,11 @@ MonoBehaviour:
     Access: 0
     Zone: 6
     LocalOffset: {x: -0.17, y: 0.03, z: 0.04}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: hip_right
     DisplayName: "Kiesze\u0144 biodrowa prawa"
     Grid: {x: 2, y: 1}
@@ -82,6 +88,11 @@ MonoBehaviour:
     Access: 0
     Zone: 6
     LocalOffset: {x: 0.17, y: 0.03, z: 0.04}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: ifak
     DisplayName: Cargo lewe udo (IFAK)
     Grid: {x: 2, y: 2}
@@ -94,6 +105,11 @@ MonoBehaviour:
     Access: 0
     Zone: 10
     LocalOffset: {x: -0.1, y: -0.2, z: 0.02}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: cargo_right
     DisplayName: Cargo prawe udo
     Grid: {x: 2, y: 1}
@@ -105,6 +121,11 @@ MonoBehaviour:
     Access: 0
     Zone: 11
     LocalOffset: {x: 0.1, y: -0.2, z: 0.02}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   references:
     version: 2
     RefIds: []

@@ -498,12 +498,16 @@ namespace Strefa.Editor.Building
             // Stół MOLLE (obok skrzynki z przedmiotami): wybór kamizelki albo plecaka z MOLLE i układanie ładownic.
             GreyboxFactory.Box("Armory_MolleTable", root, new Vector3(7.5f, 0.45f, 0f), new Vector3(1.6f, 0.9f, 0.9f), wood);
             var molle = Station(root, "Stół MOLLE", ArmoryStationKind.MolleTable, new Vector3(7.5f, 1.45f, 0.38f), new Vector3(1.3f, 1.0f, 0.08f), metal,
-                "Stół MOLLE\nułóż ładownice, zapisz preset");
+                "Stół MOLLE\nładownice, karabińczyki, troki");
             foreach (var item in catalog.Items)
             {
-                if (item is WearableDefinition w && w.MolleGrids != null && w.MolleGrids.Count > 0) molle.Clothing.Add(w);
+                if (item is WearableDefinition w && ((w.MolleGrids != null && w.MolleGrids.Count > 0) || Attachments.HasPoints(w))) molle.Clothing.Add(w);
                 if (item is PouchDefinition) molle.Items.Add(item);
             }
+            // Przedmioty do przypięcia na karabińczyk albo troki (paleta pod ładownicami).
+            foreach (var item in catalog.Items)
+                if (!(item is PouchDefinition) && !(item is WearableDefinition) && (item.Tags.Has("Attach.Carabiner") || item.Tags.Has("Attach.Strap")))
+                    molle.Items.Add(item);
         }
 
         private static ArmoryStation Station(Transform root, string label, ArmoryStationKind kind, Vector3 center, Vector3 size, Material material, string sign)

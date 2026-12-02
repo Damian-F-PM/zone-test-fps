@@ -146,7 +146,9 @@ namespace Strefa.Editor.Building
 
             // Drzwi: E (wytrych, łom z lewej dłoni), F kopniak.
             player.AddComponent<Strefa.World.DoorInteraction>().Configure(input, camGo.transform, pockets, motor, vitals);
-            player.AddComponent<Strefa.World.RopeInteraction>().Configure(input, camGo.transform, pockets, motor, vitals, equipment);
+            var rope = player.AddComponent<Strefa.World.RopeInteraction>();
+            rope.Configure(input, camGo.transform, pockets, motor, vitals, equipment);
+            player.AddComponent<Strefa.World.AttachmentHazards>().Configure(equipment, motor, vitals, rope);
             player.AddComponent<Strefa.Debugging.ArmoryInteraction>().Configure(input, camGo.transform, pockets, equipment, player.GetComponent<BackpackHandling>(), player.GetComponentInChildren<ModularWeapon>(true));
             player.AddComponent<Strefa.Debugging.MolleBench>().Configure(input, pockets, equipment, player.GetComponent<BackpackHandling>());
             return player;

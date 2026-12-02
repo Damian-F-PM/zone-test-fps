@@ -16,6 +16,8 @@ namespace Strefa.Inventory
         public GameObject Model;
         [Tooltip("Panele MOLLE (siatki taśm) na ładownice układane na stole MOLLE w zbrojowni (kamizelki, plecaki).")]
         public List<MolleGridSpec> MolleGrids = new List<MolleGridSpec>();
+        [Tooltip("Punkty zewnętrzne: karabińczyki i troki (PocketSpec z Mount = Carabiner / Strap). Na plecaku z dostępem RequiresRemoval (linia 3).")]
+        public List<PocketSpec> AttachPoints = new List<PocketSpec>();
 
         /// <summary>Kieszenie, które element ma od razu (wszyte lub komory). Sloty montażowe osobno.</summary>
         public abstract IEnumerable<PocketSpec> BuiltInPockets();
@@ -26,6 +28,7 @@ namespace Strefa.Inventory
         protected override void OnCreateInstance(ItemInstance item)
         {
             var specs = new List<PocketSpec>(BuiltInPockets());
+            if (AttachPoints != null) foreach (var a in AttachPoints) if (a != null) specs.Add(a);
             if (specs.Count > 0) item.AddState(new ContainerState(specs));
             if (HasMountPoints) item.AddState(new MountState());
         }
@@ -35,6 +38,9 @@ namespace Strefa.Inventory
             foreach (var t in base.ReferencedTags()) yield return t;
             foreach (var p in BuiltInPockets())
                 if (p != null) foreach (var t in p.ReferencedTags()) yield return t;
+            if (AttachPoints != null)
+                foreach (var a in AttachPoints)
+                    if (a != null) foreach (var t in a.ReferencedTags()) yield return t;
             if (MolleGrids != null)
                 foreach (var g in MolleGrids)
                     if (g?.Accepts != null) foreach (var t in g.Accepts.AllTags()) yield return t;

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Strefa.UI
 {
-    public enum MolleHitKind { None, Cell, Palette, Save, Take, Exit, Preset, Background }
+    public enum MolleHitKind { None, Cell, Palette, Save, Take, Exit, Preset, Background, Point, ItemTile }
 
     /// <summary>Co jest pod kursorem na ekranie stołu MOLLE.</summary>
     public readonly struct MolleHit
@@ -36,10 +36,16 @@ namespace Strefa.UI
         public readonly List<PanelArea> Panels = new List<PanelArea>();
         public readonly List<Rect> Tiles = new List<Rect>();
         public readonly List<Rect> PresetButtons = new List<Rect>();
+        /// <summary>Punkty zewnętrzne (karabińczyki, troki) w rzędzie pod panelami.</summary>
+        public readonly List<Rect> Points = new List<Rect>();
+        /// <summary>Kafelki przedmiotów do przypięcia (w palecie pod ładownicami).</summary>
+        public readonly List<Rect> ItemTiles = new List<Rect>();
+        public Rect ItemsHeader;
         public Rect Frame, Palette, SaveButton, TakeButton, ExitButton, Header, Footer;
         public float Cell;
 
-        public static MolleBenchLayout Compute(Vector2 screen, IReadOnlyList<MolleGridSpec> grids, int paletteCount, int presetCount)
+        public static MolleBenchLayout Compute(Vector2 screen, IReadOnlyList<MolleGridSpec> grids, int paletteCount, int presetCount,
+            int pointCount = 0, int itemCount = 0)
         {
             var l = new MolleBenchLayout();
             float margin = Mathf.Clamp(screen.y * 0.04f, 12f, 40f);
@@ -75,8 +81,16 @@ namespace Strefa.UI
                     x += (g.Columns + 1) * l.Cell;
                 }
 
-            float panelsBottom = top + maxRows * l.Cell;
+            float panelsBottom = count > 0 ? top + maxRows * l.Cell : gridArea.y;
             float by = panelsBottom + 24f;
+            if (pointCount > 0)
+            {
+                // Rząd punktów: karabińczyki i troki (kafelek na jeden przedmiot).
+                float pw = Mathf.Min(150f, (gridArea.width - 10f * (pointCount - 1)) / pointCount);
+                float px = gridArea.x + (gridArea.width - (pw * pointCount + 10f * (pointCount - 1))) * 0.5f;
+                for (int i = 0; i < pointCount; i++) l.Points.Add(new Rect(px + i * (pw + 10f), by + 22f, pw, 64f));
+                by += 22f + 64f + 20f;
+            }
             float bw = Mathf.Min(190f, (gridArea.width - 20f) / 3f);
             float bx = gridArea.x + (gridArea.width - (bw * 3f + 20f)) * 0.5f;
             l.SaveButton = new Rect(bx, by, bw, 36f);
@@ -97,6 +111,15 @@ namespace Strefa.UI
             {
                 int col = i % PaletteColumns, row = i / PaletteColumns;
                 l.Tiles.Add(new Rect(l.Palette.x + 10f + col * (tileWidth + 10f), l.Palette.y + 36f + row * (tileHeight + 8f), tileWidth, tileHeight));
+            }
+            int pouchRows = (paletteCount + PaletteColumns - 1) / PaletteColumns;
+            float iy = l.Palette.y + 36f + pouchRows * (tileHeight + 8f) + 6f;
+            l.ItemsHeader = new Rect(l.Palette.x + 10f, iy, l.Palette.width - 20f, 24f);
+            const float itemHeight = 44f;
+            for (int i = 0; i < itemCount; i++)
+            {
+                int col = i % PaletteColumns, row = i / PaletteColumns;
+                l.ItemTiles.Add(new Rect(l.Palette.x + 10f + col * (tileWidth + 10f), iy + 28f + row * (itemHeight + 6f), tileWidth, itemHeight));
             }
             return l;
         }
@@ -125,6 +148,10 @@ namespace Strefa.UI
                 }
             for (int i = 0; i < Tiles.Count; i++)
                 if (Tiles[i].Contains(point)) return new MolleHit(MolleHitKind.Palette, index: i);
+            for (int i = 0; i < Points.Count; i++)
+                if (Points[i].Contains(point)) return new MolleHit(MolleHitKind.Point, index: i);
+            for (int i = 0; i < ItemTiles.Count; i++)
+                if (ItemTiles[i].Contains(point)) return new MolleHit(MolleHitKind.ItemTile, index: i);
             if (SaveButton.Contains(point)) return new MolleHit(MolleHitKind.Save);
             if (TakeButton.Contains(point)) return new MolleHit(MolleHitKind.Take);
             if (ExitButton.Contains(point)) return new MolleHit(MolleHitKind.Exit);

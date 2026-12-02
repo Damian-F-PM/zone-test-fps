@@ -59,6 +59,7 @@ MonoBehaviour:
   GreyboxColor: {r: 0.3, g: 0.33, b: 0.24, a: 1}
   Model: {fileID: 5721463923188342759, guid: b314254eae7df1a4c9cd3ca9a54942f1, type: 3}
   MolleGrids: []
+  AttachPoints: []
   IntegratedPockets:
   - Id: belly_left
     DisplayName: "Kiesze\u0144 lewa"
@@ -71,6 +72,11 @@ MonoBehaviour:
     Access: 0
     Zone: 4
     LocalOffset: {x: -0.09, y: 0.04, z: 0.14}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: belly_right
     DisplayName: "Kiesze\u0144 prawa"
     Grid: {x: 2, y: 1}
@@ -82,6 +88,11 @@ MonoBehaviour:
     Access: 0
     Zone: 4
     LocalOffset: {x: 0.09, y: 0.04, z: 0.14}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: chest
     DisplayName: "Kiesze\u0144 na piersi"
     Grid: {x: 1, y: 1}
@@ -93,6 +104,11 @@ MonoBehaviour:
     Access: 0
     Zone: 3
     LocalOffset: {x: 0.08, y: 0.18, z: 0.16}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   references:
     version: 2
     RefIds: []

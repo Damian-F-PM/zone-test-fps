@@ -38,6 +38,11 @@ MonoBehaviour:
     Access: 0
     Zone: 3
     LocalOffset: {x: 0, y: 0, z: 0}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   MountWidth: 1
   MountHeight: 1
   references:

@@ -33,6 +33,41 @@ MonoBehaviour:
   GreyboxColor: {r: 0.36, g: 0.3, b: 0.22, a: 1}
   Model: {fileID: 0}
   MolleGrids: []
+  AttachPoints:
+  - Id: carabiner
+    DisplayName: "Karabi\u0144czyk"
+    Grid: {x: 2, y: 2}
+    Accepts:
+      Any:
+      - Attach.Carabiner
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0.17, y: 0.2, z: -0.25}
+    Mount: 2
+    MaxSlots: 1
+    Outward: {x: 1, y: 0, z: 0}
+    AttachNoise: 0.12
+    AttachDropChance: 0.35
+  - Id: strap
+    DisplayName: Troki pod spodem
+    Grid: {x: 2, y: 3}
+    Accepts:
+      Any:
+      - Attach.Strap
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0, y: -0.1, z: -0.25}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: 0, y: -1, z: 0}
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"
@@ -45,6 +80,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: 0.2, z: -0.37}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: lower
     DisplayName: Komora dolna
     Grid: {x: 4, y: 4}
@@ -56,6 +96,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: 0, z: -0.37}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   Large: 0
   references:
     version: 2

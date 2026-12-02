@@ -33,6 +33,41 @@ MonoBehaviour:
   GreyboxColor: {r: 0.3, g: 0.32, b: 0.24, a: 1}
   Model: {fileID: 919132149155446097, guid: dc6161ea639096f4a95717fd2c8c1c98, type: 3}
   MolleGrids: []
+  AttachPoints:
+  - Id: carabiner
+    DisplayName: "Karabi\u0144czyk"
+    Grid: {x: 2, y: 2}
+    Accepts:
+      Any:
+      - Attach.Carabiner
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0, y: -0.22, z: -0.42}
+    Mount: 2
+    MaxSlots: 1
+    Outward: {x: 0, y: 0, z: -1}
+    AttachNoise: 0.12
+    AttachDropChance: 0.35
+  - Id: strap
+    DisplayName: Troki pod spodem
+    Grid: {x: 2, y: 3}
+    Accepts:
+      Any:
+      - Attach.Strap
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0, y: -0.24, z: -0.31}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: 0, y: -1, z: 0}
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"
@@ -45,6 +80,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: 0.12, z: -0.39}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: lid
     DisplayName: Klapa
     Grid: {x: 3, y: 1}
@@ -56,6 +96,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: 0.35, z: -0.41}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: front
     DisplayName: "Kiesze\u0144 przednia"
     Grid: {x: 3, y: 2}
@@ -67,6 +112,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: -0.08, z: -0.45}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: side_left
     DisplayName: "Kiesze\u0144 boczna lewa"
     Grid: {x: 1, y: 3}
@@ -78,6 +128,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: -0.2, y: -0.08, z: -0.28}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: side_right
     DisplayName: "Kiesze\u0144 boczna prawa"
     Grid: {x: 1, y: 3}
@@ -89,6 +144,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0.2, y: -0.08, z: -0.28}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: bottom
     DisplayName: Komora dolna (od spodu)
     Grid: {x: 4, y: 2}
@@ -100,6 +160,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: -0.9, z: -0.38}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   Large: 1
   references:
     version: 2

@@ -41,8 +41,8 @@ namespace Strefa.Inventory
         public static ItemInstance CreateKit(ArmoryKit kit) => kit != null ? LoadoutDefinition.CreateItem(kit.Entry, kit.Name) : null;
 
         /// <summary>
-        /// Chowa przedmiot do pierwszej pasującej kieszeni: najpierw ubranie (linia 1), potem oporządzenie (2), na końcu plecak (3).
-        /// Zwraca kieszeń albo null, gdy nigdzie się nie mieści.
+        /// Chowa przedmiot do pierwszej pasującej kieszeni: najpierw ubranie (linia 1), potem oporządzenie (2), plecak (3),
+        /// a gdy nigdzie się nie mieści: wolny karabińczyk albo troki (oporządzenie, potem plecak). Null, gdy nic nie pasuje.
         /// </summary>
         public static Pocket StoreOnBody(Equipment equipment, ItemInstance item)
         {
@@ -54,6 +54,21 @@ namespace Strefa.Inventory
                     var pocket = InventoryQuery.TryStore(worn, item);
                     if (pocket != null) return pocket;
                 }
+            return AttachOnBody(equipment, item);
+        }
+
+        /// <summary>Przypina przedmiot do wolnego karabińczyka albo troków: najpierw oporządzenie (linia 2), potem plecak (3).</summary>
+        public static Pocket AttachOnBody(Equipment equipment, ItemInstance item)
+        {
+            if (equipment == null || item == null) return null;
+            foreach (var line in new[] { InventoryLine.Combat, InventoryLine.Clothing, InventoryLine.Backpack })
+            {
+                var owners = new List<ItemInstance>();
+                foreach (var worn in equipment.Items)
+                    if (InventoryLines.LineOf(WornSet.WearableOf(worn)) == line) owners.Add(worn);
+                var point = Attachments.TryAttach(owners, item);
+                if (point != null) return point;
+            }
             return null;
         }
     }

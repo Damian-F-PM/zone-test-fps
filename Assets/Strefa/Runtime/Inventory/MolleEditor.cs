@@ -35,10 +35,126 @@ namespace Strefa.Inventory
         /// <summary>Po każdej zmianie układu (np. przebudowa wyglądu założonej kamizelki).</summary>
         public event Action Changed;
 
-        public MolleEditor(ItemInstance gear, IEnumerable<PouchDefinition> palette)
+        public MolleEditor(ItemInstance gear, IEnumerable<PouchDefinition> palette, IEnumerable<ItemDefinition> items = null)
         {
             Gear = gear;
             if (palette != null) foreach (var p in palette) if (p != null) _palette.Add(p);
+            if (items != null) foreach (var i in items) if (i != null && !(i is PouchDefinition)) _items.Add(i);
+            _points.AddRange(Attachments.PointsOf(gear));
+        }
+
+        // --- Karabińczyki i troki ---
+
+        private readonly List<ItemDefinition> _items = new List<ItemDefinition>();
+        private readonly List<Pocket> _points = new List<Pocket>();
+        private readonly Dictionary<ItemDefinition, ItemInstance> _probes = new Dictionary<ItemDefinition, ItemInstance>();
+
+        /// <summary>Przedmioty do przypięcia (paleta pod ładownicami).</summary>
+        public IReadOnlyList<ItemDefinition> Items => _items;
+        /// <summary>Punkty zewnętrzne edytowanego elementu (karabińczyki, troki).</summary>
+        public IReadOnlyList<Pocket> Points => _points;
+        /// <summary>Przeciągany przedmiot (definicja); null = żaden.</summary>
+        public ItemDefinition DragItemDef { get; private set; }
+        /// <summary>Przeciągany egzemplarz zdjęty z punktu (null = nowy z palety).</summary>
+        public ItemInstance DragItem { get; private set; }
+        public bool DraggingItem => DragItemDef != null;
+
+        public static ItemInstance ItemIn(Pocket point)
+        {
+            if (point == null) return null;
+            foreach (var i in point.Items) return i;
+            return null;
+        }
+
+        public bool BeginItemFromPalette(int index)
+        {
+            if (index < 0 || index >= _items.Count) return false;
+            Cancel();
+            DragItemDef = _items[index];
+            return true;
+        }
+
+        /// <summary>Chwyta przedmiot wiszący na punkcie; false, gdy punkt pusty.</summary>
+        public bool BeginFromPoint(int index)
+        {
+            var item = index >= 0 && index < _points.Count ? ItemIn(_points[index]) : null;
+            if (item == null) return false;
+            Cancel();
+            DragItem = item;
+            DragItemDef = item.Definition;
+            return true;
+        }
+
+        /// <summary>Podgląd: czy przeciągany przedmiot pasuje do punktu (ten sam punkt = pasuje).</summary>
+        public bool CanDropOnPoint(int index, out string reason)
+        {
+            reason = null;
+            if (!DraggingItem) { reason = "nic nie trzymasz"; return false; }
+            if (index < 0 || index >= _points.Count) { reason = "brak punktu"; return false; }
+            var point = _points[index];
+            if (DragItem != null && point.Contains(DragItem)) return true;
+            return Attachments.CanAttach(point, DragItem ?? Probe(DragItemDef), out reason);
+        }
+
+        /// <summary>Upuszcza przedmiot: na punkt (przypięcie, przełożenie) albo poza (<paramref name="index"/> &lt; 0: zdjęcie).</summary>
+        public MolleDrop DropItem(int index)
+        {
+            if (!DraggingItem) return MolleDrop.None;
+            var def = DragItemDef;
+            var item = DragItem;
+            bool ok = CanDropOnPoint(index, out string reason);
+            Cancel();
+            if (index < 0 || index >= _points.Count)
+            {
+                if (item == null) { Message = ""; return MolleDrop.Cancelled; }
+                RemoveItem(item);
+                RemovedItems.Add(item);
+                Message = $"Odpięte: {def.DisplayName}";
+                Changed?.Invoke();
+                return MolleDrop.Removed;
+            }
+            var point = _points[index];
+            if (item != null && point.Contains(item)) { Message = ""; return MolleDrop.Cancelled; }
+            if (!ok) { Message = $"Nie pasuje: {reason}"; return MolleDrop.Rejected; }
+            if (item == null)
+            {
+                item = def.CreateItem(1);
+                point.TryAdd(item);
+                Message = $"Przypięte ({Attachments.KindName(point.Spec.Mount)}): {def.DisplayName}";
+                Changed?.Invoke();
+                return MolleDrop.Placed;
+            }
+            RemoveItem(item);
+            point.TryAdd(item);
+            Message = $"Przełożone: {def.DisplayName} → {point.Spec.DisplayName}";
+            Changed?.Invoke();
+            return MolleDrop.Moved;
+        }
+
+        /// <summary>Odpina przedmiot z punktu (PPM); false, gdy punkt pusty.</summary>
+        public bool RemoveFromPoint(int index)
+        {
+            var item = index >= 0 && index < _points.Count ? ItemIn(_points[index]) : null;
+            if (item == null || !_points[index].Remove(item)) return false;
+            RemovedItems.Add(item);
+            Message = $"Odpięte: {item.Definition.DisplayName}";
+            Changed?.Invoke();
+            return true;
+        }
+
+        /// <summary>Przedmioty odpięte w trakcie edycji.</summary>
+        public readonly List<ItemInstance> RemovedItems = new List<ItemInstance>();
+
+        private void RemoveItem(ItemInstance item)
+        {
+            foreach (var p in _points) if (p.Remove(item)) return;
+        }
+
+        private ItemInstance Probe(ItemDefinition def)
+        {
+            if (def == null) return null;
+            if (!_probes.TryGetValue(def, out var probe)) _probes[def] = probe = def.CreateItem(1);
+            return probe;
         }
 
         public static Vector2Int DefaultGrab(PouchDefinition def)
@@ -50,6 +166,7 @@ namespace Strefa.Inventory
         public bool BeginFromPalette(int index)
         {
             if (index < 0 || index >= _palette.Count) return false;
+            Cancel();
             DragDef = _palette[index];
             DragPouch = null;
             Grab = DefaultGrab(DragDef);
@@ -61,13 +178,14 @@ namespace Strefa.Inventory
         {
             var pouch = Molle.At(Gear, panel, cell);
             if (pouch == null || !Molle.TryFind(Gear, pouch, out var a)) return false;
+            Cancel();
             DragDef = pouch.Definition as PouchDefinition;
             DragPouch = pouch;
             Grab = cell - a.Cell;
             return true;
         }
 
-        public void Cancel() { DragDef = null; DragPouch = null; }
+        public void Cancel() { DragDef = null; DragPouch = null; DragItemDef = null; DragItem = null; }
 
         /// <summary>Lewy górny róg ładownicy, gdy kursor jest nad komórką <paramref name="cell"/>.</summary>
         public Vector2Int TopLeft(Vector2Int cell) => cell - Grab;

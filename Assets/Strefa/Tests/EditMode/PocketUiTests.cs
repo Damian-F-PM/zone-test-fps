@@ -132,8 +132,8 @@ namespace Strefa.Tests
             worn.TryWear(New("plate_carrier"));
             Assert.IsTrue(worn.IsCovered(shirt, BodyZone.Chest));
             Assert.IsFalse(worn.Pockets().Any(p => p.owner == shirt), "Kieszeń koszuli pod plate carrierem");
-            Assert.AreEqual(4, worn.Pockets().Count(), "Spodnie dalej pod ręką");
-            Assert.AreEqual(5, worn.Pockets(false, true).Count());
+            Assert.AreEqual(6, worn.Pockets().Count(), "Spodnie dalej pod ręką (+ karabińczyk i troki kamizelki)");
+            Assert.AreEqual(7, worn.Pockets(false, true).Count());
         }
 
         [Test]

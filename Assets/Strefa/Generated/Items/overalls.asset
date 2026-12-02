@@ -71,6 +71,7 @@ MonoBehaviour:
   GreyboxColor: {r: 0.22, g: 0.3, b: 0.45, a: 1}
   Model: {fileID: 737182979666002233, guid: 5cb245e740a977d45842699f5c7b2516, type: 3}
   MolleGrids: []
+  AttachPoints: []
   IntegratedPockets:
   - Id: hip_left
     DisplayName: "Kiesze\u0144 biodrowa lewa"
@@ -83,6 +84,11 @@ MonoBehaviour:
     Access: 0
     Zone: 6
     LocalOffset: {x: -0.17, y: 0.03, z: 0.04}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: hip_right
     DisplayName: "Kiesze\u0144 biodrowa prawa"
     Grid: {x: 2, y: 1}
@@ -94,6 +100,11 @@ MonoBehaviour:
     Access: 0
     Zone: 6
     LocalOffset: {x: 0.17, y: 0.03, z: 0.04}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: bib
     DisplayName: "Kiesze\u0144 na brzuchu"
     Grid: {x: 2, y: 1}
@@ -105,6 +116,11 @@ MonoBehaviour:
     Access: 0
     Zone: 4
     LocalOffset: {x: 0, y: 0.07, z: 0.13}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: chest
     DisplayName: Kieszonka na piersi
     Grid: {x: 1, y: 1}
@@ -116,6 +132,11 @@ MonoBehaviour:
     Access: 0
     Zone: 3
     LocalOffset: {x: -0.08, y: 0.18, z: 0.15}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   references:
     version: 2
     RefIds: []

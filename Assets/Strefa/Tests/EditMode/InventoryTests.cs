@@ -289,7 +289,7 @@ namespace Strefa.Tests
         public void PlateCarrier_MountedPouchesAddPockets()
         {
             var carrier = _c.Get<GearDefinition>("plate_carrier").CreateItem();
-            Assert.AreEqual(0, InventoryQuery.PocketsOf(carrier).Count(), "Bez ładownic brak kieszeni");
+            Assert.AreEqual(0, InventoryQuery.PocketsOf(carrier).Count(p => !p.Spec.IsAttachPoint), "Bez ładownic brak kieszeni");
 
             var pouch = _c.Get<PouchDefinition>("pouch_mag_double").CreateItem();
             Assert.IsTrue(InventoryQuery.TryMount(carrier, "front@0,0", pouch));
@@ -297,7 +297,7 @@ namespace Strefa.Tests
             Assert.IsFalse(InventoryQuery.TryMount(carrier, "missing", _c.Get<PouchDefinition>("pouch_small").CreateItem()));
             Assert.IsFalse(InventoryQuery.TryMount(carrier, "front@3,0", Mag.CreateItem()), "Magazynek to nie ładownica");
 
-            Assert.AreEqual(1, InventoryQuery.PocketsOf(carrier).Count());
+            Assert.AreEqual(1, InventoryQuery.PocketsOf(carrier).Count(p => !p.Spec.IsAttachPoint));
             Assert.IsNotNull(InventoryQuery.TryStore(carrier, Mag.CreateItem()));
             Assert.IsNotNull(InventoryQuery.TryStore(carrier, Mag.CreateItem()));
             Assert.IsNull(InventoryQuery.TryStore(carrier, Mag.CreateItem()));
@@ -305,7 +305,7 @@ namespace Strefa.Tests
             var removed = InventoryQuery.Unmount(carrier, "front@0,0");
             Assert.AreSame(pouch, removed);
             Assert.AreEqual(2, InventoryQuery.PocketsOf(removed).Single().ItemCount, "Ładownica zabiera zawartość");
-            Assert.AreEqual(0, InventoryQuery.PocketsOf(carrier).Count());
+            Assert.AreEqual(0, InventoryQuery.PocketsOf(carrier).Count(p => !p.Spec.IsAttachPoint));
         }
 
         [Test]
@@ -322,7 +322,7 @@ namespace Strefa.Tests
         public void Backpack_CompartmentsRequireRemoval()
         {
             var pack = _c.Get<BackpackDefinition>("backpack_small").CreateItem();
-            var pockets = InventoryQuery.PocketsOf(pack).ToList();
+            var pockets = InventoryQuery.PocketsOf(pack).Where(p => !p.Spec.IsAttachPoint).ToList();
             Assert.AreEqual(2, pockets.Count);
             Assert.IsTrue(pockets.All(p => p.Spec.Access == PocketAccess.RequiresRemoval && p.Spec.Grid == new Vector2Int(4, 4)));
         }

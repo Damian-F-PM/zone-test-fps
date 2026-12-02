@@ -75,11 +75,14 @@ namespace Strefa.Inventory
             return pouch;
         }
 
-        /// <summary>Wkłada przedmiot do pierwszej kieszeni egzemplarza, która go przyjmie w całości.</summary>
-        public static Pocket TryStore(ItemInstance container, ItemInstance item)
+        /// <summary>
+        /// Wkłada przedmiot do pierwszej kieszeni egzemplarza, która go przyjmie w całości. Punkty zewnętrzne (karabińczyki, troki)
+        /// tylko z <paramref name="attachPoints"/>: zwykle chowanie ich nie zajmuje (<see cref="Attachments.TryAttach"/> jest osobno, na końcu).
+        /// </summary>
+        public static Pocket TryStore(ItemInstance container, ItemInstance item, bool attachPoints = false)
         {
             foreach (var p in PocketsOf(container))
-                if (p.CanAdd(item) && p.TryAdd(item)) return p;
+                if ((attachPoints || !p.Spec.IsAttachPoint) && p.CanAdd(item) && p.TryAdd(item)) return p;
             return null;
         }
     }

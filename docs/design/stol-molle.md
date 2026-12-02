@@ -23,5 +23,5 @@ Stan: pierwsza wersja (etap 2). Siatki MOLLE na kamizelkach i plecakach, ładown
 ## Otwarte kwestie
 - Ekran stołu jest w IMGUI (placeholder); w trybie batch go nie widać, więc sprawdzony był tylko przez model i wynik w świecie.
 - Zdjęcie ładownicy z noszonej kamizelki na stole oddaje ją bez zawartości do puli stołu (zawartość nie przechodzi do plecaka).
-- Etap 3: karabińczyki i paski (`MountKind.Carabiner`, `Strap`); etap 4: lustro do oglądania siebie.
+- Karabińczyki i troki na tym samym stole: [karabinczyki.md](karabinczyki.md). Etap 4: lustro do oglądania siebie.
 - Kamizelka chest rig nie ma jeszcze siatki MOLLE (stare sloty).
