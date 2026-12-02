@@ -14,3 +14,4 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Leczenie | (do dodania) | planowane, priorytet 4 |
 | Shader retro i efekty stanu | (do dodania) | planowane, priorytet 5 |
 | Obóz i zapis gry | (do dodania) | planowane, priorytet 6 |
+| Assety graficzne (modele, materiały, Blender) | [assety.md](assety.md) | greybox + ciało i plecaki |

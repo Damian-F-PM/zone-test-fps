@@ -6,6 +6,7 @@ Moduł FPP gry o Strefie (jednoosobowa gra FPP, Unity 6.6, URP, Input System, An
 - **Dokument gry (ustalenia projektowe):** Claude Doc „Strefa: dokument gry”: https://claude.ai/artifact/B4wdCetmJAVkPvnR6ViQLR
 - **Priorytety i lista do zrobienia:** plik projektu `Zadania_na_pozniej.md` (`/mnt/project-files/` w sesjach projektu Claude), sekcja „Priorytety: moduł FPP”.
 - **Notatki techniczne per system:** `docs/design/` (indeks: `docs/design/README.md`). Czytaj tylko notatkę systemu, nad którym pracujesz.
+- **Modele i Blender:** `ArtSource/` (źródła `.blend`, skrypty generujące), wynik w `Assets/Strefa/Art`; zasady w `docs/design/assety.md`.
 - **Sterowanie i pierwsze uruchomienie:** `README.md`.
 - **Plany etapów (historyczne):** `docs/superpowers/plans/`.
 
