@@ -306,8 +306,11 @@ namespace Strefa.Inventory
                     for (int i = 0; i < slots; i++) mats[i] = greyboxMaterial;
                     smr.sharedMaterials = mats;
                 }
+                else smr.sharedMaterials = source.sharedMaterials;
                 _block ??= new MaterialPropertyBlock();
-                for (int i = 0; i < slots; i++)
+                // Blok koloru tylko dla istniejących slotów materiałów (bez materiału Unity zgłasza błąd indeksu).
+                int colored = Mathf.Min(slots, smr.sharedMaterials.Length);
+                for (int i = 0; i < colored; i++)
                 {
                     var c = GearModel.SlotColor(color, i);
                     _block.Clear();
