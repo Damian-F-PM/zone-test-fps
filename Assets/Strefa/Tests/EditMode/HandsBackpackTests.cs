@@ -81,7 +81,7 @@ namespace Strefa.Tests
                 equipment.Configure(null, null, null, _c.Mass);
                 var pack = _c.Loadout.CreateItems().Single(i => i.Definition.Id == "backpack_small");
                 float mass = equipment.MassOf(pack);
-                Assert.AreEqual(1.3f + 0.55f + 2 * 0.45f + 7f + 1.0f + 2.0f, mass, 1e-3f); // + liny 15 m i 30 m
+                Assert.AreEqual(1.3f + 2 * 0.55f + 2 * 0.45f + 7f + 60 * 0.012f + 1.0f + 2.0f, mass, 1e-3f); // 2 wody, 2 magazynki, skrzynka, naboje luzem, liny 15 m i 30 m
                 Assert.IsTrue(BackpackHandling.IsHeavy(mass, 8f), "Ze skrzynką: na ziemię");
 
                 var pocket = InventoryQuery.PocketsOf(pack).First(p => p.Items.Any(i => i.Definition.Id == "ammo_can"));

@@ -294,6 +294,10 @@ namespace Strefa.Editor.Building
                 door.Label = cells[i].Name;
                 door.Spec = cells[i].Spec;
                 door.OpenAngle = -95f;
+                var lockPoint = new GameObject("LockPoint").transform;
+                lockPoint.SetParent(pivot.transform, false);
+                lockPoint.localPosition = new Vector3(dw - 0.03f, 1.0f, -0.04f); // szczelina przy klamce, od strony korytarza
+                door.LockPoint = lockPoint;
                 doors.Add(pivot);
             }
             return doors;

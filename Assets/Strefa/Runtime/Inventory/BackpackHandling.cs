@@ -180,7 +180,10 @@ namespace Strefa.Inventory
         private void Update()
         {
             if (input == null || equipment == null) return;
-            bool handsFree = pockets == null || (!pockets.Busy && pockets.Held == null);
+            // Przedmiot w dłoni (np. lina wyjęta z plecaka) nie blokuje zakładania plecaka: zostaje w dłoni.
+            // Zdjęcie plecaka z pleców wymaga wolnych rąk.
+            bool holding = pockets != null && pockets.Held != null;
+            bool handsFree = pockets == null || !pockets.Busy;
             bool idle = _state != BackpackState.Moving && handsFree && (reload == null || !reload.IsReloading);
 
             if (idle)
@@ -189,11 +192,15 @@ namespace Strefa.Inventory
                 {
                     if (_state == BackpackState.InHands) StartCoroutine(PutOnFromHands());
                     else if (_state == BackpackState.OnGround && _world != null) StartCoroutine(PutOnFromGround(_world));
-                    else if (WornBackpack() is ItemInstance worn) StartCoroutine(TakeOff(worn));
+                    else if (WornBackpack() is ItemInstance worn)
+                    {
+                        if (holding) _status = $"ręce zajęte: {pockets.Held.Definition.DisplayName} (schowaj cyfrą albo X)";
+                        else StartCoroutine(TakeOff(worn));
+                    }
                     else if (NearestBackpack() is WorldItem lying) StartCoroutine(PutOnFromGround(lying));
                     else _status = "brak plecaka w zasięgu";
                 }
-                else if (_state == BackpackState.InHands && input.DropPressedThisFrame) StartCoroutine(PutDown());
+                else if (_state == BackpackState.InHands && input.DropPressedThisFrame && !holding) StartCoroutine(PutDown());
                 else if (_state == BackpackState.OnGround && input.Move.sqrMagnitude > 0.25f && _world != null) StartCoroutine(PutOnFromGround(_world));
             }
             else if (input.BackpackPressedThisFrame) _status = "ręce zajęte";
@@ -648,6 +655,8 @@ namespace Strefa.Inventory
         private IEnumerator SlingWeapon(bool slung)
         {
             if (handler == null) yield break;
+            // Narzędzie w dłoni (wzięte przy otwartym plecaku): broń zostaje na pasie, dopóki narzędzie nie wróci do kieszeni.
+            if (!slung && pockets != null && pockets.HoldsTool) { pockets.AdoptSling(); yield break; }
             handler.SetSlingTarget(slung ? 1f : 0f);
             handler.SetRightHandTarget(slung ? 0f : 1f);
             handler.SetAnchorTargets(slung ? 0f : 1f, slung ? 0f : 1f);

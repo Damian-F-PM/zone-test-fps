@@ -32,3 +32,5 @@ MonoBehaviour:
   - Tool.Crowbar
   - Tool.Rope
   - Clothing.Gloves
+  - Documents
+  - Survival.Fire

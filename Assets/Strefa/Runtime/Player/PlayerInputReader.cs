@@ -14,7 +14,7 @@ namespace Strefa.Player
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick;
         private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
@@ -42,6 +42,8 @@ namespace Strefa.Player
         public bool InteractHeld { get; private set; }
         /// <summary>Kopniak (F).</summary>
         public bool KickPressedThisFrame { get; private set; }
+        /// <summary>Szybki dostęp (X): broń ↔ wybrane narzędzie.</summary>
+        public bool QuickAccessPressedThisFrame { get; private set; }
         /// <summary>Spacja (na linie: odbicie od ściany, puszczenie końca liny).</summary>
         public bool JumpPressedThisFrame { get; private set; }
         /// <summary>LPM / PPM wciśnięte w tej klatce przy zablokowanym kursorze, niezależnie od broni (QTE wspinania).</summary>
@@ -74,6 +76,7 @@ namespace Strefa.Player
             _interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
             _kick = new InputAction("Kick", InputActionType.Button, "<Keyboard>/f");
             _jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
+            _quick = new InputAction("QuickAccess", InputActionType.Button, "<Keyboard>/x");
             for (int i = 0; i < _digits.Length; i++)
                 _digits[i] = new InputAction($"Digit{(i + 1) % 10}", InputActionType.Button, $"<Keyboard>/{(i + 1) % 10}");
         }
@@ -84,7 +87,7 @@ namespace Strefa.Player
 
         private InputAction[] All()
         {
-            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump };
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick };
             list.AddRange(_digits);
             return list.ToArray();
         }
@@ -107,6 +110,7 @@ namespace Strefa.Player
             InteractHeld = _interact.IsPressed();
             KickPressedThisFrame = CursorLocked && _kick.WasPressedThisFrame();
             JumpPressedThisFrame = CursorLocked && _jump.WasPressedThisFrame();
+            QuickAccessPressedThisFrame = _quick.WasPressedThisFrame();
             DigitPressedThisFrame = -1;
             for (int i = 0; i < _digits.Length; i++)
                 if (_digits[i].WasPressedThisFrame()) { DigitPressedThisFrame = i; break; }
