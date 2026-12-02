@@ -106,7 +106,7 @@ namespace Strefa.Inventory
                 foreach (var other in s.Items)
                     if (item.CanMergeWith(other)) space += item.Definition.MaxStack - other.Count;
             if (space >= item.Count) return true;
-            return FindJoinableSlot(item) != null || FindFreeArea(item, out _, out _);
+            return FindJoinableSlot(item) != null || (!Full && FindFreeArea(item, out _, out _));
         }
 
         /// <summary>
@@ -123,10 +123,13 @@ namespace Strefa.Inventory
             var join = FindJoinableSlot(item);
             if (join != null) { join.MutableItems.Add(item); return true; }
 
-            if (!FindFreeArea(item, out var position, out bool rotated)) return false;
+            if (Full || !FindFreeArea(item, out var position, out bool rotated)) return false;
             Place(item, position, rotated);
             return true;
         }
+
+        /// <summary>Limit miejsc (<see cref="PocketSpec.MaxSlots"/>) wyczerpany: można tylko dołożyć do stosu.</summary>
+        public bool Full => spec.MaxSlots > 0 && slots.Count >= spec.MaxSlots;
 
         /// <summary>Wkłada w konkretne miejsce (np. przeciągnięcie w UI): na wolny obszar albo do miejsca z wolnym upakowaniem.</summary>
         public bool TryAddAt(ItemInstance item, Vector2Int position, bool rotated)
@@ -142,7 +145,7 @@ namespace Strefa.Inventory
                     return true;
                 }
 
-            if (!IsAreaFree(position, footprint)) return false;
+            if (Full || !IsAreaFree(position, footprint)) return false;
             Place(item, position, rotated);
             return true;
         }

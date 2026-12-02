@@ -100,6 +100,7 @@ namespace Strefa.Editor.Inventory
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
                 "Tool.Lockpick", "Tool.Crowbar", "Tool.Rope", "Clothing.Gloves",
                 "Documents", "Survival.Fire", "Survival.Food", "Survival.Knife",
+                "Attach.Carabiner", "Attach.Strap",
             };
 
             c.Mass = Property("prop_mass", "Masa", "kg", PropertyAggregation.Sum);
@@ -112,7 +113,7 @@ namespace Strefa.Editor.Inventory
             mag.Components.Add(new DurabilityComponent());
             mag.ShortName = "STANAG";
 
-            var water = Item<SimpleItemDefinition>(c, "water_bottle", "Butelka wody 0,5 l", 2, 1, 0.55f, "Liquid.Water", "Consumable.Drink");
+            var water = Item<SimpleItemDefinition>(c, "water_bottle", "Butelka wody 0,5 l", 2, 1, 0.55f, "Liquid.Water", "Consumable.Drink", "Attach.Carabiner");
             water.ShortName = "Woda";
             water.Components.Add(new ConsumeAction { Verb = "Pij", Seconds = 2f, AtMouth = true });
             var grenade = Item<SimpleItemDefinition>(c, "grenade_frag", "Granat odłamkowy", 1, 1, 0.4f, "Explosive.Grenade");
@@ -138,17 +139,17 @@ namespace Strefa.Editor.Inventory
             var lockpick = Item<SimpleItemDefinition>(c, "lockpick_set", "Wytrychy w etui", 1, 1, 0.08f, "Tool.Lockpick");
             lockpick.ShortName = "Wytrych";
             lockpick.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Lockpick, Quality = 1f });
-            var crowbar = Item<SimpleItemDefinition>(c, "crowbar_short", "Łom krótki 45 cm", 2, 1, 1.1f, "Tool.Crowbar");
+            var crowbar = Item<SimpleItemDefinition>(c, "crowbar_short", "Łom krótki 45 cm", 2, 1, 1.1f, "Tool.Crowbar", "Attach.Strap");
             crowbar.ShortName = "Łom";
             crowbar.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Crowbar, Quality = 1f });
             ToolModel(crowbar, "Tool_Crowbar", new Color(0.55f, 0.08f, 0.06f), new Color(0.12f, 0.12f, 0.12f), new Color(0.45f, 0.46f, 0.48f));
-            var rope15 = Item<SimpleItemDefinition>(c, "rope_15", "Lina statyczna 15 m", 2, 2, 1.0f, "Tool.Rope");
+            var rope15 = Item<SimpleItemDefinition>(c, "rope_15", "Lina statyczna 15 m", 2, 2, 1.0f, "Tool.Rope", "Attach.Carabiner", "Attach.Strap");
             rope15.ShortName = "Lina 15 m";
             rope15.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Rope, Length = 15f });
-            var rope30 = Item<SimpleItemDefinition>(c, "rope_30", "Lina statyczna 30 m", 2, 3, 2.0f, "Tool.Rope");
+            var rope30 = Item<SimpleItemDefinition>(c, "rope_30", "Lina statyczna 30 m", 2, 3, 2.0f, "Tool.Rope", "Attach.Strap");
             rope30.ShortName = "Lina 30 m";
             rope30.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Rope, Length = 30f });
-            var gloves = Item<SimpleItemDefinition>(c, "gloves_work", "Rękawice robocze", 1, 1, 0.15f, "Clothing.Gloves");
+            var gloves = Item<SimpleItemDefinition>(c, "gloves_work", "Rękawice robocze", 1, 1, 0.15f, "Clothing.Gloves", "Attach.Carabiner");
             gloves.ShortName = "Rękawice";
             gloves.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Gloves });
             var rounds = Item<SimpleItemDefinition>(c, "ammo_556_loose", "Naboje 5,56 luzem", 1, 1, 0.012f, Ammo556);
@@ -237,6 +238,10 @@ namespace Strefa.Editor.Inventory
                 new PocketSpec("small_left", "Kieszonka lewa", 1, 1).At(BodyZone.Abdomen, -0.09f, 0.06f, 0.16f),
                 new PocketSpec("small_right", "Kieszonka prawa", 1, 1).At(BodyZone.Abdomen, 0.09f, 0.06f, 0.16f),
             };
+            rig.AttachPoints = new List<PocketSpec>
+            {
+                PocketSpec.Carabiner("carabiner", "Karabińczyk", BodyZone.Chest, new Vector3(0.17f, -0.02f, 0.16f), Vector3.forward),
+            };
 
             var carrier = Item<GearDefinition>(c, "plate_carrier", "Plate carrier (sloty)", 4, 4, 3.2f, "Gear.PlateCarrier");
             carrier.GreyboxColor = new Color(0.26f, 0.28f, 0.22f);
@@ -253,6 +258,12 @@ namespace Strefa.Editor.Inventory
                 new MolleGridSpec("front", "Przód", 6, 4, BodyZone.Chest).At(0f, CarrierFrontY, 0.20f).Facing(Vector3.left).Spaced(MolleColumn, MolleRow),
                 new MolleGridSpec("side_left", "Bok lewy", 2, 3, BodyZone.Chest).At(-0.19f, CarrierSideY, 0.02f).Facing(Vector3.back).Spaced(MolleColumn, MolleRow),
             };
+            // Karabińczyk na pasie pod przednim panelem (prawa strona), troki na lewym boku pod panelem (łom, lina wzdłuż boku).
+            carrier.AttachPoints = new List<PocketSpec>
+            {
+                PocketSpec.Carabiner("carabiner", "Karabińczyk", BodyZone.Chest, new Vector3(0.13f, CarrierFrontY - 0.13f, 0.19f), Vector3.forward),
+                PocketSpec.Strap("strap", "Troki na boku", BodyZone.Chest, new Vector3(-0.20f, CarrierSideY - 0.12f, 0.0f), Vector3.left),
+            };
 
             // Plecak
             var pack = Item<BackpackDefinition>(c, "backpack_small", "Plecak mały", 4, 4, 1.3f, "Backpack");
@@ -263,6 +274,7 @@ namespace Strefa.Editor.Inventory
                 new PocketSpec("main", "Komora główna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.20f, -0.37f),
                 new PocketSpec("lower", "Komora dolna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.00f, -0.37f),
             };
+            pack.AttachPoints = BackpackPoints(new Vector3(0.17f, 0.20f, -0.25f), Vector3.right, new Vector3(0f, -0.10f, -0.25f));
 
             // Plecaki z modelami (placeholdery bez tekstur, ArtSource/Tools/make_backpacks.py). Kieszenie na zewnętrznej ściance.
             Backpack(c, "backpack_alice_large", "Plecak ALICE duży (stelaż)", 3.6f, new Color(0.33f, 0.34f, 0.24f), "Backpack_AliceLarge",
@@ -281,6 +293,8 @@ namespace Strefa.Editor.Inventory
                 Compartment("side_right", "Kieszeń boczna prawa", 1, 3, 0.20f, -0.08f, -0.28f),
                 Compartment("bottom", "Komora dolna (od spodu)", 4, 2, 0f, -0.90f, -0.38f));
             // Plecaki z MOLLE: panel na zewnętrznej ściance (patrząc od tyłu postaci kolumny rosną w prawo = +X), Zipperfox także boki.
+            c.Get<BackpackDefinition>("backpack_alice_large").AttachPoints = BackpackPoints(new Vector3(-0.16f, 0.135f, -0.50f), Vector3.back, null);
+            c.Get<BackpackDefinition>("backpack_bundeswehr").AttachPoints = BackpackPoints(new Vector3(0f, -0.22f, -0.42f), Vector3.back, new Vector3(0f, -0.24f, -0.31f));
             var assault = Backpack(c, "backpack_assault", "Assault pack z MOLLE", 1.2f, new Color(0.36f, 0.33f, 0.24f), "Backpack_AssaultPack",
                 Compartment("main", "Komora główna", 4, 5, 0f, 0.04f, -0.36f),
                 Compartment("admin", "Kieszeń organizacyjna", 3, 1, 0f, 0.20f, -0.39f));
@@ -291,6 +305,7 @@ namespace Strefa.Editor.Inventory
                 new MolleGridSpec("front", "Tył plecaka", 6, 5, BodyZone.Back).At(0f, -0.005f, -0.379f).Facing(Vector3.right).Spaced(MolleColumn, MolleRow),
                 new MolleGridSpec("side_right", "Bok prawy", 3, 3, BodyZone.Back).At(0.143f, 0.075f, -0.288f).Facing(Vector3.forward).Spaced(0.043f, MolleRow),
             };
+            assault.AttachPoints = BackpackPoints(new Vector3(0.10f, -0.15f, -0.385f), Vector3.back, new Vector3(0f, -0.18f, -0.30f));
             var zipperfox = Backpack(c, "backpack_zipperfox40", "Zipperfox 40 l z MOLLE", 1.9f, new Color(0.31f, 0.31f, 0.27f), "Backpack_Zipperfox40",
                 Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.38f),
                 Compartment("front", "Kieszeń przednia", 4, 4, 0f, -0.02f, -0.45f));
@@ -300,6 +315,7 @@ namespace Strefa.Editor.Inventory
                 new MolleGridSpec("front", "Tył plecaka", 6, 7, BodyZone.Back).At(0f, -0.015f, -0.432f).Facing(Vector3.right).Spaced(MolleColumn, MolleRow),
                 new MolleGridSpec("side_right", "Bok prawy", 4, 5, BodyZone.Back).At(0.158f, 0.095f, -0.292f).Facing(Vector3.forward).Spaced(0.045f, MolleRow),
             };
+            zipperfox.AttachPoints = BackpackPoints(new Vector3(0f, -0.21f, -0.44f), Vector3.back, new Vector3(0f, -0.24f, -0.32f));
 
             // Zestaw startowy sceny testowej
             c.Loadout = Make<LoadoutDefinition>("loadout_test");
@@ -404,6 +420,21 @@ namespace Strefa.Editor.Inventory
             p.MountHeight = mountHeight;
             p.Pocket = pocket;
             return p;
+        }
+
+        /// <summary>
+        /// Punkty zewnętrzne plecaka (linia 3: dostęp po zdjęciu): karabińczyk na pętli i troki pod spodem (przedmiot leży w poprzek).
+        /// Układ jak kieszenie plecaka: kość Chest, plecak za plecami (−Z).
+        /// </summary>
+        private static List<PocketSpec> BackpackPoints(Vector3 carabiner, Vector3 carabinerOutward, Vector3? strap)
+        {
+            var list = new List<PocketSpec>
+            {
+                PocketSpec.Carabiner("carabiner", "Karabińczyk", BodyZone.Back, carabiner, carabinerOutward).WithAccess(PocketAccess.RequiresRemoval),
+            };
+            if (strap.HasValue)
+                list.Add(PocketSpec.Strap("strap", "Troki pod spodem", BodyZone.Back, strap.Value, Vector3.down).WithAccess(PocketAccess.RequiresRemoval));
+            return list;
         }
 
         private static PocketSpec Compartment(string id, string name, int w, int h, float x, float y, float z) =>

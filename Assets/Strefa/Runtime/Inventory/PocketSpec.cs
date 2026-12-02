@@ -49,6 +49,18 @@ namespace Strefa.Inventory
         [Tooltip("Położenie kieszeni względem głównej kości strefy (BodyZoneMap.PrimaryBone): miejsce ikony i cel dłoni.")]
         public Vector3 LocalOffset;
 
+        [Header("Punkt zewnętrzny (karabińczyk, troki)")]
+        [Tooltip("Slot = zwykła kieszeń. Carabiner / Strap = punkt na zewnątrz: jeden przedmiot wisi widocznie, hałasuje i może odpaść.")]
+        public MountKind Mount = MountKind.Slot;
+        [Tooltip("Najwięcej zajętych miejsc w siatce (0 = bez limitu). Punkt zewnętrzny: 1 przedmiot.")]
+        [Min(0)] public int MaxSlots;
+        [Tooltip("Kierunek na zewnątrz od punktu (w układzie kości strefy): przedmiot wisi przed tą powierzchnią.")]
+        public Vector3 Outward = Vector3.forward;
+        [Tooltip("Przyrost mnożnika hałasu kroków, gdy coś tu wisi (0,1 = +10%).")]
+        public float AttachNoise;
+        [Tooltip("Szansa odpadnięcia przy upadku (pełna siła zdarzenia, 0–1); słabsze zdarzenia mnożą ją przez swoją siłę.")]
+        [Range(0f, 1f)] public float AttachDropChance;
+
         public PocketSpec() { }
         public PocketSpec(string id, string displayName, int width, int height)
         {
@@ -60,6 +72,29 @@ namespace Strefa.Inventory
         public PocketSpec WithAccess(PocketAccess access) { Access = access; return this; }
         public PocketSpec WithZone(BodyZone zone) { Zone = zone; return this; }
         public PocketSpec At(BodyZone zone, float x, float y, float z) { Zone = zone; LocalOffset = new Vector3(x, y, z); return this; }
+
+        /// <summary>Punkt zewnętrzny (karabińczyk albo troki), nie zwykła kieszeń.</summary>
+        public bool IsAttachPoint => Mount == MountKind.Carabiner || Mount == MountKind.Strap;
+
+        /// <summary>
+        /// Karabińczyk: małe rzeczy (tag „Attach.Carabiner”, do 2×2), głośny i łatwo odpada.
+        /// </summary>
+        public static PocketSpec Carabiner(string id, string name, BodyZone zone, Vector3 offset, Vector3 outward) =>
+            AttachPoint(id, name, MountKind.Carabiner, 2, 2, "Attach.Carabiner", zone, offset, outward, Attachments.CarabinerNoise, Attachments.CarabinerDropChance);
+
+        /// <summary>Troki: długie i duże rzeczy (tag „Attach.Strap”, do 2×3), ciche i pewne.</summary>
+        public static PocketSpec Strap(string id, string name, BodyZone zone, Vector3 offset, Vector3 outward) =>
+            AttachPoint(id, name, MountKind.Strap, 2, 3, "Attach.Strap", zone, offset, outward, Attachments.StrapNoise, Attachments.StrapDropChance);
+
+        public static PocketSpec AttachPoint(string id, string name, MountKind kind, int width, int height, string tag,
+            BodyZone zone, Vector3 offset, Vector3 outward, float noise, float dropChance) =>
+            new PocketSpec(id, name, width, height)
+            {
+                Accepts = TagFilter.Of(tag), Mount = kind, MaxSlots = 1, Zone = zone, LocalOffset = offset,
+                Outward = outward.sqrMagnitude > 1e-6f ? outward.normalized : Vector3.forward,
+                AttachNoise = noise, AttachDropChance = dropChance,
+            };
+
 
         /// <summary>Pierwsza reguła upakowania pasująca do tagów; null = jeden przedmiot na miejsce.</summary>
         public PackingRule RuleFor(TagSet tags)

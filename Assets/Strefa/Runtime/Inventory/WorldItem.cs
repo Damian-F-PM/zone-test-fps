@@ -108,6 +108,7 @@ namespace Strefa.Inventory
                         // LookRotation z przodem w pionie potrzebuje innej osi „w górę” (komora na spodzie albo pod klapą).
                         a.localRotation = Quaternion.LookRotation(normal, Mathf.Abs(normal.y) > 0.5f ? Vector3.forward : Vector3.up);
                         world._anchors[world._pockets[i]] = a;
+                        AttachVisual.Add(a, world._pockets[i], material);
                         continue;
                     }
                     float t = n == 1 ? 0.5f : i / (float)(n - 1);
@@ -116,6 +117,7 @@ namespace Strefa.Inventory
                     anchor.localPosition = local.center + new Vector3(0f, Mathf.Lerp(0.3f, -0.3f, t) * local.size.y, local.extents.z + 0.01f);
                     anchor.localRotation = Quaternion.identity; // ściana +z
                     world._anchors[world._pockets[i]] = anchor;
+                    AttachVisual.Add(anchor, world._pockets[i], material);
                 }
             }
             else

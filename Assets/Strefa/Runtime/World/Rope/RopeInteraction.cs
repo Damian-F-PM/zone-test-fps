@@ -176,10 +176,8 @@ namespace Strefa.World
         private string Store(ItemInstance item)
         {
             if (item == null) return null;
-            if (equipment != null)
-                foreach (var worn in equipment.Items)
-                    if (InventoryQuery.TryStore(worn, item) is { } pocket)
-                        return $"Lina zwinięta: {worn.Definition.DisplayName}, {pocket.Spec.DisplayName}";
+            if (equipment != null && Armory.StoreOnBody(equipment, item) is { } pocket)
+                return $"Lina zwinięta: {pocket.Spec.DisplayName}";
             WorldItem.Spawn(item, transform.position + transform.forward * 0.4f + Vector3.up * 0.3f, transform.rotation,
                 equipment != null ? equipment.GreyboxMaterial : null);
             return "Lina zwinięta, nie ma na nią miejsca: leży u Twoich stóp.";

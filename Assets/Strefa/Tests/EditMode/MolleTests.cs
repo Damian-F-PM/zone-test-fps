@@ -72,7 +72,7 @@ namespace Strefa.Tests
             Assert.IsNull(Molle.At(c, "front", new Vector2Int(3, 0)));
             Assert.IsFalse(Molle.TryPlace(c, dbl, "front", new Vector2Int(3, 2)), "Ta sama ładownica drugi raz");
             Assert.AreEqual(4, c.GetState<MountState>().All.Count);
-            Assert.AreEqual(4, InventoryQuery.PocketsOf(c).Count(), "Każda ładownica dodaje kieszeń");
+            Assert.AreEqual(4, InventoryQuery.PocketsOf(c).Count(p => !p.Spec.IsAttachPoint), "Każda ładownica dodaje kieszeń");
         }
 
         [Test]
@@ -89,7 +89,7 @@ namespace Strefa.Tests
             Assert.AreEqual(1, InventoryQuery.PocketsOf(dbl).Single().ItemCount, "Zawartość jedzie z ładownicą");
             Assert.IsTrue(Molle.Remove(c, dbl));
             Assert.IsFalse(Molle.Remove(c, dbl));
-            Assert.AreEqual(0, InventoryQuery.PocketsOf(c).Count());
+            Assert.AreEqual(0, InventoryQuery.PocketsOf(c).Count(p => !p.Spec.IsAttachPoint));
             Assert.AreEqual(1, InventoryQuery.PocketsOf(dbl).Single().ItemCount, "Zdjęta ładownica zabiera zawartość");
         }
 
@@ -130,11 +130,11 @@ namespace Strefa.Tests
             Molle.TryPlace(pack, P("pouch_small").CreateItem(), "front", Vector2Int.zero);
             worn.TryWear(pack);
             Assert.AreEqual(0, worn.Pockets().Count(), "Ładownica na plecaku na plecach nie jest pod ręką");
-            Assert.AreEqual(3, worn.Pockets(true).Count(), "2 komory + ładownica po zdjęciu");
+            Assert.AreEqual(5, worn.Pockets(true).Count(), "2 komory + ładownica + karabińczyk i troki po zdjęciu");
             var carrier = Carrier();
             Molle.TryPlace(carrier, P("pouch_small").CreateItem(), "front", Vector2Int.zero);
             worn.TryWear(carrier);
-            Assert.AreEqual(1, worn.Pockets().Count(), "Ładownica na kamizelce pod ręką");
+            Assert.AreEqual(1, worn.Pockets().Count(x => !x.pocket.Spec.IsAttachPoint), "Ładownica na kamizelce pod ręką");
         }
 
         [Test]

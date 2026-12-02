@@ -145,25 +145,35 @@ namespace Strefa.Debugging
         {
             if (_bench == null) { _options.Add(new Option("(brak stołu MOLLE na postaci)", () => "Brak komponentu MolleBench", RadialIcon.Gear)); return; }
             var palette = PouchesOf(s);
+            var items = AttachablesOf(s);
             foreach (var worn in new List<ItemInstance>(equipment.Items))
             {
-                if (!Molle.HasMolle(WornSet.WearableOf(worn))) continue;
+                if (!MolleBench.CanEdit(WornSet.WearableOf(worn))) continue;
                 var w = worn;
                 _options.Add(new Option($"Ułóż na sobie: {w.Definition.DisplayName}", () =>
-                    _bench.Begin(w, true, s, palette) ? $"Stół MOLLE: {w.Definition.DisplayName}" : "Nie da się edytować", RadialIcons.For(w.Definition)));
+                    _bench.Begin(w, true, s, palette, items) ? $"Stół MOLLE: {w.Definition.DisplayName}" : "Nie da się edytować", RadialIcons.For(w.Definition)));
             }
             foreach (var def in s.Clothing)
             {
-                if (!Molle.HasMolle(def)) continue;
+                if (!MolleBench.CanEdit(def)) continue;
                 var d = def;
                 _options.Add(new Option($"Ułóż: {d.DisplayName}", () =>
                 {
                     var item = s.Take(d);
-                    if (_bench.Begin(item, false, s, palette)) return $"Stół MOLLE: {d.DisplayName}";
+                    if (_bench.Begin(item, false, s, palette, items)) return $"Stół MOLLE: {d.DisplayName}";
                     s.Return(item);
                     return "Nie da się edytować";
                 }, RadialIcons.For(d)));
             }
+        }
+
+        /// <summary>Przedmioty stołu do przypięcia na karabińczyk albo troki (nie ładownice).</summary>
+        private static List<ItemDefinition> AttachablesOf(ArmoryStation s)
+        {
+            var list = new List<ItemDefinition>();
+            foreach (var i in s.Items)
+                if (i != null && !(i is PouchDefinition) && (i.Tags.Has("Attach.Carabiner") || i.Tags.Has("Attach.Strap"))) list.Add(i);
+            return list;
         }
 
         private static List<PouchDefinition> PouchesOf(ArmoryStation s)

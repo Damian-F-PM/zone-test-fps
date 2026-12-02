@@ -1,0 +1,115 @@
+using UnityEngine;
+
+namespace Strefa.Inventory
+{
+    /// <summary>
+    /// Wygląd punktu zewnętrznego (karabińczyk, troki) na postaci albo na przedmiocie w świecie: okucie zawsze, a przedmiot,
+    /// który w nim jest, wisi widocznie na zewnątrz (model z <see cref="HeldVisuals"/>). Układ punktu: +Z na zewnątrz, +Y w górę.
+    /// Zawartość sprawdzana co klatkę, więc wystarczy zmienić kieszeń (wzięcie do ręki, odpadnięcie, stół MOLLE).
+    /// </summary>
+    public sealed class AttachVisual : MonoBehaviour
+    {
+        private Pocket _point;
+        private Material _material;
+        private ItemInstance _shown;
+        private GameObject _model;
+        private bool _built;
+
+        public Pocket Point => _point;
+        /// <summary>Pokazywany przedmiot (null = punkt pusty).</summary>
+        public ItemInstance Shown => _shown;
+
+        public static AttachVisual Add(Transform anchor, Pocket point, Material material)
+        {
+            if (anchor == null || point == null || !point.Spec.IsAttachPoint) return null;
+            var v = anchor.gameObject.AddComponent<AttachVisual>();
+            v._point = point;
+            v._material = material;
+            v.BuildHardware();
+            v.Sync();
+            return v;
+        }
+
+        private void LateUpdate() => Sync();
+
+        private void Sync()
+        {
+            ItemInstance item = null;
+            foreach (var i in _point.Items) { item = i; break; }
+            if (_built && item == _shown) return;
+            _built = true;
+            _shown = item;
+            if (_model != null) Destroy(_model);
+            _model = null;
+            if (item == null || !Application.isPlaying) return;
+
+            _model = HeldVisuals.Build(item, _material);
+            _model.name = $"Attached_{item.Definition.Id}";
+            _model.transform.SetParent(transform, false);
+            bool strap = _point.Spec.Mount == MountKind.Strap;
+            // Model narzędzia wychodzi wzdłuż +Z: na karabińczyku zwisa w dół, w trokach leży w poprzek (wzdłuż +X punktu).
+            _model.transform.localRotation = strap
+                ? Quaternion.LookRotation(Vector3.right, Vector3.forward)
+                : Quaternion.LookRotation(Vector3.down, Vector3.forward);
+            _model.transform.localPosition = Vector3.zero;
+            var b = LocalBounds(_model);
+            var shift = strap
+                ? new Vector3(-b.center.x, -b.center.y, 0.012f - b.min.z)
+                : new Vector3(-b.center.x, -0.025f - b.max.y, 0.012f - b.min.z);
+            _model.transform.localPosition = shift;
+        }
+
+        private void BuildHardware()
+        {
+            var steel = new Color(0.20f, 0.21f, 0.22f);
+            if (_point.Spec.Mount == MountKind.Strap)
+            {
+                var webbing = new Color(0.14f, 0.15f, 0.12f);
+                Part("Strap_L", new Vector3(-0.09f, 0f, 0.02f), new Vector3(0.025f, 0.10f, 0.008f), webbing);
+                Part("Strap_R", new Vector3(0.09f, 0f, 0.02f), new Vector3(0.025f, 0.10f, 0.008f), webbing);
+            }
+            else
+            {
+                Part("Carabiner_A", new Vector3(-0.008f, -0.012f, 0.008f), new Vector3(0.005f, 0.05f, 0.005f), steel);
+                Part("Carabiner_B", new Vector3(0.008f, -0.012f, 0.008f), new Vector3(0.005f, 0.05f, 0.005f), steel);
+                Part("Carabiner_C", new Vector3(0f, 0.012f, 0.008f), new Vector3(0.02f, 0.005f, 0.005f), steel);
+                Part("Carabiner_D", new Vector3(0f, -0.036f, 0.008f), new Vector3(0.02f, 0.005f, 0.005f), steel);
+            }
+        }
+
+        private void Part(string name, Vector3 position, Vector3 size, Color color)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            var collider = go.GetComponent<Collider>();
+            if (Application.isPlaying) Destroy(collider); else DestroyImmediate(collider);
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = size;
+            var r = go.GetComponent<Renderer>();
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            if (_material != null) r.sharedMaterial = _material;
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", color);
+            block.SetColor("_Color", color);
+            r.SetPropertyBlock(block);
+        }
+
+        private Bounds LocalBounds(GameObject root)
+        {
+            bool any = false;
+            var b = new Bounds();
+            foreach (var r in root.GetComponentsInChildren<Renderer>())
+            {
+                var lb = r.localBounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = lb.center + Vector3.Scale(lb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var p = transform.InverseTransformPoint(r.transform.TransformPoint(corner));
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                }
+            }
+            return any ? b : new Bounds(Vector3.zero, Vector3.one * 0.04f);
+        }
+    }
+}

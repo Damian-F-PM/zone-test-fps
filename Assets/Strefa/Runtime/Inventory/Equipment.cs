@@ -235,6 +235,19 @@ namespace Strefa.Inventory
         {
             var bone = Bone(BodyZoneMap.PrimaryBone(zone));
             if (bone == null) return;
+            if (pocket.Spec.IsAttachPoint)
+            {
+                // Karabińczyk / troki: punkt na zewnątrz elementu (+Z punktu = Outward), przedmiot wisi na nim widocznie.
+                var point = new GameObject($"{def.Id}_Attach_{pocket.Spec.Id}").transform;
+                point.SetParent(bone, false);
+                point.localPosition = offset;
+                var up = Mathf.Abs(Vector3.Dot(pocket.Spec.Outward, Vector3.up)) > 0.9f ? Vector3.forward : Vector3.up;
+                point.localRotation = Quaternion.LookRotation(pocket.Spec.Outward, up);
+                AttachVisual.Add(point, pocket, greyboxMaterial);
+                visual.Parts.Add(point.gameObject);
+                visual.Anchors[pocket] = point;
+                return;
+            }
             if (def.Model != null && !pouch)
             {
                 // Model ma własne kieszenie: tylko niewidoczny punkt kieszeni (ikona, cel dłoni). Ładownice w slotach

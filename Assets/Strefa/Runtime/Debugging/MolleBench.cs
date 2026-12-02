@@ -75,12 +75,15 @@ namespace Strefa.Debugging
 
         private void OnDisable() => Close();
 
+        /// <summary>Element ma coś do ułożenia na stole: panele MOLLE albo karabińczyki / troki.</summary>
+        public static bool CanEdit(WearableDefinition def) => Molle.HasMolle(def) || Attachments.HasPoints(def);
+
         /// <summary>Otwiera stół dla egzemplarza: z blatu (<paramref name="worn"/> = false) albo założonego (zmiany od razu na postaci).</summary>
-        public bool Begin(ItemInstance gear, bool worn, ArmoryStation station, IEnumerable<PouchDefinition> palette)
+        public bool Begin(ItemInstance gear, bool worn, ArmoryStation station, IEnumerable<PouchDefinition> palette, IEnumerable<ItemDefinition> items = null)
         {
-            if (gear == null || !Molle.HasMolle(gear.Definition as WearableDefinition)) return false;
+            if (gear == null || !CanEdit(gear.Definition as WearableDefinition)) return false;
             Close();
-            _editor = new MolleEditor(gear, palette);
+            _editor = new MolleEditor(gear, palette, items);
             _editor.Changed += OnEdited;
             _station = station; _worn = worn; _taken = false;
             _message = worn ? $"Na sobie: {gear.Definition.DisplayName} (zmiany od razu)" : $"Na stole: {gear.Definition.DisplayName}";
@@ -120,7 +123,8 @@ namespace Strefa.Debugging
         {
             if (_editor == null) return;
             if (pockets != null) pockets.ExternalBusy = true; // zbrojownia zwalnia go po zamknięciu swojego menu
-            _layout = MolleBenchLayout.Compute(new Vector2(Screen.width, Screen.height), _editor.Grids, _editor.Palette.Count, _presets.Count);
+            _layout = MolleBenchLayout.Compute(new Vector2(Screen.width, Screen.height), _editor.Grids, _editor.Palette.Count, _presets.Count,
+                _editor.Points.Count, _editor.Items.Count);
             var mouse = Mouse.current;
             if (mouse != null)
             {
@@ -131,22 +135,23 @@ namespace Strefa.Debugging
 
             if (input != null && input.CancelPressedThisFrame)
             {
-                if (_editor.Dragging) _editor.Cancel(); else Close();
+                if (_editor.Dragging || _editor.DraggingItem) _editor.Cancel(); else Close();
                 return;
             }
             var kb = Keyboard.current;
-            if (kb != null && !_editor.Dragging)
+            if (kb != null && !_editor.Dragging && !_editor.DraggingItem)
             {
                 if (kb.zKey.wasPressedThisFrame) { SavePreset(); return; }
                 if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) { Take(); return; }
             }
             if (mouse == null) return;
             if (mouse.leftButton.wasPressedThisFrame) OnLeftDown(_hover);
-            else if (mouse.leftButton.wasReleasedThisFrame && _editor != null && _editor.Dragging) OnLeftUp(_hover);
+            else if (mouse.leftButton.wasReleasedThisFrame && _editor != null && (_editor.Dragging || _editor.DraggingItem)) OnLeftUp(_hover);
             if (_editor != null && mouse.rightButton.wasPressedThisFrame)
             {
-                if (_editor.Dragging) _editor.Cancel();
+                if (_editor.Dragging || _editor.DraggingItem) _editor.Cancel();
                 else if (_hover.Kind == MolleHitKind.Cell && _editor.RemoveAt(_hover.Panel, _hover.Cell)) _message = _editor.Message;
+                else if (_hover.Kind == MolleHitKind.Point && _editor.RemoveFromPoint(_hover.Index)) _message = _editor.Message;
             }
         }
 
@@ -156,6 +161,8 @@ namespace Strefa.Debugging
             {
                 case MolleHitKind.Cell: _editor.BeginFromGrid(hit.Panel, hit.Cell); break;
                 case MolleHitKind.Palette: _editor.BeginFromPalette(hit.Index); break;
+                case MolleHitKind.Point: _editor.BeginFromPoint(hit.Index); break;
+                case MolleHitKind.ItemTile: _editor.BeginItemFromPalette(hit.Index); break;
                 case MolleHitKind.Save: SavePreset(); break;
                 case MolleHitKind.Take: Take(); break;
                 case MolleHitKind.Exit: Close(); break;
@@ -167,7 +174,8 @@ namespace Strefa.Debugging
 
         private void OnLeftUp(MolleHit hit)
         {
-            _editor.Drop(hit.Kind == MolleHitKind.Cell ? hit.Panel : null, hit.Cell);
+            if (_editor.DraggingItem) _editor.DropItem(hit.Kind == MolleHitKind.Point ? hit.Index : -1);
+            else _editor.Drop(hit.Kind == MolleHitKind.Cell ? hit.Panel : null, hit.Cell);
             _message = _editor.Message;
         }
 
@@ -257,6 +265,38 @@ namespace Strefa.Debugging
                     GUI.Label(new Rect(_mouse.x + 16f, _mouse.y + 18f, 360f, 22f), "puść poza siatką: zdejmij", _small);
             }
 
+            // Karabińczyki i troki: kafelek na punkt, w nim wiszący przedmiot.
+            if (l.Points.Count > 0)
+                GUI.Label(new Rect(l.Points[0].x, l.Points[0].y - 22f, 600f, 20f), "Karabińczyki i troki (przeciągnij przedmiot z palety)", _small);
+            for (int i = 0; i < l.Points.Count && i < _editor.Points.Count; i++)
+            {
+                var r = l.Points[i];
+                var point = _editor.Points[i];
+                var hanging = MolleEditor.ItemIn(point);
+                bool strap = point.Spec.Mount == MountKind.Strap;
+                var bg = strap ? new Color(0.24f, 0.22f, 0.16f, 1f) : new Color(0.20f, 0.23f, 0.26f, 1f);
+                if (_editor.DraggingItem && _hover.Kind == MolleHitKind.Point && _hover.Index == i)
+                    bg = _editor.CanDropOnPoint(i, out _) ? new Color(0.2f, 0.6f, 0.25f, 1f) : new Color(0.7f, 0.2f, 0.15f, 1f);
+                Fill(r, bg);
+                GUI.Label(new Rect(r.x + 4f, r.y + 2f, r.width - 8f, 18f), $"{point.Spec.DisplayName}", _small);
+                bool lifted = hanging != null && _editor.DragItem == hanging;
+                string text = hanging == null ? (strap ? "(wolne: długie, duże)" : "(wolny: małe)") : hanging.Definition.DisplayName;
+                var old2 = GUI.color;
+                if (lifted) GUI.color = new Color(1f, 1f, 1f, 0.35f);
+                GUI.Label(new Rect(r.x + 4f, r.y + 22f, r.width - 8f, 40f), text, _small);
+                GUI.color = old2;
+            }
+            if (_editor.DraggingItem)
+            {
+                var ghost = new Rect(_mouse.x - 50f, _mouse.y - 14f, 160f, 28f);
+                Fill(ghost, new Color(0.35f, 0.33f, 0.25f, 0.85f));
+                GUI.Label(new Rect(ghost.x + 4f, ghost.y + 4f, ghost.width - 8f, 22f), _editor.DragItemDef.DisplayName, _small);
+                if (_hover.Kind == MolleHitKind.Point && !_editor.CanDropOnPoint(_hover.Index, out string why))
+                    GUI.Label(new Rect(_mouse.x + 16f, _mouse.y + 18f, 360f, 22f), why, _small);
+                else if (_editor.DragItem != null && _hover.Kind != MolleHitKind.Point)
+                    GUI.Label(new Rect(_mouse.x + 16f, _mouse.y + 18f, 360f, 22f), "puść poza punktem: odepnij", _small);
+            }
+
             // Paleta.
             Fill(l.Palette, new Color(0.10f, 0.11f, 0.09f, 0.95f));
             GUI.Label(new Rect(l.Palette.x + 10f, l.Palette.y + 6f, l.Palette.width - 20f, 24f), "Ładownice (przeciągnij na siatkę)", _label);
@@ -272,6 +312,15 @@ namespace Strefa.Debugging
                 DrawPouch(shape, def, 1f, null, false);
                 GUI.Label(new Rect(t.x + 8f + 4f * unit + 4f, t.y + 6f, t.width - 4f * unit - 16f, 36f), $"{size.x}×{size.y}", _small);
                 GUI.Label(new Rect(t.x + 6f, t.yMax - 40f, t.width - 12f, 38f), def.DisplayName, _small);
+            }
+
+            if (l.ItemTiles.Count > 0) GUI.Label(l.ItemsHeader, "Przedmioty (na karabińczyk / troki)", _label);
+            for (int i = 0; i < l.ItemTiles.Count && i < _editor.Items.Count; i++)
+            {
+                var t = l.ItemTiles[i];
+                bool hot = _hover.Kind == MolleHitKind.ItemTile && _hover.Index == i;
+                Fill(t, hot ? new Color(0.32f, 0.33f, 0.26f, 1f) : new Color(0.20f, 0.21f, 0.17f, 1f));
+                GUI.Label(new Rect(t.x + 6f, t.y + 4f, t.width - 12f, t.height - 8f), _editor.Items[i].DisplayName, _small);
             }
 
             // Przyciski i presety.
