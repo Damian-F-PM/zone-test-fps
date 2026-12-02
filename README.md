@@ -49,7 +49,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 - `Assets/Strefa/Runtime/Devices` — urządzenia z podzespołów w slotach (`Strefa.Devices`): broń, później detektory. Części testowe broni: **Strefa → Broń → Wygeneruj części testowe** (`Assets/Strefa/Generated/WeaponParts`). Opis: `docs/design/bron-modulowa.md`.
 - `Assets/Strefa/Editor` — generatory sceny i manekina, konfiguracja projektu (`Strefa.Editor`).
 - `Assets/Strefa/Tests/EditMode` — testy EditMode.
-- `Assets/Strefa/Art` — modele z Blendera (ciało gracza, plecaki); źródła `.blend` i skrypty generujące w `ArtSource/`. Opis: `docs/design/assety.md`.
+- `Assets/Strefa/Art` — modele z Blendera (ciało gracza, plecaki, ubrania i kamizelki, łom); źródła `.blend` i skrypty generujące w `ArtSource/`. Opis: `docs/design/assety.md`.
 - `docs/design` — krótkie notatki techniczne per system (indeks: `docs/design/README.md`).
 - `docs/superpowers/plans` — plany etapów.
 - `CLAUDE.md` — architektura i zasady pracy dla Claude.
