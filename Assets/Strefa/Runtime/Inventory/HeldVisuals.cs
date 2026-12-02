@@ -13,6 +13,9 @@ namespace Strefa.Inventory
         public static GameObject Build(ItemInstance item, Material greybox)
         {
             var root = new GameObject($"Held_{item.Definition.Id}");
+            // Model z Blendera (ItemModelComponent, np. łom): pivot = chwyt, narzędzie wzdłuż +Z. Bez modelu: greybox poniżej.
+            var model = ItemModels.Create(item.Definition, root.transform, greybox);
+            if (model != null) return root;
             var tags = item.Definition.Tags;
             if (tags.Has("Tool.Crowbar"))
             {

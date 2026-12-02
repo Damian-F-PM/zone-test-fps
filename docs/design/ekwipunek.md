@@ -17,6 +17,7 @@ Stan: działające placeholdery (ubrania, oporządzenie, ładownice, plecaki, wy
 
 ## Dane
 - Przedmioty testowe generowane: **Strefa → Ekwipunek → Wygeneruj przedmioty testowe** → `Assets/Strefa/Generated/Items` (m.in. bandaż, magazynek STANAG, plecaki ALICE/Bundeswehra, chest rig, plate carrier).
+- Modele zamiast klocków ([modele-placeholdery.md](modele-placeholdery.md)): ubrania i kamizelki skórowane (`WearableDefinition.Model` = prefab z `WearableModelBinder`; `Equipment` podpina go pod kości gracza zamiast powłok `ClothingShell`, ładownice w slotach przykleja do jego powierzchni), plecaki sztywne na kości Chest (`GearModel`), łom przez `ItemModelComponent` (`ItemModels.Create`, na ziemi w `WorldItem`).
 
 ## Dalej
 - Leczenie użyje istniejącego sięgania do kieszeni (czas zależny od kieszeni) i komponentów przedmiotów (opatrunek, opaska, leki).

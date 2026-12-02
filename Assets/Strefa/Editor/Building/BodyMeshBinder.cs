@@ -30,13 +30,16 @@ namespace Strefa.Editor.Building
         public static GameObject LoadBaseBody() => AssetDatabase.LoadAssetAtPath<GameObject>(BaseBodyPath);
 
         /// <param name="saveAssets">Zapisz meshe w <see cref="GeneratedFolder"/> (scena trzyma do nich referencję).</param>
-        public static Result Attach(GameObject root, GameObject model, Material material, bool saveAssets)
+        /// <param name="orientation">Konwersja osi wymuszona z zewnątrz (np. z <see cref="FitOrientation"/> dla ciała),
+        /// zamiast dopasowania po wagach: ubrania i kamizelki z tego samego eksportu co ciało, często tylko z przodu tułowia,
+        /// gdzie dopasowanie po środkach grup nie rozróżnia przodu od tyłu.</param>
+        public static Result Attach(GameObject root, GameObject model, Material material, bool saveAssets, Matrix4x4? orientation = null)
         {
             var result = new Result();
             var errors = new List<float>();
             foreach (var source in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
-                var mesh = Rebind(root, model.transform, source, out var bones, out float error);
+                var mesh = Rebind(root, model.transform, source, orientation, out var bones, out float error, out _);
                 if (mesh == null) continue;
                 errors.Add(error);
                 if (saveAssets) mesh = SaveMesh(mesh);
@@ -57,9 +60,26 @@ namespace Strefa.Editor.Building
             return result;
         }
 
-        private static Mesh Rebind(GameObject root, Transform modelRoot, SkinnedMeshRenderer source, out Transform[] bones, out float meanError)
+        /// <summary>
+        /// Konwersja osi, którą dopasowanie po wagach wybiera dla pierwszego skórowanego meshu modelu (np. ciała BaseBody).
+        /// Siatki z tego samego eksportu (ArtSource/Tools) mają tę samą konwersję. Null, gdy model nie ma skórowanego meshu.
+        /// </summary>
+        public static Matrix4x4? FitOrientation(GameObject root, GameObject model)
         {
-            bones = null; meanError = float.PositiveInfinity;
+            foreach (var source in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var mesh = Rebind(root, model.transform, source, null, out _, out float error, out var best);
+                if (mesh == null) continue;
+                Object.DestroyImmediate(mesh);
+                if (error <= MaxMeanError) return best;
+            }
+            return null;
+        }
+
+        private static Mesh Rebind(GameObject root, Transform modelRoot, SkinnedMeshRenderer source, Matrix4x4? forced,
+            out Transform[] bones, out float meanError, out Matrix4x4 best)
+        {
+            bones = null; meanError = float.PositiveInfinity; best = Matrix4x4.identity;
             var src = source.sharedMesh;
             if (src == null) return null;
             if (!src.isReadable)
@@ -102,14 +122,19 @@ namespace Strefa.Editor.Building
 
             // Orientacja: która z typowych konwersji osi kładzie grupy wag na ich kościach.
             var targets = BoneMidpoints(root);
-            Matrix4x4 best = Matrix4x4.identity;
             meanError = float.PositiveInfinity;
-            foreach (var candidate in Orientations())
+            if (forced.HasValue)
             {
-                float e = FitError(candidate, pos, weights, bones, root.transform, targets);
-                if (e < meanError) { meanError = e; best = candidate; }
+                best = forced.Value;
+                meanError = FitError(best, pos, weights, bones, root.transform, targets); // tylko informacyjnie
             }
-            if (meanError > MaxMeanError)
+            else
+                foreach (var candidate in Orientations())
+                {
+                    float e = FitError(candidate, pos, weights, bones, root.transform, targets);
+                    if (e < meanError) { meanError = e; best = candidate; }
+                }
+            if (!forced.HasValue && meanError > MaxMeanError)
                 Debug.LogError($"[Strefa] {source.name}: mesh nie pasuje do szkieletu manekina (średnio {meanError * 100f:0.0} cm od kości). " +
                                "Sprawdź eksport z Blendera (ArtSource/Tools/fit_basebody.py).");
 

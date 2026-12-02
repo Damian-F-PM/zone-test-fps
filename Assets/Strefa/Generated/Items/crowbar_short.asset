@@ -25,12 +25,22 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 1.1
   Components:
-  - rid: 508706707069992966
+  - rid: 508706707375390726
+  - rid: 508706707375390727
   references:
     version: 2
     RefIds:
-    - rid: 508706707069992966
+    - rid: 508706707375390726
       type: {class: DoorToolComponent, ns: Strefa.World, asm: Strefa.Runtime}
       data:
         Kind: 1
         Quality: 1
+    - rid: 508706707375390727
+      type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
+      data:
+        Model: {fileID: 919132149155446097, guid: 4d5e29d2870f4cadb29d6a24d8e24c38, type: 3}
+        SlotColors:
+        - {r: 0.55, g: 0.08, b: 0.06, a: 1}
+        - {r: 0.12, g: 0.12, b: 0.12, a: 1}
+        - {r: 0.45, g: 0.46, b: 0.48, a: 1}
+        GroundEuler: {x: 0, y: 0, z: 90}

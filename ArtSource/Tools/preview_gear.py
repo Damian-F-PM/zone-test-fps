@@ -1,40 +1,68 @@
-import bpy, sys, math
-from mathutils import Vector, Matrix
-packs=sys.argv[1]; body=sys.argv[2]; out=sys.argv[3]
-import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-from matplotlib.collections import PolyCollection
-def load(path):
-    bpy.ops.wm.open_mainfile(filepath=path); res=[]
-    for o in bpy.data.objects:
-        if o.type!='MESH': continue
-        mw=o.matrix_world
-        cols=[tuple(m.diffuse_color[:3]) for m in o.data.materials] if o.data.materials else [(0.8,0.6,0.45)]
-        faces=[]
-        for p in o.data.polygons:
-            vs=[mw@o.data.vertices[i].co for i in p.vertices]
-            faces.append((vs,(mw.to_3x3()@p.normal).normalized(),cols[min(p.material_index,len(cols)-1)]))
-        res.append((o.name,faces))
-    return res
-P=load(packs); bodyfaces=[f for _,fs in load(body) for f in fs]
-# Unity (x,y,z) = Blender (x, z, y) dla plecaków; ciało (fitted blend) tak samo, kość Chest na y=1.25
-bodyU=[([Vector((v.x, v.z-1.25, v.y)) for v in vs], Vector((n.x,n.z,n.y)), c) for vs,n,c in bodyfaces]
-def U(faces): return [([Vector((v.x, v.z, v.y)) for v in vs], Vector((n.x,n.z,n.y)), c) for vs,n,c in faces]
-views={'tył (widok zza postaci)':(math.radians(180),0),'bok':(math.radians(90),0),'3/4 z tyłu':(math.radians(145),math.radians(15)),'przód (szelki)':(0,0)}
-L=Vector((0.4,0.7,0.6)).normalized()
-fig,axs=plt.subplots(len(P),4,figsize=(16,4.6*len(P)))
-for r,(name,faces) in enumerate(P):
-    fu=U(faces)
-    for c,(title,(yaw,pitch)) in enumerate(views.items()):
-        R=Matrix.Rotation(pitch,3,'X')@Matrix.Rotation(-yaw,3,'Y')
-        ax=axs[r][c]; polys=[];cols=[];depth=[]
-        for vs,n,col,isb in [(a,b,cc,False) for a,b,cc in fu]+[(a,b,(0.85,0.55,0.4),True) for a,b,cc in bodyU]:
-            rv=[R@v for v in vs]; rn=R@n
-            if rn.z<0: continue  # kamera patrzy w -z (widzi +z)
-            sh=0.35+0.65*max(0,(R@L).dot(rn))
-            polys.append([(v.x,v.y) for v in rv]); depth.append(sum(v.z for v in rv)/len(rv))
-            a=0.35 if isb else 1
-            cols.append((col[0]*sh*1.6 if not isb else col[0]*sh, col[1]*sh*1.6 if not isb else col[1]*sh, col[2]*sh*1.6 if not isb else col[2]*sh, a))
-        order=sorted(range(len(polys)),key=lambda i:depth[i])
-        ax.add_collection(PolyCollection([polys[i] for i in order],facecolors=[tuple(min(1,x) for x in cols[i]) for i in order],edgecolors=(0,0,0,0.15),linewidths=0.2))
-        ax.set_xlim(-0.45,0.45); ax.set_ylim(-0.45,0.5); ax.set_aspect('equal'); ax.axis('off'); ax.set_title(f'{name}: {title}',fontsize=9)
-plt.tight_layout(); plt.savefig(out,dpi=80)
+"""
+Podgląd oporządzenia na postaci (plecaki: tył, bok, 3/4, przód z szelkami, sam plecak jak na ziemi).
+Uruchom:  python -I preview_gear.py <Backpacks.blend> <Wearables.blend> <out.png> [element,element,...]
+Wearables.blend (make_wearables.py) daje ciało i ubrania; domyślnie postać w koszuli, spodniach i plate carrierze,
+bo na nim gra przykłada plecak (BACK = -0.17). Modele z pliku oporządzenia mają pivot w kości Chest (y = 1.25 m).
+"""
+import bpy, sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import psx_common as C
+from mathutils import Vector
+
+args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+gear_blend, wear_blend, out = args[0], args[1], args[2]
+worn = args[3].split(',') if len(args) > 3 else ['Clothing_Shirt', 'Clothing_PantsCargo', 'Gear_PlateCarrier']
+CHEST_Y = 1.25
+
+bpy.ops.wm.open_mainfile(filepath=wear_blend)
+for o in bpy.data.objects:
+    if o.type == 'MESH' and not o.name.startswith('BaseBody'):
+        o.hide_render = o.name not in worn
+head = bpy.data.objects['BaseBody_Head']
+with bpy.data.libraries.load(gear_blend, link=False) as (src, dst):
+    dst.objects = list(src.objects)
+col = bpy.data.collections.new('Gear')
+bpy.context.scene.collection.children.link(col)
+roots = []
+for o in dst.objects:
+    if o is None or o.type != 'MESH':
+        continue
+    col.objects.link(o)
+    if o.parent is None:
+        o.location.z += CHEST_Y
+        roots.append(o)
+cam = C.setup_render((300, 360))
+tmp = os.path.join(os.path.dirname(os.path.abspath(out)), '_tmp_preview')
+os.makedirs(tmp, exist_ok=True)
+rows = []
+for r in roots:
+    for o in roots:
+        o.hide_render = o is not r
+        for c in o.children:
+            c.hide_render = o is not r
+    ps = []
+    for k, (yaw, pitch, scale) in enumerate(((180, 5, 1.1), (90, 0, 1.1), (145, 15, 1.1), (20, 5, 1.1))):
+        f = os.path.join(tmp, f'{r.name}_{k}.png')
+        C.render_view(cam, (0, 0, 1.25), yaw, pitch, scale, f)
+        ps.append(f)
+    # Na ziemi (jak WorldItem): bez szelek, obrócony przodem plecaka do patrzącego, bez postaci.
+    hidden = [o for o in bpy.data.objects if o.type == 'MESH' and not o.hide_render and o is not r and o not in r.children]
+    for o in hidden:
+        o.hide_render = True
+    for c in r.children:
+        c.hide_render = True
+    loc, rot = r.location.copy(), r.rotation_euler.copy()
+    r.location = (3.0, 0, CHEST_Y - 0.9)
+    r.rotation_euler = (0, 0, math.pi)
+    f = os.path.join(tmp, f'{r.name}_ground.png')
+    C.render_view(cam, (3.0, 0, CHEST_Y - 0.9), 25, 20, 1.0, f)
+    ps.append(f)
+    r.location, r.rotation_euler = loc, rot
+    for o in hidden:
+        o.hide_render = False
+    for c in r.children:
+        c.hide_render = False
+    tris = C.tris(r) + sum(C.tris(c) for c in r.children)
+    rows.append((f'{r.name}: {tris} tris (z szelkami) | tył, bok, 3/4 z tyłu, przód (szelki na kamizelce), sam plecak bez szelek', ps))
+    print(rows[-1][0])
+C.sheet(rows, out)

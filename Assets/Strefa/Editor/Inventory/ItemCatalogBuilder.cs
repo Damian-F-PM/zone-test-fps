@@ -131,6 +131,7 @@ namespace Strefa.Editor.Inventory
             var crowbar = Item<SimpleItemDefinition>(c, "crowbar_short", "Łom krótki 45 cm", 2, 1, 1.1f, "Tool.Crowbar");
             crowbar.ShortName = "Łom";
             crowbar.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Crowbar, Quality = 1f });
+            ToolModel(crowbar, "Tool_Crowbar", new Color(0.55f, 0.08f, 0.06f), new Color(0.12f, 0.12f, 0.12f), new Color(0.45f, 0.46f, 0.48f));
             var rope15 = Item<SimpleItemDefinition>(c, "rope_15", "Lina statyczna 15 m", 2, 2, 1.0f, "Tool.Rope");
             rope15.ShortName = "Lina 15 m";
             rope15.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Rope, Length = 15f });
@@ -159,6 +160,7 @@ namespace Strefa.Editor.Inventory
             var pants = Item<ClothingDefinition>(c, "pants_cargo", "Spodnie bojówki", 2, 2, 0.7f, "Clothing.Pants");
             pants.GreyboxColor = new Color(0.33f, 0.36f, 0.27f);
             pants.Coverage = Legs(c, WearLayer.Clothing, 1f);
+            pants.Model = WearableModel("Clothing_PantsCargo");
             pants.IntegratedPockets = new List<PocketSpec>
             {
                 new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).At(BodyZone.Hips, -0.17f, 0.03f, 0.04f),
@@ -171,6 +173,7 @@ namespace Strefa.Editor.Inventory
             var overalls = Item<ClothingDefinition>(c, "overalls", "Ogrodniczki robocze", 2, 2, 1.1f, "Clothing.Overalls");
             overalls.GreyboxColor = new Color(0.22f, 0.30f, 0.45f);
             overalls.Coverage = Legs(c, WearLayer.Clothing, 2f);
+            overalls.Model = WearableModel("Clothing_Overalls");
             overalls.Coverage.Add(Zone(c, BodyZone.Abdomen, WearLayer.Outer, 1f));
             overalls.Coverage.Add(Zone(c, BodyZone.Chest, WearLayer.Outer, 1f));
             overalls.IntegratedPockets = new List<PocketSpec>
@@ -183,6 +186,7 @@ namespace Strefa.Editor.Inventory
 
             var shirt = Item<ClothingDefinition>(c, "shirt", "Koszula polowa", 2, 2, 0.4f, "Clothing.Shirt");
             shirt.GreyboxColor = new Color(0.55f, 0.52f, 0.42f);
+            shirt.Model = WearableModel("Clothing_Shirt");
             shirt.Coverage = new List<ZoneCoverage>
             {
                 Zone(c, BodyZone.Chest, WearLayer.Clothing, 1f), Zone(c, BodyZone.Abdomen, WearLayer.Clothing, 1f), Zone(c, BodyZone.Back, WearLayer.Clothing, 1f),
@@ -192,6 +196,7 @@ namespace Strefa.Editor.Inventory
 
             var jacket = Item<ClothingDefinition>(c, "jacket", "Kurtka polowa", 2, 2, 1.2f, "Clothing.Jacket");
             jacket.GreyboxColor = new Color(0.30f, 0.33f, 0.24f);
+            jacket.Model = WearableModel("Clothing_Jacket");
             jacket.Coverage = new List<ZoneCoverage>
             {
                 Zone(c, BodyZone.Chest, WearLayer.Outer, 2f), Zone(c, BodyZone.Abdomen, WearLayer.Outer, 2f), Zone(c, BodyZone.Back, WearLayer.Outer, 2f),
@@ -207,6 +212,7 @@ namespace Strefa.Editor.Inventory
             // Oporządzenie
             var rig = Item<GearDefinition>(c, "chest_rig", "Chest rig (3 ładownice)", 4, 2, 0.9f, "Gear.ChestRig");
             rig.GreyboxColor = new Color(0.40f, 0.36f, 0.26f);
+            rig.Model = WearableModel("Gear_ChestRig");
             rig.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Chest, WearLayer.Gear), new ZoneCoverage(BodyZone.Abdomen, WearLayer.Gear) };
             rig.FixedPockets = new List<PocketSpec>
             {
@@ -219,6 +225,7 @@ namespace Strefa.Editor.Inventory
 
             var carrier = Item<GearDefinition>(c, "plate_carrier", "Plate carrier (sloty)", 4, 4, 3.2f, "Gear.PlateCarrier");
             carrier.GreyboxColor = new Color(0.26f, 0.28f, 0.22f);
+            carrier.Model = WearableModel("Gear_PlateCarrier");
             carrier.Coverage = new List<ZoneCoverage>
             {
                 new ZoneCoverage(BodyZone.Chest, WearLayer.Armor), new ZoneCoverage(BodyZone.Abdomen, WearLayer.Armor), new ZoneCoverage(BodyZone.Back, WearLayer.Armor),
@@ -318,6 +325,22 @@ namespace Strefa.Editor.Inventory
         }
 
         public const string BackpackModelFolder = "Assets/Strefa/Art/Gear/Backpacks/";
+        public const string ToolModelFolder = "Assets/Strefa/Art/Gear/Tools/";
+
+        /// <summary>
+        /// Skórowany model ubrania albo kamizelki (ArtSource/Tools/make_wearables.py). Przy zapisie assetów prefab jest przebudowywany
+        /// z FBX (WearableModelBinder), w katalogu w pamięci (testy) brany gotowy. Null = powłoka z kształtu ciała (ClothingShell).
+        /// </summary>
+        private static GameObject WearableModel(string name) =>
+            _saveAssets ? Strefa.Editor.Building.WearableModelBinder.BuildPrefab(name) : Strefa.Editor.Building.WearableModelBinder.Load(name);
+
+        /// <summary>Model narzędzia (ArtSource/Tools/make_tools.py) na ziemi i w dłoni; bez FBX przedmiot zostaje klockiem.</summary>
+        private static void ToolModel(ItemDefinition def, string model, params Color[] slotColors)
+        {
+            var go = AssetDatabase.LoadAssetAtPath<GameObject>(ToolModelFolder + model + ".fbx");
+            if (go == null) { Debug.LogWarning($"[Strefa] Brak modelu {model}.fbx, {def.Id} będzie klockiem."); return; }
+            def.Components.Add(new ItemModelComponent { Model = go, SlotColors = new List<Color>(slotColors) });
+        }
         /// <summary>Plecaki z modelami, do przełączania F9 w scenie testowej.</summary>
         public static readonly string[] ModelBackpackIds = { "backpack_assault", "backpack_zipperfox40", "backpack_bundeswehr", "backpack_alice_large" };
         /// <summary>Duże plecaki: po zdjęciu zawsze na ziemię (oglądanie na kolanach), małe w rękę do progu masy.</summary>
