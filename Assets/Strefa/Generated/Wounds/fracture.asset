@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bff68cb23d0468db21ef086f5b0ff87, type: 3}
+  m_Name: fracture
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Vitals.WoundDefinition
+  Id: fracture
+  DisplayName: "Z\u0142amanie"
+  Description: "Z\u0142amana ko\u015B\u0107. Bez szyny ledwo si\u0119 ruszasz."
+  BleedPerMinute: 0
+  ClotSeconds: 0
+  Pain: 0.9
+  PainResidual: 0.7
+  PainHalfLife: 120
+  AllowedRegions: 0300000004000000i
+  Effects:
+  - Region: 4
+    Kind: 1
+    Value: 0.4
+  - Region: 4
+    Kind: 2
+    Value: 2
+  - Region: 4
+    Kind: 3
+    Value: 0
+  - Region: 3
+    Kind: 0
+    Value: 0.8
+  - Region: 3
+    Kind: 4
+    Value: 4
+  - Region: 3
+    Kind: 5
+    Value: 0.5
