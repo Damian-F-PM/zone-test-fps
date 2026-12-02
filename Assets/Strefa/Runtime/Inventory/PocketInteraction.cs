@@ -376,6 +376,23 @@ namespace Strefa.Inventory
             return item;
         }
 
+        /// <summary>
+        /// Przedmiot prosto do prawej ręki (np. ze zbrojowni testowej, gdy nigdzie się nie mieści); broń idzie na pas jak przy narzędziu.
+        /// False, gdy ręka jest zajęta albo trwa sięganie.
+        /// </summary>
+        public bool TryGiveToHand(ItemInstance item)
+        {
+            if (item == null || _held != null || _busy || BackpackOpen) return false;
+            _held = item;
+            _heldHand = Hand.Right;
+            _toolPose = null;
+            if (ToolRules.IsTool(item)) _quick.Remember(item, null);
+            ShowHeld(item, Hand.Right);
+            StartCoroutine(SlingRoutine(true));
+            _lastMessage = $"W ręce: {item.Definition.DisplayName}";
+            return true;
+        }
+
         /// <summary>Inny system skończył trzymać coś w rękach (lina po zjeździe albo puszczona): broń wraca z pasa, jeśli dłoń jest pusta.</summary>
         public void EndExternalHold()
         {

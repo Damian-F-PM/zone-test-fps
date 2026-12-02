@@ -32,17 +32,24 @@ namespace Strefa.Inventory
             var result = new List<ItemInstance>();
             foreach (var e in Entries)
             {
-                if (e?.Wearable == null) continue;
-                var item = e.Wearable.CreateItem();
-                foreach (var m in e.Mounts)
-                    if (m?.Pouch != null && !InventoryQuery.TryMount(item, m.SlotId, m.Pouch.CreateItem()))
-                        Debug.LogWarning($"[Strefa] {name}: nie zamontowano {m.Pouch.DisplayName} w slocie {m.SlotId} ({e.Wearable.DisplayName})", this);
-                foreach (var d in e.Contents)
-                    if (d != null && InventoryQuery.TryStore(item, d.CreateItem(d.MaxStack)) == null)
-                        Debug.LogWarning($"[Strefa] {name}: {d.DisplayName} nie mieści się w {e.Wearable.DisplayName}", this);
-                result.Add(item);
+                var item = CreateItem(e, name, this);
+                if (item != null) result.Add(item);
             }
             return result;
+        }
+
+        /// <summary>Nowy egzemplarz jednego elementu z ładownicami i zawartością (też dla zbrojowni testowej). Co się nie zmieści, jest pomijane.</summary>
+        public static ItemInstance CreateItem(Entry e, string source = "zestaw", UnityEngine.Object context = null)
+        {
+            if (e?.Wearable == null) return null;
+            var item = e.Wearable.CreateItem();
+            foreach (var m in e.Mounts)
+                if (m?.Pouch != null && !InventoryQuery.TryMount(item, m.SlotId, m.Pouch.CreateItem()))
+                    Debug.LogWarning($"[Strefa] {source}: nie zamontowano {m.Pouch.DisplayName} w slocie {m.SlotId} ({e.Wearable.DisplayName})", context);
+            foreach (var d in e.Contents)
+                if (d != null && InventoryQuery.TryStore(item, d.CreateItem(d.MaxStack)) == null)
+                    Debug.LogWarning($"[Strefa] {source}: {d.DisplayName} nie mieści się w {e.Wearable.DisplayName}", context);
+            return item;
         }
     }
 }

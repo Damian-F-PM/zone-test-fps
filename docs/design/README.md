@@ -11,6 +11,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |
 | Drzwi i zamki, hałas | [drzwi.md](drzwi.md) | pierwsza wersja |
 | Lina: kotwiczenie, zjazd, wspinanie | [lina.md](lina.md) | pierwsza wersja |
+| Zbrojownia testowa (szafa, broń, sprzęt, przedmioty) | [zbrojownia.md](zbrojownia.md) | placeholder do debugowania |
 | Rany, krew, ból, hałas kroków | [rany.md](rany.md) | pierwsza wersja |
 | Leczenie | (do dodania) | planowane, priorytet 4 |
 | Shader retro i efekty stanu | (do dodania) | planowane, priorytet 5 |
