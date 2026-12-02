@@ -69,6 +69,41 @@ MonoBehaviour:
     Accepts:
       Any: []
       None: []
+  AttachPoints:
+  - Id: carabiner
+    DisplayName: "Karabi\u0144czyk"
+    Grid: {x: 2, y: 2}
+    Accepts:
+      Any:
+      - Attach.Carabiner
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0.1, y: -0.15, z: -0.385}
+    Mount: 2
+    MaxSlots: 1
+    Outward: {x: 0, y: 0, z: -1}
+    AttachNoise: 0.12
+    AttachDropChance: 0.35
+  - Id: strap
+    DisplayName: Troki pod spodem
+    Grid: {x: 2, y: 3}
+    Accepts:
+      Any:
+      - Attach.Strap
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0, y: -0.18, z: -0.3}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: 0, y: -1, z: 0}
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"
@@ -81,6 +116,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: 0.04, z: -0.36}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: admin
     DisplayName: "Kiesze\u0144 organizacyjna"
     Grid: {x: 3, y: 1}
@@ -92,6 +132,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: 0.2, z: -0.39}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   Large: 0
   references:
     version: 2

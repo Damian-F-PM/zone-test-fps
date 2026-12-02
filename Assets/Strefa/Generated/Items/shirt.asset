@@ -59,6 +59,7 @@ MonoBehaviour:
   GreyboxColor: {r: 0.55, g: 0.52, b: 0.42, a: 1}
   Model: {fileID: 700026773908350018, guid: cc770856df429e444ae24e58b80472c7, type: 3}
   MolleGrids: []
+  AttachPoints: []
   IntegratedPockets:
   - Id: chest
     DisplayName: "Kiesze\u0144 na piersi"
@@ -71,6 +72,11 @@ MonoBehaviour:
     Access: 0
     Zone: 3
     LocalOffset: {x: -0.08, y: 0.12, z: 0.14}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   references:
     version: 2
     RefIds: []

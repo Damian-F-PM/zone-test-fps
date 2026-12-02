@@ -33,6 +33,24 @@ MonoBehaviour:
   GreyboxColor: {r: 0.33, g: 0.34, b: 0.24, a: 1}
   Model: {fileID: 919132149155446097, guid: 782da97ff3dd71e4d95feed16bc95bd7, type: 3}
   MolleGrids: []
+  AttachPoints:
+  - Id: carabiner
+    DisplayName: "Karabi\u0144czyk"
+    Grid: {x: 2, y: 2}
+    Accepts:
+      Any:
+      - Attach.Carabiner
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: -0.16, y: 0.135, z: -0.5}
+    Mount: 2
+    MaxSlots: 1
+    Outward: {x: 0, y: 0, z: -1}
+    AttachNoise: 0.12
+    AttachDropChance: 0.35
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"
@@ -45,6 +63,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: 0.14, z: -0.45}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: pocket_left
     DisplayName: "Kiesze\u0144 lewa"
     Grid: {x: 2, y: 3}
@@ -56,6 +79,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: -0.15, y: -0.02, z: -0.5}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: pocket_center
     DisplayName: "Kiesze\u0144 \u015Brodkowa"
     Grid: {x: 2, y: 3}
@@ -67,6 +95,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: -0.02, z: -0.5}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: pocket_right
     DisplayName: "Kiesze\u0144 prawa"
     Grid: {x: 2, y: 3}
@@ -78,6 +111,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0.15, y: -0.02, z: -0.5}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: side_left
     DisplayName: "Kiesze\u0144 boczna lewa"
     Grid: {x: 1, y: 2}
@@ -89,6 +127,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: -0.25, y: 0.1, z: -0.33}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: side_right
     DisplayName: "Kiesze\u0144 boczna prawa"
     Grid: {x: 1, y: 2}
@@ -100,6 +143,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0.25, y: 0.1, z: -0.33}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   - Id: bottom
     DisplayName: Troki pod spodem (karimata)
     Grid: {x: 4, y: 2}
@@ -111,6 +159,11 @@ MonoBehaviour:
     Access: 1
     Zone: 5
     LocalOffset: {x: 0, y: -0.9, z: -0.42}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
   Large: 1
   references:
     version: 2

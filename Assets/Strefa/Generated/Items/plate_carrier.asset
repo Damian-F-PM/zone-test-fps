@@ -77,6 +77,41 @@ MonoBehaviour:
     Accepts:
       Any: []
       None: []
+  AttachPoints:
+  - Id: carabiner
+    DisplayName: "Karabi\u0144czyk"
+    Grid: {x: 2, y: 2}
+    Accepts:
+      Any:
+      - Attach.Carabiner
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 3
+    LocalOffset: {x: 0.13, y: -0.17999999, z: 0.19}
+    Mount: 2
+    MaxSlots: 1
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0.12
+    AttachDropChance: 0.35
+  - Id: strap
+    DisplayName: Troki na boku
+    Grid: {x: 2, y: 3}
+    Accepts:
+      Any:
+      - Attach.Strap
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 3
+    LocalOffset: {x: -0.2, y: -0.17999999, z: 0}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: -1, y: 0, z: 0}
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
   FixedPockets: []
   MountSlots: []
   references:
