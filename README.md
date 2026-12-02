@@ -42,6 +42,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Rany: stan krwi, bólu i ran w nakładce F3 („Rany”); w pokoju ran czerwone pola zadają rany, zielone leczy; po szkle idź w kucaniu (C), żeby się nie skaleczyć | F3, C |
 | Zbrojownia testowa za punktem startu (obróć się): szafa, stojak z bronią, skrzynia ze sprzętem, skrzynka z przedmiotami. Spójrz na stanowisko, E otwiera menu kołowe | E |
 | Menu kołowe (kieszenie, ładownice, plecak, zbrojownia): ruch myszy w stronę ikony podświetla ją (nazwa w środku koła, kamera stoi), puste pola to wolne miejsce w kieszeni | mysz, LPM lub E: wybierz, PPM lub Esc: zamknij |
+| Stół MOLLE w zbrojowni: E, wybierz kamizelkę/plecak; przeciągnij ładownicę z palety na siatkę (zielone: pasuje, czerwone: nie), przeciągnij poza siatkę albo PPM: zdejmij; Z zapisz preset (presety w skrzyni ze sprzętem), Enter weź (załóż), Esc wyjdź | E, LPM (przeciągnij), PPM, Z, Enter, Esc |
 | Nakładka debugowa | F3 |
 | Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |
