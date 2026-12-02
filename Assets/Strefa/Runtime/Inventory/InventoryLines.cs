@@ -25,7 +25,10 @@ namespace Strefa.Inventory
             _ => "Linia 1: ubranie",
         };
 
-        /// <summary>Alt (krótko) przełącza cyfry między linią 1 a 2; linia 3 (plecak) ma własną obsługę.</summary>
+        /// <summary>Linia cyfr: w trakcie freelooka (lewy Alt przytrzymany) oporządzenie, poza nim ubranie.</summary>
+        public static InventoryLine LineFor(bool freelook) => freelook ? InventoryLine.Combat : InventoryLine.Clothing;
+
+        /// <summary>Druga z linii 1 i 2 (np. ta, której kropki rysujemy przygaszone); linia 3 (plecak) ma własną obsługę.</summary>
         public static InventoryLine Toggle(InventoryLine line) => line == InventoryLine.Combat ? InventoryLine.Clothing : InventoryLine.Combat;
 
         /// <summary>Kieszeń ubrania ma być mała (do <see cref="ClothingPocketMaxCells"/> komórek), wyjątek: IFAK.</summary>

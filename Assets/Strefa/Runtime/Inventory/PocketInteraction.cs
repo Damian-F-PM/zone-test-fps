@@ -142,13 +142,13 @@ namespace Strefa.Inventory
         /// <summary>Linia, na którą działają cyfry: 1 ubranie (domyślnie), 2 oporządzenie.</summary>
         public InventoryLine ActiveLine => _activeLine;
 
-        /// <summary>Przełącza cyfry między linią 1 (ubranie) a 2 (oporządzenie).</summary>
-        public void ToggleLine()
+        /// <summary>Ustawia linię, na którą działają cyfry (1 ubranie, 2 oporządzenie); zmiana zamyka listę i wskazanie.</summary>
+        public void SetLine(InventoryLine line)
         {
-            _activeLine = InventoryLines.Toggle(_activeLine);
+            if (line == _activeLine) return;
+            _activeLine = line;
             _openPocket = null;
             _bodyGaze = null;
-            _lastMessage = InventoryLines.Label(_activeLine);
         }
         /// <summary>W dłoni jest narzędzie (tag „Tool”): broń wisi na pasie.</summary>
         public bool HoldsTool => ToolRules.IsTool(_held);
@@ -250,7 +250,8 @@ namespace Strefa.Inventory
             var bodyGaze = _modeActive && _focus == null && !_busy ? FindBodyGaze() : (_busy ? _bodyGaze : null);
             if (bodyGaze != _bodyGaze) { _bodyGaze = bodyGaze; if (_openPocket != null && _focus == null && _openPocket != bodyGaze && _openedByGaze) _openPocket = null; }
 
-            if (input.LineTogglePressedThisFrame && !_busy) ToggleLine();
+            // Linia 2 (oporządzenie) działa, dopóki trwa freelook (lewy Alt przytrzymany); bez freelooka linia 1 (ubranie).
+            if (!_busy) SetLine(InventoryLines.LineFor(input.Freelook)); // sięganie w trakcie kończy się na swojej linii
             if (!busy && input.QuickAccessPressedThisFrame) OnQuickAccess();
             if (_modeActive && !busy && input.InteractPressedThisFrame) { if (_focus != null) OnInteract(); else OnBodyInteract(); }
             // Cyfry: kieszenie na ciele, a przy przedmiocie w świecie tylko wybór z otwartej listy.
@@ -918,8 +919,8 @@ namespace Strefa.Inventory
                 GUI.Box(new Rect(16, Screen.height - size.y - 16, size.x, size.y), c, _iconStyle);
             }
 
-            // Aktywna linia ekwipunku (Alt krótko przełącza 1 ↔ 2).
-            var lineLabel = new GUIContent(InventoryLines.Label(_activeLine) + "   (Alt: zmień)");
+            // Aktywna linia ekwipunku (linia 2 tylko w trakcie freelooka).
+            var lineLabel = new GUIContent(InventoryLines.Label(_activeLine) + (_activeLine == InventoryLine.Combat ? "   (freelook)" : "   (Alt przytrzymany: linia 2)"));
             Vector2 lineSize = _iconStyle.CalcSize(lineLabel);
             GUI.Box(new Rect(16, Screen.height - lineSize.y - (_held != null ? 50f : 16f), lineSize.x, lineSize.y), lineLabel, _iconStyle);
 

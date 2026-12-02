@@ -44,10 +44,6 @@ namespace Strefa.Player
         public bool KickPressedThisFrame { get; private set; }
         /// <summary>Szybki dostęp (X): broń ↔ wybrane narzędzie.</summary>
         public bool QuickAccessPressedThisFrame { get; private set; }
-        /// <summary>Krótkie naciśnięcie lewego Alta (krócej niż <see cref="LineTapSeconds"/>): przełącza linię ekwipunku 1 ↔ 2. Przytrzymanie to nadal freelook.</summary>
-        public bool LineTogglePressedThisFrame { get; private set; }
-        public float LineTapSeconds = 0.25f;
-        private float _altDownAt = -10f;
         /// <summary>Spacja (na linie: odbicie od ściany, puszczenie końca liny).</summary>
         public bool JumpPressedThisFrame { get; private set; }
         /// <summary>LPM / PPM wciśnięte w tej klatce przy zablokowanym kursorze, niezależnie od broni (QTE wspinania).</summary>
@@ -121,9 +117,6 @@ namespace Strefa.Player
             Move = _move.ReadValue<Vector2>();
             LookDelta = CursorLocked ? _look.ReadValue<Vector2>() : Vector2.zero;
             Freelook = _freelook.IsPressed();
-            LineTogglePressedThisFrame = false;
-            if (_freelook.WasPressedThisFrame()) _altDownAt = Time.unscaledTime;
-            if (_freelook.WasReleasedThisFrame() && Time.unscaledTime - _altDownAt < LineTapSeconds) LineTogglePressedThisFrame = true;
             Sprint = _sprint.IsPressed();
             SprintDoubleTappedThisFrame = false;
             if (_sprint.WasPressedThisFrame())

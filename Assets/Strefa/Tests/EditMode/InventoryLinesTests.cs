@@ -29,6 +29,13 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Freelook_SelectsLine2_OtherwiseLine1()
+        {
+            Assert.AreEqual(InventoryLine.Combat, InventoryLines.LineFor(true));
+            Assert.AreEqual(InventoryLine.Clothing, InventoryLines.LineFor(false));
+        }
+
+        [Test]
         public void Toggle_SwitchesBetweenLine1And2()
         {
             Assert.AreEqual(InventoryLine.Combat, InventoryLines.Toggle(InventoryLine.Clothing));
@@ -87,7 +94,7 @@ namespace Strefa.Tests
             var active = InventoryLine.Clothing;
             PocketHotkeyMap Map() => active == InventoryLine.Combat ? line2 : line1;
             Assert.AreSame(hip, Map()[0], "Linia 1: cyfra 1 = kieszeń ubrania");
-            active = InventoryLines.Toggle(active);
+            active = InventoryLines.LineFor(freelook: true);
             Assert.AreSame(mag, Map()[0], "Linia 2: cyfra 1 = ładownica");
         }
     }
