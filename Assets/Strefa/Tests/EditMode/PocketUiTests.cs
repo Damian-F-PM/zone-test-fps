@@ -150,7 +150,7 @@ namespace Strefa.Tests
                 interaction.RefreshHotkeys();
 
                 var carrier = equipment.Items.Single(i => i.Definition.Id == "plate_carrier");
-                var front = new[] { "front_1", "front_2", "front_3" }
+                var front = new[] { "front@4,0", "front@2,0", "front@0,0" } // od lewej do prawej noszącego
                     .Select(id => InventoryQuery.PocketsOf(carrier.GetState<MountState>().InSlot(id)).Single()).ToArray();
                 var combat = interaction.HotkeysOf(InventoryLine.Combat); // ładownice: linia 2
                 int k1 = combat.IndexOf(front[0]), k2 = combat.IndexOf(front[1]), k3 = combat.IndexOf(front[2]);

@@ -14,14 +14,20 @@ namespace Strefa.Inventory
                  "Skórowany (ubranie, kamizelka; prefab z WearableModelBinder): podpinany pod kości postaci. " +
                  "Sloty materiałów: 0 tkanina (GreyboxColor), 1 taśmy, 2 okucia.")]
         public GameObject Model;
+        [Tooltip("Panele MOLLE (siatki taśm) na ładownice układane na stole MOLLE w zbrojowni (kamizelki, plecaki).")]
+        public List<MolleGridSpec> MolleGrids = new List<MolleGridSpec>();
 
         /// <summary>Kieszenie, które element ma od razu (wszyte lub komory). Sloty montażowe osobno.</summary>
         public abstract IEnumerable<PocketSpec> BuiltInPockets();
+
+        /// <summary>Ma punkty mocowania ładownic (panele MOLLE albo sloty): egzemplarz dostaje <see cref="MountState"/>.</summary>
+        public virtual bool HasMountPoints => MolleGrids != null && MolleGrids.Count > 0;
 
         protected override void OnCreateInstance(ItemInstance item)
         {
             var specs = new List<PocketSpec>(BuiltInPockets());
             if (specs.Count > 0) item.AddState(new ContainerState(specs));
+            if (HasMountPoints) item.AddState(new MountState());
         }
 
         public override IEnumerable<string> ReferencedTags()
@@ -29,6 +35,9 @@ namespace Strefa.Inventory
             foreach (var t in base.ReferencedTags()) yield return t;
             foreach (var p in BuiltInPockets())
                 if (p != null) foreach (var t in p.ReferencedTags()) yield return t;
+            if (MolleGrids != null)
+                foreach (var g in MolleGrids)
+                    if (g?.Accepts != null) foreach (var t in g.Accepts.AllTags()) yield return t;
         }
     }
 

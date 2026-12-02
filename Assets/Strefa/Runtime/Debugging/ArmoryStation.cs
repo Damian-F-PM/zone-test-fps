@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Strefa.Debugging
 {
-    public enum ArmoryStationKind { Wardrobe, Weapons, Kit, Supplies }
+    public enum ArmoryStationKind { Wardrobe, Weapons, Kit, Supplies, MolleTable }
 
     /// <summary>
     /// Stanowisko zbrojowni testowej (placeholder do szybkiego debugowania): szafa z ubraniami, stojak z bronią,
@@ -15,11 +15,11 @@ namespace Strefa.Debugging
     {
         public string Label = "Stanowisko";
         public ArmoryStationKind Kind = ArmoryStationKind.Wardrobe;
-        [Tooltip("Szafa: ubrania do założenia.")]
+        [Tooltip("Szafa: ubrania do założenia. Stół MOLLE: kamizelki i plecaki z MOLLE do ułożenia.")]
         public List<WearableDefinition> Clothing = new List<WearableDefinition>();
         [Tooltip("Skrzynia ze sprzętem: zestawy oporządzenia i plecaki z zawartością.")]
         public List<ArmoryKit> Kits = new List<ArmoryKit>();
-        [Tooltip("Skrzynka: przedmioty (narzędzia, leki, dokumenty, przetrwanie).")]
+        [Tooltip("Skrzynka: przedmioty (narzędzia, leki, dokumenty, przetrwanie). Stół MOLLE: ładownice na paletę.")]
         public List<ItemDefinition> Items = new List<ItemDefinition>();
 
         /// <summary>Zdjęte egzemplarze (wracają z zawartością kieszeni) według definicji.</summary>

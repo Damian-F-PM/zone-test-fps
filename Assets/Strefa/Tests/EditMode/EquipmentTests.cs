@@ -69,7 +69,7 @@ namespace Strefa.Tests
         {
             var worn = new WornSet();
             var carrier = New("plate_carrier");
-            InventoryQuery.TryMount(carrier, "front_1", New("pouch_mag_double"));
+            InventoryQuery.TryMount(carrier, "front@0,0", New("pouch_mag_double"));
             InventoryQuery.TryStore(carrier, New("mag_stanag30"));
             InventoryQuery.TryStore(carrier, New("mag_stanag30"));
             worn.TryWear(carrier);

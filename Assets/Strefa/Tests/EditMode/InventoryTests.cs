@@ -292,17 +292,17 @@ namespace Strefa.Tests
             Assert.AreEqual(0, InventoryQuery.PocketsOf(carrier).Count(), "Bez ładownic brak kieszeni");
 
             var pouch = _c.Get<PouchDefinition>("pouch_mag_double").CreateItem();
-            Assert.IsTrue(InventoryQuery.TryMount(carrier, "front_1", pouch));
-            Assert.IsFalse(InventoryQuery.TryMount(carrier, "front_1", _c.Get<PouchDefinition>("pouch_small").CreateItem()), "Slot zajęty");
+            Assert.IsTrue(InventoryQuery.TryMount(carrier, "front@0,0", pouch));
+            Assert.IsFalse(InventoryQuery.TryMount(carrier, "front@1,0", _c.Get<PouchDefinition>("pouch_small").CreateItem()), "Miejsce zajęte (ładownica 2×1)");
             Assert.IsFalse(InventoryQuery.TryMount(carrier, "missing", _c.Get<PouchDefinition>("pouch_small").CreateItem()));
-            Assert.IsFalse(InventoryQuery.TryMount(carrier, "front_2", Mag.CreateItem()), "Magazynek to nie ładownica");
+            Assert.IsFalse(InventoryQuery.TryMount(carrier, "front@3,0", Mag.CreateItem()), "Magazynek to nie ładownica");
 
             Assert.AreEqual(1, InventoryQuery.PocketsOf(carrier).Count());
             Assert.IsNotNull(InventoryQuery.TryStore(carrier, Mag.CreateItem()));
             Assert.IsNotNull(InventoryQuery.TryStore(carrier, Mag.CreateItem()));
             Assert.IsNull(InventoryQuery.TryStore(carrier, Mag.CreateItem()));
 
-            var removed = InventoryQuery.Unmount(carrier, "front_1");
+            var removed = InventoryQuery.Unmount(carrier, "front@0,0");
             Assert.AreSame(pouch, removed);
             Assert.AreEqual(2, InventoryQuery.PocketsOf(removed).Single().ItemCount, "Ładownica zabiera zawartość");
             Assert.AreEqual(0, InventoryQuery.PocketsOf(carrier).Count());
@@ -313,9 +313,9 @@ namespace Strefa.Tests
         {
             var carrier = _c.Get<GearDefinition>("plate_carrier").CreateItem();
             var wide = Extra<PouchDefinition>();
-            wide.MountWidth = 2;
-            Assert.IsFalse(InventoryQuery.CanMount(carrier, "front_1", wide.CreateItem(), out string reason));
-            StringAssert.Contains("szeroka", reason);
+            wide.MountWidth = 7;
+            Assert.IsFalse(InventoryQuery.CanMount(carrier, "front@0,0", wide.CreateItem(), out string reason));
+            StringAssert.Contains("poza panelem", reason);
         }
 
         [Test]

@@ -33,6 +33,7 @@ namespace Strefa.Debugging
         }
 
         private ArmoryStation _focus, _open;
+        private bool _benchWasOpen;
         private readonly List<Option> _options = new List<Option>();
         private readonly RadialSession _radial = new RadialSession();
         private LookController _look;
@@ -58,7 +59,10 @@ namespace Strefa.Debugging
             if (backpack == null) backpack = GetComponent<BackpackHandling>();
             if (weapon == null) weapon = GetComponentInChildren<ModularWeapon>(true);
             _look = GetComponent<LookController>();
+            _bench = GetComponent<MolleBench>();
         }
+
+        private MolleBench _bench;
 
         private void OnDisable() => Close();
 
@@ -66,6 +70,8 @@ namespace Strefa.Debugging
         {
             _messageTimer -= Time.deltaTime;
             if (input == null || eye == null || equipment == null) return;
+            if (_bench != null && _bench.IsOpen) { _focus = null; _benchWasOpen = true; return; }
+            if (_benchWasOpen) { _benchWasOpen = false; Show(_bench.LastResult); if (pockets != null) pockets.RefreshHotkeys(); }
             if (_open != null)
             {
                 _radial.Tick(input.InteractPressedThisFrame);
@@ -130,7 +136,74 @@ namespace Strefa.Debugging
                 case ArmoryStationKind.Wardrobe: WardrobeOptions(_open); break;
                 case ArmoryStationKind.Weapons: WeaponOptions(); break;
                 case ArmoryStationKind.Kit: KitOptions(_open); break;
+                case ArmoryStationKind.MolleTable: MolleOptions(_open); break;
                 default: SupplyOptions(_open); break;
+            }
+        }
+
+        private void MolleOptions(ArmoryStation s)
+        {
+            if (_bench == null) { _options.Add(new Option("(brak stołu MOLLE na postaci)", () => "Brak komponentu MolleBench", RadialIcon.Gear)); return; }
+            var palette = PouchesOf(s);
+            foreach (var worn in new List<ItemInstance>(equipment.Items))
+            {
+                if (!Molle.HasMolle(WornSet.WearableOf(worn))) continue;
+                var w = worn;
+                _options.Add(new Option($"Ułóż na sobie: {w.Definition.DisplayName}", () =>
+                    _bench.Begin(w, true, s, palette) ? $"Stół MOLLE: {w.Definition.DisplayName}" : "Nie da się edytować", RadialIcons.For(w.Definition)));
+            }
+            foreach (var def in s.Clothing)
+            {
+                if (!Molle.HasMolle(def)) continue;
+                var d = def;
+                _options.Add(new Option($"Ułóż: {d.DisplayName}", () =>
+                {
+                    var item = s.Take(d);
+                    if (_bench.Begin(item, false, s, palette)) return $"Stół MOLLE: {d.DisplayName}";
+                    s.Return(item);
+                    return "Nie da się edytować";
+                }, RadialIcons.For(d)));
+            }
+        }
+
+        private static List<PouchDefinition> PouchesOf(ArmoryStation s)
+        {
+            var list = new List<PouchDefinition>();
+            foreach (var i in s.Items) if (i is PouchDefinition p) list.Add(p);
+            return list;
+        }
+
+        /// <summary>Presety ze stołu MOLLE w skrzyni ze sprzętem: element i ładownice (puste) z definicji stołów w scenie.</summary>
+        private void PresetOptions(ArmoryStation s)
+        {
+            var tables = new List<ArmoryStation>();
+            foreach (var st in FindObjectsByType<ArmoryStation>(FindObjectsSortMode.None))
+                if (st.Kind == ArmoryStationKind.MolleTable) tables.Add(st);
+            WearableDefinition Wearable(string id)
+            {
+                foreach (var t in tables) foreach (var d in t.Clothing) if (d != null && d.Id == id) return d;
+                return null;
+            }
+            PouchDefinition Pouch(string id)
+            {
+                foreach (var t in tables) foreach (var d in t.Items) if (d is PouchDefinition p && p.Id == id) return p;
+                return null;
+            }
+            foreach (var preset in MolleBench.Library.Presets)
+            {
+                var def = Wearable(preset.WearableId);
+                if (def == null) continue;
+                var p = preset;
+                _options.Add(new Option($"Preset MOLLE: {def.DisplayName}: {p.Name} ({p.Count})", () =>
+                {
+                    if (BackpackBusy()) return "Najpierw załóż albo odłóż plecak (B)";
+                    var item = p.Create(def, Pouch);
+                    var removed = new List<ItemInstance>();
+                    Armory.TakeOffLine(equipment, InventoryLines.LineOf(def), removed);
+                    bool ok = Armory.Wear(equipment, item, removed);
+                    foreach (var r in removed) s.Return(r);
+                    return ok ? $"Założone: {def.DisplayName}, {p.Name} (ładownice puste){Removed(removed)}" : $"Nie da się założyć: {def.DisplayName}";
+                }, RadialIcons.For(def)));
             }
         }
 
@@ -190,6 +263,7 @@ namespace Strefa.Debugging
                     return ok ? $"Założone: {k.Name}{Removed(removed)}" : $"Nie da się założyć: {k.Name}";
                 }, RadialIcons.For(k.Entry.Wearable)));
             }
+            PresetOptions(s);
             _options.Add(new Option("Zdejmij oporządzenie", () => TakeOffLine(s, InventoryLine.Combat, "oporządzenia"), RadialIcon.Remove));
             _options.Add(new Option("Zdejmij plecak", () => BackpackBusy() ? "Najpierw załóż albo odłóż plecak (B)" : TakeOffLine(s, InventoryLine.Backpack, "plecaka"), RadialIcon.Remove));
         }

@@ -214,20 +214,24 @@ namespace Strefa.Inventory
             if (container != null)
                 foreach (var pocket in container.Pockets) AddPocket(visual, def, pocket, pocket.Spec.Zone, pocket.Spec.LocalOffset, pocketColor, surfaces, body, false);
 
-            var mounts = item.GetState<MountState>();
-            if (mounts != null && def is GearDefinition gear)
-                foreach (var m in mounts.All)
-                {
-                    var slot = gear.FindSlot(m.SlotId);
-                    if (slot == null) continue;
-                    foreach (var pocket in InventoryQuery.PocketsOf(m.Pouch))
-                        AddPocket(visual, def, pocket, slot.Zone, slot.LocalOffset, pocketColor, surfaces, body, true);
-                }
+            // Ładownice w slotach i na MOLLE: klocek na miejscu z siatki (rozmiar z liczby komórek), punkt kieszeni na nim.
+            foreach (var m in Molle.Placements(item))
+                foreach (var pocket in InventoryQuery.PocketsOf(m.Pouch))
+                    AddPocket(visual, def, pocket, m.Zone, m.Center, pocketColor, surfaces, body, true, m.Normal, m.Face);
             return visual;
         }
 
+        /// <summary>Przebudowuje wygląd założonego elementu po zmianie (np. ładownice przełożone na stole MOLLE) i powiadamia słuchaczy.</summary>
+        public void RefreshItem(ItemInstance item)
+        {
+            if (item == null || !_visuals.ContainsKey(item)) return;
+            if (_visuals.TryGetValue(item, out var v)) v.Destroy();
+            _visuals[item] = BuildVisual(item);
+            OnChanged();
+        }
+
         private void AddPocket(WornVisual visual, WearableDefinition def, Pocket pocket, BodyZone zone, Vector3 offset, Color color,
-            List<SkinnedMeshRenderer> surfaces, SkinnedMeshRenderer body, bool pouch)
+            List<SkinnedMeshRenderer> surfaces, SkinnedMeshRenderer body, bool pouch, Vector3 normal = default, Vector2 face = default)
         {
             var bone = Bone(BodyZoneMap.PrimaryBone(zone));
             if (bone == null) return;
@@ -247,7 +251,8 @@ namespace Strefa.Inventory
             var size = pouch
                 ? new Vector3(0.06f * grid.x + 0.035f, 0.035f * grid.y + 0.09f, 0.055f)
                 : new Vector3(0.035f * grid.x + 0.04f, 0.035f * grid.y + 0.06f, 0.014f);
-            var rotation = Quaternion.identity;
+            if (pouch && face != Vector2.zero) size = new Vector3(face.x, face.y, size.z);
+            var rotation = normal != Vector3.zero ? Quaternion.LookRotation(normal, Vector3.up) : Quaternion.identity;
             var axis = BoneAxis(zone, bone);
             if (body != null && axis.sqrMagnitude > 1e-6f && !(def is BackpackDefinition))
             {
@@ -256,6 +261,7 @@ namespace Strefa.Inventory
                 var radial = Vector3.ProjectOnPlane(offset, axis);
                 if (radial.sqrMagnitude > 1e-6f) rotation = Quaternion.LookRotation(radial.normalized, axis.normalized);
             }
+            else if (pouch && normal != Vector3.zero) offset += normal * (size.z * 0.5f); // plecak: ładownica na zewnętrznej ściance panelu
             var box = Box($"{def.Id}_Pocket_{pocket.Spec.Id}", bone, offset, rotation, size, color);
             visual.Parts.Add(box);
             visual.Anchors[pocket] = box.transform;

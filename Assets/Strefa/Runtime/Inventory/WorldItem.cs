@@ -91,13 +91,18 @@ namespace Strefa.Inventory
                 bool fromModel = instance.Definition is WearableDefinition wd && wd.Model != null && !GearModel.IsSkinned(wd) && visual != null;
                 // Inaczej punkty kieszeni na przedniej ściance, od góry do dołu (przód plecaka = +z, zwrócony do gracza).
                 int n = world._pockets.Count;
+                // Kieszenie ładownic na MOLLE: punkt na środku ładownicy, nie w środku modelu.
+                var pouchCenters = new Dictionary<Pocket, Vector3>();
+                foreach (var m in Molle.Placements(instance))
+                    foreach (var p in InventoryQuery.PocketsOf(m.Pouch)) pouchCenters[p] = m.Center;
                 for (int i = 0; i < n; i++)
                 {
                     if (fromModel)
                     {
                         var a = new GameObject($"Pocket_{world._pockets[i].Spec.Id}").transform;
                         a.SetParent(root.transform, false);
-                        var at = visual.localPosition + visual.localRotation * world._pockets[i].Spec.LocalOffset;
+                        var offset = pouchCenters.TryGetValue(world._pockets[i], out var pc) ? pc : world._pockets[i].Spec.LocalOffset;
+                        var at = visual.localPosition + visual.localRotation * offset;
                         var normal = FaceNormal(local, at);
                         a.localPosition = OnFace(local, at, normal);
                         // LookRotation z przodem w pionie potrzebuje innej osi „w górę” (komora na spodzie albo pod klapą).
@@ -187,6 +192,7 @@ namespace Strefa.Inventory
                 var model = GearModel.Create(wearable, root, material);
                 model.name = "Visual";
                 GearModel.ShowHarness(model, false);
+                GearModel.AddPouches(instance, model.transform, material);
                 model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
                 var b = ComputeLocalBounds(root, model.GetComponentsInChildren<Renderer>());
                 model.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);

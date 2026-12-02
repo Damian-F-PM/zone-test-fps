@@ -9,8 +9,10 @@ namespace Strefa.Inventory
     public sealed class PouchDefinition : ItemDefinition
     {
         public PocketSpec Pocket = new PocketSpec();
-        [Tooltip("Ile kolumn slotu zajmuje.")]
+        [Tooltip("Ile kolumn slotu / siatki MOLLE zajmuje.")]
         [Min(1)] public int MountWidth = 1;
+        [Tooltip("Ile rzędów siatki MOLLE zajmuje.")]
+        [Min(1)] public int MountHeight = 1;
 
         protected override void OnCreateInstance(ItemInstance item) => item.AddState(new ContainerState(new[] { Pocket }));
 

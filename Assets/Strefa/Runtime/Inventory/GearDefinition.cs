@@ -44,11 +44,7 @@ namespace Strefa.Inventory
             return null;
         }
 
-        protected override void OnCreateInstance(ItemInstance item)
-        {
-            base.OnCreateInstance(item);
-            if (MountSlots.Count > 0) item.AddState(new MountState());
-        }
+        public override bool HasMountPoints => base.HasMountPoints || MountSlots.Count > 0;
 
         public override IEnumerable<string> ReferencedTags()
         {

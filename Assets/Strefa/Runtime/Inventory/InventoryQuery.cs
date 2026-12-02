@@ -40,6 +40,13 @@ namespace Strefa.Inventory
         public static bool CanMount(ItemInstance gear, string slotId, ItemInstance pouch, out string reason)
         {
             reason = null;
+            var address = MountAddress.Parse(slotId);
+            if (address.Kind == MountKind.Molle)
+            {
+                if (pouch == null || !(pouch.Definition is PouchDefinition molleDef)) { reason = "to nie ładownica"; return false; }
+                if (Molle.TryFind(gear, pouch, out _)) { reason = "ładownica już zamontowana"; return false; }
+                return Molle.CanPlace(gear, molleDef, address.Point, address.Cell, out reason);
+            }
             if (gear == null || !(gear.Definition is GearDefinition def)) { reason = "to nie oporządzenie"; return false; }
             var slot = def.FindSlot(slotId);
             if (slot == null) { reason = $"brak slotu {slotId}"; return false; }
