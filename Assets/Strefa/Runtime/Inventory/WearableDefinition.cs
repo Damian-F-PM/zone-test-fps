@@ -10,7 +10,8 @@ namespace Strefa.Inventory
         public List<ZoneCoverage> Coverage = new List<ZoneCoverage>();
         [Tooltip("Kolor klocków greybox na postaci (do czasu prawdziwych modeli).")]
         public Color GreyboxColor = new Color(0.35f, 0.40f, 0.30f);
-        [Tooltip("Model zamiast klocków (na razie plecaki). Pivot = kość Chest gracza, przód postaci = +Z, plecak za plecami (−Z). " +
+        [Tooltip("Model zamiast klocków. Sztywny (plecak): pivot = kość Chest gracza, przód postaci = +Z, plecak za plecami (−Z). " +
+                 "Skórowany (ubranie, kamizelka; prefab z WearableModelBinder): podpinany pod kości postaci. " +
                  "Sloty materiałów: 0 tkanina (GreyboxColor), 1 taśmy, 2 okucia.")]
         public GameObject Model;
 

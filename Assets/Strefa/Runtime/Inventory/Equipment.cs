@@ -157,10 +157,14 @@ namespace Strefa.Inventory
             Color color = def.GreyboxColor;
             Color pocketColor = Color.Lerp(color, Color.black, 0.3f);
 
-            // Z meshem ciała: warstwy na kształcie ciała (jedna na warstwę), kieszenie przyklejone do ich powierzchni.
+            // Model skórowany (ubranie, kamizelka: WearableModelBinder) zamiast warstw z kształtu ciała.
             var body = BodyRenderer();
-            var surfaces = new List<SkinnedMeshRenderer>();
-            if (body != null)
+            var surfaces = AttachSkinned(def, body, color);
+            foreach (var smr in surfaces) visual.Parts.Add(smr.gameObject);
+            bool skinned = surfaces.Count > 0;
+
+            // Z meshem ciała: warstwy na kształcie ciała (jedna na warstwę), kieszenie przyklejone do ich powierzchni.
+            if (body != null && !skinned)
             {
                 var byLayer = new Dictionary<WearLayer, HashSet<BodyZone>>();
                 foreach (var c in def.Coverage)
@@ -190,7 +194,7 @@ namespace Strefa.Inventory
                         visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.25f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
                     continue;
                 }
-                if (body != null) continue; // warstwa już jest z meshu ciała
+                if (body != null || skinned) continue; // warstwa już jest z meshu ciała albo z modelu
                 foreach (var s in BodyZoneMap.Segments(c.Zone))
                 {
                     var from = Bone(s.From);
@@ -227,9 +231,10 @@ namespace Strefa.Inventory
         {
             var bone = Bone(BodyZoneMap.PrimaryBone(zone));
             if (bone == null) return;
-            if (def.Model != null)
+            if (def.Model != null && !pouch)
             {
-                // Model ma własne kieszenie: tylko niewidoczny punkt kieszeni (ikona, cel dłoni).
+                // Model ma własne kieszenie: tylko niewidoczny punkt kieszeni (ikona, cel dłoni). Ładownice w slotach
+                // (np. MOLLE plate carriera) model nie ma: te zostają klockami przyklejonymi do jego powierzchni.
                 var anchor = new GameObject($"{def.Id}_Pocket_{pocket.Spec.Id}").transform;
                 anchor.SetParent(bone, false);
                 anchor.localPosition = offset;
@@ -254,6 +259,65 @@ namespace Strefa.Inventory
             var box = Box($"{def.Id}_Pocket_{pocket.Spec.Id}", bone, offset, rotation, size, color);
             visual.Parts.Add(box);
             visual.Anchors[pocket] = box.transform;
+        }
+
+        // --- Modele skórowane (ubrania, kamizelki) ---
+
+        /// <summary>
+        /// Skórowane siatki z <see cref="WearableDefinition.Model"/> (prefab z WearableModelBinder: szkielet manekina w T-pozie
+        /// + mesh) podpięte pod kości tej postaci po nazwach; bindpose z prefabu pasuje, bo szkielet to ten sam manekin.
+        /// Mesh jest kopią (jak powłoki: niszczony z warstwą). Pusta lista dla modelu sztywnego (plecak) albo bez modelu.
+        /// </summary>
+        private List<SkinnedMeshRenderer> AttachSkinned(WearableDefinition def, SkinnedMeshRenderer body, Color color)
+        {
+            var result = new List<SkinnedMeshRenderer>();
+            if (def.Model == null || animator == null) return result;
+            var parent = body != null ? body.transform.parent : animator.transform;
+            foreach (var source in def.Model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (source.sharedMesh == null) continue;
+                var sourceBones = source.bones;
+                var bones = new Transform[sourceBones.Length];
+                bool complete = true;
+                for (int i = 0; i < sourceBones.Length; i++)
+                {
+                    bones[i] = sourceBones[i] != null ? FindDeep(animator.transform, sourceBones[i].name) : null;
+                    if (bones[i] == null) complete = false;
+                }
+                if (!complete || bones.Length == 0)
+                {
+                    Debug.LogWarning($"[Strefa] {def.Id}: model {source.name} ma kości spoza szkieletu postaci, zostaje powłoka z ciała.", this);
+                    continue;
+                }
+                var go = new GameObject($"{def.Id}_{source.name}{ShellSuffix}");
+                go.transform.SetParent(parent, false);
+                var smr = go.AddComponent<SkinnedMeshRenderer>();
+                smr.sharedMesh = UnityEngine.Object.Instantiate(source.sharedMesh);
+                smr.sharedMesh.name = source.sharedMesh.name;
+                smr.bones = bones;
+                smr.rootBone = source.rootBone != null ? FindDeep(animator.transform, source.rootBone.name) : null;
+                if (smr.rootBone == null) smr.rootBone = bones[0];
+                smr.updateWhenOffscreen = true;
+                smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                int slots = GearModel.SlotCount(smr);
+                if (greyboxMaterial != null)
+                {
+                    var mats = new Material[slots];
+                    for (int i = 0; i < slots; i++) mats[i] = greyboxMaterial;
+                    smr.sharedMaterials = mats;
+                }
+                _block ??= new MaterialPropertyBlock();
+                for (int i = 0; i < slots; i++)
+                {
+                    var c = GearModel.SlotColor(color, i);
+                    _block.Clear();
+                    _block.SetColor("_BaseColor", c);
+                    _block.SetColor("_Color", c);
+                    smr.SetPropertyBlock(_block, i);
+                }
+                result.Add(smr);
+            }
+            return result;
         }
 
         // --- Warstwy z meshu ciała ---

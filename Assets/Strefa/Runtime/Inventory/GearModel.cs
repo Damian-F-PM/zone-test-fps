@@ -3,7 +3,8 @@ using UnityEngine;
 namespace Strefa.Inventory
 {
     /// <summary>
-    /// Kopia modelu oporządzenia (<see cref="WearableDefinition.Model"/>) bez kolizji, w materiale greybox.
+    /// Kopia modelu oporządzenia (<see cref="WearableDefinition.Model"/>) bez kolizji, w materiale greybox (model sztywny, np. plecak;
+    /// skórowane ubrania i kamizelki podpina Equipment pod kości postaci).
     /// Kolory po slotach materiałów: 0 tkanina (kolor z definicji), 1 taśmy i szelki (ciemniej), 2 okucia (prawie czarne).
     /// </summary>
     public static class GearModel
@@ -21,8 +22,7 @@ namespace Strefa.Inventory
             var block = new MaterialPropertyBlock();
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
-                int slots = r is MeshRenderer && r.TryGetComponent<MeshFilter>(out var mf) && mf.sharedMesh != null
-                    ? Mathf.Max(1, mf.sharedMesh.subMeshCount) : Mathf.Max(1, r.sharedMaterials.Length);
+                int slots = SlotCount(r);
                 if (material != null)
                 {
                     var mats = new Material[slots];
@@ -40,6 +40,21 @@ namespace Strefa.Inventory
             }
             return go;
         }
+
+        /// <summary>Liczba slotów materiałów renderera: podsiatki meshu (MeshRenderer albo SkinnedMeshRenderer), inaczej materiały.</summary>
+        public static int SlotCount(Renderer r)
+        {
+            if (r is SkinnedMeshRenderer smr && smr.sharedMesh != null) return Mathf.Max(1, smr.sharedMesh.subMeshCount);
+            if (r is MeshRenderer && r.TryGetComponent<MeshFilter>(out var mf) && mf.sharedMesh != null) return Mathf.Max(1, mf.sharedMesh.subMeshCount);
+            return Mathf.Max(1, r.sharedMaterials.Length);
+        }
+
+        /// <summary>
+        /// Model skórowany (ubranie, kamizelka z WearableModelBinder): na postaci podpinany pod kości gracza, nie na kość Chest;
+        /// na ziemi zostaje klocek (model w T-pozie nie leży).
+        /// </summary>
+        public static bool IsSkinned(WearableDefinition def) =>
+            def != null && def.Model != null && def.Model.GetComponentInChildren<SkinnedMeshRenderer>(true) != null;
 
         /// <summary>Szelki modelu (obiekty z sufiksem _Harness): widoczne tylko na plecach, nie na ziemi i w rękach.</summary>
         public static void ShowHarness(GameObject model, bool show)
