@@ -41,3 +41,30 @@ MonoBehaviour:
   - Survival.Knife
   - Attach.Carabiner
   - Attach.Strap
+  Labels:
+  - Tag: Magazine
+    Label: magazynek
+  - Tag: Ammo
+    Label: amunicja luzem
+  - Tag: Liquid.Water
+    Label: woda
+  - Tag: Consumable.Medical
+    Label: leki i opatrunki
+  - Tag: Explosive.Grenade
+    Label: granat
+  - Tag: Documents
+    Label: dokumenty
+  - Tag: Survival.Fire
+    Label: "zapalniczka, zapa\u0142ki"
+  - Tag: Survival.Food
+    Label: konserwa
+  - Tag: Survival.Knife
+    Label: "n\xF3\u017C"
+  - Tag: Tool.Lockpick
+    Label: wytrychy
+  - Tag: Tool.Crowbar
+    Label: "\u0142om"
+  - Tag: Tool.Rope
+    Label: lina
+  - Tag: Clothing.Gloves
+    Label: "r\u0119kawice"

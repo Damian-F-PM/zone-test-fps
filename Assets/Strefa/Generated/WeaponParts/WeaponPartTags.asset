@@ -34,3 +34,4 @@ MonoBehaviour:
   - WeaponPart.Internal.Bolt
   - WeaponPart.Internal.FiringPin
   - WeaponPart.Internal.Spring
+  Labels: []
