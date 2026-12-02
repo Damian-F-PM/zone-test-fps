@@ -39,6 +39,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Lina po zawiązaniu zostaje w rękach: przy krawędzi zjazd; puść linę (zostaje zawiązana) | E / G |
 | Lina: zjazd przy krawędzi; W hamuje, S puszcza, spacja odbicie od ściany, na końcu liny spacja puszcza | E, W / S, spacja |
 | Lina: wspinanie (pod liną albo w trakcie zjazdu) na przemian lewą i prawą ręką w rytmie; S zjazd; na górze E wyjście | LPM / PPM, S, E |
+| Rany: stan krwi, bólu i ran w nakładce F3 („Rany”); w pokoju ran czerwone pola zadają rany, zielone leczy; po szkle idź w kucaniu (C), żeby się nie skaleczyć | F3, C |
 | Nakładka debugowa | F3 |
 | Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |

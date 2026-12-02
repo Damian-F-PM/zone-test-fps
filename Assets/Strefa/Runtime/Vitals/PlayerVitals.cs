@@ -42,7 +42,7 @@ namespace Strefa.Vitals
 
         public static List<PlayerStatus> DefaultStatuses() => new List<PlayerStatus>
         {
-            new HeartRateStatus(), new BreathHoldStatus(), new LongFatigueStatus(), new ArmFatigueStatus(),
+            new WoundsStatus(), new HeartRateStatus(), new BreathHoldStatus(), new LongFatigueStatus(), new ArmFatigueStatus(),
         };
 
         public void Configure(PlayerInputReader reader, PlayerMotor playerMotor, WeaponHandler handler, Equipment gear)
@@ -62,6 +62,7 @@ namespace Strefa.Vitals
             Model.Tick(context, dt);
             if (motor != null && Get<HeartRateStatus>() is { } heart)
                 motor.TacticalSprintAllowed = heart.Value < (motor.TacticalSprint ? tacticalSprintMaxBpm : tacticalSprintMaxBpm - 15f);
+            if (motor != null) motor.ConditionSpeedScale = Mathf.Clamp(Get(WoundChannels.MoveSpeedScale), 0.15f, 1f);
             ShowDebug(context);
         }
 

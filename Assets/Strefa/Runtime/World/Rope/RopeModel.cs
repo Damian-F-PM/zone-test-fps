@@ -135,6 +135,9 @@ namespace Strefa.World
         /// <summary>Czas od ostatniego podciągnięcia (s).</summary>
         public float SinceLastPull { get; private set; } = 10f;
 
+        /// <summary>Mnożnik utraty sił rąk (rany rąk, kanał <c>WoundChannels.RopeGripDrainScale</c>).</summary>
+        public float GripCostScale { get; set; } = 1f;
+
         private float _overSlip;
 
         public RopeModel(RopeSettings settings, float length, float position, RopeMode mode, float grip = 1f)
@@ -169,7 +172,7 @@ namespace Strefa.World
             if (Heat >= 1f) BurnSeconds += dt;
 
             float effort = 1f - Mathf.Clamp01(Speed / s.EffortlessSpeed);
-            Grip = Mathf.Clamp01(Grip - s.HoldDrain * (1f + load) * effort * dt);
+            Grip = Mathf.Clamp01(Grip - s.HoldDrain * (1f + load) * effort * GripCostScale * dt);
             if (PushTimer > 0f) PushTimer = Mathf.Max(0f, PushTimer - dt);
 
             Position = Mathf.Min(Length, Position + Speed * dt);
@@ -186,7 +189,7 @@ namespace Strefa.World
         {
             if (Mode != RopeMode.Descending || PushTimer > 0f || Grip <= 0f || AtBottom) return false;
             PushTimer = Settings.PushSeconds;
-            Grip = Mathf.Clamp01(Grip - Settings.PushGripCost);
+            Grip = Mathf.Clamp01(Grip - Settings.PushGripCost * GripCostScale);
             return true;
         }
 
@@ -215,7 +218,7 @@ namespace Strefa.World
         {
             if (Mode != RopeMode.Climbing || dt <= 0f) return RopeStep.None;
             SinceLastPull += dt;
-            Grip = Mathf.Clamp01(Grip - Settings.HoldDrain * (1f + Mathf.Max(0f, load)) * dt);
+            Grip = Mathf.Clamp01(Grip - Settings.HoldDrain * (1f + Mathf.Max(0f, load)) * GripCostScale * dt);
             if (Grip > 0f) return RopeStep.None;
             Mode = RopeMode.Descending;
             Speed = 0f;
@@ -231,12 +234,12 @@ namespace Strefa.World
             if (left != ExpectLeft || SinceLastPull < s.WindowMin)
             {
                 Position = Mathf.Min(Length, Position + s.SlipBack);
-                Grip = Mathf.Clamp01(Grip - s.MissGripCost * (1f + load));
+                Grip = Mathf.Clamp01(Grip - s.MissGripCost * (1f + load) * GripCostScale);
                 SinceLastPull = 0f;
                 return Grip <= 0f ? StepClimb(0.0001f, load) : new RopeStep(false, left != ExpectLeft ? "Zła ręka, zsuwasz się" : "Za szybko, zsuwasz się");
             }
             Position = Mathf.Max(0f, Position - s.PullStep);
-            Grip = Mathf.Clamp01(Grip - s.PullGripCost * (1f + load));
+            Grip = Mathf.Clamp01(Grip - s.PullGripCost * (1f + load) * GripCostScale);
             ExpectLeft = !ExpectLeft;
             SinceLastPull = 0f;
             return Grip <= 0f ? StepClimb(0.0001f, load) : RopeStep.None;

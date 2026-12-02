@@ -151,8 +151,10 @@ namespace Strefa.World
         {
             if (_kickTimer > 0f) return;
             if (motor != null && motor.Crouched) { Show("Z kucnięcia nie kopniesz."); return; }
+            float legs = vitals != null ? vitals.Get(WoundChannels.KickPowerScale) : 1f;
+            if (legs < 0.2f) { Show("Z tą nogą nie kopniesz."); return; }
             _kickTimer = KickCooldown;
-            var step = model.Kick(KickPower, Random.value);
+            var step = model.Kick(KickPower * legs, Random.value);
             NoiseBus.Emit(_focus.transform.position, step.Noise, "kopniak");
             if (vitals != null) vitals.Model.AddModifier(this, VitalChannels.HeartRateOffset, KickHeartSpike, KickHeartSeconds);
             if (step.Message != null) Show(step.Message);

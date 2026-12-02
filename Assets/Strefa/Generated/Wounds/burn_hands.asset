@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bff68cb23d0468db21ef086f5b0ff87, type: 3}
+  m_Name: burn_hands
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Vitals.WoundDefinition
+  Id: burn_hands
+  DisplayName: "Oparzone d\u0142onie"
+  Description: "Otarcia od liny. Piek\u0105 przy ka\u017Cdym chwycie."
+  BleedPerMinute: 0
+  ClotSeconds: 0
+  Pain: 0.5
+  PainResidual: 0.4
+  PainHalfLife: 90
+  AllowedRegions: 03000000i
+  Effects:
+  - Region: 3
+    Kind: 0
+    Value: 0.15
+  - Region: 3
+    Kind: 4
+    Value: 1.5

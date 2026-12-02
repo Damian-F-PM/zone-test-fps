@@ -7,9 +7,9 @@ Stan: pierwsza wersja (logika, interakcja, pokój testowy). Bez animacji dłoni 
 - **Kotwiczenie** tylko w punktach postawionych przez projektanta (kaloryfer, rura, belka, hak). Lina w dłoni, E przytrzymane (~3 s). Punkt wybiera się wzrokiem z tolerancją: wskazany, gdy kierunek do niego odchodzi od wzroku najwyżej o 15° (`AnchorGazeAngle`) i jest w zasięgu ręki; wskazany albo wiązany zostaje do 30° (`AnchorGazeRelease`), więc drobny ruch myszy nie przerywa wiązania. Z liną w dłoni punkt działa też przy patrzeniu w dół. Punkt ma ocenę widoczną dla gracza (pewny / niepewny / słaby), a to, czy puści, losuje się przy kotwiczeniu.
 - **Lina w rękach po zawiązaniu**: postać od razu trzyma linę (broń dalej na pasie, lina widoczna od punktu do dłoni). Przy krawędzi (do 1,6 m w poziomie, `HoldEdgeDistance`) E = zjazd; dalej podpowiedź „podejdź do krawędzi”. G puszcza linę (zostaje zawiązana).
 - **Szarpnięcie** (krótkie E na punkcie z liną): ujawnia, czy punkt trzyma; trochę hałasu. Niesprawdzony zły punkt puszcza po chwili pod obciążeniem: lina spada na dół, gracz spada.
-- **Zjazd** (E przy krawędzi): W hamuje, S puszcza, spacja odbicie od ściany (krótko szybciej i z mniejszym tarciem), broń wyłączona. Za szybko grzeje dłonie (bez rękawic parzy, później rana dłoni), powyżej prędkości ześlizgu chwyt puszcza. Za wolno męczą się ręce; bez sił nie da się hamować. Obciążenie (`LoadRatio` z `PlayerVitals`) przyspiesza zjazd i szybciej męczy.
+- **Zjazd** (E przy krawędzi): W hamuje, S puszcza, spacja odbicie od ściany (krótko szybciej i z mniejszym tarciem), broń wyłączona. Za szybko grzeje dłonie (bez rękawic parzy), powyżej prędkości ześlizgu chwyt puszcza. Za wolno męczą się ręce; bez sił nie da się hamować. Obciążenie (`LoadRatio` z `PlayerVitals`) przyspiesza zjazd i szybciej męczy.
 - **Wspinanie** (E pod liną, albo LPM/PPM w trakcie zjazdu): na przemian LPM i PPM w rytmie. Minigra ma 10× więcej czasu niż pierwsza wersja: okno rytmu 0,3–10 s (`WindowMax` 1 → 10), utrata sił przy wiszeniu i podciąganiu 10× mniejsza (`HoldDrain` 0,06 → 0,006, `PullGripCost` 0,035 → 0,0035, `MissGripCost` 0,05 → 0,005, `PushGripCost` 0,03 → 0,003). Właściwa ręka w oknie rytmu podciąga, zła ręka albo za szybko zsuwa i zabiera siły; wiszenie męczy, bez sił gracz zjeżdża. Na górze E = wyjście na krawędź.
-- **Za krótka lina**: koniec wisi nad ziemią, spacja puszcza; upadek z wysokości powyżej 2,5 m to twarde lądowanie (skok tętna, hałas; później rana nóg).
+- **Za krótka lina**: koniec wisi nad ziemią, spacja puszcza; upadek z wysokości powyżej 2,5 m to twarde lądowanie i rana nogi (stłuczenie, od 5 m skręcenie, od 7,5 m złamanie). Tarcie gołymi dłońmi zostawia ranę „Oparzone dłonie”; rany rąk szybciej zabierają siły (`RopeModel.GripCostScale`).
 - **Zwijanie** (E przytrzymane na punkcie z liną, tylko z góry): lina wraca do pierwszej kieszeni, która ją pomieści, albo ląduje u stóp. Z dołu linę można tylko zostawić.
 
 ## Kod (`Strefa.World`)
@@ -26,6 +26,5 @@ Stan: pierwsza wersja (logika, interakcja, pokój testowy). Bez animacji dłoni 
 
 ## Dalej
 - Animacje dłoni i ciała na linie, dźwięki, lepsze wejście i zejście z krawędzi zamiast przeniesienia.
-- Rany: oparzenie dłoni (`RopeModel.BurnSeconds`) i upadki jako rany; rany rąk osłabiają siły na linie.
 - Lina zostaje w świecie między wyprawami, przeciwnik może ją przeciąć.
 - Wspinaczka bez liny (osobna mechanika).

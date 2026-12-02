@@ -18,7 +18,7 @@ namespace Strefa.Debugging
         private void Update()
         {
             if (Target == null || Time.time < _cooldownUntil) return;
-            if (_player == null) _player = FindFirstObjectByType<PlayerMotor>();
+            if (_player == null) _player = FindAnyObjectByType<PlayerMotor>();
             if (_player == null || _player.ExternalControl) return;
             var d = _player.transform.position - transform.position;
             if (Mathf.Abs(d.y) > 1f) return;

@@ -61,6 +61,11 @@ namespace Strefa.Editor.Building
         public const float RopeStationSpacing = 6f;
         public static readonly float[] RopeHeights = { 4f, 8f, 15f };
 
+        // Pokój testowy ran: korytarz ze szkłem wzdłuż +X, obejście od -Z, rząd pól z ranami dalej w -Z.
+        public static readonly Vector3 WoundRoomOrigin = new Vector3(36f, 0f, 40f);
+        public const float GlassLength = 8f;
+        public const float GlassWidth = 1.6f;
+
         public const float FloorSize = 120f;
     }
 }

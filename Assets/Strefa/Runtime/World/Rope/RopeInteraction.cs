@@ -51,6 +51,7 @@ namespace Strefa.World
         private string _message;
         private GUIStyle _style;
         private readonly object _pullSource = new object();
+        private PlayerWounds _wounds;
 
         public bool OnRope => _phase == Phase.OnRope;
         public RopeModel Rope => _rope;
@@ -69,6 +70,8 @@ namespace Strefa.World
         }
 
         private float Load => vitals != null ? Mathf.Max(0f, vitals.Context.LoadRatio) : 0f;
+
+        private void Start() => _wounds = GetComponent<PlayerWounds>();
 
         private void Update()
         {
@@ -257,6 +260,7 @@ namespace Strefa.World
         private void UpdateOnRope(float dt)
         {
             float load = Load;
+            _rope.GripCostScale = vitals != null ? Mathf.Max(0.1f, vitals.Get(WoundChannels.RopeGripDrainScale)) : 1f;
             if (_failTimer > 0f && (_failTimer -= dt) <= 0f) { AnchorFails(); return; }
 
             RopeStep step;
@@ -353,7 +357,10 @@ namespace Strefa.World
         private void EndRope()
         {
             if (_rope != null && _rope.BurnSeconds > 0f)
-                Show($"Poparzone dłonie ({_rope.BurnSeconds:0.0} s tarcia). Później: rana dłoni.", 4f);
+            {
+                Show($"Poparzone dłonie ({_rope.BurnSeconds:0.0} s tarcia).", 4f);
+                if (_wounds != null) { _wounds.Inflict("burn_hands", BodyPart.LeftArm); _wounds.Inflict("burn_hands", BodyPart.RightArm); }
+            }
             motor.ExternalControl = false;
             input.HandsBusy = false;
             if (_setPocketsBusy && pockets != null) pockets.ExternalBusy = false;
@@ -372,7 +379,9 @@ namespace Strefa.World
             _phase = Phase.Idle;
             if (drop < HardLanding) return;
             bool severe = drop >= HardLanding * 2f;
-            Show(severe ? $"Bardzo twarde lądowanie z {drop:0.0} m (później: rana nóg)." : $"Twarde lądowanie z {drop:0.0} m.", 4f);
+            Show(severe ? $"Bardzo twarde lądowanie z {drop:0.0} m." : $"Twarde lądowanie z {drop:0.0} m.", 4f);
+            if (_wounds != null)
+                _wounds.Inflict(drop >= HardLanding * 3f ? "fracture" : severe ? "sprain" : "bruise", PlayerWounds.RandomLeg());
             NoiseBus.Emit(transform.position, severe ? 15f : 8f, "upadek");
             if (vitals != null) vitals.Model.AddModifier(_pullSource, VitalChannels.HeartRateOffset, severe ? 35f : 20f, 10f);
         }
