@@ -83,14 +83,13 @@ namespace Strefa.Inventory
                     foreach (var p in container.Pockets)
                         if (Accessible(worn, def, p, p.Spec.Zone, includeRemovalRequired, includeCovered)) yield return (worn, p);
 
-                var mounts = worn.GetState<MountState>();
-                if (mounts != null && def is GearDefinition gear)
-                    foreach (var m in mounts.All)
+                // Ładownice (sloty i MOLLE). Na plecaku dostępne jak jego komory: dopiero po zdjęciu.
+                bool onBackpack = def is BackpackDefinition;
+                foreach (var m in Molle.Placements(worn))
+                    foreach (var p in InventoryQuery.PocketsOf(m.Pouch))
                     {
-                        var slot = gear.FindSlot(m.SlotId);
-                        if (slot == null) continue;
-                        foreach (var p in InventoryQuery.PocketsOf(m.Pouch))
-                            if (Accessible(worn, def, p, slot.Zone, includeRemovalRequired, includeCovered)) yield return (worn, p);
+                        if (onBackpack && !includeRemovalRequired) continue;
+                        if (Accessible(worn, def, p, m.Zone, includeRemovalRequired, includeCovered)) yield return (worn, p);
                     }
             }
         }

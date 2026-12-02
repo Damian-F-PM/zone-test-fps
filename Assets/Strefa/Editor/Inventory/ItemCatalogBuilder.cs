@@ -95,7 +95,7 @@ namespace Strefa.Editor.Inventory
             {
                 Stanag, Ammo556,
                 "Liquid.Water", "Consumable.Drink", "Consumable.Medical", "Explosive.Grenade",
-                "Pouch.Magazine.Rifle", "Pouch.Small",
+                "Pouch.Magazine.Rifle", "Pouch.Small", "Pouch.Grenade", "Pouch.Medical", "Pouch.Admin",
                 "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt", "Clothing.Jacket",
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
                 "Tool.Lockpick", "Tool.Crowbar", "Tool.Rope", "Clothing.Gloves",
@@ -158,13 +158,18 @@ namespace Strefa.Editor.Inventory
             var can = Item<SimpleItemDefinition>(c, "ammo_can", "Skrzynka amunicyjna", 2, 2, 7f, Ammo556);
             can.ShortName = "Skrzynka";
 
-            // Ładownice (montowane w slotach)
-            var doubleMag = Item<PouchDefinition>(c, "pouch_mag_double", "Ładownica podwójna M4", 2, 1, 0.12f, "Pouch.Magazine.Rifle");
-            doubleMag.Pocket = DoubleMagPocket("pouch", "Ładownica podwójna M4");
-            var singleMag = Item<PouchDefinition>(c, "pouch_mag_single", "Ładownica pojedyncza M4", 2, 1, 0.08f, "Pouch.Magazine.Rifle");
-            singleMag.Pocket = new PocketSpec("pouch", "Ładownica pojedyncza M4", 2, 1);
-            var small = Item<PouchDefinition>(c, "pouch_small", "Kieszonka mała", 1, 1, 0.05f, "Pouch.Small");
-            small.Pocket = new PocketSpec("pouch", "Kieszonka mała", 1, 1);
+            // Ładownice (montowane na MOLLE: MountWidth kolumn × MountHeight rzędów siatki)
+            var doubleMag = Pouch(c, "pouch_mag_double", "Ładownica podwójna M4", "2× M4", 2, 1, 0.12f, "Pouch.Magazine.Rifle", 2, 1, DoubleMagPocket("pouch", "Ładownica podwójna M4"));
+            var singleMag = Pouch(c, "pouch_mag_single", "Ładownica pojedyncza M4", "M4", 2, 1, 0.08f, "Pouch.Magazine.Rifle", 1, 1, new PocketSpec("pouch", "Ładownica pojedyncza M4", 2, 1));
+            Pouch(c, "pouch_mag_triple", "Ładownica potrójna M4", "3× M4", 3, 1, 0.16f, "Pouch.Magazine.Rifle", 3, 1,
+                new PocketSpec("pouch", "Ładownica potrójna M4", 2, 1).WithPacking(TagFilter.Of(Stanag), 3).WithZone(BodyZone.Chest));
+            var small = Pouch(c, "pouch_small", "Kieszonka mała", "Mała", 1, 1, 0.05f, "Pouch.Small", 1, 1, new PocketSpec("pouch", "Kieszonka mała", 1, 1));
+            Pouch(c, "pouch_grenade", "Ładownica na granat", "Granat", 1, 1, 0.05f, "Pouch.Grenade", 1, 1,
+                new PocketSpec("pouch", "Ładownica na granat", 1, 1).WithAccepts(TagFilter.Of("Explosive.Grenade")));
+            Pouch(c, "pouch_ifak", "Apteczka IFAK (ładownica)", "IFAK", 2, 2, 0.15f, "Pouch.Medical", 2, 2,
+                new PocketSpec("pouch", "Apteczka IFAK", 2, 2).WithAccepts(TagFilter.Of("Consumable.Medical")));
+            Pouch(c, "pouch_admin", "Panel administracyjny", "Admin", 2, 1, 0.1f, "Pouch.Admin", 2, 1,
+                new PocketSpec("pouch", "Panel administracyjny", 2, 1).WithAccepts(TagFilter.Of("Documents", "Survival.Fire", "Survival.Knife", "Tool.Lockpick")));
 
             // Ubrania. Położenia kieszeni są względem głównej kości strefy (BodyZoneMap.PrimaryBone), wymiary manekina.
             var pants = Item<ClothingDefinition>(c, "pants_cargo", "Spodnie bojówki", 2, 2, 0.7f, "Clothing.Pants");
@@ -240,13 +245,13 @@ namespace Strefa.Editor.Inventory
             {
                 new ZoneCoverage(BodyZone.Chest, WearLayer.Armor), new ZoneCoverage(BodyZone.Abdomen, WearLayer.Armor), new ZoneCoverage(BodyZone.Back, WearLayer.Armor),
             };
-            carrier.MountSlots = new List<MountSlotSpec>
+            // Panele MOLLE w kolejności, w jakiej widać je z przodu (bok prawy noszącego po lewej). Kolumny rosną w prawo patrząc z zewnątrz.
+            carrier.MountSlots = new List<MountSlotSpec>();
+            carrier.MolleGrids = new List<MolleGridSpec>
             {
-                new MountSlotSpec("front_1", "Przód 1", 1, BodyZone.Chest).At(-0.10f, 0.07f, 0.20f),
-                new MountSlotSpec("front_2", "Przód 2", 1, BodyZone.Chest).At(0f, 0.07f, 0.20f),
-                new MountSlotSpec("front_3", "Przód 3", 1, BodyZone.Chest).At(0.10f, 0.07f, 0.20f),
-                new MountSlotSpec("side_left", "Bok lewy", 1, BodyZone.Abdomen).At(-0.19f, 0.07f, 0.06f),
-                new MountSlotSpec("side_right", "Bok prawy", 1, BodyZone.Abdomen).At(0.19f, 0.07f, 0.06f),
+                new MolleGridSpec("side_right", "Bok prawy", 2, 3, BodyZone.Chest).At(0.19f, CarrierSideY, 0.02f).Facing(Vector3.forward).Spaced(MolleColumn, MolleRow),
+                new MolleGridSpec("front", "Przód", 6, 4, BodyZone.Chest).At(0f, CarrierFrontY, 0.20f).Facing(Vector3.left).Spaced(MolleColumn, MolleRow),
+                new MolleGridSpec("side_left", "Bok lewy", 2, 3, BodyZone.Chest).At(-0.19f, CarrierSideY, 0.02f).Facing(Vector3.back).Spaced(MolleColumn, MolleRow),
             };
 
             // Plecak
@@ -275,12 +280,26 @@ namespace Strefa.Editor.Inventory
                 Compartment("side_left", "Kieszeń boczna lewa", 1, 3, -0.20f, -0.08f, -0.28f),
                 Compartment("side_right", "Kieszeń boczna prawa", 1, 3, 0.20f, -0.08f, -0.28f),
                 Compartment("bottom", "Komora dolna (od spodu)", 4, 2, 0f, -0.90f, -0.38f));
-            Backpack(c, "backpack_assault", "Assault pack z MOLLE", 1.2f, new Color(0.36f, 0.33f, 0.24f), "Backpack_AssaultPack",
+            // Plecaki z MOLLE: panel na zewnętrznej ściance (patrząc od tyłu postaci kolumny rosną w prawo = +X), Zipperfox także boki.
+            var assault = Backpack(c, "backpack_assault", "Assault pack z MOLLE", 1.2f, new Color(0.36f, 0.33f, 0.24f), "Backpack_AssaultPack",
                 Compartment("main", "Komora główna", 4, 5, 0f, 0.04f, -0.36f),
                 Compartment("admin", "Kieszeń organizacyjna", 3, 1, 0f, 0.20f, -0.39f));
-            Backpack(c, "backpack_zipperfox40", "Zipperfox 40 l z MOLLE", 1.9f, new Color(0.31f, 0.31f, 0.27f), "Backpack_Zipperfox40",
+            // Panele jak taśmy PALS modelu (make_backpacks.py): przód x −0.12…0.12, rzędy co 5 cm; boki wzdłuż głębokości plecaka.
+            assault.MolleGrids = new List<MolleGridSpec>
+            {
+                new MolleGridSpec("side_left", "Bok lewy", 3, 3, BodyZone.Back).At(-0.143f, 0.075f, -0.288f).Facing(Vector3.back).Spaced(0.043f, MolleRow),
+                new MolleGridSpec("front", "Tył plecaka", 6, 5, BodyZone.Back).At(0f, -0.005f, -0.379f).Facing(Vector3.right).Spaced(MolleColumn, MolleRow),
+                new MolleGridSpec("side_right", "Bok prawy", 3, 3, BodyZone.Back).At(0.143f, 0.075f, -0.288f).Facing(Vector3.forward).Spaced(0.043f, MolleRow),
+            };
+            var zipperfox = Backpack(c, "backpack_zipperfox40", "Zipperfox 40 l z MOLLE", 1.9f, new Color(0.31f, 0.31f, 0.27f), "Backpack_Zipperfox40",
                 Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.38f),
                 Compartment("front", "Kieszeń przednia", 4, 4, 0f, -0.02f, -0.45f));
+            zipperfox.MolleGrids = new List<MolleGridSpec>
+            {
+                new MolleGridSpec("side_left", "Bok lewy", 4, 5, BodyZone.Back).At(-0.158f, 0.095f, -0.292f).Facing(Vector3.back).Spaced(0.045f, MolleRow),
+                new MolleGridSpec("front", "Tył plecaka", 6, 7, BodyZone.Back).At(0f, -0.015f, -0.432f).Facing(Vector3.right).Spaced(MolleColumn, MolleRow),
+                new MolleGridSpec("side_right", "Bok prawy", 4, 5, BodyZone.Back).At(0.158f, 0.095f, -0.292f).Facing(Vector3.forward).Spaced(0.045f, MolleRow),
+            };
 
             // Zestaw startowy sceny testowej
             c.Loadout = Make<LoadoutDefinition>("loadout_test");
@@ -294,12 +313,13 @@ namespace Strefa.Editor.Inventory
                 Entry(carrier, mag, mag, mag, mag, mag, c.Get<ItemDefinition>("grenade_frag"), c.Get<ItemDefinition>("bandage")),
                 Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can"), c.Get<ItemDefinition>("ammo_556_loose"), Water(c), c.Get<ItemDefinition>("rope_15"), c.Get<ItemDefinition>("rope_30")),
             };
+            // Adresy MOLLE „panel@kolumna,rząd” (lewy górny róg ładownicy).
             var mounts = c.Loadout.Entries[2].Mounts;
-            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_1", Pouch = doubleMag });
-            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_2", Pouch = doubleMag });
-            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_3", Pouch = singleMag });
-            mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_left", Pouch = small });
-            mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_right", Pouch = small });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front@0,0", Pouch = doubleMag });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front@2,0", Pouch = doubleMag });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "front@4,0", Pouch = singleMag });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_left@0,0", Pouch = small });
+            mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_right@0,0", Pouch = small });
 
             return c;
         }
@@ -334,6 +354,12 @@ namespace Strefa.Editor.Inventory
             return p;
         }
 
+        // Panele MOLLE plecaków (układ noszenia: kość Chest, plecak na −Z), dopasowane do zewnętrznych ścianek modeli.
+        // Siatka MOLLE (PALS): kolumna ok. 4 cm (przeszycia co 38 mm), rząd 5 cm (taśma 25 mm co 50 mm), jak w modelach z ArtSource.
+        private const float MolleColumn = 0.04f, MolleRow = 0.05f;
+        // Plate carrier (make_wearables.py): przód 4 rzędy od 1,30 m w dół, pas boczny 3 rzędy wokół 1,19 m; w układzie kości Chest.
+        private const float CarrierFrontY = -0.05f, CarrierSideY = -0.06f;
+
         public const string BackpackModelFolder = "Assets/Strefa/Art/Gear/Backpacks/";
         public const string ToolModelFolder = "Assets/Strefa/Art/Gear/Tools/";
 
@@ -367,6 +393,17 @@ namespace Strefa.Editor.Inventory
             pack.Large = System.Array.IndexOf(LargeBackpackIds, id) >= 0;
             if (pack.Model == null) Debug.LogWarning($"[Strefa] Brak modelu {model}.fbx, plecak {id} będzie klockiem.");
             return pack;
+        }
+
+        private static PouchDefinition Pouch(ItemCatalog c, string id, string name, string shortName, int w, int h, float mass, string tag,
+            int mountWidth, int mountHeight, PocketSpec pocket)
+        {
+            var p = Item<PouchDefinition>(c, id, name, w, h, mass, tag);
+            p.ShortName = shortName;
+            p.MountWidth = mountWidth;
+            p.MountHeight = mountHeight;
+            p.Pocket = pocket;
+            return p;
         }
 
         private static PocketSpec Compartment(string id, string name, int w, int h, float x, float y, float z) =>

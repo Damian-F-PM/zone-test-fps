@@ -32,6 +32,7 @@ MonoBehaviour:
       values: []
   GreyboxColor: {r: 0.36, g: 0.3, b: 0.22, a: 1}
   Model: {fileID: 0}
+  MolleGrids: []
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"

@@ -53,6 +53,22 @@ namespace Strefa.Player
         public bool RightClickPressedThisFrame { get; private set; }
         /// <summary>Ręce zajęte (np. lina): strzał, celowanie i zmiana pozycji broni wyłączone.</summary>
         public bool HandsBusy { get; set; }
+        /// <summary>
+        /// Ekran z kursorem (np. stół MOLLE): kursor wolny i widoczny, LPM go nie blokuje, ruch i obrót wyłączone.
+        /// Po wyłączeniu kursor wraca do blokady.
+        /// </summary>
+        public bool UiCursor
+        {
+            get => _uiCursor;
+            set
+            {
+                if (_uiCursor == value) return;
+                _uiCursor = value;
+                Cursor.lockState = value ? CursorLockMode.None : CursorLockMode.Locked;
+                Cursor.visible = value;
+            }
+        }
+        private bool _uiCursor;
         /// <summary>Klawisz cyfry wciśnięty w tej klatce: 0 = klawisz 1, ..., 8 = klawisz 9, 9 = klawisz 0; -1 = żaden.</summary>
         public int DigitPressedThisFrame { get; private set; } = -1;
         public bool CursorLocked => Cursor.lockState == CursorLockMode.Locked;
@@ -97,8 +113,12 @@ namespace Strefa.Player
         private void Update()
         {
             bool wasLocked = CursorLocked;
-            if (_lockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
-            if (_unlockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            if (_uiCursor) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            else
+            {
+                if (_lockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+                if (_unlockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
+            }
 
             CancelPressedThisFrame = _unlockCursor.WasPressedThisFrame();
             LeftClickPressedThisFrame = wasLocked && CursorLocked && _fire.WasPressedThisFrame();
@@ -117,7 +137,7 @@ namespace Strefa.Player
             DigitPressedThisFrame = -1;
             for (int i = 0; i < _digits.Length; i++)
                 if (_digits[i].WasPressedThisFrame()) { DigitPressedThisFrame = i; break; }
-            Move = _move.ReadValue<Vector2>();
+            Move = _uiCursor ? Vector2.zero : _move.ReadValue<Vector2>();
             LookDelta = CursorLocked ? _look.ReadValue<Vector2>() : Vector2.zero;
             Freelook = _freelook.IsPressed();
             Sprint = _sprint.IsPressed();

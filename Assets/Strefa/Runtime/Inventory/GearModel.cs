@@ -41,6 +41,40 @@ namespace Strefa.Inventory
             return go;
         }
 
+        /// <summary>
+        /// Klocki ładownic zamontowanych na egzemplarzu (MOLLE plecaka) jako dzieci modelu; model jest w układzie noszenia
+        /// (pivot = kość Chest), więc położenia z siatki pasują wprost. Zwraca liczbę klocków.
+        /// </summary>
+        public static int AddPouches(ItemInstance owner, Transform model, Material material)
+        {
+            int n = 0;
+            var def = owner?.Definition as WearableDefinition;
+            if (def == null || model == null) return 0;
+            var block = new MaterialPropertyBlock();
+            foreach (var m in Molle.Placements(owner))
+            {
+                if (m.Normal == Vector3.zero) continue;
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                go.name = $"Pouch_{m.Address}";
+                var col = go.GetComponent<Collider>();
+                if (Application.isPlaying) Object.Destroy(col); else Object.DestroyImmediate(col);
+                go.transform.SetParent(model, false);
+                const float depth = 0.055f;
+                go.transform.localPosition = m.Center + m.Normal * (depth * 0.5f);
+                go.transform.localRotation = Quaternion.LookRotation(m.Normal, Vector3.up);
+                go.transform.localScale = new Vector3(m.Face.x, m.Face.y, depth);
+                var r = go.GetComponent<Renderer>();
+                if (material != null) r.sharedMaterial = material;
+                var color = Color.Lerp(def.GreyboxColor, Color.black, 0.3f);
+                block.Clear();
+                block.SetColor("_BaseColor", color);
+                block.SetColor("_Color", color);
+                r.SetPropertyBlock(block);
+                n++;
+            }
+            return n;
+        }
+
         /// <summary>Liczba slotów materiałów renderera: podsiatki meshu (MeshRenderer albo SkinnedMeshRenderer), inaczej materiały.</summary>
         public static int SlotCount(Renderer r)
         {

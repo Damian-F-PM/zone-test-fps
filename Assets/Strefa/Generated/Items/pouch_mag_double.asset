@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.PouchDefinition
   Id: pouch_mag_double
   DisplayName: "\u0141adownica podw\xF3jna M4"
-  ShortName: 
+  ShortName: "2\xD7 M4"
   Size: {x: 2, y: 1}
   MaxStack: 1
   Tags:
@@ -42,7 +42,8 @@ MonoBehaviour:
     Access: 0
     Zone: 3
     LocalOffset: {x: 0, y: 0, z: 0}
-  MountWidth: 1
+  MountWidth: 2
+  MountHeight: 1
   references:
     version: 2
     RefIds: []
