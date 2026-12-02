@@ -116,7 +116,7 @@ namespace Strefa.Tests
 
                 var pants = New("pants_cargo");
                 Assert.IsTrue(equipment.TryWear(pants));
-                var pocket = InventoryQuery.PocketsOf(pants).First(p => p.Spec.Id == "cargo_left");
+                var pocket = InventoryQuery.PocketsOf(pants).First(p => p.Spec.Id == InventoryLines.IfakPocketId); // lewe udo
                 var anchor = equipment.AnchorOf(pocket);
                 Assert.IsNotNull(anchor);
                 Assert.AreSame(MannequinBuilder.FindBone(player, HumanBodyBones.LeftUpperLeg), anchor.parent);

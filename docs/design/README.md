@@ -6,6 +6,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | --- | --- | --- |
 | Statusy gracza, kołysanie broni | [statusy-gracza.md](statusy-gracza.md) | zrobione (etap 1) |
 | Ekwipunek, kieszenie, plecaki | [ekwipunek.md](ekwipunek.md) | zrobione (placeholdery) |
+| Modele placeholderów z Blendera (plecaki, ubrania, kamizelki, łom) | [modele-placeholdery.md](modele-placeholdery.md) | pierwsza wersja |
 | Broń z podzespołów, brud i zużycie | [bron-modulowa.md](bron-modulowa.md) | rdzeń i placeholdery |
 | Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |
 | Drzwi i zamki, hałas | [drzwi.md](drzwi.md) | pierwsza wersja |
@@ -14,3 +15,4 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Leczenie | (do dodania) | planowane, priorytet 4 |
 | Shader retro i efekty stanu | (do dodania) | planowane, priorytet 5 |
 | Obóz i zapis gry | (do dodania) | planowane, priorytet 6 |
+| Assety graficzne (modele, materiały, Blender) | [assety.md](assety.md) | greybox + modele z Blendera |

@@ -57,7 +57,7 @@ MonoBehaviour:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 1
   GreyboxColor: {r: 0.33, g: 0.36, b: 0.27, a: 1}
-  Model: {fileID: 0}
+  Model: {fileID: 4105836252999405610, guid: bb028d142eb291c4795949c70a61be98, type: 3}
   IntegratedPockets:
   - Id: hip_left
     DisplayName: "Kiesze\u0144 biodrowa lewa"
@@ -81,11 +81,12 @@ MonoBehaviour:
     Access: 0
     Zone: 6
     LocalOffset: {x: 0.17, y: 0.03, z: 0.04}
-  - Id: cargo_left
-    DisplayName: Cargo lewe udo
-    Grid: {x: 2, y: 1}
+  - Id: ifak
+    DisplayName: Cargo lewe udo (IFAK)
+    Grid: {x: 2, y: 2}
     Accepts:
-      Any: []
+      Any:
+      - Consumable.Medical
       None: []
     AllowRotation: 1
     Packing: []

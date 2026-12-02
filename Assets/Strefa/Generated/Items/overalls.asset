@@ -69,7 +69,7 @@ MonoBehaviour:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 1
   GreyboxColor: {r: 0.22, g: 0.3, b: 0.45, a: 1}
-  Model: {fileID: 0}
+  Model: {fileID: 737182979666002233, guid: 5cb245e740a977d45842699f5c7b2516, type: 3}
   IntegratedPockets:
   - Id: hip_left
     DisplayName: "Kiesze\u0144 biodrowa lewa"

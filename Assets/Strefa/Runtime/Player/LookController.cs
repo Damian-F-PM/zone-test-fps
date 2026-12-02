@@ -51,6 +51,8 @@ namespace Strefa.Player
         public void BeginInspect(Vector3 worldTarget) { _inspecting = true; _inspectTarget = worldTarget; _inspect = default; }
         public void SetInspectTarget(Vector3 worldTarget) => _inspectTarget = worldTarget;
         public void EndInspect() => _inspecting = false;
+        /// <summary>Ciało nie obraca się w miejscu za wzrokiem (patrzenie na własne kieszenie: ładownice nie uciekają spod wzroku).</summary>
+        public bool HoldBody { get; set; }
         /// <summary>Po zmianie widoku wzrok wraca na środek przedmiotu.</summary>
         public void RecenterInspect() => _inspect = default;
         /// <summary>Obrót ciała z kodu (np. postać obchodzi plecak na ziemi).</summary>
@@ -82,7 +84,7 @@ namespace Strefa.Player
             bool freelook = input != null && input.Freelook;
             bool moving = motor != null && motor.IsMoving;
 
-            LookSolver.Step(ref _state, delta, freelook, moving, Time.deltaTime, settings);
+            LookSolver.Step(ref _state, delta, freelook, moving, Time.deltaTime, settings, HoldBody);
 
             transform.rotation = _state.BodyRotation;
 

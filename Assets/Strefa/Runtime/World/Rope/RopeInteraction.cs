@@ -14,7 +14,7 @@ namespace Strefa.World
     /// </summary>
     public sealed class RopeInteraction : MonoBehaviour
     {
-        private enum Phase { Idle, Anchoring, Coiling, OnRope, Falling }
+        private enum Phase { Idle, Anchoring, Coiling, Holding, OnRope, Falling }
 
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private Transform eye;
@@ -26,6 +26,12 @@ namespace Strefa.World
         public RopeSettings Settings = new RopeSettings();
         [Tooltip("Zasięg ręki do punktu kotwicznego (m).")]
         public float Reach = 2.2f;
+        [Tooltip("Punkt kotwiczny jest wskazany, gdy kierunek do niego odchodzi od wzroku najwyżej o tyle stopni.")]
+        public float AnchorGazeAngle = 15f;
+        [Tooltip("Wskazany punkt (i kotwiczenie w trakcie) zostaje, dopóki kierunek nie odejdzie dalej niż tyle stopni.")]
+        public float AnchorGazeRelease = 30f;
+        [Tooltip("Trzymając linę po zawiązaniu: zjazd, gdy stoisz najwyżej tyle od krawędzi (m, w poziomie).")]
+        public float HoldEdgeDistance = 1.6f;
         [Tooltip("Wysokość dłoni nad stopami przy wiszeniu (m).")]
         public float HangHeight = 2.0f;
         [Tooltip("Odległość ciała od ściany na linie (m).")]
@@ -75,8 +81,10 @@ namespace Strefa.World
 
             if (_phase == Phase.OnRope) { UpdateOnRope(dt); return; }
             if (_phase == Phase.Falling) { UpdateFalling(dt); return; }
+            if (_phase == Phase.Holding) { UpdateHolding(); return; }
 
-            bool pocketsBusy = pockets != null && (pockets.ModeActive || pockets.Busy || pockets.ExternalBusy);
+            // Z liną w dłoni punkt kotwiczny działa też przy patrzeniu w dół (kaloryfer, hak przy podłodze).
+            bool pocketsBusy = pockets != null && ((pockets.ModeActive && !pockets.HoldsTool) || pockets.Busy || pockets.ExternalBusy);
             _focus = pocketsBusy ? null : FindAnchor();
             if (pocketsBusy && _phase != Phase.Idle) Cancel(null);
 
@@ -123,13 +131,23 @@ namespace Strefa.World
             _timer += dt;
             Show($"Wiążesz linę: {Mathf.Clamp01(_timer / _target.Spec.AnchorSeconds):P0}", 0.2f);
             if (_timer < _target.Spec.AnchorSeconds) return;
-            var item = pockets.TakeHeld();
-            _target.Deploy(item, rope.Length, Random.value);
-            NoiseBus.Emit(_target.transform.position, 2f, "lina");
-            Show(_target.HangingLength > 0.5f
-                ? $"Lina zawiązana na: {_target.Label} ({_target.GradeLabel}). Zwisa {_target.HangingLength:0.0} m poniżej krawędzi."
-                : "Lina zawiązana, ale nie sięga za krawędź.", 4f);
+            var item = pockets.TakeHeld(keepSling: true);
+            var anchor = _target;
+            anchor.Deploy(item, rope.Length, Random.value);
+            NoiseBus.Emit(anchor.transform.position, 2f, "lina");
             Cancel(null);
+            if (anchor.HangingLength > 0.5f)
+            {
+                // Po zawiązaniu lina zostaje w rękach: podejdź do krawędzi i E = zjazd.
+                _ropeAnchor = anchor;
+                _phase = Phase.Holding;
+                Show($"Lina zawiązana na: {anchor.Label} ({anchor.GradeLabel}), zwisa {anchor.HangingLength:0.0} m. Trzymasz ją: podejdź do krawędzi, E = zjazd.", 4f);
+            }
+            else
+            {
+                if (pockets != null) pockets.EndExternalHold();
+                Show("Lina zawiązana, ale nie sięga za krawędź.", 4f);
+            }
         }
 
         private void UpdateCoiling(float dt)
@@ -187,6 +205,35 @@ namespace Strefa.World
             _lockedMovement = false;
         }
 
+        // --- Lina w rękach po zawiązaniu ---
+
+        private void UpdateHolding()
+        {
+            var anchor = _ropeAnchor;
+            if (anchor == null || !anchor.Deployed) { StopHolding(null); return; }
+            var hands = eye.position + transform.forward * 0.35f + Vector3.down * 0.45f;
+            anchor.ShowLine(hands);
+            bool atEdge = Mathf.Abs(transform.position.y - anchor.EdgePoint.y) <= 0.6f && Horizontal(transform.position - anchor.EdgePoint) <= HoldEdgeDistance;
+            if (input.DropPressedThisFrame) { StopHolding("Puszczasz linę, zostaje zawiązana."); return; }
+            if (input.InteractPressedThisFrame)
+            {
+                if (atEdge) { StartRope(anchor, false); return; }
+                Show($"Podejdź do krawędzi ({Horizontal(transform.position - anchor.EdgePoint):0.0} m). G: puść linę.", 2f);
+            }
+            float slack = Vector3.Distance(transform.position, anchor.transform.position);
+            if (slack > anchor.HangingLength + anchor.Setback + 2f) StopHolding("Lina się napięła, puszczasz ją.");
+            DebugOverlay.SetLine("Lina", $"trzymasz linę z: {anchor.Label}, do krawędzi {Horizontal(transform.position - anchor.EdgePoint):0.0} m");
+        }
+
+        private void StopHolding(string message)
+        {
+            if (_ropeAnchor != null) _ropeAnchor.ShowLine(null);
+            _ropeAnchor = null;
+            _phase = Phase.Idle;
+            if (pockets != null) pockets.EndExternalHold();
+            if (message != null) Show(message);
+        }
+
         // --- Na linie ---
 
         private void StartRope(RopeAnchor anchor, bool climbing)
@@ -203,6 +250,7 @@ namespace Strefa.World
             motor.ExternalControl = true;
             input.HandsBusy = true;
             if (pockets != null && !pockets.ExternalBusy) { pockets.ExternalBusy = true; _setPocketsBusy = true; }
+            if (_phase == Phase.Holding) _phase = Phase.OnRope;
             if (vitals != null) vitals.Model.AddModifier(this, VitalChannels.HeartRateOffset, 12f);
             Show(climbing ? "Wspinanie: na przemian LPM i PPM w rytmie. S: zjazd." :
                 _gloves ? "Zjazd w rękawicach. W hamuje, S puszcza, spacja: odbicie." : "Zjazd gołymi dłońmi. W hamuje, S puszcza, spacja: odbicie.", 3f);
@@ -317,6 +365,7 @@ namespace Strefa.World
             input.HandsBusy = false;
             if (_setPocketsBusy && pockets != null) pockets.ExternalBusy = false;
             _setPocketsBusy = false;
+            if (pockets != null) pockets.EndExternalHold();
             if (vitals != null) vitals.Model.RemoveSource(this);
             if (_ropeAnchor != null) _ropeAnchor.ShowLine(null);
             _rope = null;
@@ -339,18 +388,34 @@ namespace Strefa.World
 
         // --- Wyszukiwanie ---
 
+        /// <summary>
+        /// Punkt kotwiczny w zasięgu ręki najbliżej kierunku wzroku (do <see cref="AnchorGazeAngle"/>°); wskazany albo wiązany
+        /// zostaje do <see cref="AnchorGazeRelease"/>°, więc drobny ruch myszy nie przerywa kotwiczenia.
+        /// </summary>
         private RopeAnchor FindAnchor()
         {
-            var hits = Physics.RaycastAll(eye.position, eye.forward, Reach, ~0, QueryTriggerInteraction.Ignore);
-            RopeAnchor best = null;
-            float bestDistance = float.MaxValue;
-            foreach (var h in hits)
+            var all = RopeAnchor.All;
+            var angles = new float[all.Count];
+            int current = -1;
+            var keep = _target != null ? _target : _focus;
+            for (int i = 0; i < all.Count; i++)
             {
-                if (h.collider.transform.IsChildOf(transform) || h.distance >= bestDistance) continue;
-                bestDistance = h.distance;
-                best = RopeAnchor.FromCollider(h.collider);
+                var a = all[i];
+                angles[i] = float.MaxValue;
+                if (a == null) continue;
+                Vector3 to = AnchorPoint(a) - eye.position;
+                if (to.magnitude > Reach) continue;
+                angles[i] = Vector3.Angle(eye.forward, to);
+                if (a == keep) current = i;
             }
-            return best;
+            int pick = GazePick.Choose(angles, current, AnchorGazeAngle, AnchorGazeRelease);
+            return pick >= 0 ? all[pick] : null;
+        }
+
+        private static Vector3 AnchorPoint(RopeAnchor a)
+        {
+            var col = a.GetComponentInChildren<Collider>();
+            return col != null ? col.bounds.center : a.transform.position;
         }
 
         private RopeAnchor NearTop()
@@ -418,6 +483,9 @@ namespace Strefa.World
                     ? $"Następna: {(_rope.ExpectLeft ? "LEWA (LPM)" : "PRAWA (PPM)")} {(_rope.InWindow ? "TERAZ" : _rope.SinceLastPull < Settings.WindowMin ? "czekaj" : "ręce słabną")}   siły {_rope.Grip:P0}   S: zjazd"
                     : $"W hamuj, S puść, spacja odbicie   siły {_rope.Grip:P0}, dłonie {_rope.Heat:P0}   LPM/PPM: wspinaj się";
             }
+            if (_phase == Phase.Holding && _ropeAnchor != null)
+                return Horizontal(transform.position - _ropeAnchor.EdgePoint) <= HoldEdgeDistance
+                    ? "Trzymasz linę. E: zjazd   G: puść linę" : "Trzymasz linę: podejdź do krawędzi (E: zjazd)   G: puść linę";
             if (_phase != Phase.Idle) return null;
             if (_focus != null)
                 return _focus.Deployed

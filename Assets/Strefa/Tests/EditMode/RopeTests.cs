@@ -143,5 +143,21 @@ namespace Strefa.Tests
             m.Pull(false, 0f);
             Assert.IsTrue(m.AtTop);
         }
+
+        [Test]
+        public void Climb_15m_InSlowRhythm_ReachesTopWithStrengthLeft()
+        {
+            // Minigra wspinania: wolny rytm (2 s na podciągnięcie) na 15 m nadal kończy się na górze.
+            var m = new RopeModel(new RopeSettings(), 15f, 15f, RopeMode.Climbing);
+            bool left = true;
+            for (int i = 0; i < 100 && !m.AtTop; i++)
+            {
+                m.StepClimb(2f, 0.5f);
+                Assert.IsNull(m.Pull(left, 0.5f).Message);
+                left = !left;
+            }
+            Assert.IsTrue(m.AtTop);
+            Assert.Greater(m.Grip, 0f);
+        }
     }
 }

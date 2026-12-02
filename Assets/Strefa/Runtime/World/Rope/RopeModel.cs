@@ -75,23 +75,23 @@ namespace Strefa.World
         [Tooltip("Ile sekund ponad prędkością ześlizgu do utraty chwytu.")] public float SlipSeconds = 0.5f;
 
         [Header("Siły rąk")]
-        [Tooltip("Utrata sił na sekundę przy wiszeniu w miejscu (bez obciążenia).")] public float HoldDrain = 0.06f;
+        [Tooltip("Utrata sił na sekundę przy wiszeniu w miejscu (bez obciążenia). Mała: wspinanie i wiszenie trwają długo (10× dłużej niż w pierwszej wersji).")] public float HoldDrain = 0.006f;
         [Tooltip("Od tej prędkości zjazd nie męczy rąk (m/s).")] public float EffortlessSpeed = 2f;
 
         [Header("Odbicie od ściany (spacja)")]
         public float PushSeconds = 0.9f;
         public float PushSpeed = 3f;
         public float PushOut = 0.7f;
-        public float PushGripCost = 0.03f;
+        public float PushGripCost = 0.003f;
 
         [Header("Wspinanie (QTE: na przemian LPM i PPM)")]
         public float PullStep = 0.4f;
         [Tooltip("Okno rytmu po poprzednim podciągnięciu (s): za wcześnie = ześlizg, później ręce wiszą i słabną.")]
         public float WindowMin = 0.3f;
-        public float WindowMax = 1.0f;
-        public float PullGripCost = 0.035f;
+        public float WindowMax = 10f;
+        public float PullGripCost = 0.0035f;
         public float SlipBack = 0.35f;
-        public float MissGripCost = 0.05f;
+        public float MissGripCost = 0.005f;
     }
 
     public enum RopeMode { Descending, Climbing }
