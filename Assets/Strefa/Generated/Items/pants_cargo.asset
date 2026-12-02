@@ -81,11 +81,12 @@ MonoBehaviour:
     Access: 0
     Zone: 6
     LocalOffset: {x: 0.17, y: 0.03, z: 0.04}
-  - Id: cargo_left
-    DisplayName: Cargo lewe udo
-    Grid: {x: 2, y: 1}
+  - Id: ifak
+    DisplayName: Cargo lewe udo (IFAK)
+    Grid: {x: 2, y: 2}
     Accepts:
-      Any: []
+      Any:
+      - Consumable.Medical
       None: []
     AllowRotation: 1
     Packing: []
