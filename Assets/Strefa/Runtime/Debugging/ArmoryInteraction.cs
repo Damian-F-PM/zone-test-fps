@@ -2,15 +2,16 @@ using System;
 using System.Collections.Generic;
 using Strefa.Inventory;
 using Strefa.Player;
+using Strefa.UI;
 using Strefa.Weapons;
 using UnityEngine;
 
 namespace Strefa.Debugging
 {
     /// <summary>
-    /// Gracz przy stanowisku zbrojowni testowej: patrzysz na stanowisko, E otwiera listę (duży opis pod celownikiem),
-    /// cyfry wybierają (przy dłuższej liście 0 = następna strona), E albo odwrócenie wzroku zamyka.
-    /// Lista blokuje cyfry kieszeni (<see cref="PocketInteraction.ExternalBusy"/>), więc nic się nie gryzie.
+    /// Gracz przy stanowisku zbrojowni testowej: patrzysz na stanowisko, E otwiera menu kołowe (ikony wg kategorii, nazwa
+    /// podświetlonej pozycji w środku). Kierunek ruchu myszy wybiera, LPM albo E zatwierdza, PPM albo Esc zamyka.
+    /// Menu blokuje cyfry kieszeni (<see cref="PocketInteraction.ExternalBusy"/>), a mysz nie obraca kamery.
     /// </summary>
     public sealed class ArmoryInteraction : MonoBehaviour
     {
@@ -22,26 +23,28 @@ namespace Strefa.Debugging
         [SerializeField] private ModularWeapon weapon;
         [Tooltip("Zasięg wzroku do stanowiska (m).")]
         public float Reach = 2.5f;
-        [Tooltip("Po tylu sekundach bez patrzenia na stanowisko lista się zamyka.")]
-        public float LookAwayClose = 0.4f;
 
         private readonly struct Option
         {
             public readonly string Label;
             public readonly Func<string> Apply;
-            public Option(string label, Func<string> apply) { Label = label; Apply = apply; }
+            public readonly RadialIcon Icon;
+            public Option(string label, Func<string> apply, RadialIcon icon = RadialIcon.Other) { Label = label; Apply = apply; Icon = icon; }
         }
 
         private ArmoryStation _focus, _open;
         private readonly List<Option> _options = new List<Option>();
-        private int _page;
-        private float _lookAway, _messageTimer;
+        private readonly RadialSession _radial = new RadialSession();
+        private LookController _look;
+        private float _messageTimer;
         private string _message;
         private bool _setBusy;
-        private GUIStyle _style, _hintStyle;
+        private GUIStyle _hintStyle;
 
         public ArmoryStation Focus => _focus;
         public ArmoryStation Open => _open;
+        public RadialMenu Menu => _radial.Menu;
+        public string Message => _message;
         public IReadOnlyList<string> OptionLabels { get { var l = new List<string>(); foreach (var o in _options) l.Add(o.Label); return l; } }
 
         public void Configure(PlayerInputReader reader, Transform eyePoint, PocketInteraction pocketInteraction, Equipment playerEquipment,
@@ -54,6 +57,7 @@ namespace Strefa.Debugging
         {
             if (backpack == null) backpack = GetComponent<BackpackHandling>();
             if (weapon == null) weapon = GetComponentInChildren<ModularWeapon>(true);
+            _look = GetComponent<LookController>();
         }
 
         private void OnDisable() => Close();
@@ -62,18 +66,15 @@ namespace Strefa.Debugging
         {
             _messageTimer -= Time.deltaTime;
             if (input == null || eye == null || equipment == null) return;
-            bool pocketsMode = pockets != null && (pockets.ModeActive || pockets.Busy);
-            _focus = pocketsMode && _open == null ? null : FindStation();
-
             if (_open != null)
             {
-                _lookAway = _focus == _open ? 0f : _lookAway + Time.deltaTime;
-                if (_lookAway > LookAwayClose || input.InteractPressedThisFrame) { Close(); return; }
-                int digit = input.DigitPressedThisFrame;
-                if (digit >= 0) Pick(digit);
+                _radial.Tick(input.InteractPressedThisFrame);
+                if (!_radial.IsOpen) Close();
                 return;
             }
-            if (_focus != null && input.InteractPressedThisFrame && (pockets == null || !pockets.ExternalBusy)) OpenList(_focus);
+            bool pocketsMode = pockets != null && (pockets.ModeActive || pockets.Busy);
+            _focus = pocketsMode ? null : FindStation();
+            if (_focus != null && input.InteractPressedThisFrame && (pockets == null || !pockets.ExternalBusy)) OpenMenu(_focus);
         }
 
         private ArmoryStation FindStation()
@@ -90,50 +91,34 @@ namespace Strefa.Debugging
             return best;
         }
 
-        private void OpenList(ArmoryStation station)
+        private void OpenMenu(ArmoryStation station)
         {
             _open = station;
-            _page = 0;
-            _lookAway = 0f;
             if (pockets != null && !pockets.ExternalBusy) { pockets.ExternalBusy = true; _setBusy = true; }
             Rebuild();
+            var entries = new List<RadialEntry>();
+            foreach (var o in _options) entries.Add(new RadialEntry(o.Label, o.Icon));
+            _radial.Open(input, _look, station.Label, entries, Apply);
+            if (!_radial.IsOpen) Close();
         }
 
         private void Close()
         {
+            _radial.Close();
             _open = null;
             _options.Clear();
             if (_setBusy && pockets != null) pockets.ExternalBusy = false;
             _setBusy = false;
         }
 
-        // --- Lista ---
-
-        private const int PerPage = 9;
-        private int Pages => _options.Count <= 10 ? 1 : (_options.Count + PerPage - 1) / PerPage;
-
-        /// <summary>Cyfra 0..9 (klawisz 1..0): pozycja na stronie; przy kilku stronach klawisz 0 to następna strona.</summary>
-        private void Pick(int digit)
-        {
-            if (Pages > 1)
-            {
-                if (digit == 9) { _page = (_page + 1) % Pages; return; }
-                int index = _page * PerPage + digit;
-                if (index < _options.Count) Apply(index);
-                return;
-            }
-            if (digit < _options.Count) Apply(digit);
-        }
-
         private void Apply(int index)
         {
+            if (index < 0 || index >= _options.Count) return;
             string result;
             try { result = _options[index].Apply(); }
             catch (Exception e) { result = $"Błąd: {e.Message}"; Debug.LogException(e); }
             Show(result);
             if (pockets != null) pockets.RefreshHotkeys();
-            Rebuild();
-            if (_page >= Pages) _page = 0;
         }
 
         private void Rebuild()
@@ -155,7 +140,7 @@ namespace Strefa.Debugging
             {
                 if (def == null || IsWorn(def)) continue;
                 var d = def;
-                _options.Add(new Option($"Załóż: {d.DisplayName}", () => WearFrom(s, s.Take(d))));
+                _options.Add(new Option($"Załóż: {d.DisplayName}", () => WearFrom(s, s.Take(d)), RadialIcon.Clothing));
             }
             foreach (var worn in new List<ItemInstance>(equipment.Items))
             {
@@ -166,20 +151,24 @@ namespace Strefa.Debugging
                     if (!equipment.TakeOff(w)) return $"Nie da się zdjąć: {w.Definition.DisplayName}";
                     s.Return(w);
                     return $"Zdjęte: {w.Definition.DisplayName} (wisi w szafie)";
-                }));
+                }, RadialIcon.Remove));
             }
         }
 
         private void WeaponOptions()
         {
-            if (weapon == null || weapon.Presets.Count == 0) { _options.Add(new Option("(brak konfiguracji broni)", () => "Broń nie ma konfiguracji z podzespołów")); return; }
+            if (weapon == null || weapon.Presets.Count == 0)
+            {
+                _options.Add(new Option("(brak konfiguracji broni)", () => "Broń nie ma konfiguracji z podzespołów", RadialIcon.Weapon));
+                return;
+            }
             for (int i = 0; i < weapon.Presets.Count; i++)
             {
                 int k = i;
                 var p = weapon.Presets[i];
                 string name = p != null ? p.DisplayName : $"konfiguracja {i + 1}";
                 _options.Add(new Option($"{(weapon.PresetName == name ? "● " : "")}Broń: {name}", () =>
-                    weapon.BuildPreset(k) ? $"W rękach: {weapon.PresetName}" : $"Nie zbudowano: {string.Join(", ", weapon.LastErrors)}"));
+                    weapon.BuildPreset(k) ? $"W rękach: {weapon.PresetName}" : $"Nie zbudowano: {string.Join(", ", weapon.LastErrors)}", RadialIcon.Weapon));
             }
         }
 
@@ -199,10 +188,10 @@ namespace Strefa.Debugging
                     bool ok = Armory.Wear(equipment, item, removed);
                     foreach (var r in removed) s.Return(r);
                     return ok ? $"Założone: {k.Name}{Removed(removed)}" : $"Nie da się założyć: {k.Name}";
-                }));
+                }, RadialIcons.For(k.Entry.Wearable)));
             }
-            _options.Add(new Option("Zdejmij oporządzenie", () => TakeOffLine(s, InventoryLine.Combat, "oporządzenia")));
-            _options.Add(new Option("Zdejmij plecak", () => BackpackBusy() ? "Najpierw załóż albo odłóż plecak (B)" : TakeOffLine(s, InventoryLine.Backpack, "plecaka")));
+            _options.Add(new Option("Zdejmij oporządzenie", () => TakeOffLine(s, InventoryLine.Combat, "oporządzenia"), RadialIcon.Remove));
+            _options.Add(new Option("Zdejmij plecak", () => BackpackBusy() ? "Najpierw załóż albo odłóż plecak (B)" : TakeOffLine(s, InventoryLine.Backpack, "plecaka"), RadialIcon.Remove));
         }
 
         private void SupplyOptions(ArmoryStation s)
@@ -211,7 +200,7 @@ namespace Strefa.Debugging
             {
                 if (def == null) continue;
                 var d = def;
-                _options.Add(new Option(d.DisplayName, () => GiveItem(d)));
+                _options.Add(new Option(d.DisplayName, () => GiveItem(d), RadialIcons.For(d)));
             }
         }
 
@@ -269,26 +258,11 @@ namespace Strefa.Debugging
 
         private void OnGUI()
         {
-            _style ??= new GUIStyle(GUI.skin.box) { fontSize = 17, alignment = TextAnchor.UpperLeft, wordWrap = false, padding = new RectOffset(14, 14, 10, 10) };
             _hintStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 16, normal = { textColor = Color.white } };
+            if (_open != null) { _radial.Draw(); return; }
             float y = Screen.height * 0.5f + 24f;
-            if (_open == null)
-            {
-                if (_focus != null) GUI.Label(new Rect(0, y, Screen.width, 24), $"{_focus.Label}: E – otwórz", _hintStyle);
-                if (_messageTimer > 0f && _message != null) GUI.Label(new Rect(0, y + 26, Screen.width, 24), _message, _hintStyle);
-                return;
-            }
-            var sb = new System.Text.StringBuilder(_open.Label);
-            if (Pages > 1) sb.Append($"   (strona {_page + 1}/{Pages})");
-            int start = Pages > 1 ? _page * PerPage : 0;
-            int count = Pages > 1 ? Mathf.Min(PerPage, _options.Count - start) : _options.Count;
-            for (int i = 0; i < count; i++) sb.Append('\n').Append(PocketHotkeyMap.Label(i)).Append("   ").Append(_options[start + i].Label);
-            if (Pages > 1) sb.Append("\n0   dalej…");
-            sb.Append("\nE: zamknij");
-            if (_messageTimer > 0f && _message != null) sb.Append("\n\n").Append(_message);
-            var content = new GUIContent(sb.ToString());
-            Vector2 size = _style.CalcSize(content);
-            GUI.Box(new Rect((Screen.width - size.x) * 0.5f, y, size.x, size.y), content, _style);
+            if (_focus != null) GUI.Label(new Rect(0, y, Screen.width, 24), $"{_focus.Label}: E – otwórz", _hintStyle);
+            if (_messageTimer > 0f && _message != null) GUI.Label(new Rect(0, y + 26, Screen.width, 24), _message, _hintStyle);
         }
     }
 }

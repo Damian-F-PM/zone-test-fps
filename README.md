@@ -26,7 +26,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Wstrzymanie oddechu | lewy Shift w celowaniu na stojąco (3–8 s, krócej przy wysokim tętnie) |
 | Kucanie | C (przełącznik) |
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
-| Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ikonie bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach druga cyfra z listy; PPM lub spojrzenie w górę zamyka. Ręka wg zegara: przód i lewa strona lewą, od 1:30 do 6 prawą (puszcza chwyt). Magazynek z ładownicy: przeładowanie taktyczne (nowy w dłoni, wypięcie starego, wpięcie nowego, stary do tej ładownicy) | 1–9, 0 |
+| Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ikonie bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach otwiera się menu kołowe; spojrzenie na kieszeń/ładownicę/komorę plecaka + E zawsze otwiera menu kołowe; PPM lub spojrzenie w górę zamyka tryb. Ręka wg zegara: przód i lewa strona lewą, od 1:30 do 6 prawą (puszcza chwyt). Magazynek z ładownicy: przeładowanie taktyczne (nowy w dłoni, wypięcie starego, wpięcie nowego, stary do tej ładownicy) | 1–9, 0 |
 | Plecak: zdejmij (broń na pas, plecak lewym bokiem do przodu; do 8 kg zostaje w rękach, cięższy: kucasz i kładziesz go przed sobą) / załóż (z rąk, z ziemi; przy ciężkim także ruch). Przedmiot w dłoni (np. lina wyjęta z plecaka) nie blokuje zakładania; zdjęcie z pleców wymaga wolnych rąk | B |
 | Szybki dostęp: broń ↔ wybrane narzędzie (ostatnie wzięte do ręki; bez wyboru pierwsze narzędzie w kieszeniach na ciele). Drugie X chowa narzędzie do jego kieszeni i bierze broń z pasa | X |
 | Odłóż plecak z rąk na ziemię (gdy nic nie trzymasz) | G |
@@ -40,7 +40,8 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Lina: zjazd przy krawędzi; W hamuje, S puszcza, spacja odbicie od ściany, na końcu liny spacja puszcza | E, W / S, spacja |
 | Lina: wspinanie (pod liną albo w trakcie zjazdu) na przemian lewą i prawą ręką w rytmie; S zjazd; na górze E wyjście | LPM / PPM, S, E |
 | Rany: stan krwi, bólu i ran w nakładce F3 („Rany”); w pokoju ran czerwone pola zadają rany, zielone leczy; po szkle idź w kucaniu (C), żeby się nie skaleczyć | F3, C |
-| Zbrojownia testowa za punktem startu (obróć się): szafa, stojak z bronią, skrzynia ze sprzętem, skrzynka z przedmiotami. Spójrz na stanowisko, E otwiera listę, cyfra wybiera (0: następna strona), E albo odwrócenie wzroku zamyka | E, 1–9, 0 |
+| Zbrojownia testowa za punktem startu (obróć się): szafa, stojak z bronią, skrzynia ze sprzętem, skrzynka z przedmiotami. Spójrz na stanowisko, E otwiera menu kołowe | E |
+| Menu kołowe (kieszenie, ładownice, plecak, zbrojownia): ruch myszy w stronę ikony podświetla ją (nazwa w środku koła, kamera stoi), puste pola to wolne miejsce w kieszeni | mysz, LPM lub E: wybierz, PPM lub Esc: zamknij |
 | Nakładka debugowa | F3 |
 | Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |

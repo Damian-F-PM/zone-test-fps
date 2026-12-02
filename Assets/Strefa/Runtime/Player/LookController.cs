@@ -53,6 +53,8 @@ namespace Strefa.Player
         public void EndInspect() => _inspecting = false;
         /// <summary>Ciało nie obraca się w miejscu za wzrokiem (patrzenie na własne kieszenie: ładownice nie uciekają spod wzroku).</summary>
         public bool HoldBody { get; set; }
+        /// <summary>Ruch myszy zajęty przez inne okno (menu kołowe): kamera się nie obraca.</summary>
+        public bool MouseCaptured { get; set; }
         /// <summary>Po zmianie widoku wzrok wraca na środek przedmiotu.</summary>
         public void RecenterInspect() => _inspect = default;
         /// <summary>Obrót ciała z kodu (np. postać obchodzi plecak na ziemi).</summary>
@@ -73,7 +75,8 @@ namespace Strefa.Player
 
         private void Update()
         {
-            Vector2 delta = input != null ? input.LookDelta * settings.Sensitivity * SensitivityScale : Vector2.zero;
+            // Otwarte menu kołowe zabiera ruch myszy (wybór kierunkiem), kamera stoi.
+            Vector2 delta = input != null && !MouseCaptured ? input.LookDelta * settings.Sensitivity * SensitivityScale : Vector2.zero;
             if (_inspecting)
             {
                 UpdateInspect(delta);

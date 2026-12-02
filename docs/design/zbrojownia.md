@@ -4,7 +4,7 @@ Stan: placeholder do debugowania (bez znaczenia dla rozgrywki). Pozwala szybko z
 
 ## Zasada
 - Pokój za punktem startu (obróć się, `TestGymBuilder.ArmoryOrigin` = (0, 0, −4)): cztery stanowiska z napisami.
-- Spojrzenie na stanowisko (do 2,5 m) + **E** otwiera listę pod celownikiem, **cyfry** wybierają, przy dłuższej liście **0** to następna strona, **E** albo odwrócenie wzroku zamyka. Otwarta lista blokuje cyfry kieszeni (`PocketInteraction.ExternalBusy`).
+- Spojrzenie na stanowisko (do 2,5 m) + **E** otwiera menu kołowe (`docs/design/menu-kolowe.md`): mysz wybiera, **LPM/E** zatwierdza, **PPM/Esc** zamyka. Otwarte menu blokuje cyfry kieszeni (`PocketInteraction.ExternalBusy`).
 - **Szafa**: załóż ubranie (kolidujące zdjęte i odwieszone w szafie, ten sam egzemplarz z zawartością kieszeni wraca przy następnym założeniu) albo zdejmij założone.
 - **Stojak z bronią**: konfiguracje broni z podzespołów (te same co F4, `ModularWeapon.BuildPreset`).
 - **Skrzynia ze sprzętem**: zestawy oporządzenia (plate carrier jak w zestawie startowym, chest rig z 3 magazynkami) i plecaki z zawartością; zestaw zastępuje całą swoją linię (oporządzenie albo plecak). Plus „zdejmij oporządzenie / plecak”. Przy plecaku w rękach albo na ziemi trzeba go najpierw założyć lub odłożyć.
@@ -13,7 +13,7 @@ Stan: placeholder do debugowania (bez znaczenia dla rozgrywki). Pozwala szybko z
 ## Kod
 - `Armory` (`Strefa.Inventory`, testy `ArmoryTests`): `Wear` (z oddaniem kolidujących), `TakeOffLine`, `CreateKit` (`ArmoryKit` = nazwa + `LoadoutDefinition.Entry`), `StoreOnBody`.
 - `ArmoryStation` (`Strefa.Debugging`): rodzaj, dane (ubrania, zestawy, przedmioty), schowek zdjętych egzemplarzy.
-- `ArmoryInteraction` (na graczu): wybór stanowiska promieniem z oka, lista, strony, komunikaty.
+- `ArmoryInteraction` (na graczu): wybór stanowiska promieniem z oka, menu kołowe (`RadialSession`), komunikaty.
 - `LoadoutDefinition.CreateItem(Entry)`: wspólne tworzenie elementu z ładownicami i zawartością (zestaw startowy i zbrojownia).
 - Nowe przedmioty-placeholdery w `ItemCatalogBuilder` (bez działania): `tourniquet`, `gauze`, `antiseptic`, `passport`, `map_local`, `notes`, `matches`, `food_can`, `knife_folding`.
 
