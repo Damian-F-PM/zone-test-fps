@@ -21,6 +21,9 @@ MonoBehaviour:
   - Explosive.Grenade
   - Pouch.Magazine.Rifle
   - Pouch.Small
+  - Pouch.Grenade
+  - Pouch.Medical
+  - Pouch.Admin
   - Clothing.Pants
   - Clothing.Overalls
   - Clothing.Shirt

@@ -36,6 +36,7 @@ MonoBehaviour:
       values: []
   GreyboxColor: {r: 0.4, g: 0.36, b: 0.26, a: 1}
   Model: {fileID: 1619240805429721319, guid: dcaad76c4da441349a38499197681e1e, type: 3}
+  MolleGrids: []
   FixedPockets:
   - Id: mag_1
     DisplayName: "\u0141adownica 1"

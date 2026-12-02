@@ -32,6 +32,43 @@ MonoBehaviour:
       values: []
   GreyboxColor: {r: 0.31, g: 0.31, b: 0.27, a: 1}
   Model: {fileID: 919132149155446097, guid: 0b724ecabe0b03b49abbfc25d7599c9f, type: 3}
+  MolleGrids:
+  - Id: side_left
+    DisplayName: Bok lewy
+    Columns: 4
+    Rows: 5
+    Zone: 5
+    LocalCenter: {x: -0.158, y: 0.095, z: -0.292}
+    Right: {x: 0, y: 0, z: -1}
+    Up: {x: 0, y: 1, z: 0}
+    Pitch: {x: 0.045, y: 0.05}
+    Accepts:
+      Any: []
+      None: []
+  - Id: front
+    DisplayName: "Ty\u0142 plecaka"
+    Columns: 6
+    Rows: 7
+    Zone: 5
+    LocalCenter: {x: 0, y: -0.015, z: -0.432}
+    Right: {x: 1, y: 0, z: 0}
+    Up: {x: 0, y: 1, z: 0}
+    Pitch: {x: 0.04, y: 0.05}
+    Accepts:
+      Any: []
+      None: []
+  - Id: side_right
+    DisplayName: Bok prawy
+    Columns: 4
+    Rows: 5
+    Zone: 5
+    LocalCenter: {x: 0.158, y: 0.095, z: -0.292}
+    Right: {x: 0, y: 0, z: 1}
+    Up: {x: 0, y: 1, z: 0}
+    Pitch: {x: 0.045, y: 0.05}
+    Accepts:
+      Any: []
+      None: []
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"
