@@ -99,6 +99,7 @@ namespace Strefa.Editor.Inventory
                 "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt", "Clothing.Jacket",
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
                 "Tool.Lockpick", "Tool.Crowbar", "Tool.Rope", "Clothing.Gloves",
+                "Documents", "Survival.Fire",
             };
 
             c.Mass = Property("prop_mass", "Masa", "kg", PropertyAggregation.Sum);
@@ -118,6 +119,12 @@ namespace Strefa.Editor.Inventory
             grenade.ShortName = "Granat";
             var bandage = Item<SimpleItemDefinition>(c, "bandage", "Bandaż", 1, 1, 0.05f, "Consumable.Medical");
             bandage.Components.Add(new ConsumeAction { Verb = "Opatrz", Seconds = 3f, AtMouth = false });
+            // Linia 1 (ubranie): przetrwanie i dokumenty, leki w kieszeni IFAK.
+            var documents = Item<SimpleItemDefinition>(c, "documents", "Dokumenty", 1, 1, 0.05f, "Documents");
+            var painkillers = Item<SimpleItemDefinition>(c, "painkillers", "Leki przeciwbólowe", 1, 1, 0.03f, "Consumable.Medical");
+            painkillers.ShortName = "Leki";
+            painkillers.Components.Add(new ConsumeAction { Verb = "Połknij", Seconds = 2f, AtMouth = true });
+            var lighter = Item<SimpleItemDefinition>(c, "lighter", "Zapalniczka", 1, 1, 0.02f, "Survival.Fire");
             var lockpick = Item<SimpleItemDefinition>(c, "lockpick_set", "Wytrychy w etui", 1, 1, 0.08f, "Tool.Lockpick");
             lockpick.ShortName = "Wytrych";
             lockpick.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Lockpick, Quality = 1f });
@@ -156,7 +163,8 @@ namespace Strefa.Editor.Inventory
             {
                 new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).At(BodyZone.Hips, -0.17f, 0.03f, 0.04f),
                 new PocketSpec("hip_right", "Kieszeń biodrowa prawa", 2, 1).At(BodyZone.Hips, 0.17f, 0.03f, 0.04f),
-                new PocketSpec("cargo_left", "Cargo lewe udo", 2, 1).At(BodyZone.LeftThigh, -0.10f, -0.20f, 0.02f),
+                // Wyjątek od małych kieszeni ubrania: apteczka IFAK na lewym udzie (2×2).
+                new PocketSpec(InventoryLines.IfakPocketId, "Cargo lewe udo (IFAK)", 2, 2).WithAccepts(TagFilter.Of("Consumable.Medical")).At(BodyZone.LeftThigh, -0.10f, -0.20f, 0.02f),
                 new PocketSpec("cargo_right", "Cargo prawe udo", 2, 1).At(BodyZone.RightThigh, 0.10f, -0.20f, 0.02f),
             };
 
@@ -261,10 +269,13 @@ namespace Strefa.Editor.Inventory
             c.Loadout = Make<LoadoutDefinition>("loadout_test");
             c.Loadout.Entries = new List<LoadoutDefinition.Entry>
             {
+                // Linia 1 (ubranie): dokumenty, przetrwanie, narzędzia, leki w IFAK. Linia 2 (oporządzenie): walka. Linia 3: plecak.
+                // Kieszeń koszuli jest pod kamizelką (zakryta), więc linia 1 to kieszenie spodni.
                 Entry(shirt),
-                Entry(pants, Water(c), c.Get<ItemDefinition>("ammo_556_loose"), c.Get<ItemDefinition>("lockpick_set"), c.Get<ItemDefinition>("crowbar_short"), c.Get<ItemDefinition>("gloves_work")),
+                Entry(pants, c.Get<ItemDefinition>("lockpick_set"), c.Get<ItemDefinition>("documents"), c.Get<ItemDefinition>("gloves_work"), c.Get<ItemDefinition>("lighter"),
+                    c.Get<ItemDefinition>("crowbar_short"), c.Get<ItemDefinition>("bandage"), c.Get<ItemDefinition>("painkillers")),
                 Entry(carrier, mag, mag, mag, mag, mag, c.Get<ItemDefinition>("grenade_frag"), c.Get<ItemDefinition>("bandage")),
-                Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can"), c.Get<ItemDefinition>("rope_15"), c.Get<ItemDefinition>("rope_30")),
+                Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can"), c.Get<ItemDefinition>("ammo_556_loose"), Water(c), c.Get<ItemDefinition>("rope_15"), c.Get<ItemDefinition>("rope_30")),
             };
             var mounts = c.Loadout.Entries[2].Mounts;
             mounts.Add(new LoadoutDefinition.Mount { SlotId = "front_1", Pouch = doubleMag });

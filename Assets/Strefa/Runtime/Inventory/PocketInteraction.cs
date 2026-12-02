@@ -73,6 +73,8 @@ namespace Strefa.Inventory
         [Tooltip("Ile pochylenia przejmuje tułów przy plecaku na ziemi (postać nachyla się nad nim).")]
         [Range(0f, 1.5f)] [SerializeField] private float groundTorsoPitchScale = 1f;
         [SerializeField] private float dotSize = 10f;
+        [Tooltip("Linia 2 (oporządzenie): ładownice, których kropka leży w tym kręgu wokół środka ekranu, pokazują numer klawisza. Promień jako ułamek wysokości ekranu (0,3 = 30% wysokości, około 22 cm na monitorze 27\").")]
+        [Range(0.05f, 0.6f)] [SerializeField] private float numberCircleRadius = 0.3f;
         [SerializeField] private float controlIconSize = 34f;
 
         [Header("Ruch dłoni")]
@@ -86,7 +88,10 @@ namespace Strefa.Inventory
         [SerializeField] private Vector3 heldToolOffset = new Vector3(-0.15f, -0.22f, 0.42f);
         [SerializeField] private Vector3 heldToolEuler = new Vector3(35f, 15f, 0f);
 
-        private readonly PocketHotkeyMap _hotkeys = new PocketHotkeyMap();
+        // Linia 1: kieszenie ubrania; linia 2: oporządzenie (kamizelka, rig, ładownice). Cyfry działają na aktywnej linii (Alt krótko przełącza).
+        private readonly PocketHotkeyMap _line1 = new PocketHotkeyMap(), _line2 = new PocketHotkeyMap();
+        private InventoryLine _activeLine = InventoryLine.Clothing;
+        private PocketHotkeyMap _hotkeys => _activeLine == InventoryLine.Combat ? _line2 : _line1;
         private ILeftHandGoal _fallbackGoal;
         private const int SlotCountGuard = PocketHotkeyMap.SlotCount;
         private bool _modeActive;
@@ -131,7 +136,20 @@ namespace Strefa.Inventory
         public bool BackpackOpen => backpack != null && backpack.Current != null;
         /// <summary>Indeks symbolu przy plecaku, na który gracz patrzy (-1 = żaden).</summary>
         public int GazeControl => _gazeControl;
+        /// <summary>Numery aktywnej linii (1: ubranie, 2: oporządzenie).</summary>
         public PocketHotkeyMap Hotkeys => _hotkeys;
+        public PocketHotkeyMap HotkeysOf(InventoryLine line) => line == InventoryLine.Combat ? _line2 : _line1;
+        /// <summary>Linia, na którą działają cyfry: 1 ubranie (domyślnie), 2 oporządzenie.</summary>
+        public InventoryLine ActiveLine => _activeLine;
+
+        /// <summary>Przełącza cyfry między linią 1 (ubranie) a 2 (oporządzenie).</summary>
+        public void ToggleLine()
+        {
+            _activeLine = InventoryLines.Toggle(_activeLine);
+            _openPocket = null;
+            _bodyGaze = null;
+            _lastMessage = InventoryLines.Label(_activeLine);
+        }
         /// <summary>W dłoni jest narzędzie (tag „Tool”): broń wisi na pasie.</summary>
         public bool HoldsTool => ToolRules.IsTool(_held);
         /// <summary>Szybki dostęp: wybrane narzędzie i jego kieszeń.</summary>
@@ -175,17 +193,22 @@ namespace Strefa.Inventory
             RefreshHotkeys();
         }
 
-        /// <summary>Numery dla kieszeni dostępnych bez zdejmowania (plecak pomijany).</summary>
+        /// <summary>Numery dla kieszeni dostępnych bez zdejmowania (plecak pomijany), osobno dla linii 1 (ubranie) i 2 (oporządzenie).</summary>
         public void RefreshHotkeys()
         {
             if (equipment == null) return;
-            var list = new List<(Pocket, Vector3)>();
-            foreach (var (_, pocket) in equipment.Worn.Pockets())
+            var clothing = new List<(Pocket, Vector3)>();
+            var combat = new List<(Pocket, Vector3)>();
+            foreach (var (owner, pocket) in equipment.Worn.Pockets())
             {
                 var anchor = equipment.AnchorOf(pocket);
-                if (anchor != null) list.Add((pocket, transform.InverseTransformPoint(anchor.position)));
+                if (anchor == null) continue;
+                var line = InventoryLines.LineOf(WornSet.WearableOf(owner));
+                if (line == InventoryLine.Backpack) continue;
+                (line == InventoryLine.Combat ? combat : clothing).Add((pocket, transform.InverseTransformPoint(anchor.position)));
             }
-            _hotkeys.Refresh(list);
+            _line1.Refresh(clothing);
+            _line2.Refresh(combat);
             if (_openPocket != null && _hotkeys.IndexOf(_openPocket) < 0) _openPocket = null;
         }
 
@@ -227,6 +250,7 @@ namespace Strefa.Inventory
             var bodyGaze = _modeActive && _focus == null && !_busy ? FindBodyGaze() : (_busy ? _bodyGaze : null);
             if (bodyGaze != _bodyGaze) { _bodyGaze = bodyGaze; if (_openPocket != null && _focus == null && _openPocket != bodyGaze && _openedByGaze) _openPocket = null; }
 
+            if (input.LineTogglePressedThisFrame && !_busy) ToggleLine();
             if (!busy && input.QuickAccessPressedThisFrame) OnQuickAccess();
             if (_modeActive && !busy && input.InteractPressedThisFrame) { if (_focus != null) OnInteract(); else OnBodyInteract(); }
             // Cyfry: kieszenie na ciele, a przy przedmiocie w świecie tylko wybór z otwartej listy.
@@ -663,7 +687,8 @@ namespace Strefa.Inventory
         private List<Pocket> BodyPockets()
         {
             var list = new List<Pocket>(PocketHotkeyMap.SlotCount);
-            for (int i = 0; i < PocketHotkeyMap.SlotCount; i++) list.Add(_hotkeys[i]);
+            for (int i = 0; i < PocketHotkeyMap.SlotCount; i++) list.Add(_line1[i]);
+            for (int i = 0; i < PocketHotkeyMap.SlotCount; i++) list.Add(_line2[i]);
             return list;
         }
 
@@ -893,16 +918,37 @@ namespace Strefa.Inventory
                 GUI.Box(new Rect(16, Screen.height - size.y - 16, size.x, size.y), c, _iconStyle);
             }
 
+            // Aktywna linia ekwipunku (Alt krótko przełącza 1 ↔ 2).
+            var lineLabel = new GUIContent(InventoryLines.Label(_activeLine) + "   (Alt: zmień)");
+            Vector2 lineSize = _iconStyle.CalcSize(lineLabel);
+            GUI.Box(new Rect(16, Screen.height - lineSize.y - (_held != null ? 50f : 16f), lineSize.x, lineSize.y), lineLabel, _iconStyle);
+
             if (!_modeActive) return;
             if (_focus != null) { DrawFocusGui(); return; }
             // Kieszenie na ciele: szara kropka z numerem, bez zawartości; wskazana wzrokiem świeci i ma opis jak przy plecaku.
+            // Linia 2 (oporządzenie): numer tylko przy ładownicach, których kropka jest w kręgu wokół środka ekranu.
+            // Druga, nieaktywna linia: same szare kropki (miejsca kieszeni i ładownic), bez numerów.
             _numberStyle ??= new GUIStyle(GUI.skin.label) { fontSize = fontSize, alignment = TextAnchor.MiddleLeft };
+            var inactive = HotkeysOf(InventoryLines.Toggle(_activeLine));
+            for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
+            {
+                var other = inactive[i];
+                if (other == null || !TryScreenPoint(other, out var op, out bool otherOn) || !otherOn) continue;
+                DrawIcon(GazeIcons.Dot, op, dotSize * 0.8f, new Color(0.62f, 0.62f, 0.6f, 0.35f));
+            }
             var placed = new List<Rect>();
+            var screen = new Vector2(Screen.width, Screen.height);
             for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
             {
                 var pocket = Target(i);
                 if (pocket == null || !TryScreenPoint(pocket, out var p, out bool onScreen)) continue;
                 bool lit = pocket == _bodyGaze;
+                if (_activeLine == InventoryLine.Combat && !(onScreen && InventoryLines.InNumberCircle(p, screen, numberCircleRadius)))
+                {
+                    // Poza kręgiem: sama szara kropka (cyfra działa dalej).
+                    if (onScreen) DrawIcon(GazeIcons.Dot, p, lit ? dotSize * 1.6f : dotSize, lit ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(0.62f, 0.62f, 0.6f, 0.5f));
+                    continue;
+                }
                 var numberColor = lit ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.8f, 0.8f, 0.78f, 0.6f);
                 Rect rect;
                 if (onScreen)

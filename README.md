@@ -21,6 +21,7 @@ Projekt techniczny: dokument „Demo FPS — projekt techniczny (greybox)” w p
 | Strzał (ogień pojedynczy) | lewy przycisk myszy, gdy kursor jest zablokowany |
 | Przeładowanie | R: najpełniejszy magazynek z ładownic pod ręką (plecak się nie liczy). Częściowy wraca do ładownicy, pusty spada na ziemię jako przedmiot. Każdy magazynek pamięta swoje naboje (F3: Magazynki) |
 | Freelook | lewy Alt (przytrzymany) |
+| Linia ekwipunku: cyfry na kieszeniach ubrania (linia 1, domyślnie) ↔ na oporządzeniu (linia 2: kamizelka, rig, ładownice). W linii 2 numer widać tylko przy ładownicach blisko środka ekranu (krąg 30% wysokości), reszta to szare kropki; cyfra działa i tak. Plecak (linia 3) bez zmian | lewy Alt (krótko, poniżej 0,25 s) |
 | Bieg | lewy Shift; dwa razy Shift: sprint taktyczny (broń w górze, szybciej, kończy się przy wysokim tętnie) |
 | Wstrzymanie oddechu | lewy Shift w celowaniu na stojąco (3–8 s, krócej przy wysokim tętnie) |
 | Kucanie | C (przełącznik) |

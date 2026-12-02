@@ -152,7 +152,9 @@ namespace Strefa.Tests
                 var carrier = equipment.Items.Single(i => i.Definition.Id == "plate_carrier");
                 var front = new[] { "front_1", "front_2", "front_3" }
                     .Select(id => InventoryQuery.PocketsOf(carrier.GetState<MountState>().InSlot(id)).Single()).ToArray();
-                int k1 = interaction.Hotkeys.IndexOf(front[0]), k2 = interaction.Hotkeys.IndexOf(front[1]), k3 = interaction.Hotkeys.IndexOf(front[2]);
+                var combat = interaction.HotkeysOf(InventoryLine.Combat); // ładownice: linia 2
+                int k1 = combat.IndexOf(front[0]), k2 = combat.IndexOf(front[1]), k3 = combat.IndexOf(front[2]);
+                Assert.That(new[] { front[0], front[1], front[2] }.Select(p => interaction.HotkeysOf(InventoryLine.Clothing).IndexOf(p)), Has.All.EqualTo(-1), "Ładownice nie są w linii 1");
                 Assert.That(new[] { k1, k2, k3 }, Has.All.GreaterThanOrEqualTo(0), "Ładownice z przodu mają numery");
                 Assert.Less(k1, k2, "Od lewej do prawej");
                 Assert.Less(k2, k3);
