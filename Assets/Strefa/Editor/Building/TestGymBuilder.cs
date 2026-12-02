@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Strefa.Debugging;
+using Strefa.Inventory;
 using Strefa.Weapons;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -438,7 +439,82 @@ namespace Strefa.Editor.Building
                 bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true);
             player.transform.position = Vector3.zero;
             player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            BuildArmory(catalog);
         }
+
+        public static readonly Vector3 ArmoryOrigin = new Vector3(0f, 0f, -4f);
+
+        /// <summary>
+        /// Zbrojownia testowa za punktem startu (obróć się): szafa z ubraniami, stojak z bronią, skrzynia ze sprzętem
+        /// (zestawy oporządzenia i plecaki) i skrzynka z narzędziami i przedmiotami. Spojrzenie na stanowisko + E: lista, cyfry: wybór.
+        /// </summary>
+        private static void BuildArmory(Strefa.Editor.Inventory.ItemCatalog catalog)
+        {
+            var root = new GameObject("Armory").transform;
+            root.position = ArmoryOrigin;
+            root.rotation = Quaternion.Euler(0f, 180f, 0f); // front (−Z lokalnie) w stronę punktu startu
+            var wood = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            // Stanowiska na wysokości wzroku (skrzynie na stołach): patrzenie stromo w dół włącza tryb kieszeni.
+            GreyboxFactory.Box("Armory_KitTable", root, new Vector3(1.5f, 0.25f, 0f), new Vector3(1.5f, 0.5f, 0.8f), wood);
+            GreyboxFactory.Box("Armory_SupplyTable", root, new Vector3(4.5f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.7f), wood);
+            CreateLabel(root, "ZBROJOWNIA (test): spójrz na stanowisko, E – lista, cyfry – wybór", new Vector3(0f, 2.7f, 0f));
+
+            T Def<T>(string id) where T : ItemDefinition => catalog.Get<T>(id);
+
+            var wardrobe = Station(root, "Szafa", ArmoryStationKind.Wardrobe, new Vector3(-4.5f, 1.0f, 0f), new Vector3(1.2f, 2.0f, 0.6f), wood,
+                "Szafa\nubrania (załóż / zdejmij)");
+            foreach (var item in catalog.Items)
+                if (item is ClothingDefinition clothing) wardrobe.Clothing.Add(clothing);
+
+            Station(root, "Broń", ArmoryStationKind.Weapons, new Vector3(-1.5f, 0.9f, 0f), new Vector3(1.4f, 1.8f, 0.3f), metal,
+                "Stojak z bronią\nkonfiguracje (jak F4)");
+
+            var kit = Station(root, "Skrzynia ze sprzętem", ArmoryStationKind.Kit, new Vector3(1.5f, 0.95f, 0f), new Vector3(1.4f, 0.9f, 0.7f), metal,
+                "Skrzynia ze sprzętem\noporządzenie i plecaki");
+            var mag = Def<ItemDefinition>("mag_stanag30");
+            var loadoutCarrier = catalog.Loadout.Entries.Find(e => e.Wearable != null && e.Wearable.Id == "plate_carrier");
+            if (loadoutCarrier != null) kit.Kits.Add(new ArmoryKit { Name = "Plate carrier: 3 ładownice M4, granat, bandaż", Entry = Copy(loadoutCarrier) });
+            kit.Kits.Add(Kit("Chest rig: 3 magazynki", Def<WearableDefinition>("chest_rig"), mag, mag, mag));
+            var loadoutPack = catalog.Loadout.Entries.Find(e => e.Wearable is BackpackDefinition);
+            if (loadoutPack != null) kit.Kits.Add(new ArmoryKit { Name = $"{loadoutPack.Wearable.DisplayName}: zestaw startowy (ciężki)", Entry = Copy(loadoutPack) });
+            kit.Kits.Add(Kit("Assault pack: woda, 2 magazynki", Def<WearableDefinition>("backpack_assault"), Def<ItemDefinition>("water_bottle"), mag, mag));
+            kit.Kits.Add(Kit("Zipperfox 40 l: konserwy, woda", Def<WearableDefinition>("backpack_zipperfox40"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("water_bottle")));
+            kit.Kits.Add(Kit("Plecak Bundeswehry: lina 15 m", Def<WearableDefinition>("backpack_bundeswehr"), Def<ItemDefinition>("rope_15")));
+            kit.Kits.Add(Kit("ALICE: skrzynka amunicji, lina 30 m", Def<WearableDefinition>("backpack_alice_large"), Def<ItemDefinition>("ammo_can"), Def<ItemDefinition>("rope_30")));
+
+            var supplies = Station(root, "Skrzynka z narzędziami i przedmiotami", ArmoryStationKind.Supplies, new Vector3(4.5f, 1.0f, 0f), new Vector3(1.0f, 0.6f, 0.6f), wood,
+                "Skrzynka\nnarzędzia, leki, dokumenty, przetrwanie");
+            foreach (var id in new[] { "lockpick_set", "crowbar_short", "rope_15", "rope_30", "gloves_work",
+                         "bandage", "gauze", "tourniquet", "painkillers", "antiseptic",
+                         "documents", "passport", "map_local", "notes",
+                         "lighter", "matches", "knife_folding", "water_bottle", "food_can",
+                         "mag_stanag30", "grenade_frag" })
+            {
+                var d = Def<ItemDefinition>(id);
+                if (d != null) supplies.Items.Add(d);
+            }
+        }
+
+        private static ArmoryStation Station(Transform root, string label, ArmoryStationKind kind, Vector3 center, Vector3 size, Material material, string sign)
+        {
+            var go = GreyboxFactory.Box($"Armory_{kind}", root, center, size, material);
+            var station = go.AddComponent<ArmoryStation>();
+            station.Label = label;
+            station.Kind = kind;
+            CreateLabel(root, sign, new Vector3(center.x, center.y + size.y * 0.5f + 0.35f, -size.z * 0.5f - 0.05f));
+            return station;
+        }
+
+        private static ArmoryKit Kit(string name, WearableDefinition wearable, params ItemDefinition[] contents) =>
+            new ArmoryKit { Name = name, Entry = new LoadoutDefinition.Entry { Wearable = wearable, Contents = new List<ItemDefinition>(contents) } };
+
+        private static LoadoutDefinition.Entry Copy(LoadoutDefinition.Entry e) => new LoadoutDefinition.Entry
+        {
+            Wearable = e.Wearable,
+            Mounts = e.Mounts.ConvertAll(m => new LoadoutDefinition.Mount { SlotId = m.SlotId, Pouch = m.Pouch }),
+            Contents = new List<ItemDefinition>(e.Contents),
+        };
 
         public const string CarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Carbine_Greybox.asset";
 

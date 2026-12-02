@@ -99,7 +99,7 @@ namespace Strefa.Editor.Inventory
                 "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt", "Clothing.Jacket",
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
                 "Tool.Lockpick", "Tool.Crowbar", "Tool.Rope", "Clothing.Gloves",
-                "Documents", "Survival.Fire",
+                "Documents", "Survival.Fire", "Survival.Food", "Survival.Knife",
             };
 
             c.Mass = Property("prop_mass", "Masa", "kg", PropertyAggregation.Sum);
@@ -125,6 +125,16 @@ namespace Strefa.Editor.Inventory
             painkillers.ShortName = "Leki";
             painkillers.Components.Add(new ConsumeAction { Verb = "Połknij", Seconds = 2f, AtMouth = true });
             var lighter = Item<SimpleItemDefinition>(c, "lighter", "Zapalniczka", 1, 1, 0.02f, "Survival.Fire");
+            // Placeholdery do zbrojowni testowej (bez działania poza noszeniem; leki później w systemie leczenia).
+            Item<SimpleItemDefinition>(c, "tourniquet", "Opaska uciskowa (staza)", 1, 1, 0.08f, "Consumable.Medical").ShortName = "Staza";
+            Item<SimpleItemDefinition>(c, "gauze", "Gaza hemostatyczna", 1, 1, 0.04f, "Consumable.Medical").ShortName = "Gaza";
+            Item<SimpleItemDefinition>(c, "antiseptic", "Środek odkażający", 1, 1, 0.1f, "Consumable.Medical").ShortName = "Odkażacz";
+            Item<SimpleItemDefinition>(c, "passport", "Paszport", 1, 1, 0.04f, "Documents");
+            Item<SimpleItemDefinition>(c, "map_local", "Mapa okolicy", 1, 1, 0.05f, "Documents").ShortName = "Mapa";
+            Item<SimpleItemDefinition>(c, "notes", "Notatki", 1, 1, 0.03f, "Documents");
+            Item<SimpleItemDefinition>(c, "matches", "Zapałki", 1, 1, 0.02f, "Survival.Fire");
+            Item<SimpleItemDefinition>(c, "food_can", "Konserwa", 1, 1, 0.35f, "Survival.Food");
+            Item<SimpleItemDefinition>(c, "knife_folding", "Nóż składany", 1, 1, 0.12f, "Survival.Knife").ShortName = "Nóż";
             var lockpick = Item<SimpleItemDefinition>(c, "lockpick_set", "Wytrychy w etui", 1, 1, 0.08f, "Tool.Lockpick");
             lockpick.ShortName = "Wytrych";
             lockpick.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Lockpick, Quality = 1f });
