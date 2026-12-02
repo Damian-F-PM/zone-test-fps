@@ -88,7 +88,7 @@ namespace Strefa.Inventory
                 foreach (var p in InventoryQuery.PocketsOf(instance)) world._pockets.Add(p);
                 // Model z kieszeniami opisanymi w układzie noszenia: punkty tam, gdzie są kieszenie modelu.
                 var visual = root.transform.Find("Visual");
-                bool fromModel = instance.Definition is WearableDefinition wd && wd.Model != null && visual != null;
+                bool fromModel = instance.Definition is WearableDefinition wd && wd.Model != null && !GearModel.IsSkinned(wd) && visual != null;
                 // Inaczej punkty kieszeni na przedniej ściance, od góry do dołu (przód plecaka = +z, zwrócony do gracza).
                 int n = world._pockets.Count;
                 for (int i = 0; i < n; i++)
@@ -179,7 +179,8 @@ namespace Strefa.Inventory
 
         private static Bounds BuildGreybox(Transform root, ItemInstance instance, bool container, Material material)
         {
-            if (instance.Definition is WearableDefinition wearable && wearable.Model != null)
+            // Model skórowany (ubranie, kamizelka) jest w T-pozie: na ziemi zostaje klocek.
+            if (instance.Definition is WearableDefinition wearable && wearable.Model != null && !GearModel.IsSkinned(wearable))
             {
                 // Model noszony ma szelki na +Z (do pleców); na ziemi i w rękach przód plecaka ma być na +z, więc obrót o 180°.
                 // Postawiony na ziemi (spód na y = 0) i wyśrodkowany.
@@ -190,6 +191,16 @@ namespace Strefa.Inventory
                 var b = ComputeLocalBounds(root, model.GetComponentsInChildren<Renderer>());
                 model.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
                 return ComputeLocalBounds(root, model.GetComponentsInChildren<Renderer>());
+            }
+            // Przedmiot luźny z modelem (np. łom): leży na ziemi w obrocie z komponentu, spód na y = 0, wyśrodkowany.
+            var itemModel = ItemModels.Create(instance.Definition, root, material);
+            if (itemModel != null)
+            {
+                itemModel.name = "Visual";
+                itemModel.transform.localRotation = Quaternion.Euler(instance.Definition.FindComponent<ItemModelComponent>().GroundEuler);
+                var b = ComputeLocalBounds(root, itemModel.GetComponentsInChildren<Renderer>());
+                itemModel.transform.localPosition = new Vector3(-b.center.x, -b.min.y, -b.center.z);
+                return ComputeLocalBounds(root, itemModel.GetComponentsInChildren<Renderer>());
             }
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = "Visual";

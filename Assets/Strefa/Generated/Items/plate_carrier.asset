@@ -39,7 +39,7 @@ MonoBehaviour:
     Properties:
       values: []
   GreyboxColor: {r: 0.26, g: 0.28, b: 0.22, a: 1}
-  Model: {fileID: 0}
+  Model: {fileID: 4637674366452513520, guid: fd22a320b0c1a2c46b7325eea32da993, type: 3}
   FixedPockets: []
   MountSlots:
   - Id: front_1
