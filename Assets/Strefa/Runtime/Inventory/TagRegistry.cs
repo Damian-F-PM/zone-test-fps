@@ -12,6 +12,31 @@ namespace Strefa.Inventory
     {
         public List<string> Tags = new List<string>();
 
+        /// <summary>Nazwa tagu dla gracza (np. „Consumable.Medical” → „leki i opatrunki”): opisy kieszeni w lustrze.</summary>
+        [System.Serializable]
+        public sealed class TagLabel
+        {
+            public string Tag;
+            public string Label;
+        }
+
+        [Tooltip("Nazwy tagów dla gracza; tag dziedziczy nazwę najbliższego rodzica z listy.")]
+        public List<TagLabel> Labels = new List<TagLabel>();
+
+        /// <summary>Nazwa tagu: wpis dla niego albo dla najbliższego rodzica; null, gdy brak.</summary>
+        public string LabelOf(string tag)
+        {
+            string best = null;
+            int bestLength = -1;
+            if (string.IsNullOrEmpty(tag) || Labels == null) return null;
+            foreach (var l in Labels)
+            {
+                if (l == null || string.IsNullOrEmpty(l.Tag) || !TagPath.IsUnder(tag, l.Tag)) continue;
+                if (l.Tag.Length > bestLength) { best = l.Label; bestLength = l.Tag.Length; }
+            }
+            return best;
+        }
+
         public bool IsKnown(string tag)
         {
             if (!TagPath.IsValid(tag)) return false;

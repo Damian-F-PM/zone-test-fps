@@ -44,6 +44,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Menu kołowe (kieszenie, ładownice, plecak, zbrojownia): ruch myszy w stronę ikony podświetla ją (nazwa w środku koła, kamera stoi), puste pola to wolne miejsce w kieszeni | mysz, LPM lub E: wybierz, PPM lub Esc: zamknij |
 | Stół MOLLE w zbrojowni: E, wybierz kamizelkę/plecak; przeciągnij ładownicę z palety na siatkę (zielone: pasuje, czerwone: nie), przeciągnij poza siatkę albo PPM: zdejmij; Z zapisz preset (presety w skrzyni ze sprzętem), Enter weź (załóż), Esc wyjdź | E, LPM (przeciągnij), PPM, Z, Enter, Esc |
 | Karabińczyki i troki: przypięte rzeczy wiszą na zewnątrz (kamizelka: linia 2 z Altem, plecak: po zdjęciu), cyfra albo wzrok + E bierze do ręki, ta sama cyfra przypina z powrotem; na stole MOLLE przeciągnij przedmiot z palety na punkt, PPM odpina. Brzęczą przy chodzeniu i mogą odpaść przy upadku, twardym lądowaniu i zjeździe na linie | cyfra / E, stół: LPM, PPM |
+| Lustro obok szafy w zbrojowni: E na lustrze (albo „Lustro: przebierz się” w menu szafy) – widok na odbicie, przy kieszeniach noszonego ubrania i oporządzenia opisy (nazwa, rozmiar, co się mieści). Menu kołowe: kategoria (spodnie, góra, kurtka), potem wariant albo „Zdejmij”; zdjęte wraca do szafy z zawartością kieszeni | E, mysz + LPM / E, PPM / Esc: wstecz i wyjście |
 | Nakładka debugowa | F3 |
 | Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |

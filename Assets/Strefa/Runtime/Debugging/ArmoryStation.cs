@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Strefa.Debugging
 {
-    public enum ArmoryStationKind { Wardrobe, Weapons, Kit, Supplies, MolleTable }
+    public enum ArmoryStationKind { Wardrobe, Weapons, Kit, Supplies, MolleTable, Mirror }
 
     /// <summary>
     /// Stanowisko zbrojowni testowej (placeholder do szybkiego debugowania): szafa z ubraniami, stojak z bronią,

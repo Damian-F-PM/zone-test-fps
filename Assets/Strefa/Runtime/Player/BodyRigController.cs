@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -32,6 +33,16 @@ namespace Strefa.Player
             look = lookController; motor = playerMotor; armature = armatureRoot;
             leftUpperLeg = lUpper; rightUpperLeg = rUpper; leftLowerLeg = lLower; rightLowerLeg = rLower;
             hiddenFromCamera = hidden;
+        }
+
+        /// <summary>Renderery ukryte przed kamerą oczu (głowa, szyja: tylko cień). Lustro pokazuje je na czas swojego renderowania.</summary>
+        public List<Renderer> HiddenRenderers()
+        {
+            var list = new List<Renderer>();
+            if (hiddenFromCamera == null) return list;
+            foreach (var root in hiddenFromCamera)
+                if (root != null) list.AddRange(root.GetComponentsInChildren<Renderer>());
+            return list;
         }
 
         private void Start()

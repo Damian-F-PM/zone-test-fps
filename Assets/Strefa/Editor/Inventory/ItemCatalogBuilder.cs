@@ -103,6 +103,16 @@ namespace Strefa.Editor.Inventory
                 "Attach.Carabiner", "Attach.Strap",
             };
 
+            // Nazwy tagów dla gracza (opisy kieszeni w lustrze); tag bez wpisu dziedziczy nazwę rodzica.
+            c.Tags.Labels = new List<TagRegistry.TagLabel>();
+            foreach (var (tag, label) in new[]
+            {
+                ("Magazine", "magazynek"), ("Ammo", "amunicja luzem"), ("Liquid.Water", "woda"), ("Consumable.Medical", "leki i opatrunki"),
+                ("Explosive.Grenade", "granat"), ("Documents", "dokumenty"), ("Survival.Fire", "zapalniczka, zapałki"), ("Survival.Food", "konserwa"),
+                ("Survival.Knife", "nóż"), ("Tool.Lockpick", "wytrychy"), ("Tool.Crowbar", "łom"), ("Tool.Rope", "lina"), ("Clothing.Gloves", "rękawice"),
+            })
+                c.Tags.Labels.Add(new TagRegistry.TagLabel { Tag = tag, Label = label });
+
             c.Mass = Property("prop_mass", "Masa", "kg", PropertyAggregation.Sum);
             c.Insulation = Property("prop_insulation", "Izolacja", "", PropertyAggregation.Sum);
 
@@ -174,6 +184,7 @@ namespace Strefa.Editor.Inventory
 
             // Ubrania. Położenia kieszeni są względem głównej kości strefy (BodyZoneMap.PrimaryBone), wymiary manekina.
             var pants = Item<ClothingDefinition>(c, "pants_cargo", "Spodnie bojówki", 2, 2, 0.7f, "Clothing.Pants");
+            pants.Category = "Spodnie";
             pants.GreyboxColor = new Color(0.33f, 0.36f, 0.27f);
             pants.Coverage = Legs(c, WearLayer.Clothing, 1f);
             pants.Model = WearableModel("Clothing_PantsCargo");
@@ -187,6 +198,7 @@ namespace Strefa.Editor.Inventory
             };
 
             var overalls = Item<ClothingDefinition>(c, "overalls", "Ogrodniczki robocze", 2, 2, 1.1f, "Clothing.Overalls");
+            overalls.Category = "Spodnie";
             overalls.GreyboxColor = new Color(0.22f, 0.30f, 0.45f);
             overalls.Coverage = Legs(c, WearLayer.Clothing, 2f);
             overalls.Model = WearableModel("Clothing_Overalls");
@@ -201,6 +213,7 @@ namespace Strefa.Editor.Inventory
             };
 
             var shirt = Item<ClothingDefinition>(c, "shirt", "Koszula polowa", 2, 2, 0.4f, "Clothing.Shirt");
+            shirt.Category = "Góra";
             shirt.GreyboxColor = new Color(0.55f, 0.52f, 0.42f);
             shirt.Model = WearableModel("Clothing_Shirt");
             shirt.Coverage = new List<ZoneCoverage>
@@ -211,6 +224,7 @@ namespace Strefa.Editor.Inventory
             shirt.IntegratedPockets = new List<PocketSpec> { new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, -0.08f, 0.12f, 0.14f) };
 
             var jacket = Item<ClothingDefinition>(c, "jacket", "Kurtka polowa", 2, 2, 1.2f, "Clothing.Jacket");
+            jacket.Category = "Kurtka";
             jacket.GreyboxColor = new Color(0.30f, 0.33f, 0.24f);
             jacket.Model = WearableModel("Clothing_Jacket");
             jacket.Coverage = new List<ZoneCoverage>

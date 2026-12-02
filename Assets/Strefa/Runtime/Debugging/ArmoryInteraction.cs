@@ -60,9 +60,12 @@ namespace Strefa.Debugging
             if (weapon == null) weapon = GetComponentInChildren<ModularWeapon>(true);
             _look = GetComponent<LookController>();
             _bench = GetComponent<MolleBench>();
+            _mirror = GetComponent<MirrorView>();
         }
 
         private MolleBench _bench;
+        private MirrorView _mirror;
+        private bool _mirrorWasOpen;
 
         private void OnDisable() => Close();
 
@@ -72,6 +75,8 @@ namespace Strefa.Debugging
             if (input == null || eye == null || equipment == null) return;
             if (_bench != null && _bench.IsOpen) { _focus = null; _benchWasOpen = true; return; }
             if (_benchWasOpen) { _benchWasOpen = false; Show(_bench.LastResult); if (pockets != null) pockets.RefreshHotkeys(); }
+            if (_mirror != null && _mirror.IsOpen) { if (_open != null) Close(); _focus = null; _mirrorWasOpen = true; return; }
+            if (_mirrorWasOpen) { _mirrorWasOpen = false; Show(_mirror.LastResult); }
             if (_open != null)
             {
                 _radial.Tick(input.InteractPressedThisFrame);
@@ -99,6 +104,12 @@ namespace Strefa.Debugging
 
         private void OpenMenu(ArmoryStation station)
         {
+            if (station.Kind == ArmoryStationKind.Mirror)
+            {
+                var m = station.GetComponentInChildren<ArmoryMirror>();
+                if (_mirror == null || m == null || !_mirror.Begin(m)) Show("Lustro niedostępne");
+                return;
+            }
             _open = station;
             if (pockets != null && !pockets.ExternalBusy) { pockets.ExternalBusy = true; _setBusy = true; }
             Rebuild();
@@ -219,6 +230,9 @@ namespace Strefa.Debugging
 
         private void WardrobeOptions(ArmoryStation s)
         {
+            var mirror = ArmoryMirror.For(s);
+            if (mirror != null && _mirror != null)
+                _options.Add(new Option("Lustro: przebierz się", () => _mirror.Begin(mirror) ? "Lustro" : "Lustro niedostępne", RadialIcon.Clothing));
             foreach (var def in s.Clothing)
             {
                 if (def == null || IsWorn(def)) continue;
