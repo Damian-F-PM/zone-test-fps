@@ -9,6 +9,8 @@ namespace Strefa.Inventory
     public sealed class ClothingDefinition : WearableDefinition
     {
         public List<PocketSpec> IntegratedPockets = new List<PocketSpec>();
+        [Tooltip("Kategoria w lustrze przy szafie (np. „Spodnie”, „Góra”, „Kurtka”): menu kołowe najpierw kategorie, potem warianty.")]
+        public string Category = "Ubranie";
         public override IEnumerable<PocketSpec> BuiltInPockets() => IntegratedPockets;
     }
 

@@ -463,9 +463,26 @@ namespace Strefa.Editor.Building
             T Def<T>(string id) where T : ItemDefinition => catalog.Get<T>(id);
 
             var wardrobe = Station(root, "Szafa", ArmoryStationKind.Wardrobe, new Vector3(-4.5f, 1.0f, 0f), new Vector3(1.2f, 2.0f, 0.6f), wood,
-                "Szafa\nubrania (załóż / zdejmij)");
+                "Szafa\nubrania (załóż / zdejmij), lustro");
             foreach (var item in catalog.Items)
                 if (item is ClothingDefinition clothing) wardrobe.Clothing.Add(clothing);
+
+            // Lustro obok szafy: E – widok w lustrze (przebieranie, opisy kieszeni). Tafla +Z do gracza (front zbrojowni = −Z lokalnie).
+            var mirrorStation = Station(root, "Lustro", ArmoryStationKind.Mirror, new Vector3(-6.2f, 1.05f, 0f), new Vector3(0.8f, 1.8f, 0.06f), wood,
+                "Lustro\nprzebierz się, zobacz kieszenie");
+            var glassMat = MaterialLibrary.GetOrCreate("Greybox_MirrorGlass", new Color(0.62f, 0.70f, 0.74f));
+            var glass = GreyboxFactory.Box("Armory_MirrorGlass", root, new Vector3(-6.2f, 1.05f, -0.035f), new Vector3(0.7f, 1.6f, 0.01f), glassMat);
+            Object.DestroyImmediate(glass.GetComponent<Collider>());
+            var surface = new GameObject("Armory_MirrorSurface").transform;
+            surface.SetParent(root, false);
+            surface.localPosition = new Vector3(-6.2f, 1.05f, -0.04f);
+            surface.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var mirror = mirrorStation.gameObject.AddComponent<ArmoryMirror>();
+            mirror.Surface = surface;
+            mirror.Wardrobe = wardrobe;
+            mirror.Tags = catalog.Tags;
+            foreach (var item in catalog.Items)
+                if (!(item is WearableDefinition) && !(item is PouchDefinition)) mirror.Catalog.Add(item);
 
             Station(root, "Broń", ArmoryStationKind.Weapons, new Vector3(-1.5f, 0.9f, 0f), new Vector3(1.4f, 1.8f, 0.3f), metal,
                 "Stojak z bronią\nkonfiguracje (jak F4)");
