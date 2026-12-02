@@ -44,6 +44,8 @@ namespace Strefa.Player
         public bool KickPressedThisFrame { get; private set; }
         /// <summary>Szybki dostęp (X): broń ↔ wybrane narzędzie.</summary>
         public bool QuickAccessPressedThisFrame { get; private set; }
+        /// <summary>Esc w tej klatce (zamyka menu kołowe; zwalnia też kursor).</summary>
+        public bool CancelPressedThisFrame { get; private set; }
         /// <summary>Spacja (na linie: odbicie od ściany, puszczenie końca liny).</summary>
         public bool JumpPressedThisFrame { get; private set; }
         /// <summary>LPM / PPM wciśnięte w tej klatce przy zablokowanym kursorze, niezależnie od broni (QTE wspinania).</summary>
@@ -98,6 +100,7 @@ namespace Strefa.Player
             if (_lockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
             if (_unlockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
 
+            CancelPressedThisFrame = _unlockCursor.WasPressedThisFrame();
             LeftClickPressedThisFrame = wasLocked && CursorLocked && _fire.WasPressedThisFrame();
             RightClickPressedThisFrame = CursorLocked && _aim.WasPressedThisFrame();
             FirePressedThisFrame = !HandsBusy && LeftClickPressedThisFrame;

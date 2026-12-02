@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Strefa.Body;
 using Strefa.Debugging;
 using Strefa.Player;
+using Strefa.UI;
 using Strefa.Weapons;
 using UnityEngine;
 
@@ -96,7 +97,7 @@ namespace Strefa.Inventory
         private const int SlotCountGuard = PocketHotkeyMap.SlotCount;
         private bool _modeActive;
         private float _viewBlend;
-        private Pocket _openPocket;
+        private readonly RadialSession _radial = new RadialSession();
         private bool _busy;
         private readonly bool[] _goalActive = new bool[2];
         private readonly Vector3[] _goalPos = new Vector3[2];
@@ -105,13 +106,12 @@ namespace Strefa.Inventory
         private ItemInstance _held;
         private GameObject _heldVisual;
         private string _lastMessage = "";
-        private GUIStyle _iconStyle, _listStyle;
+        private GUIStyle _iconStyle;
         private WorldItem _focus;
         private Pocket _gazePocket;
         private readonly List<Transform> _gazeAnchors = new List<Transform>();
         private GUIStyle _gazeStyle, _numberStyle;
         private Pocket _bodyGaze;
-        private bool _openedByGaze;
         private int _gazeControl = -1;
         private readonly List<Vector3> _focusPoints = new List<Vector3>();
         private readonly QuickAccess _quick = new QuickAccess();
@@ -147,7 +147,6 @@ namespace Strefa.Inventory
         {
             if (line == _activeLine) return;
             _activeLine = line;
-            _openPocket = null;
             _bodyGaze = null;
         }
         /// <summary>W dłoni jest narzędzie (tag „Tool”): broń wisi na pasie.</summary>
@@ -209,7 +208,6 @@ namespace Strefa.Inventory
             }
             _line1.Refresh(clothing);
             _line2.Refresh(combat);
-            if (_openPocket != null && _hotkeys.IndexOf(_openPocket) < 0) _openPocket = null;
         }
 
         private void Update()
@@ -219,9 +217,9 @@ namespace Strefa.Inventory
             float down = -look.State.CameraPitch;
             bool reloading = reload != null && reload.IsReloading;
             if (!_modeActive && (down >= enterPitch || BackpackOpen) && !reloading) _modeActive = true;
-            else if (_modeActive && ((down < exitPitch && !BackpackOpen) || reloading)) { _modeActive = false; _openPocket = null; }
+            else if (_modeActive && ((down < exitPitch && !BackpackOpen) || reloading)) { _modeActive = false; _radial.Close(); }
 
-            if (_modeActive && input.AimPressedThisFrame && !BackpackOpen) { _modeActive = false; _openPocket = null; }
+            if (_modeActive && input.AimPressedThisFrame && !BackpackOpen && !_radial.IsOpen) { _modeActive = false; }
 
             _viewBlend = Mathf.MoveTowards(_viewBlend, _modeActive ? 1f : 0f, viewBlendSpeed * Time.deltaTime);
             float blend = Mathf.SmoothStep(0f, 1f, _viewBlend);
@@ -241,21 +239,28 @@ namespace Strefa.Inventory
             if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null || BackpackInHands;
 
             var focus = _modeActive && !_busy ? FindFocus() : (_busy ? _focus : null);
-            if (focus != _focus) { _focus = focus; _openPocket = null; }
+            if (focus != _focus && !_radial.IsOpen) _focus = focus;
             _gazeControl = _focus != null && !_busy && BackpackOpen && _focus == backpack.Current && viewCamera != null
                 ? backpack.PickControl(viewCamera.transform.position, viewCamera.transform.forward, controlGazeAngle) : -1;
             var gaze = _gazeControl >= 0 ? null : _focus != null && !_busy ? FindGazePocket() : (_busy ? _gazePocket : null);
-            if (gaze != _gazePocket) { _gazePocket = gaze; if (_openPocket != null && _openPocket != gaze && _focus != null) _openPocket = null; }
+            if (gaze != _gazePocket) _gazePocket = gaze;
 
             var bodyGaze = _modeActive && _focus == null && !_busy ? FindBodyGaze() : (_busy ? _bodyGaze : null);
-            if (bodyGaze != _bodyGaze) { _bodyGaze = bodyGaze; if (_openPocket != null && _focus == null && _openPocket != bodyGaze && _openedByGaze) _openPocket = null; }
+            if (bodyGaze != _bodyGaze) _bodyGaze = bodyGaze;
+
+            // Otwarte menu kołowe (wybór z kieszeni): przejmuje mysz, LPM/E zatwierdza, PPM/Esc zamyka.
+            if (_radial.IsOpen)
+            {
+                if (busy || !_modeActive) _radial.Close();
+                else { _radial.Tick(input.InteractPressedThisFrame); return; }
+            }
 
             // Linia 2 (oporządzenie) działa, dopóki trwa freelook (lewy Alt przytrzymany); bez freelooka linia 1 (ubranie).
             if (!_busy) SetLine(InventoryLines.LineFor(input.Freelook)); // sięganie w trakcie kończy się na swojej linii
             if (!busy && input.QuickAccessPressedThisFrame) OnQuickAccess();
             if (_modeActive && !busy && input.InteractPressedThisFrame) { if (_focus != null) OnInteract(); else OnBodyInteract(); }
-            // Cyfry: kieszenie na ciele, a przy przedmiocie w świecie tylko wybór z otwartej listy.
-            if (_modeActive && !busy && input.DigitPressedThisFrame >= 0 && (_focus == null || _openPocket != null)) OnDigit(input.DigitPressedThisFrame);
+            // Cyfry: kieszenie na ciele (przy przedmiocie w świecie wybór jest wzrokiem i E).
+            if (_modeActive && !busy && input.DigitPressedThisFrame >= 0 && _focus == null) OnDigit(input.DigitPressedThisFrame);
             if (!busy && _held != null && input.DropPressedThisFrame) DropHeld();
 
             DebugOverlay.SetLine("Kieszenie (tryb)", $"{(_modeActive ? (_focus != null ? $"patrzysz na: {_focus.DisplayName}" : "patrzysz na kieszenie") : "—")}{(_busy ? ", sięgam" : "")}" +
@@ -319,19 +324,16 @@ namespace Strefa.Inventory
         /// <summary>Jak bardzo ściana kieszeni musi patrzeć na oko: plecak w ręce obraca się skokowo, więc i kieszenie na skos się liczą.</summary>
         private float MinFacing() => _focus != null && _focus.IsHeld ? -0.1f : 0.2f;
 
-        /// <summary>E przy przedmiocie w świecie: symbol widoku plecaka, albo schowaj trzymany, weź jedyny, otwórz listę (drugie E zamyka).</summary>
+        /// <summary>E przy przedmiocie w świecie: symbol widoku plecaka, albo schowaj trzymany, albo menu kołowe z zawartością kieszeni.</summary>
         private void OnInteract()
         {
-            if (_gazeControl >= 0 && backpack != null) { _openPocket = null; backpack.UseControl(_gazeControl); return; }
+            if (_gazeControl >= 0 && backpack != null) { backpack.UseControl(_gazeControl); return; }
             var target = _gazePocket;
             if (target == null) { _lastMessage = "spójrz na kieszeń albo strzałkę"; return; }
-            if (_openPocket == target) { _openPocket = null; return; }
             if (AnchorOf(target) == null) return;
             if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
-            int count = target.ItemCount;
-            if (count == 0) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
-            if (count == 1) { foreach (var item in target.Items) { Pick(target, item); break; } return; }
-            _openPocket = target;
+            if (target.IsEmpty) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
+            OpenRadial(target, _focus.IsContainer ? target.Spec.DisplayName : _focus.DisplayName);
         }
 
         /// <summary>Kieszeń na ciele (ładownica), na którą patrzy gracz: najbliżej kierunku patrzenia, nie dalej niż bodyGazeAngle.</summary>
@@ -351,16 +353,14 @@ namespace Strefa.Inventory
             return pick >= 0 ? _hotkeys[pick] : null;
         }
 
-        /// <summary>E przy kieszeni na ciele: to samo co jej cyfra; drugie E zamyka listę.</summary>
+        /// <summary>E przy kieszeni na ciele: schowaj trzymany albo menu kołowe z zawartością.</summary>
         private void OnBodyInteract()
         {
             if (_bodyGaze == null) { if (!HoldsTool) _lastMessage = "spójrz na kieszeń albo użyj cyfry"; return; } // z narzędziem E może iść do drzwi
-            if (_openPocket == _bodyGaze) { _openPocket = null; return; }
-            int digit = _hotkeys.IndexOf(_bodyGaze);
-            if (digit < 0) return;
-            _openPocket = null;
-            OnDigit(digit);
-            _openedByGaze = _openPocket != null;
+            if (AnchorOf(_bodyGaze) == null) return;
+            if (_held != null) { StartCoroutine(StoreRoutine(_bodyGaze)); return; }
+            if (_bodyGaze.IsEmpty) { _lastMessage = $"{_bodyGaze.Spec.DisplayName}: pusta"; return; }
+            OpenRadial(_bodyGaze, _bodyGaze.Spec.DisplayName);
         }
 
         /// <summary>Zabiera przedmiot z dłoni bez upuszczania go w świecie (np. lina zawiązana na punkcie kotwicznym).</summary>
@@ -413,16 +413,6 @@ namespace Strefa.Inventory
 
         private void OnDigit(int digit)
         {
-            _openedByGaze = false;
-            if (_openPocket != null)
-            {
-                var items = new List<ItemInstance>(_openPocket.Items);
-                var pocket = _openPocket;
-                _openPocket = null;
-                if (digit < items.Count) Pick(pocket, items[digit]);
-                return;
-            }
-
             // Każda kieszeń z numerem jest pod ręką; ta poza kadrem (np. biodrowa – nie widać jej przy wysuniętej
             // głowie) ma ikonę przy krawędzi ekranu i też da się ją wybrać.
             var target = Target(digit);
@@ -432,8 +422,28 @@ namespace Strefa.Inventory
             int count = target.ItemCount;
             if (count == 0) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
             if (count == 1) { foreach (var item in target.Items) { Pick(target, item); break; } return; }
-            _openPocket = target;
+            OpenRadial(target, target.Spec.DisplayName);
         }
+
+        /// <summary>
+        /// Menu kołowe z zawartością kieszeni: przedmioty (ikona wg kategorii) i wolne miejsca (nieaktywne).
+        /// Zatwierdzony przedmiot idzie tą samą drogą co cyfra (przeładowanie, akcja, do ręki).
+        /// </summary>
+        private void OpenRadial(Pocket pocket, string title)
+        {
+            var items = new List<ItemInstance>(pocket.Items);
+            var entries = new List<RadialEntry>();
+            foreach (var item in items) entries.Add(new RadialEntry(item.ToString(), RadialIcons.For(item.Definition)));
+            int free = Mathf.Min(pocket.FreeCells, Mathf.Max(0, 8 - items.Count));
+            for (int i = 0; i < free; i++) entries.Add(RadialEntry.Empty());
+            _radial.Open(input, look, title, entries, index =>
+            {
+                if (index < items.Count && pocket.Contains(items[index])) Pick(pocket, items[index]);
+            });
+        }
+
+        /// <summary>Menu kołowe kieszeni jest otwarte (mysz i strzał zajęte).</summary>
+        public bool RadialOpen => _radial.IsOpen;
 
         /// <summary>Wybrany przedmiot: zgodny magazynek z kieszeni na ciele → przeładowanie (taktyczne, gdy jest wpięty); reszta → akcja przedmiotu.</summary>
         private void Pick(Pocket pocket, ItemInstance item)
@@ -452,7 +462,6 @@ namespace Strefa.Inventory
             if (magazine == null || !reload.BeginWith(magazine)) return false;
             _lastMessage = handler.Ammo.MagazineInserted ? $"Przeładowanie taktyczne: {item}" : $"Wpinam: {item}";
             _modeActive = false;
-            _openPocket = null;
             return true;
         }
 
@@ -720,13 +729,11 @@ namespace Strefa.Inventory
                 if (!HoldsTool) { _lastMessage = $"W ręce: {_held.Definition.DisplayName}. Schowaj go (cyfra) albo upuść (G)"; return; }
                 int home = _quick.FindHome(pockets, _held);
                 if (home < 0) { _lastMessage = $"{_held.Definition.DisplayName}: brak miejsca w kieszeniach na ciele"; return; }
-                _openPocket = null;
                 StartCoroutine(StoreRoutine(pockets[home]));
                 return;
             }
             int source = _quick.FindSource(pockets, out var item);
             if (source < 0) { _lastMessage = "Szybki dostęp: brak narzędzia w kieszeniach na ciele"; return; }
-            _openPocket = null;
             StartCoroutine(TakeRoutine(pockets[source], item));
         }
 
@@ -846,7 +853,7 @@ namespace Strefa.Inventory
         {
             _gazeStyle ??= new GUIStyle(GUI.skin.box) { fontSize = gazeFontSize, alignment = TextAnchor.MiddleCenter, wordWrap = false, padding = new RectOffset(12, 12, 8, 8) };
             string action = _held != null ? $"[E] schowaj: {_held.Definition.DisplayName}"
-                : pocket.IsEmpty ? "" : pocket.ItemCount == 1 ? "[E] weź" : _openPocket == pocket ? "[E] zamknij" : "[E] otwórz";
+                : pocket.IsEmpty ? "" : "[E] wybierz";
             var sb = new System.Text.StringBuilder(name).Append('\n');
             if (listContents)
             {
@@ -857,7 +864,6 @@ namespace Strefa.Inventory
                     foreach (var item in pocket.Items)
                     {
                         if (n > 0) sb.Append('\n');
-                        if (_openPocket == pocket) sb.Append(PocketHotkeyMap.Label(n)).Append("  ");
                         sb.Append(item);
                         if (++n >= PocketHotkeyMap.SlotCount) break;
                     }
@@ -925,7 +931,6 @@ namespace Strefa.Inventory
             if (_iconStyle == null)
             {
                 _iconStyle = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(6, 6, 3, 3) };
-                _listStyle = new GUIStyle(_iconStyle) { alignment = TextAnchor.UpperLeft };
             }
 
             if (_held != null)
@@ -942,6 +947,7 @@ namespace Strefa.Inventory
             GUI.Box(new Rect(16, Screen.height - lineSize.y - (_held != null ? 50f : 16f), lineSize.x, lineSize.y), lineLabel, _iconStyle);
 
             if (!_modeActive) return;
+            if (_radial.IsOpen) { _radial.Draw(); return; }
             if (_focus != null) { DrawFocusGui(); return; }
             // Kieszenie na ciele: szara kropka z numerem, bez zawartości; wskazana wzrokiem świeci i ma opis jak przy plecaku.
             // Linia 2 (oporządzenie): numer tylko przy ładownicach, których kropka jest w kręgu wokół środka ekranu.
@@ -987,22 +993,8 @@ namespace Strefa.Inventory
                 GUI.Label(rect, onScreen ? PocketHotkeyMap.Label(i) : $"{PocketHotkeyMap.Label(i)} ↓", _numberStyle);
                 GUI.color = old;
 
-                // Lista otwarta cyfrą (bez patrzenia): przy kieszeni; otwarta wzrokiem – w opisie pod celownikiem.
-                if (pocket == _openPocket && !lit)
-                {
-                    var lines = new System.Text.StringBuilder(pocket.Spec.DisplayName);
-                    int n = 0;
-                    foreach (var item in pocket.Items)
-                    {
-                        if (n >= PocketHotkeyMap.SlotCount) break;
-                        lines.Append('\n').Append(PocketHotkeyMap.Label(n)).Append("  ").Append(item);
-                        n++;
-                    }
-                    var list = new GUIContent(lines.ToString());
-                    Vector2 ls = _listStyle.CalcSize(list);
-                    GUI.Box(new Rect(Mathf.Min(rect.xMax + 6, Screen.width - ls.x - 2f), Mathf.Min(rect.y, Screen.height - ls.y - 2f), ls.x, ls.y), list, _listStyle);
-                }
             }
+
             GUI.Box(new Rect(Screen.width * 0.5f - 3f, Screen.height * 0.5f - 3f, 6f, 6f), GUIContent.none);
             if (_bodyGaze != null) DrawPocketLabel(_bodyGaze.Spec.DisplayName, _bodyGaze, true);
         }
