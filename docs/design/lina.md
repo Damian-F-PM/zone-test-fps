@@ -7,7 +7,7 @@ Stan: pierwsza wersja (logika, interakcja, pokój testowy). Bez animacji dłoni 
 - **Szarpnięcie** (krótkie E na punkcie z liną): ujawnia, czy punkt trzyma; trochę hałasu. Niesprawdzony zły punkt puszcza po chwili pod obciążeniem: lina spada na dół, gracz spada.
 - **Zjazd** (E przy krawędzi): W hamuje, S puszcza, spacja odbicie od ściany (krótko szybciej i z mniejszym tarciem), broń wyłączona. Za szybko grzeje dłonie (bez rękawic parzy, później rana dłoni), powyżej prędkości ześlizgu chwyt puszcza. Za wolno męczą się ręce; bez sił nie da się hamować. Obciążenie (`LoadRatio` z `PlayerVitals`) przyspiesza zjazd i szybciej męczy.
 - **Wspinanie** (E pod liną, albo LPM/PPM w trakcie zjazdu): na przemian LPM i PPM w rytmie. Właściwa ręka w oknie rytmu podciąga, zła ręka albo za szybko zsuwa i zabiera siły; wiszenie męczy, bez sił gracz zjeżdża. Na górze E = wyjście na krawędź.
-- **Za krótka lina**: koniec wisi nad ziemią, spacja puszcza; upadek z wysokości powyżej 2,5 m to twarde lądowanie (skok tętna, hałas; później rana nóg).
+- **Za krótka lina**: koniec wisi nad ziemią, spacja puszcza; upadek z wysokości powyżej 2,5 m to twarde lądowanie i rana nogi (stłuczenie, od 5 m skręcenie, od 7,5 m złamanie). Tarcie gołymi dłońmi zostawia ranę „Oparzone dłonie”; rany rąk szybciej zabierają siły (`RopeModel.GripCostScale`).
 - **Zwijanie** (E przytrzymane na punkcie z liną, tylko z góry): lina wraca do pierwszej kieszeni, która ją pomieści, albo ląduje u stóp. Z dołu linę można tylko zostawić.
 
 ## Kod (`Strefa.World`)
@@ -24,6 +24,5 @@ Stan: pierwsza wersja (logika, interakcja, pokój testowy). Bez animacji dłoni 
 
 ## Dalej
 - Animacje dłoni i ciała na linie, dźwięki, lepsze wejście i zejście z krawędzi zamiast przeniesienia.
-- Rany: oparzenie dłoni (`RopeModel.BurnSeconds`) i upadki jako rany; rany rąk osłabiają siły na linie.
 - Lina zostaje w świecie między wyprawami, przeciwnik może ją przeciąć.
 - Wspinaczka bez liny (osobna mechanika).

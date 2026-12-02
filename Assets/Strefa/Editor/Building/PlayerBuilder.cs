@@ -140,6 +140,10 @@ namespace Strefa.Editor.Building
             vitals.Configure(input, motor, handler, equipment);
             player.AddComponent<WeaponSway>().Configure(handler, vitals);
 
+            // Rany (status w PlayerVitals, wejście dla świata) i hałas kroków.
+            player.AddComponent<PlayerWounds>().Configure(vitals);
+            player.AddComponent<Strefa.World.FootstepNoise>().Configure(motor, vitals);
+
             // Drzwi: E (wytrych, łom z lewej dłoni), F kopniak.
             player.AddComponent<Strefa.World.DoorInteraction>().Configure(input, camGo.transform, pockets, motor, vitals);
             player.AddComponent<Strefa.World.RopeInteraction>().Configure(input, camGo.transform, pockets, motor, vitals, equipment);

@@ -25,6 +25,8 @@ namespace Strefa.Player
         public float CrouchAmount => Mathf.InverseLerp(settings.StandHeight, settings.CrouchHeight, _height);
         /// <summary>Mnożnik prędkości (np. plecak niesiony w rękach).</summary>
         public float SpeedScale { get; set; } = 1f;
+        /// <summary>Mnożnik prędkości ze stanu postaci (rany, utrata krwi); ustawia go <c>PlayerVitals</c>.</summary>
+        public float ConditionSpeedScale { get; set; } = 1f;
         /// <summary>Postać stoi w miejscu (np. przegląda ciężki plecak na ziemi). Wejście ruchu dalej jest czytane przez inne systemy.</summary>
         public bool MovementLocked { get; set; }
         /// <summary>Sprint taktyczny w toku (broń w górze, szybszy bieg).</summary>
@@ -79,7 +81,7 @@ namespace Strefa.Player
             TacticalSprint = input != null && MotorMath.TacticalSprint(TacticalSprint, input.SprintDoubleTappedThisFrame, input.Sprint, Crouched, move.y,
                 input.Aim, MovementLocked, TacticalSprintAllowed);
             if (MovementLocked || ExternalControl) move = Vector2.zero;
-            float targetSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings, TacticalSprint) * Mathf.Max(0f, SpeedScale);
+            float targetSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings, TacticalSprint) * Mathf.Max(0f, SpeedScale) * Mathf.Max(0f, ConditionSpeedScale);
             float aimYaw = look != null ? look.State.AimYaw : transform.eulerAngles.y;
             Vector3 dir = Quaternion.Euler(0f, aimYaw, 0f) * new Vector3(move.x, 0f, move.y);
             if (dir.sqrMagnitude > 1f) dir.Normalize();

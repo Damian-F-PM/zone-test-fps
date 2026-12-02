@@ -22,6 +22,6 @@ Te same drzwi przechodzi się kilkoma sposobami, które różnią się czasem, h
 
 ## Dalej
 - Animacje dłoni (wytrych przy zamku, łom w szczelinie, noga przy kopniaku) i dźwięki.
-- Rany: siła kopniaka (`DoorInteraction.KickPower`) i drżenie rąk od ran nóg/rąk; kopniak może skręcić kostkę.
+- Kopniak może skręcić kostkę. (Siłę kopniaka obniżają już rany nóg przez `WoundChannels.KickPowerScale`, złamana noga nie kopie; drżenie od ran rąk spowalnia wytrych.)
 - Barykadowanie drzwi za sobą, nasłuchiwanie, uchylanie, lusterko pod drzwiami.
 - Klucze i zamykanie za sobą; przeciwnicy reagujący na `NoiseBus`.

@@ -74,6 +74,7 @@ namespace Strefa.Editor.Building
             BuildTunnel(Group(level, "LowCeilingTunnel", L.TunnelOrigin));
             var doors = BuildDoorRoom(Group(level, "DoorRoom", L.DoorRoomOrigin));
             BuildRopeRoom(Group(level, "RopeRoom", L.RopeRoomOrigin));
+            BuildWoundRoom(Group(level, "WoundRoom", L.WoundRoomOrigin));
             foreach (var t in level.GetComponentsInChildren<Transform>())
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
             // Skrzydła drzwi się obracają, więc nie mogą być statyczne.
@@ -347,6 +348,58 @@ namespace Strefa.Editor.Building
             }
         }
 
+        /// <summary>
+        /// Pokój testowy ran z zadaniem: dojdź do skrzynki. Krótka droga prowadzi przez szkło (normalnym krokiem tnie stopy
+        /// i chrzęści, w kucaniu powoli przejdziesz cicho), długa obchodzi je dookoła. Obok rząd pól, które zadają konkretne rany.
+        /// </summary>
+        private static void BuildWoundRoom(Transform g)
+        {
+            var glassMat = MaterialLibrary.GetOrCreate("Greybox_Glass", new Color(0.55f, 0.80f, 0.85f));
+            var padMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
+            var healMat = MaterialLibrary.GetOrCreate("Greybox_HealPad", new Color(0.25f, 0.70f, 0.35f));
+            float len = L.GlassLength, w = L.GlassWidth, h = 2.2f, t = L.WallThickness;
+
+            CreateLabel(g, "ZADANIE: dojdź do skrzynki. Szkło tnie stopy przy normalnym kroku i chrzęści (C: kucnij i idź powoli) albo obejdź dookoła.\nStan ran: F3. Czerwone pola zadają rany, zielone leczy.",
+                new Vector3(len / 2f, 2.8f, -1.5f));
+            // Korytarz ze szkłem wzdłuż +X, wejście od x = 0, skrzynka za nim.
+            GreyboxFactory.Box("Glass_Wall_N", g, new Vector3(len / 2f, h / 2f, w / 2f + t / 2f), new Vector3(len, h, t), _wall);
+            GreyboxFactory.Box("Glass_Wall_S", g, new Vector3(len / 2f, h / 2f, -w / 2f - t / 2f), new Vector3(len, h, t), _wall);
+            GreyboxFactory.VisualBox("GlassShards", g, new Vector3(len / 2f, 0.01f, 0f), new Vector3(len, 0.02f, w), Quaternion.identity, glassMat);
+            var zone = new GameObject("GlassHazard");
+            zone.transform.SetParent(g, false);
+            zone.transform.localPosition = new Vector3(len / 2f, 0f, 0f);
+            zone.AddComponent<Strefa.World.GlassHazard>().Size = new Vector3(len, 2f, w);
+            // Pokoik ze skrzynką za szkłem: wejście z korytarza albo od tyłu (+X), dookoła z zewnątrz.
+            float rw = 3f, rd = 3f;
+            GreyboxFactory.Box("Room_N", g, new Vector3(len + rd / 2f, h / 2f, rw / 2f), new Vector3(rd, h, t), _wall);
+            GreyboxFactory.Box("Room_S", g, new Vector3(len + rd / 2f, h / 2f, -rw / 2f), new Vector3(rd, h, t), _wall);
+            GreyboxFactory.Box("Room_WN", g, new Vector3(len, h / 2f, (w / 2f + rw / 2f) / 2f), new Vector3(t, h, rw / 2f - w / 2f), _wall);
+            GreyboxFactory.Box("Room_WS", g, new Vector3(len, h / 2f, -(w / 2f + rw / 2f) / 2f), new Vector3(t, h, rw / 2f - w / 2f), _wall);
+            GreyboxFactory.Box("Goal", g, new Vector3(len + rd / 2f, 0.4f, 0f), new Vector3(0.6f, 0.8f, 0.6f), _accent);
+
+            var pads = new (string id, Strefa.Vitals.BodyPart part, string label)[]
+            {
+                ("scratch", Strefa.Vitals.BodyPart.LeftArm, "Draśnięcie\n(lewa ręka)"),
+                ("gunshot", Strefa.Vitals.BodyPart.LeftArm, "Postrzał\n(lewa ręka)"),
+                ("gunshot", Strefa.Vitals.BodyPart.RightLeg, "Postrzał\n(prawa noga)"),
+                ("sprain", Strefa.Vitals.BodyPart.LeftLeg, "Skręcona kostka\n(lewa noga)"),
+                ("fracture", Strefa.Vitals.BodyPart.RightArm, "Złamanie\n(prawa ręka)"),
+                ("artery", Strefa.Vitals.BodyPart.LeftLeg, "Krwotok\n(lewa noga)"),
+                (null, Strefa.Vitals.BodyPart.Torso, "Wylecz\nwszystko"),
+            };
+            for (int i = 0; i < pads.Length; i++)
+            {
+                var center = new Vector3(i * 1.8f, 0.01f, -w / 2f - 6f);
+                bool heal = pads[i].id == null;
+                var pad = GreyboxFactory.VisualBox($"WoundPad_{i}", g, center, new Vector3(1f, 0.02f, 1f), Quaternion.identity, heal ? healMat : padMat);
+                var p = pad.AddComponent<Strefa.Debugging.WoundTestPad>();
+                p.WoundId = pads[i].id;
+                p.Part = pads[i].part;
+                p.HealAll = heal;
+                CreateLabel(g, pads[i].label, center + new Vector3(0f, 0.8f, 0f));
+            }
+        }
+
         private static void Anchor(Transform st, string label, Strefa.World.AnchorGrade grade, Vector3 center, Vector3 size, Material material,
             float edgeX, float edgeY, Material ropeMat)
         {
@@ -380,6 +433,7 @@ namespace Strefa.Editor.Building
             var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat, GetOrCreateAvatar(), catalog, gearMat,
                 bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true);
             player.transform.position = Vector3.zero;
+            player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
         }
 
         public const string CarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Carbine_Greybox.asset";
