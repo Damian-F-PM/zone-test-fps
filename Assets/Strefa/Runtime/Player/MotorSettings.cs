@@ -34,6 +34,9 @@ namespace Strefa.Player
             return speed * UnityEngine.Mathf.Clamp01(inputMagnitude);
         }
 
+        /// <summary>Czy docelowa prędkość (przed mnożnikami) to bieg, a nie chód ani kucanie.</summary>
+        public static bool IsRunning(float targetSpeed, MotorSettings s) => targetSpeed > s.WalkSpeed + 0.01f;
+
         /// <summary>
         /// Sprint taktyczny: zaczyna się po dwukrotnym Shift przy ruchu do przodu, trwa, póki Shift jest wciśnięty i gracz biegnie
         /// do przodu; kończy go kucnięcie, celowanie, zablokowany ruch albo za wysokie tętno (<paramref name="allowed"/>).

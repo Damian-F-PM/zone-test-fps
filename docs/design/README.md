@@ -22,6 +22,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Karabińczyki, troki i kieszenie na butelkę (przypinanie na zewnątrz, mocowania plecaków, biwak, hałas, odpadanie) | [karabinczyki.md](karabinczyki.md) | pierwsza wersja |
 | Lustro przy szafie (przebieranie, opisy kieszeni) | [lustro.md](lustro.md) | pierwsza wersja |
 | Rany, krew, ból, hałas kroków | [rany.md](rany.md) | pierwsza wersja |
+| Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
 | Leczenie | (do dodania) | planowane, priorytet 4 |
 | Shader retro i efekty stanu | (do dodania) | planowane, priorytet 5 |
 | Obóz i zapis gry | (do dodania) | planowane, priorytet 6 |

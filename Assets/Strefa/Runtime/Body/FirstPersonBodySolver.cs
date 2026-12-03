@@ -80,6 +80,13 @@ namespace Strefa.Body
         public float TorsoPitchScale { get; set; } = 1f;
         /// <summary>Ile skrętu celowania w bok przejmuje tułów (1 = jak zwykle). Przy patrzeniu na kieszenie skręca się głowa, nie tułów.</summary>
         public float TorsoYawScale { get; set; } = 1f;
+        /// <summary>Wychylenie w bok (m, + w prawo), prostopadle do kierunku celowania; ustawia <see cref="LeanController"/>.</summary>
+        public float LeanOffset { get; set; }
+        /// <summary>Przechył przy wychyleniu (stopnie, + w prawo): kamera, tułów i broń.</summary>
+        public float LeanRoll { get; set; }
+        /// <summary>Oko bez wychylenia z ostatniej klatki (świat): stąd sprawdza się miejsce po bokach.</summary>
+        public Vector3 UnleanedEye { get; private set; }
+        public bool HasUnleanedEye { get; private set; }
 
         private void Start()
         {
@@ -96,6 +103,14 @@ namespace Strefa.Body
         public Vector3 LeftElbowHintOverride { get; set; }
         public float LeftElbowHintWeight { get; set; }
 
+        private void ApplySpineAndNeck(Quaternion body, Quaternion torso, Quaternion cameraRotation)
+        {
+            SpineSolver.ApplyChain(spine, limits.SpineWeights, body, torso);
+            Quaternion gazeRelative = Quaternion.Inverse(body) * cameraRotation;
+            Quaternion neckTotal = SpineSolver.NeckRotation(Quaternion.Inverse(torso) * gazeRelative, limits);
+            SpineSolver.ApplyChain(new[] { neck, head }, new[] { limits.NeckShare, 1f - limits.NeckShare }, body * torso, neckTotal);
+        }
+
         private void LateUpdate()
         {
             if (look == null || _restBones == null) return;
@@ -104,27 +119,39 @@ namespace Strefa.Body
             var state = look.State;
             Quaternion body = state.BodyRotation;
 
-            // 1) Tułów.
+            // 1) Tułów, 2) szyja i głowa: reszta do kierunku wzroku.
             Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * TorsoPitchScale, limits);
-            SpineSolver.ApplyChain(spine, limits.SpineWeights, body, torso);
+            Quaternion cameraRotation = state.CameraRotation;
+            ApplySpineAndNeck(body, torso, cameraRotation);
+            Vector3 eyeUnleaned = eyePoint != null ? eyePoint.position : transform.position;
+            UnleanedEye = eyeUnleaned; HasUnleanedEye = eyePoint != null;
 
-            // 2) Szyja i głowa: reszta do kierunku wzroku.
-            Quaternion gazeRelative = Quaternion.Inverse(body) * state.CameraRotation;
-            Quaternion neckTotal = SpineSolver.NeckRotation(Quaternion.Inverse(torso) * gazeRelative, limits);
-            SpineSolver.ApplyChain(new[] { neck, head }, new[] { limits.NeckShare, 1f - limits.NeckShare }, body * torso, neckTotal);
+            // Wychylenie: tułów, głowa, kamera i broń przechylają się wokół osi patrzenia; oko przesuwa się w bok o LeanOffset
+            // (ile nie da sam przechył kręgosłupa, dokłada przesunięcie kamery i broni).
+            Quaternion lean = LeanModel.RollRotation(LeanRoll);
+            Vector3 leanShift = Vector3.zero;
+            if (LeanRoll != 0f || LeanOffset != 0f)
+            {
+                for (int i = 0; i < 5; i++) if (_restBones[i] != null) _restBones[i].localRotation = _restRotations[i];
+                torso *= lean;
+                cameraRotation *= lean;
+                ApplySpineAndNeck(body, torso, cameraRotation);
+                if (eyePoint != null)
+                    leanShift = eyeUnleaned + Quaternion.Euler(0f, state.AimYaw, 0f) * Vector3.right * LeanOffset - eyePoint.position;
+            }
 
             var rig = weapon != null ? weapon.Weapon : null;
             var def = rig != null ? rig.Definition : null;
             float ads = weapon != null ? weapon.AdsWeight : 0f;
-            Quaternion aim = state.AimRotation;
+            Quaternion aim = state.AimRotation * lean;
 
             // 3) Kamera w oczach; w celowaniu oko idzie do kolby (policzek przy kolbie).
             if (cameraTransform != null && eyePoint != null)
             {
-                Vector3 eyeTarget = eyePoint.position + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero) + body * ViewOffset;
+                Vector3 eyeTarget = eyePoint.position + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero) + body * ViewOffset + leanShift;
                 if (!_cameraInitialized) { _cameraPosition = eyeTarget; _cameraInitialized = true; }
                 _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyeTarget, ref _cameraVelocity, cameraSmoothTime);
-                cameraTransform.SetPositionAndRotation(_cameraPosition, state.CameraRotation);
+                cameraTransform.SetPositionAndRotation(_cameraPosition, cameraRotation);
                 if (_camera != null && def != null)
                 {
                     _camera.fieldOfView = AdsMath.Fov(_hipFov, def.AdsFov, ads);
@@ -136,7 +163,7 @@ namespace Strefa.Body
             if (rig != null && weapon.Holder != null && shoulderPocket != null && def != null)
             {
                 var holder = weapon.Holder;
-                var (shoulderPos, shoulderRot) = WeaponPoseMath.Compose(shoulderPocket.position, aim, weapon.ShoulderPosition, weapon.ShoulderRotation);
+                var (shoulderPos, shoulderRot) = WeaponPoseMath.Compose(shoulderPocket.position + leanShift, aim, weapon.ShoulderPosition, weapon.ShoulderRotation);
                 if (ads > 0f && rig.SightEye != null)
                 {
                     // Punkt oka przyrządów względem uchwytu (stały, niezależny od bieżącej pozy).
@@ -154,7 +181,7 @@ namespace Strefa.Body
                 shoulderRot *= recoil.Rotation;
 
                 var held = def.HandHeldPose;
-                var (handPos, handRot) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, held.Position, held.Rotation);
+                var (handPos, handRot) = WeaponPoseMath.Compose(shoulderPocket.position + leanShift, body * torso, held.Position, held.Rotation);
                 float w = weapon.ShoulderWeight;
                 Vector3 holderPos = Vector3.Lerp(handPos, shoulderPos, w);
                 Quaternion holderRot = Quaternion.Slerp(handRot, shoulderRot, w);
@@ -163,14 +190,14 @@ namespace Strefa.Body
                 float rw = weapon.RightHandWeight, sling = weapon.SlingWeight;
                 if (rw < 1f)
                 {
-                    var (lp, lr) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, held.Position + leftOnlyOffset, Quaternion.Euler(leftOnlyEuler) * held.Rotation);
+                    var (lp, lr) = WeaponPoseMath.Compose(shoulderPocket.position + leanShift, body * torso, held.Position + leftOnlyOffset, Quaternion.Euler(leftOnlyEuler) * held.Rotation);
                     float k = Mathf.SmoothStep(0f, 1f, 1f - rw);
                     holderPos = Vector3.Lerp(holderPos, lp, k);
                     holderRot = Quaternion.Slerp(holderRot, lr, k);
                 }
                 if (sling > 0f)
                 {
-                    var (sp, sr) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, slungPosition, Quaternion.Euler(slungEuler));
+                    var (sp, sr) = WeaponPoseMath.Compose(shoulderPocket.position + leanShift, body * torso, slungPosition, Quaternion.Euler(slungEuler));
                     float k = Mathf.SmoothStep(0f, 1f, sling);
                     holderPos = Vector3.Lerp(holderPos, sp, k);
                     holderRot = Quaternion.Slerp(holderRot, sr, k);

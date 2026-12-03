@@ -10,6 +10,8 @@ namespace Strefa.Player
         public bool Use, UseHeld;
         /// <summary>E / Q: obrót pierścienia w przód / wstecz.</summary>
         public bool Next, Prev;
+        /// <summary>E / Q przytrzymane (poza menu: wychylenie w prawo / w lewo).</summary>
+        public bool NextHeld, PrevHeld;
         /// <summary>R: przeładowanie albo „wstecz” w menu.</summary>
         public bool Reload;
         /// <summary>K: kopniak.</summary>
@@ -22,14 +24,17 @@ namespace Strefa.Player
     public struct RoutedControls
     {
         public bool Interact, InteractHeld, Reload, Kick;
+        /// <summary>Wychylenie: Q (w lewo) / E (w prawo) przytrzymane, tylko gdy menu zamknięte.</summary>
+        public bool LeanLeft, LeanRight;
         public Vector2 Look;
         public bool MenuNext, MenuPrev, MenuConfirm, MenuBack;
     }
 
     /// <summary>
-    /// Układ klawiszy (czysty C#): F to interakcja w całej grze (drzwi, stanowiska, lina, kieszenie), K kopniak.
+    /// Układ klawiszy (czysty C#): F to interakcja w całej grze (drzwi, stanowiska, lina, kieszenie), K kopniak,
+    /// Q / E przytrzymane wychylają postać w lewo / w prawo.
     /// Przy otwartym menu ekwipunku (pierścień, schemat H, koło linii 1) te same klawisze działają w menu:
-    /// E / Q obracają, F zatwierdza, R cofa / zamyka; F, R i K nie trafiają wtedy do świata.
+    /// E / Q obracają, F zatwierdza, R cofa / zamyka; F, R i K nie trafiają wtedy do świata, a Q / E nie wychylają.
     /// Mysz dalej obraca kamerę (grzebanie w ekwipunku nie zatrzymuje rozglądania się); kamerę stopuje tylko
     /// blokada kamery (koło linii 1, gdzie mysz wybiera kierunkiem).
     /// </summary>
@@ -45,7 +50,8 @@ namespace Strefa.Player
                 };
             return new RoutedControls
             {
-                Interact = raw.Use, InteractHeld = raw.UseHeld, Reload = raw.Reload, Kick = raw.Kick, Look = lookBlocked ? Vector2.zero : raw.Mouse,
+                Interact = raw.Use, InteractHeld = raw.UseHeld, Reload = raw.Reload, Kick = raw.Kick,
+                LeanLeft = raw.PrevHeld, LeanRight = raw.NextHeld, Look = lookBlocked ? Vector2.zero : raw.Mouse,
             };
         }
     }
