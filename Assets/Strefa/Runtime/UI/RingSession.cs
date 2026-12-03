@@ -1,0 +1,118 @@
+using System;
+using System.Collections.Generic;
+using Strefa.Player;
+using UnityEngine;
+
+namespace Strefa.UI
+{
+    /// <summary>
+    /// Otwarty pierścień wyboru po stronie gracza: kamera stoi (mysz zabrana), strzał i celowanie zablokowane.
+    /// E / Q: obrót do następnej / poprzedniej pozycji (Q ma pierwszeństwo przed innymi akcjami, póki pierścień jest otwarty),
+    /// kółko myszy też obraca, gdy <see cref="Wheel"/>; LPM zatwierdza, PPM albo Esc zamyka bez wyboru.
+    /// Wygląd: <see cref="RingView"/> (pierścień 3D przed kamerą). Jeden obiekt na system (kieszenie, zbrojownia, lustro).
+    /// </summary>
+    public sealed class RingSession
+    {
+        public readonly RingMenu Menu = new RingMenu();
+        public bool IsOpen { get; private set; }
+        public string Title { get; private set; }
+        /// <summary>Czas obrotu o jedną pozycję (s): kieszenie ~1 s, stanowiska debug krótko.</summary>
+        public float StepTime = 1f;
+        /// <summary>Kółko myszy obraca pierścień (stanowiska debug, lustro).</summary>
+        public bool Wheel;
+        /// <summary>Materiał modeli przedmiotów (greybox z kolorami slotów).</summary>
+        public Material ModelMaterial;
+        /// <summary>Kamera, przed którą stoi pierścień (domyślnie kamera gracza z <see cref="LookController"/>).</summary>
+        public Camera ViewCamera;
+        /// <summary>Szerokość pierścienia jako część ekranu (lustro węższe, bo po bokach są opisy kieszeni).</summary>
+        public float Width = 0.6f;
+        /// <summary>Wysokość środka elipsy nad środkiem ekranu (część połowy wysokości).</summary>
+        public float Height = 0.32f;
+        /// <summary>Dopisek przy pozycji, której nie da się wybrać (lustro: „(założone)”).</summary>
+        public string DisabledSuffix = "(niedostępne)";
+        public string Hint = "E / Q: obróć   LPM: wybierz   PPM / Esc: zamknij";
+
+        private Action<int> _onConfirm;
+        private PlayerInputReader _input;
+        private LookController _look;
+        private bool _setHandsBusy;
+        private int _openedFrame = -1;
+        private RingView _view;
+
+        public RingView View => _view;
+
+        public void Open(PlayerInputReader input, LookController look, string title, IEnumerable<RadialEntry> entries, Action<int> onConfirm,
+            float freeWeight = 0f, int select = 0)
+        {
+            if (IsOpen) Close();
+            Menu.StepTime = StepTime;
+            Menu.SetEntries(entries, freeWeight);
+            if (Menu.Count == 0) return;
+            if (select != 0) Menu.Select(select);
+            Title = title;
+            _onConfirm = onConfirm;
+            _input = input; _look = look;
+            IsOpen = true;
+            _openedFrame = Time.frameCount;
+            if (_look != null) _look.MouseCaptured = true;
+            if (_input != null && !_input.HandsBusy) { _input.HandsBusy = true; _setHandsBusy = true; }
+            var cam = ViewCamera != null ? ViewCamera : _look != null && _look.CameraTransform != null ? _look.CameraTransform.GetComponent<Camera>() : Camera.main;
+            _view ??= new RingView();
+            _view.ScreenWidth = Width;
+            _view.CenterHeight = Height;
+            _view.DisabledSuffix = DisabledSuffix;
+            _view.Show(cam, Menu, Title, Hint, ModelMaterial);
+        }
+
+        public void Close()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            _onConfirm = null;
+            if (_look != null) _look.MouseCaptured = false;
+            if (_setHandsBusy && _input != null) _input.HandsBusy = false;
+            _setHandsBusy = false;
+            _view?.Hide();
+        }
+
+        /// <summary>
+        /// Co klatkę, gdy otwarte (po odczycie wejścia). Zwraca true, gdy pierścień przejął wejście w tej klatce.
+        /// W klatce otwarcia wejście jest pomijane (E, które otworzyło pierścień, nie obraca go od razu).
+        /// </summary>
+        public bool Tick()
+        {
+            if (!IsOpen) return false;
+            if (_input != null && Time.frameCount != _openedFrame)
+            {
+                if (_input.RightClickPressedThisFrame || _input.CancelPressedThisFrame) { Close(); return true; }
+                if (_input.InteractPressedThisFrame) Menu.Step(1);
+                if (_input.RingPrevPressedThisFrame) Menu.Step(-1);
+                if (Wheel && _input.ScrollSteps != 0) Menu.Step(-_input.ScrollSteps);
+                if (_input.LeftClickPressedThisFrame)
+                {
+                    int now = Menu.Confirm();
+                    if (now >= 0) { Fire(now); return true; }
+                }
+            }
+            int queued = Menu.Tick(Time.deltaTime);
+            if (queued >= 0) { Fire(queued); return true; }
+            _view?.Update(Menu);
+            return true;
+        }
+
+        /// <summary>Zatwierdzenie wybranej pozycji (jak LPM): od razu albo po końcu obrotu.</summary>
+        public void ConfirmSelected()
+        {
+            if (!IsOpen) return;
+            int now = Menu.Confirm();
+            if (now >= 0) Fire(now);
+        }
+
+        private void Fire(int index)
+        {
+            var action = _onConfirm;
+            Close();
+            action?.Invoke(index);
+        }
+    }
+}

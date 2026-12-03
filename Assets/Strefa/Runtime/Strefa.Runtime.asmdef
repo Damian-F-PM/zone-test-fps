@@ -1,6 +1,6 @@
 {
   "name": "Strefa.Runtime",
   "rootNamespace": "Strefa",
-  "references": ["Unity.InputSystem", "Unity.Animation.Rigging"],
+  "references": ["Unity.InputSystem", "Unity.Animation.Rigging", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
   "autoReferenced": true
 }
