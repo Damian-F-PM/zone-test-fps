@@ -63,7 +63,17 @@ namespace Strefa.Editor.Wounds
                     E(BodyRegion.Arm, WoundEffectKind.Tremor, 0.15f), E(BodyRegion.Arm, WoundEffectKind.RopeGripDrainScale, 1.5f)),
                 Wound("artery", "Krwotok", "Przecięta duża tętnica. Bez opaski minuty życia.", 0.15f, 0f, 0.8f, 0.6f, 60f, null,
                     E(BodyRegion.Any, WoundEffectKind.HeartRateOffset, 15f)),
+                // Nie rana, tylko założona opaska uciskowa (leczenie): zatrzymuje krwawienie kończyny, ale ją upośledza i boli.
+                Wound("tourniquet", "Opaska uciskowa", "Ściśnięta kończyna: nie krwawi, ale drętwieje. Zdjęcie dopiero w obozie.", 0f, 0f, 0.35f, 1f, 60f,
+                    new List<BodyRegion> { BodyRegion.Arm, BodyRegion.Leg },
+                    E(BodyRegion.Leg, WoundEffectKind.MoveSpeedScale, 0.75f), E(BodyRegion.Leg, WoundEffectKind.FootstepNoiseScale, 1.3f), E(BodyRegion.Leg, WoundEffectKind.KickPowerScale, 0.4f),
+                    E(BodyRegion.Arm, WoundEffectKind.Tremor, 0.6f), E(BodyRegion.Arm, WoundEffectKind.RopeGripDrainScale, 3f), E(BodyRegion.Arm, WoundEffectKind.AdsSpeedScale, 0.6f)),
             };
+            foreach (var w in c.Wounds)
+            {
+                w.Splintable = w.Id == "fracture" || w.Id == "sprain";
+                w.StopsBleedingOnPart = w.Id == "tourniquet";
+            }
             return c;
         }
 

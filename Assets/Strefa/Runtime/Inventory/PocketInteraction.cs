@@ -756,11 +756,20 @@ namespace Strefa.Inventory
                     break;
 
                 default:
+                    string refusal = action.Refusal(item, equipment);
+                    if (refusal != null)
+                    {
+                        // Czynność nic nie da (np. opatrunek, gdy nic nie krwawi): przedmiot zostaje w kieszeni.
+                        _lastMessage = refusal;
+                        if (_toolSlung) { yield return Move(() => PocketPose(anchor), () => RestPose(_hand), moveTime); ClearGoal(); yield return SlingRoutine(false); }
+                        else yield return BackToWeapon(() => PocketPose(anchor));
+                        break;
+                    }
                     ShowHeld(item, _hand);
                     System.Func<(Vector3, Quaternion)> use = action.Motion == ActionMotion.ConsumeAtMouth
                         ? (System.Func<(Vector3, Quaternion)>)(() => MouthPose(_hand)) : () => FrontPose(_hand);
                     yield return Move(() => PocketPose(anchor), use, moveTime);
-                    yield return Hold(use, action.Duration);
+                    yield return Hold(use, action.DurationFor(equipment));
                     _lastMessage = action.Apply(item, pocket, equipment) ?? "";
                     HideHeld();
                     yield return BackToWeapon(use);

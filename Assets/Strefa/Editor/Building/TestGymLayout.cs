@@ -66,6 +66,10 @@ namespace Strefa.Editor.Building
         public const float GlassLength = 8f;
         public const float GlassWidth = 1.6f;
 
+        // Pokój testowy leczenia: za pokojem ran (+Z). Pole zasadzki, szafka medyczna, korytarz do wyjścia wzdłuż +Z.
+        public static readonly Vector3 HealRoomOrigin = new Vector3(36f, 0f, 50f);
+        public const float HealCorridorLength = 20f;
+
         public const float FloorSize = 120f;
     }
 }

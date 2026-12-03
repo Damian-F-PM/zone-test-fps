@@ -67,6 +67,12 @@ namespace Strefa.Vitals
         [Tooltip("Czas, po którym ból ponad stały spada o połowę (s).")]
         [Min(0.1f)] public float PainHalfLife = 60f;
 
+        [Header("Leczenie")]
+        [Tooltip("Szyna pomaga (złamanie, skręcenie).")]
+        public bool Splintable;
+        [Tooltip("To nie rana, tylko opaska uciskowa: zatrzymuje krwawienie wszystkich ran na tej części ciała.")]
+        public bool StopsBleedingOnPart;
+
         [Header("Gdzie może trafić (puste = wszędzie)")]
         public List<BodyRegion> AllowedRegions = new List<BodyRegion>();
 
@@ -83,6 +89,8 @@ namespace Strefa.Vitals
 
         public bool CanHit(BodyPart part) =>
             AllowedRegions == null || AllowedRegions.Count == 0 || AllowedRegions.Contains(RegionOf(part)) || AllowedRegions.Contains(BodyRegion.Any);
+
+        public static bool IsLimb(BodyPart part) => part != BodyPart.Head && part != BodyPart.Torso;
 
         public static string PartName(BodyPart part) => part switch
         {

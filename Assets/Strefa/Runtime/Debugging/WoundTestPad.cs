@@ -1,14 +1,31 @@
+using System;
+using System.Collections.Generic;
 using Strefa.Vitals;
 using UnityEngine;
 
 namespace Strefa.Debugging
 {
-    /// <summary>Pole testowe ran: wejście na nie zadaje ranę z katalogu (albo leczy wszystko). Tylko do sprawdzania mechanik.</summary>
+    /// <summary>
+    /// Pole testowe ran: wejście na nie zadaje ranę z katalogu (albo leczy wszystko). Scenariusz: najpierw leczy,
+    /// potem zadaje kilka ran naraz (<see cref="More"/>). Tylko do sprawdzania mechanik.
+    /// </summary>
     public sealed class WoundTestPad : MonoBehaviour
     {
+        [Serializable]
+        public struct Hit
+        {
+            public string Id;
+            public BodyPart Part;
+            public Hit(string id, BodyPart part) { Id = id; Part = part; }
+        }
+
         public string WoundId;
         public BodyPart Part = BodyPart.LeftArm;
         public bool HealAll;
+        [Tooltip("Najpierw wylecz wszystko (scenariusz zaczyna się od zera).")]
+        public bool ClearFirst;
+        [Tooltip("Dodatkowe rany zadawane razem z pierwszą.")]
+        public List<Hit> More = new List<Hit>();
         [Min(0.1f)] public float Radius = 0.5f;
 
         private PlayerWounds _player;
@@ -23,7 +40,12 @@ namespace Strefa.Debugging
             if (inside && !_inside)
             {
                 if (HealAll) _player.HealAll();
-                else _player.Inflict(WoundId, Part);
+                else
+                {
+                    if (ClearFirst) _player.Status?.Clear();
+                    if (!string.IsNullOrEmpty(WoundId)) _player.Inflict(WoundId, Part);
+                    foreach (var h in More) _player.Inflict(h.Id, h.Part);
+                }
             }
             _inside = inside;
         }

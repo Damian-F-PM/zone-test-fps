@@ -2,6 +2,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using Strefa.Inventory;
+using Strefa.Vitals;
 using UnityEditor;
 using UnityEngine;
 
@@ -135,16 +136,23 @@ namespace Strefa.Editor.Inventory
             var grenade = Item<SimpleItemDefinition>(c, "grenade_frag", "Granat odłamkowy", 1, 1, 0.4f, "Explosive.Grenade");
             grenade.ShortName = "Granat";
             var bandage = Item<SimpleItemDefinition>(c, "bandage", "Bandaż", 1, 1, 0.05f, "Consumable.Medical");
-            bandage.Components.Add(new ConsumeAction { Verb = "Opatrz", Seconds = 3f, AtMouth = false });
+            bandage.Components.Add(Treatment("Opatrz", new TreatmentSpec { Kind = TreatmentKind.Dressing, Seconds = 6f, StopsBleedUpTo = 0.05f, ResidualBleed = 0.6f }));
             // Linia 1 (ubranie): przetrwanie i dokumenty, leki w kieszeni IFAK.
             var documents = Item<SimpleItemDefinition>(c, "documents", "Dokumenty", 1, 1, 0.05f, "Documents");
             var painkillers = Item<SimpleItemDefinition>(c, "painkillers", "Leki przeciwbólowe", 1, 1, 0.03f, "Consumable.Medical");
             painkillers.ShortName = "Leki";
-            painkillers.Components.Add(new ConsumeAction { Verb = "Połknij", Seconds = 2f, AtMouth = true });
+            painkillers.Components.Add(Treatment("Połknij", new TreatmentSpec { Kind = TreatmentKind.Painkiller, Seconds = 2f, PainSlowdown = 0f, PainRelief = 0.7f, ReliefSeconds = 600f }));
             var lighter = Item<SimpleItemDefinition>(c, "lighter", "Zapalniczka", 1, 1, 0.02f, "Survival.Fire");
-            // Placeholdery do zbrojowni testowej (bez działania poza noszeniem; leki później w systemie leczenia).
-            Item<SimpleItemDefinition>(c, "tourniquet", "Opaska uciskowa (staza)", 1, 1, 0.08f, "Consumable.Medical").ShortName = "Staza";
-            Item<SimpleItemDefinition>(c, "gauze", "Gaza hemostatyczna", 1, 1, 0.04f, "Consumable.Medical").ShortName = "Gaza";
+            // Leczenie w terenie: opaska (szybko, kończyna drętwieje), gaza (wolno, zatrzyma nawet krwotok), szyna.
+            var tourniquet = Item<SimpleItemDefinition>(c, "tourniquet", "Opaska uciskowa (staza)", 1, 1, 0.08f, "Consumable.Medical");
+            tourniquet.ShortName = "Staza";
+            tourniquet.Components.Add(Treatment("Załóż opaskę", new TreatmentSpec { Kind = TreatmentKind.Tourniquet, Seconds = 4f, PainSlowdown = 0.3f, ConditionId = "tourniquet" }));
+            var gauze = Item<SimpleItemDefinition>(c, "gauze", "Gaza hemostatyczna", 1, 1, 0.04f, "Consumable.Medical");
+            gauze.ShortName = "Gaza";
+            gauze.Components.Add(Treatment("Upchnij gazę", new TreatmentSpec { Kind = TreatmentKind.Dressing, Seconds = 12f, StopsBleedUpTo = 0.2f, ResidualBleed = 0.3f }));
+            var splint = Item<SimpleItemDefinition>(c, "splint", "Szyna (zwijana)", 1, 2, 0.12f, "Consumable.Medical");
+            splint.ShortName = "Szyna";
+            splint.Components.Add(Treatment("Usztywnij", new TreatmentSpec { Kind = TreatmentKind.Splint, Seconds = 15f, SplintEffectScale = 0.45f, SplintPainScale = 0.6f }));
             Item<SimpleItemDefinition>(c, "antiseptic", "Środek odkażający", 1, 1, 0.1f, "Consumable.Medical").ShortName = "Odkażacz";
             Item<SimpleItemDefinition>(c, "passport", "Paszport", 1, 1, 0.04f, "Documents");
             Item<SimpleItemDefinition>(c, "map_local", "Mapa okolicy", 1, 1, 0.05f, "Documents").ShortName = "Mapa";
@@ -632,6 +640,8 @@ namespace Strefa.Editor.Inventory
             d.Components.Add(new WristDevice { Kind = kind });
             return d;
         }
+
+        private static TreatmentAction Treatment(string verb, TreatmentSpec spec) => new TreatmentAction { Verb = verb, Spec = spec };
 
         private static T Item<T>(ItemCatalog c, string id, string name, int w, int h, float mass, params string[] tags) where T : ItemDefinition
         {
