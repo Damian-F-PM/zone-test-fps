@@ -46,6 +46,8 @@ namespace Strefa.Inventory
     {
         [SerializeField] private PocketSpec spec;
         [SerializeField] private List<PocketSlot> slots = new List<PocketSlot>();
+        /// <summary>Kolejność wkładania (od spodu do wierzchu): ostatnio włożony leży na wierzchu.</summary>
+        [SerializeReference] private List<ItemInstance> layers = new List<ItemInstance>();
 
         private Pocket() { }
 
@@ -62,6 +64,20 @@ namespace Strefa.Inventory
                 foreach (var s in slots)
                     foreach (var i in s.Items) yield return i;
             }
+        }
+
+        /// <summary>
+        /// Przedmioty warstwami, od spodu do wierzchu (kolejność wkładania; ostatnio włożony na końcu).
+        /// Przedmioty bez zapisanej kolejności (stare dane) idą na spód w kolejności miejsc.
+        /// </summary>
+        public List<ItemInstance> ItemsByLayer()
+        {
+            var result = new List<ItemInstance>();
+            foreach (var i in Items)
+                if (!layers.Contains(i)) result.Add(i);
+            foreach (var i in layers)
+                if (i != null && Contains(i) && !result.Contains(i)) result.Add(i);
+            return result;
         }
 
         public int ItemCount
@@ -121,7 +137,7 @@ namespace Strefa.Inventory
             if (item.Count == 0) return true;
 
             var join = FindJoinableSlot(item);
-            if (join != null) { join.MutableItems.Add(item); return true; }
+            if (join != null) { join.MutableItems.Add(item); layers.Add(item); return true; }
 
             if (Full || !FindFreeArea(item, out var position, out bool rotated)) return false;
             Place(item, position, rotated);
@@ -142,6 +158,7 @@ namespace Strefa.Inventory
                 if (s.Position == position && s.Footprint == footprint && CanJoin(s, item))
                 {
                     s.MutableItems.Add(item);
+                    layers.Add(item);
                     return true;
                 }
 
@@ -156,6 +173,7 @@ namespace Strefa.Inventory
             {
                 if (!slots[i].MutableItems.Remove(item)) continue;
                 if (slots[i].Items.Count == 0) slots.RemoveAt(i);
+                layers.Remove(item);
                 return true;
             }
             return false;
@@ -212,6 +230,7 @@ namespace Strefa.Inventory
             var slot = new PocketSlot(position, footprint, rule != null ? rule.Depth : 1);
             slot.MutableItems.Add(item);
             slots.Add(slot);
+            layers.Add(item);
         }
 
         private bool FindFreeArea(ItemInstance item, out Vector2Int position, out bool rotated)

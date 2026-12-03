@@ -100,7 +100,7 @@ namespace Strefa.Editor.Inventory
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
                 "Tool.Lockpick", "Tool.Crowbar", "Tool.Rope", "Clothing.Gloves",
                 "Documents", "Survival.Fire", "Survival.Food", "Survival.Knife",
-                "Attach.Carabiner", "Attach.Strap",
+                "Attach.Carabiner", "Attach.Strap", "Organizer",
             };
 
             // Nazwy tagów dla gracza (opisy kieszeni w lustrze); tag bez wpisu dziedziczy nazwę rodzica.
@@ -109,7 +109,7 @@ namespace Strefa.Editor.Inventory
             {
                 ("Magazine", "magazynek"), ("Ammo", "amunicja luzem"), ("Liquid.Water", "woda"), ("Consumable.Medical", "leki i opatrunki"),
                 ("Explosive.Grenade", "granat"), ("Documents", "dokumenty"), ("Survival.Fire", "zapalniczka, zapałki"), ("Survival.Food", "konserwa"),
-                ("Survival.Knife", "nóż"), ("Tool.Lockpick", "wytrychy"), ("Tool.Crowbar", "łom"), ("Tool.Rope", "lina"), ("Clothing.Gloves", "rękawice"),
+                ("Survival.Knife", "nóż"), ("Tool.Lockpick", "wytrychy"), ("Tool.Crowbar", "łom"), ("Tool.Rope", "lina"), ("Clothing.Gloves", "rękawice"), ("Organizer", "organizer"),
             })
                 c.Tags.Labels.Add(new TagRegistry.TagLabel { Tag = tag, Label = label });
 
@@ -168,6 +168,19 @@ namespace Strefa.Editor.Inventory
             // Ciężki przedmiot do sprawdzenia progu masy plecaka (z nim plecak > 8 kg i ląduje na ziemi).
             var can = Item<SimpleItemDefinition>(c, "ammo_can", "Skrzynka amunicyjna", 2, 2, 7f, Ammo556);
             can.ShortName = "Skrzynka";
+
+            // Organizery: małe ładownice wkładane do komór plecaka (na pierścieniu jedna pozycja, wybór otwiera ich zawartość).
+            Organizer(c, "organizer_pouch", "Saszetka na drobiazgi", "Saszetka", 2, 1, 0.06f,
+                new[] { new PocketSpec("left", "Przegródka lewa", 1, 1), new PocketSpec("right", "Przegródka prawa", 1, 1) },
+                lighter, c.Get<ItemDefinition>("matches"));
+            Organizer(c, "organizer_medkit", "Kosmetyczka-apteczka", "Apteczka", 2, 2, 0.12f,
+                new[] { new PocketSpec("main", "Wnętrze", 2, 2).WithAccepts(TagFilter.Of("Consumable.Medical")) },
+                bandage, painkillers, c.Get<ItemDefinition>("gauze"), c.Get<ItemDefinition>("antiseptic"));
+            Organizer(c, "organizer_clothes", "Worek na ubrania", "Worek", 2, 2, 0.1f,
+                new[] { new PocketSpec("main", "Wnętrze", 2, 2) }, gloves);
+            Organizer(c, "organizer_cover", "Pokrowiec na dokumenty", "Pokrowiec", 1, 2, 0.05f,
+                new[] { new PocketSpec("main", "Wnętrze", 1, 2).WithAccepts(TagFilter.Of("Documents")) },
+                c.Get<ItemDefinition>("passport"), c.Get<ItemDefinition>("map_local"));
 
             // Ładownice (montowane na MOLLE: MountWidth kolumn × MountHeight rzędów siatki)
             var doubleMag = Pouch(c, "pouch_mag_double", "Ładownica podwójna M4", "2× M4", 2, 1, 0.12f, "Pouch.Magazine.Rifle", 2, 1, DoubleMagPocket("pouch", "Ładownica podwójna M4"));
@@ -285,14 +298,17 @@ namespace Strefa.Editor.Inventory
             pack.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Back, WearLayer.Back) };
             pack.Compartments = new List<PocketSpec>
             {
-                new PocketSpec("main", "Komora główna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.20f, -0.37f),
-                new PocketSpec("lower", "Komora dolna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.00f, -0.37f),
+                new PocketSpec("main", "Komora główna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.20f, -0.37f)
+                    .WithEntry("top", "z góry", EntrySide.Top).WithEntry("side", "boczny zamek", EntrySide.Side, 1),
+                new PocketSpec("lower", "Komora dolna", 4, 4).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, 0f, 0.00f, -0.37f)
+                    .WithEntry("front", "z przodu", EntrySide.Front).WithEntry("bottom", "dolny zamek", EntrySide.Bottom),
             };
             pack.AttachPoints = BackpackPoints(new Vector3(0.17f, 0.20f, -0.25f), Vector3.right, new Vector3(0f, -0.10f, -0.25f));
 
             // Plecaki z modelami (placeholdery bez tekstur, ArtSource/Tools/make_backpacks.py). Kieszenie na zewnętrznej ściance.
             Backpack(c, "backpack_alice_large", "Plecak ALICE duży (stelaż)", 3.6f, new Color(0.33f, 0.34f, 0.24f), "Backpack_AliceLarge",
-                Compartment("main", "Komora główna", 6, 6, 0f, 0.14f, -0.45f),
+                Compartment("main", "Komora główna", 6, 6, 0f, 0.14f, -0.45f)
+                    .WithEntry("top", "z góry", EntrySide.Top).WithEntry("side", "boczny zamek", EntrySide.Side, -1),
                 Compartment("pocket_left", "Kieszeń lewa", 2, 3, -0.15f, -0.02f, -0.50f),
                 Compartment("pocket_center", "Kieszeń środkowa", 2, 3, 0f, -0.02f, -0.50f),
                 Compartment("pocket_right", "Kieszeń prawa", 2, 3, 0.15f, -0.02f, -0.50f),
@@ -300,7 +316,8 @@ namespace Strefa.Editor.Inventory
                 Compartment("side_right", "Kieszeń boczna prawa", 1, 2, 0.25f, 0.10f, -0.33f),
                 Compartment("bottom", "Troki pod spodem (karimata)", 4, 2, 0f, -0.90f, -0.42f));
             Backpack(c, "backpack_bundeswehr", "Plecak Bundeswehry", 2.0f, new Color(0.30f, 0.32f, 0.24f), "Backpack_Bundeswehr",
-                Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.39f),
+                Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.39f)
+                    .WithEntry("top", "spod klapy", EntrySide.Top).WithEntry("side", "boczny zamek", EntrySide.Side, 1),
                 Compartment("lid", "Klapa", 3, 1, 0f, 0.35f, -0.41f),
                 Compartment("front", "Kieszeń przednia", 3, 2, 0f, -0.08f, -0.45f),
                 Compartment("side_left", "Kieszeń boczna lewa", 1, 3, -0.20f, -0.08f, -0.28f),
@@ -310,7 +327,8 @@ namespace Strefa.Editor.Inventory
             c.Get<BackpackDefinition>("backpack_alice_large").AttachPoints = BackpackPoints(new Vector3(-0.16f, 0.135f, -0.50f), Vector3.back, null);
             c.Get<BackpackDefinition>("backpack_bundeswehr").AttachPoints = BackpackPoints(new Vector3(0f, -0.22f, -0.42f), Vector3.back, new Vector3(0f, -0.24f, -0.31f));
             var assault = Backpack(c, "backpack_assault", "Assault pack z MOLLE", 1.2f, new Color(0.36f, 0.33f, 0.24f), "Backpack_AssaultPack",
-                Compartment("main", "Komora główna", 4, 5, 0f, 0.04f, -0.36f),
+                Compartment("main", "Komora główna", 4, 5, 0f, 0.04f, -0.36f)
+                    .WithEntry("top", "z góry", EntrySide.Top).WithEntry("front", "panel przedni", EntrySide.Front),
                 Compartment("admin", "Kieszeń organizacyjna", 3, 1, 0f, 0.20f, -0.39f));
             // Panele jak taśmy PALS modelu (make_backpacks.py): przód x −0.12…0.12, rzędy co 5 cm; boki wzdłuż głębokości plecaka.
             assault.MolleGrids = new List<MolleGridSpec>
@@ -321,7 +339,8 @@ namespace Strefa.Editor.Inventory
             };
             assault.AttachPoints = BackpackPoints(new Vector3(0.10f, -0.15f, -0.385f), Vector3.back, new Vector3(0f, -0.18f, -0.30f));
             var zipperfox = Backpack(c, "backpack_zipperfox40", "Zipperfox 40 l z MOLLE", 1.9f, new Color(0.31f, 0.31f, 0.27f), "Backpack_Zipperfox40",
-                Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.38f),
+                Compartment("main", "Komora główna", 5, 6, 0f, 0.12f, -0.38f)
+                    .WithEntry("top", "z góry", EntrySide.Top).WithEntry("side", "boczny zamek", EntrySide.Side, 1).WithEntry("bottom", "dolny zamek", EntrySide.Bottom),
                 Compartment("front", "Kieszeń przednia", 4, 4, 0f, -0.02f, -0.45f));
             zipperfox.MolleGrids = new List<MolleGridSpec>
             {
@@ -341,7 +360,8 @@ namespace Strefa.Editor.Inventory
                 Entry(pants, c.Get<ItemDefinition>("lockpick_set"), c.Get<ItemDefinition>("documents"), c.Get<ItemDefinition>("gloves_work"), c.Get<ItemDefinition>("lighter"),
                     c.Get<ItemDefinition>("crowbar_short"), c.Get<ItemDefinition>("bandage"), c.Get<ItemDefinition>("painkillers")),
                 Entry(carrier, mag, mag, mag, mag, mag, c.Get<ItemDefinition>("grenade_frag"), c.Get<ItemDefinition>("bandage")),
-                Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can"), c.Get<ItemDefinition>("ammo_556_loose"), Water(c), c.Get<ItemDefinition>("rope_15"), c.Get<ItemDefinition>("rope_30")),
+                Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can"), c.Get<ItemDefinition>("ammo_556_loose"), Water(c), c.Get<ItemDefinition>("rope_15"), c.Get<ItemDefinition>("rope_30"),
+                    c.Get<ItemDefinition>("organizer_medkit"), c.Get<ItemDefinition>("organizer_pouch")),
             };
             // Adresy MOLLE „panel@kolumna,rząd” (lewy górny róg ładownicy).
             var mounts = c.Loadout.Entries[2].Mounts;
@@ -423,6 +443,16 @@ namespace Strefa.Editor.Inventory
             pack.Large = System.Array.IndexOf(LargeBackpackIds, id) >= 0;
             if (pack.Model == null) Debug.LogWarning($"[Strefa] Brak modelu {model}.fbx, plecak {id} będzie klockiem.");
             return pack;
+        }
+
+        private static OrganizerDefinition Organizer(ItemCatalog c, string id, string name, string shortName, int w, int h, float mass,
+            PocketSpec[] pockets, params ItemDefinition[] contents)
+        {
+            var o = Item<OrganizerDefinition>(c, id, name, w, h, mass, "Organizer");
+            o.ShortName = shortName;
+            o.Pockets = new List<PocketSpec>(pockets);
+            o.StartContents = new List<ItemDefinition>(contents);
+            return o;
         }
 
         private static PouchDefinition Pouch(ItemCatalog c, string id, string name, string shortName, int w, int h, float mass, string tag,

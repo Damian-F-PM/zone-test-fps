@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Strefa.UI
 {
     /// <summary>Kategoria ikony w menu kołowym (placeholder: kształt + kolor).</summary>
-    public enum RadialIcon { Other, Empty, Magazine, Ammo, Grenade, Medical, Document, Tool, Survival, Clothing, Weapon, Gear, Backpack, Remove }
+    public enum RadialIcon { Other, Empty, Magazine, Ammo, Grenade, Medical, Document, Tool, Survival, Clothing, Weapon, Gear, Backpack, Remove, Organizer }
 
     /// <summary>
     /// Ikony menu kołowego rysowane w kodzie (ostre piksele jak <see cref="GazeIcons"/>): kształt i kolor wg kategorii przedmiotu.
@@ -21,6 +21,7 @@ namespace Strefa.UI
         {
             if (def == null) return RadialIcon.Other;
             if (def is MagazineDefinition) return RadialIcon.Magazine;
+            if (def is OrganizerDefinition) return RadialIcon.Organizer;
             if (def is BackpackDefinition) return RadialIcon.Backpack;
             if (def is GearDefinition) return RadialIcon.Gear;
             if (def is ClothingDefinition) return RadialIcon.Clothing;
@@ -49,6 +50,7 @@ namespace Strefa.UI
             RadialIcon.Gear => new Color(0.50f, 0.60f, 0.45f),
             RadialIcon.Backpack => new Color(0.65f, 0.55f, 0.40f),
             RadialIcon.Remove => new Color(0.80f, 0.45f, 0.45f),
+            RadialIcon.Organizer => new Color(0.55f, 0.75f, 0.80f),
             RadialIcon.Empty => new Color(0.6f, 0.6f, 0.6f, 0.35f),
             _ => new Color(0.75f, 0.75f, 0.75f),
         };
@@ -87,6 +89,8 @@ namespace Strefa.UI
             RadialIcon.Backpack => (x, y) => (Circle(x, y, 15.5f, 15.5f, 12f) && x >= 6f && x <= 25f) && !(x >= 11f && x <= 20f && y >= 6f && y <= 7f),
             // Zdejmij: krzyżyk.
             RadialIcon.Remove => (x, y) => (Mathf.Abs(x - y) <= 2.5f || Mathf.Abs(x - (31f - y)) <= 2.5f) && x >= 5f && x <= 26f,
+            // Organizer: saszetka z zamkiem (prostokąt z kreską u góry i uchwytem).
+            RadialIcon.Organizer => (x, y) => (x >= 4f && x <= 27f && y >= 5f && y <= 22f && !(y >= 18f && y <= 19f && x >= 7f && x <= 24f)) || (x >= 12f && x <= 19f && y >= 22f && y <= 26f && !(x >= 14f && x <= 17f && y <= 24f)),
             // Puste miejsce: sam okrąg.
             RadialIcon.Empty => (x, y) => Circle(x, y, 15.5f, 15.5f, 12f) && !Circle(x, y, 15.5f, 15.5f, 9.5f),
             _ => (x, y) => Circle(x, y, 15.5f, 15.5f, 10f),

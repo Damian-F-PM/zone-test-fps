@@ -115,6 +115,13 @@ namespace Strefa.Inventory
         private WorldItem _focus;
         private Pocket _gazePocket;
         private readonly List<Transform> _gazeAnchors = new List<Transform>();
+        /// <summary>Wskazane wejście komory (indeks w <see cref="WorldItem.Entries"/> przedmiotu przed oczami; −1 brak).</summary>
+        private int _gazeEntry = -1;
+        /// <summary>Wejście, którym otwarto komorę: tam sięga ręka (komora z kilkoma wejściami).</summary>
+        private Pocket _entryPocket;
+        private Transform _entryAnchor;
+        /// <summary>Przegródki organizerów otwartych z pierścienia → kieszeń, w której leży organizer (tam sięga ręka).</summary>
+        private readonly Dictionary<Pocket, Pocket> _organizerParent = new Dictionary<Pocket, Pocket>();
         private GUIStyle _gazeStyle, _numberStyle;
         private Pocket _bodyGaze;
         private int _gazeControl = -1;
@@ -132,6 +139,8 @@ namespace Strefa.Inventory
         public WorldItem Focus => _focus;
         /// <summary>Kieszeń przedmiotu w świecie, na którą gracz patrzy (null = żadna).</summary>
         public Pocket GazePocket => _gazePocket;
+        /// <summary>Wskazane wejście kieszeni przedmiotu w świecie (dane wejścia albo null = jedyne, z góry).</summary>
+        public PocketEntry GazeEntry => _focus != null && _gazeEntry >= 0 && _gazeEntry < _focus.Entries.Count ? _focus.Entries[_gazeEntry].Entry : null;
         public ItemInstance Held => _held;
         /// <summary>Ręka, w której jest trzymany przedmiot.</summary>
         public Hand HeldHand => _heldHand;
@@ -287,6 +296,8 @@ namespace Strefa.Inventory
         private Transform AnchorOf(Pocket pocket)
         {
             if (pocket == null) return null;
+            if (_organizerParent.TryGetValue(pocket, out var parent)) return AnchorOf(parent);
+            if (pocket == _entryPocket && _entryAnchor != null) return _entryAnchor;
             var anchor = equipment != null ? equipment.AnchorOf(pocket) : null;
             if (anchor != null) return anchor;
             if (_focus != null && (anchor = _focus.AnchorOf(pocket)) != null) return anchor;
@@ -322,12 +333,16 @@ namespace Strefa.Inventory
         private Pocket FindGazePocket()
         {
             if (_focus == null || viewCamera == null) return null;
+            _gazeEntry = -1;
             if (!_focus.IsContainer) return _focus.Pockets.Count > 0 ? _focus.Pockets[0] : null;
+            // Kropki to wejścia: komora z kilkoma wejściami (góra, bok, spód) ma kilka.
+            var entries = _focus.Entries;
             _gazeAnchors.Clear();
-            foreach (var p in _focus.Pockets) _gazeAnchors.Add(_focus.AnchorOf(p));
+            foreach (var e in entries) _gazeAnchors.Add(e.Anchor);
             var cam = viewCamera.transform;
             int i = WorldItem.PickPocket(cam.position, cam.forward, _gazeAnchors, pocketGazeAngle, MinFacing());
-            return i >= 0 ? _focus.Pockets[i] : null;
+            _gazeEntry = i;
+            return i >= 0 ? entries[i].Pocket : null;
         }
 
         /// <summary>Jak bardzo ściana kieszeni musi patrzeć na oko: plecak w ręce obraca się skokowo, więc i kieszenie na skos się liczą.</summary>
@@ -339,10 +354,14 @@ namespace Strefa.Inventory
             if (_gazeControl >= 0 && backpack != null) { backpack.UseControl(_gazeControl); return; }
             var target = _gazePocket;
             if (target == null) { _lastMessage = "spójrz na kieszeń albo strzałkę"; return; }
+            // Ręka sięga do wskazanego wejścia (góra, bok, spód).
+            var entry = _gazeEntry >= 0 && _gazeEntry < _focus.Entries.Count ? _focus.Entries[_gazeEntry] : default;
+            _entryPocket = entry.Pocket == target ? target : null;
+            _entryAnchor = entry.Pocket == target ? entry.Anchor : null;
             if (AnchorOf(target) == null) return;
             if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
             if (target.IsEmpty) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
-            OpenRadial(target, _focus.IsContainer ? target.Spec.DisplayName : _focus.DisplayName);
+            OpenRadial(target, _focus.IsContainer ? PocketLayers.Title(target.Spec, entry.Entry) : _focus.DisplayName, entry.Pocket == target ? entry.Side : EntrySide.Top);
         }
 
         /// <summary>Kieszeń na ciele (ładownica), na którą patrzy gracz: najbliżej kierunku patrzenia, nie dalej niż bodyGazeAngle.</summary>
@@ -430,7 +449,7 @@ namespace Strefa.Inventory
             if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
             int count = target.ItemCount;
             if (count == 0) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
-            if (count == 1) { foreach (var item in target.Items) { Pick(target, item); break; } return; }
+            if (count == 1) { foreach (var item in target.Items) { Choose(target, item, null); break; } return; }
             OpenRadial(target, target.Spec.DisplayName);
         }
 
@@ -438,19 +457,60 @@ namespace Strefa.Inventory
         /// Pierścień z zawartością kieszeni: każdy przedmiot zajmuje łuk proporcjonalny do swoich kratek, wolne kratki to pusty łuk.
         /// Zatwierdzony przedmiot idzie tą samą drogą co cyfra (przeładowanie, akcja, do ręki).
         /// </summary>
-        private void OpenRadial(Pocket pocket, string title)
+        private void OpenRadial(Pocket pocket, string title, EntrySide side = EntrySide.Top, int select = 0)
         {
-            var items = new List<ItemInstance>(pocket.Items);
+            // Warstwy: od wejścia (z góry od wierzchu, z dołu od spodu, z boku od środka).
+            var items = PocketLayers.Order(pocket, side);
             var entries = new List<RadialEntry>();
             foreach (var item in items)
-                entries.Add(new RadialEntry(item.ToString(), RadialIcons.For(item.Definition), true, Mathf.Max(1, item.Size.x * item.Size.y), item));
+                entries.Add(new RadialEntry(Label(item), RadialIcons.For(item.Definition), true, CombinedPockets.CellsOf(item), item));
             _radial.StepTime = ringStepTime;
             _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
+            _organizerRing = false;
             _radial.Open(input, look, title, entries, index =>
             {
-                if (index < items.Count && pocket.Contains(items[index])) Pick(pocket, items[index]);
-            }, pocket.FreeCells);
+                if (index < items.Count && pocket.Contains(items[index]))
+                    Choose(pocket, items[index], () => OpenRadial(pocket, title, side, index));
+            }, pocket.FreeCells, select);
         }
+
+        /// <summary>Napis pozycji: organizer dostaje znak, że otwiera się dalej.</summary>
+        private static string Label(ItemInstance item) => OrganizerDefinition.Is(item) ? $"{item} »" : item.ToString();
+
+        /// <summary>Wybór z pierścienia: organizer otwiera swój pierścień (PPM wraca do <paramref name="reopenParent"/>), reszta jak cyfra.</summary>
+        private void Choose(Pocket pocket, ItemInstance item, System.Action reopenParent)
+        {
+            if (OrganizerDefinition.Is(item)) { OpenOrganizer(pocket, item, reopenParent); return; }
+            Pick(pocket, item);
+        }
+
+        /// <summary>
+        /// Zagnieżdżony pierścień organizera: wszystkie przegródki jak jedna kieszeń plus „Weź całą”. PPM / Esc wraca do pierścienia komory
+        /// (na tej samej pozycji). Ręka sięga do komory, w której leży organizer.
+        /// </summary>
+        private void OpenOrganizer(Pocket parent, ItemInstance organizer, System.Action reopenParent, int select = 0)
+        {
+            var pockets = new List<Pocket>(InventoryQuery.PocketsOf(organizer));
+            foreach (var p in pockets) _organizerParent[p] = parent;
+            var slots = CombinedPockets.Items(pockets);
+            var entries = new List<RadialEntry>();
+            foreach (var s in slots) entries.Add(new RadialEntry(Label(s.Item), RadialIcons.For(s.Item.Definition), true, s.Cells, s.Item));
+            entries.Add(new RadialEntry($"Weź całą: {organizer.Definition.DisplayName}", RadialIcons.For(organizer.Definition), true, 1f, organizer));
+            _radial.StepTime = ringStepTime;
+            _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
+            _radial.Open(input, look, organizer.Definition.DisplayName, entries, index =>
+            {
+                if (index >= slots.Count) { if (parent.Contains(organizer)) Pick(parent, organizer); return; }
+                var s = slots[index];
+                if (s.Pocket.Contains(s.Item))
+                    Choose(s.Pocket, s.Item, () => OpenOrganizer(parent, organizer, reopenParent, index));
+            }, CombinedPockets.FreeCells(pockets), select, reopenParent);
+            _organizerRing = _radial.IsOpen;
+        }
+
+        /// <summary>Otwarty pierścień organizera (tytuł = nazwa organizera); do testów.</summary>
+        public bool OrganizerRingOpen => _radial.IsOpen && _organizerRing;
+        private bool _organizerRing;
 
         /// <summary>
         /// V: pierścień z całą linią 1 – wszystkie kieszenie ubrania jako jedna ładownica (wycinki wg kratek, wolne miejsce razem).
@@ -848,12 +908,13 @@ namespace Strefa.Inventory
             {
                 var eyePos = viewCamera.transform.position;
                 float minFacing = MinFacing();
-                foreach (var p in _focus.Pockets)
+                var entries = _focus.Entries;
+                for (int k = 0; k < entries.Count; k++)
                 {
-                    var a = _focus.AnchorOf(p);
+                    var a = entries[k].Anchor;
                     if (a == null || Vector3.Dot(a.forward, (eyePos - a.position).normalized) < minFacing) continue;
                     if (!TryGuiPoint(a.position, out var gp)) continue;
-                    bool lit = p == _gazePocket;
+                    bool lit = k == _gazeEntry;
                     float dot = lit ? dotSize * 1.6f : dotSize;
                     DrawIcon(GazeIcons.Dot, gp, dot,lit ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(0.62f, 0.62f, 0.6f, 0.5f));
                 }
@@ -885,7 +946,7 @@ namespace Strefa.Inventory
             }
 
             if (_gazePocket == null) return;
-            DrawPocketLabel(_focus.IsContainer ? _gazePocket.Spec.DisplayName : _focus.DisplayName, _gazePocket, _focus.IsContainer);
+            DrawPocketLabel(_focus.IsContainer ? PocketLayers.Title(_gazePocket.Spec, GazeEntry) : _focus.DisplayName, _gazePocket, _focus.IsContainer);
         }
 
         /// <summary>Wyraźny opis wskazanej kieszeni pod celownikiem: nazwa, zawartość (z numerami, gdy lista otwarta) i akcja [E].</summary>
@@ -901,7 +962,9 @@ namespace Strefa.Inventory
                 else
                 {
                     int n = 0;
-                    foreach (var item in pocket.Items)
+                    // Kolejność jak na pierścieniu od wskazanego wejścia.
+                    var side = _focus != null && GazeEntry != null ? GazeEntry.Side : EntrySide.Top;
+                    foreach (var item in PocketLayers.Order(pocket, side))
                     {
                         if (n > 0) sb.Append('\n');
                         sb.Append(item);
