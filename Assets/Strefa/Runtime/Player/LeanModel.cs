@@ -9,8 +9,10 @@ namespace Strefa.Player
     {
         [Tooltip("Przesunięcie oka w bok przy pełnym wychyleniu (m).")]
         public float Offset = 0.3f;
-        [Tooltip("Przechył kamery i górnej części ciała przy pełnym wychyleniu (stopnie).")]
+        [Tooltip("Przechył tułowia (łuk od kręgosłupa nad miednicą) przy pełnym wychyleniu (stopnie). Głowa, ręce i broń idą za tułowiem.")]
         public float Roll = 13f;
+        [Tooltip("Przechył obrazu (kamery wokół osi patrzenia) przy pełnym wychyleniu (stopnie). Mniejszy niż tułowia: głowa częściowo się prostuje, więc horyzont przechyla się mało, a broń i ręce widocznie się przechylają.")]
+        public float CameraRoll = 6f;
         [Tooltip("Czas wejścia w wychylenie i powrotu (s).")]
         public float TransitionTime = 0.2f;
         [Tooltip("Promień kuli sprawdzającej miejsce obok głowy (m): wychylenie kończy się tyle przed ścianą.")]
@@ -68,8 +70,25 @@ namespace Strefa.Player
         /// <summary>Przesunięcie w bok (m, + w prawo) dla stanu.</summary>
         public static float Offset(in LeanState s, LeanSettings settings) => s.Amount * settings.Offset;
 
-        /// <summary>Przechył (stopnie, + w prawo) dla stanu.</summary>
+        /// <summary>Przechył tułowia (stopnie, + w prawo) dla stanu.</summary>
         public static float Roll(in LeanState s, LeanSettings settings) => s.Amount * settings.Roll;
+
+        /// <summary>Przechył obrazu (stopnie, + w prawo) dla stanu.</summary>
+        public static float CameraRoll(in LeanState s, LeanSettings settings) => s.Amount * settings.CameraRoll;
+
+        /// <summary>
+        /// Obrót kamery w wychyleniu: przechył wokół lokalnej osi patrzenia, po yaw i pitch (mnożenie z prawej).
+        /// Kierunek patrzenia się nie zmienia, przy patrzeniu w bok, w górę i w dół obraz tylko się przechyla.
+        /// </summary>
+        public static Quaternion CameraRotation(Quaternion view, float cameraRollDegrees) => view * RollRotation(cameraRollDegrees);
+
+        /// <summary>
+        /// Przechył tułowia w układzie bioder: obrót wokół poziomej osi skierowanej tam, gdzie celuje postać
+        /// (<paramref name="aimYawFromBody"/> względem bioder), niezależnie od pochylenia celowania. Mnożony z lewej do obrotu tułowia
+        /// daje łuk wokół nasady kręgosłupa (głowa idzie w bok i lekko w dół).
+        /// </summary>
+        public static Quaternion BodyRollRotation(float rollDegrees, float aimYawFromBody) =>
+            Quaternion.AngleAxis(-rollDegrees, Quaternion.Euler(0f, aimYawFromBody, 0f) * Vector3.forward);
 
         /// <summary>Obrót przechyłu w układzie patrzenia (oś do przodu); wychylenie w prawo przechyla prawą stronę w dół.</summary>
         public static Quaternion RollRotation(float rollDegrees) => Quaternion.AngleAxis(-rollDegrees, Vector3.forward);
