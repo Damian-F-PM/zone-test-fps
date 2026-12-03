@@ -35,7 +35,9 @@ namespace Strefa.Debugging
         private ArmoryStation _focus, _open;
         private bool _benchWasOpen;
         private readonly List<Option> _options = new List<Option>();
-        private readonly RadialSession _radial = new RadialSession();
+        private readonly RingSession _radial = new RingSession();
+        [Tooltip("Pierścień stanowisk (debug): krótki obrót i kółko myszy, żeby wybór nie męczył.")]
+        [SerializeField] private float ringStepTime = 0.12f;
         private LookController _look;
         private float _messageTimer;
         private string _message;
@@ -44,7 +46,8 @@ namespace Strefa.Debugging
 
         public ArmoryStation Focus => _focus;
         public ArmoryStation Open => _open;
-        public RadialMenu Menu => _radial.Menu;
+        public RingMenu Menu => _radial.Menu;
+        public RingSession Ring => _radial;
         public string Message => _message;
         public IReadOnlyList<string> OptionLabels { get { var l = new List<string>(); foreach (var o in _options) l.Add(o.Label); return l; } }
 
@@ -79,7 +82,7 @@ namespace Strefa.Debugging
             if (_mirrorWasOpen) { _mirrorWasOpen = false; Show(_mirror.LastResult); }
             if (_open != null)
             {
-                _radial.Tick(input.InteractPressedThisFrame);
+                _radial.Tick();
                 if (!_radial.IsOpen) Close();
                 return;
             }
@@ -115,6 +118,10 @@ namespace Strefa.Debugging
             Rebuild();
             var entries = new List<RadialEntry>();
             foreach (var o in _options) entries.Add(new RadialEntry(o.Label, o.Icon));
+            _radial.StepTime = ringStepTime;
+            _radial.Wheel = true;
+            _radial.Hint = "E / Q / kółko: obróć   LPM: wybierz   PPM / Esc: zamknij";
+            _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
             _radial.Open(input, _look, station.Label, entries, Apply);
             if (!_radial.IsOpen) Close();
         }
@@ -357,7 +364,7 @@ namespace Strefa.Debugging
         private void OnGUI()
         {
             _hintStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 16, normal = { textColor = Color.white } };
-            if (_open != null) { _radial.Draw(); return; }
+            if (_open != null) return; // pierścień jest w 3D
             float y = Screen.height * 0.5f + 24f;
             if (_focus != null) GUI.Label(new Rect(0, y, Screen.width, 24), $"{_focus.Label}: E – otwórz", _hintStyle);
             if (_messageTimer > 0f && _message != null) GUI.Label(new Rect(0, y + 26, Screen.width, 24), _message, _hintStyle);

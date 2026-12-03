@@ -97,7 +97,12 @@ namespace Strefa.Inventory
         private const int SlotCountGuard = PocketHotkeyMap.SlotCount;
         private bool _modeActive;
         private float _viewBlend;
-        private readonly RadialSession _radial = new RadialSession();
+        private readonly RingSession _radial = new RingSession();
+        private readonly List<Pocket> _line1Pockets = new List<Pocket>();
+        /// <summary>Otwarty pierścień całej linii 1 (V): działa bez trybu kieszeni (bez patrzenia w dół).</summary>
+        private bool _lineRing;
+        [Tooltip("Pierścień wyboru z kieszeni: czas obrotu o jedną rzecz (s). Im więcej rzeczy, tym dłużej się szuka.")]
+        [SerializeField] private float ringStepTime = 1f;
         private bool _busy;
         private readonly bool[] _goalActive = new bool[2];
         private readonly Vector3[] _goalPos = new Vector3[2];
@@ -207,6 +212,8 @@ namespace Strefa.Inventory
                 (line == InventoryLine.Combat ? combat : clothing).Add((pocket, transform.InverseTransformPoint(anchor.position)));
             }
             _line1.Refresh(clothing);
+            _line1Pockets.Clear();
+            foreach (var (pocket, _) in clothing) _line1Pockets.Add(pocket);
             _line2.Refresh(combat);
         }
 
@@ -236,7 +243,7 @@ namespace Strefa.Inventory
 
             bool busy = _busy || ExternalBusy;
             if (handler != null) handler.StanceOverride = _modeActive || busy ? ReadyStance.LowReady : (ReadyStance?)null;
-            if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null || BackpackInHands;
+            if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null || BackpackInHands || _radial.IsOpen;
 
             var focus = _modeActive && !_busy ? FindFocus() : (_busy ? _focus : null);
             if (focus != _focus && !_radial.IsOpen) _focus = focus;
@@ -248,16 +255,18 @@ namespace Strefa.Inventory
             var bodyGaze = _modeActive && _focus == null && !_busy ? FindBodyGaze() : (_busy ? _bodyGaze : null);
             if (bodyGaze != _bodyGaze) _bodyGaze = bodyGaze;
 
-            // Otwarte menu kołowe (wybór z kieszeni): przejmuje mysz, LPM/E zatwierdza, PPM/Esc zamyka.
+            // Otwarty pierścień (wybór z kieszeni): przejmuje mysz, E/Q obraca, LPM zatwierdza, PPM/Esc zamyka.
             if (_radial.IsOpen)
             {
-                if (busy || !_modeActive) _radial.Close();
-                else { _radial.Tick(input.InteractPressedThisFrame); return; }
+                if (busy || (!_modeActive && !_lineRing) || (_lineRing && BackpackOpen)) _radial.Close();
+                else { _radial.Tick(); return; }
             }
+            _lineRing = false;
 
             // Linia 2 (oporządzenie) działa, dopóki trwa freelook (lewy Alt przytrzymany); bez freelooka linia 1 (ubranie).
             if (!_busy) SetLine(InventoryLines.LineFor(input.Freelook)); // sięganie w trakcie kończy się na swojej linii
             if (!busy && input.QuickAccessPressedThisFrame) OnQuickAccess();
+            if (!busy && input.LineRingPressedThisFrame) OpenLineRing();
             if (_modeActive && !busy && input.InteractPressedThisFrame) { if (_focus != null) OnInteract(); else OnBodyInteract(); }
             // Cyfry: kieszenie na ciele (przy przedmiocie w świecie wybór jest wzrokiem i E).
             if (_modeActive && !busy && input.DigitPressedThisFrame >= 0 && _focus == null) OnDigit(input.DigitPressedThisFrame);
@@ -426,21 +435,52 @@ namespace Strefa.Inventory
         }
 
         /// <summary>
-        /// Menu kołowe z zawartością kieszeni: przedmioty (ikona wg kategorii) i wolne miejsca (nieaktywne).
+        /// Pierścień z zawartością kieszeni: każdy przedmiot zajmuje łuk proporcjonalny do swoich kratek, wolne kratki to pusty łuk.
         /// Zatwierdzony przedmiot idzie tą samą drogą co cyfra (przeładowanie, akcja, do ręki).
         /// </summary>
         private void OpenRadial(Pocket pocket, string title)
         {
             var items = new List<ItemInstance>(pocket.Items);
             var entries = new List<RadialEntry>();
-            foreach (var item in items) entries.Add(new RadialEntry(item.ToString(), RadialIcons.For(item.Definition)));
-            int free = Mathf.Min(pocket.FreeCells, Mathf.Max(0, 8 - items.Count));
-            for (int i = 0; i < free; i++) entries.Add(RadialEntry.Empty());
+            foreach (var item in items)
+                entries.Add(new RadialEntry(item.ToString(), RadialIcons.For(item.Definition), true, Mathf.Max(1, item.Size.x * item.Size.y), item));
+            _radial.StepTime = ringStepTime;
+            _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
             _radial.Open(input, look, title, entries, index =>
             {
                 if (index < items.Count && pocket.Contains(items[index])) Pick(pocket, items[index]);
-            });
+            }, pocket.FreeCells);
         }
+
+        /// <summary>
+        /// V: pierścień z całą linią 1 – wszystkie kieszenie ubrania jako jedna ładownica (wycinki wg kratek, wolne miejsce razem).
+        /// Bez patrzenia w dół; wybrany przedmiot idzie tą samą drogą co cyfra.
+        /// </summary>
+        private void OpenLineRing()
+        {
+            if (BackpackOpen) { _lastMessage = "najpierw odłóż albo załóż plecak"; return; }
+            if (_held != null) { _lastMessage = "ręka zajęta – schowaj albo upuść (G)"; return; }
+            var slots = CombinedPockets.Items(_line1Pockets);
+            if (slots.Count == 0) { _lastMessage = "linia 1: pusto"; return; }
+            var entries = new List<RadialEntry>();
+            foreach (var s in slots) entries.Add(new RadialEntry(s.Item.ToString(), RadialIcons.For(s.Item.Definition), true, s.Cells, s.Item));
+            _radial.StepTime = ringStepTime;
+            _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
+            _radial.Open(input, look, InventoryLines.Label(InventoryLine.Clothing), entries, index =>
+            {
+                var s = slots[index];
+                if (s.Pocket.Contains(s.Item)) Pick(s.Pocket, s.Item);
+            }, CombinedPockets.FreeCells(_line1Pockets));
+            _lineRing = _radial.IsOpen;
+        }
+
+        /// <summary>Pierścień otwarty z V (cała linia 1).</summary>
+        public bool LineRingOpen => _radial.IsOpen && _lineRing;
+        /// <summary>Kieszenie linii 1 (ubranie) w kolejności numerów.</summary>
+        public IReadOnlyList<Pocket> Line1Pockets => _line1Pockets;
+
+        /// <summary>Pierścień kieszeni (model obrotu i wyboru; do testów i podglądu).</summary>
+        public RingSession Ring => _radial;
 
         /// <summary>Menu kołowe kieszeni jest otwarte (mysz i strzał zajęte).</summary>
         public bool RadialOpen => _radial.IsOpen;
@@ -947,7 +987,7 @@ namespace Strefa.Inventory
             GUI.Box(new Rect(16, Screen.height - lineSize.y - (_held != null ? 50f : 16f), lineSize.x, lineSize.y), lineLabel, _iconStyle);
 
             if (!_modeActive) return;
-            if (_radial.IsOpen) { _radial.Draw(); return; }
+            if (_radial.IsOpen) return; // pierścień jest w 3D
             if (_focus != null) { DrawFocusGui(); return; }
             // Kieszenie na ciele: szara kropka z numerem, bez zawartości; wskazana wzrokiem świeci i ma opis jak przy plecaku.
             // Linia 2 (oporządzenie): numer tylko przy ładownicach, których kropka jest w kręgu wokół środka ekranu.

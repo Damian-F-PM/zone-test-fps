@@ -13,7 +13,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Drzwi i zamki, hałas | [drzwi.md](drzwi.md) | pierwsza wersja |
 | Lina: kotwiczenie, zjazd, wspinanie | [lina.md](lina.md) | pierwsza wersja |
 | Zbrojownia testowa (szafa, broń, sprzęt, przedmioty) | [zbrojownia.md](zbrojownia.md) | placeholder do debugowania |
-| Menu kołowe (wybór z kieszeni, plecaka, zbrojowni) | [menu-kolowe.md](menu-kolowe.md) | pierwsza wersja |
+| Pierścień wyboru 3D (kieszenie, plecak, linia 1 pod V, zbrojownia, lustro) | [pierscien.md](pierscien.md) | pierwsza wersja |
 | Stół MOLLE (siatki MOLLE, układanie ładownic, presety) | [stol-molle.md](stol-molle.md) | pierwsza wersja |
 | Karabińczyki i troki (przypinanie na zewnątrz, hałas, odpadanie) | [karabinczyki.md](karabinczyki.md) | pierwsza wersja |
 | Lustro przy szafie (przebieranie, opisy kieszeni) | [lustro.md](lustro.md) | pierwsza wersja |

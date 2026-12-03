@@ -4,9 +4,9 @@ Stan: placeholder do debugowania (bez znaczenia dla rozgrywki). Pozwala szybko z
 
 ## Zasada
 - Pokój za punktem startu (obróć się, `TestGymBuilder.ArmoryOrigin` = (0, 0, −4)): cztery stanowiska z napisami.
-- Spojrzenie na stanowisko (do 2,5 m) + **E** otwiera menu kołowe (`docs/design/menu-kolowe.md`): mysz wybiera, **LPM/E** zatwierdza, **PPM/Esc** zamyka. Otwarte menu blokuje cyfry kieszeni (`PocketInteraction.ExternalBusy`).
+- Spojrzenie na stanowisko (do 2,5 m) + **E** otwiera pierścień wyboru (`docs/design/pierscien.md`): **E/Q** albo kółko obraca (krótko, 0,12 s), **LPM** zatwierdza, **PPM/Esc** zamyka. Otwarte menu blokuje cyfry kieszeni (`PocketInteraction.ExternalBusy`).
 - **Szafa**: załóż ubranie (kolidujące zdjęte i odwieszone w szafie, ten sam egzemplarz z zawartością kieszeni wraca przy następnym założeniu) albo zdejmij założone. Pierwsza pozycja „Lustro: przebierz się” otwiera widok w lustrze obok szafy (`lustro.md`).
-- **Lustro**: przebieranie menu kołowym (kategorie, warianty) i opisy kieszeni na odbiciu, zob. `lustro.md`.
+- **Lustro**: przebieranie pierścieniem (kategorie, warianty) i opisy kieszeni na odbiciu, zob. `lustro.md`.
 - **Stojak z bronią**: konfiguracje broni z podzespołów (te same co F4, `ModularWeapon.BuildPreset`).
 - **Skrzynia ze sprzętem**: zestawy oporządzenia (plate carrier jak w zestawie startowym, chest rig z 3 magazynkami) i plecaki z zawartością; zestaw zastępuje całą swoją linię (oporządzenie albo plecak). Plus „zdejmij oporządzenie / plecak”. Przy plecaku w rękach albo na ziemi trzeba go najpierw założyć lub odłożyć.
 - **Skrzynka z narzędziami i przedmiotami**: wytrych, łom, liny, rękawice, leki (bandaż, gaza, staza, leki przeciwbólowe, odkażacz), dokumenty (dokumenty, paszport, mapa, notatki), przetrwanie (zapalniczka, zapałki, nóż, woda, konserwa), magazynek, granat. Przedmiot trafia do pierwszej pasującej kieszeni: linia 1 (ubranie), 2 (oporządzenie), 3 (plecak); gdy nigdzie się nie mieści, do ręki (`PocketInteraction.TryGiveToHand`, broń na pas), a przy zajętej ręce na ziemię.
@@ -14,7 +14,7 @@ Stan: placeholder do debugowania (bez znaczenia dla rozgrywki). Pozwala szybko z
 ## Kod
 - `Armory` (`Strefa.Inventory`, testy `ArmoryTests`): `Wear` (z oddaniem kolidujących), `TakeOffLine`, `CreateKit` (`ArmoryKit` = nazwa + `LoadoutDefinition.Entry`), `StoreOnBody`.
 - `ArmoryStation` (`Strefa.Debugging`): rodzaj, dane (ubrania, zestawy, przedmioty), schowek zdjętych egzemplarzy.
-- `ArmoryInteraction` (na graczu): wybór stanowiska promieniem z oka, menu kołowe (`RadialSession`), komunikaty.
+- `ArmoryInteraction` (na graczu): wybór stanowiska promieniem z oka, pierścień (`RingSession`), komunikaty.
 - `LoadoutDefinition.CreateItem(Entry)`: wspólne tworzenie elementu z ładownicami i zawartością (zestaw startowy i zbrojownia).
 - Nowe przedmioty-placeholdery w `ItemCatalogBuilder` (bez działania): `tourniquet`, `gauze`, `antiseptic`, `passport`, `map_local`, `notes`, `matches`, `food_can`, `knife_folding`.
 

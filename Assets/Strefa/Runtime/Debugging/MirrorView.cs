@@ -36,10 +36,11 @@ namespace Strefa.Debugging
         private BodyRigController _rig;
         private ArmoryMirror _mirror;
         private Camera _cam;
-        private RenderTexture _rt;
         private readonly List<Renderer> _hidden = new List<Renderer>();
         private readonly List<Renderer> _signs = new List<Renderer>();
-        private readonly RadialSession _radial = new RadialSession();
+        private readonly RingSession _radial = new RingSession();
+        [Tooltip("Pierścień ubrań: krótki obrót i kółko myszy.")]
+        public float RingStepTime = 0.12f;
         private List<string> _categories = new List<string>();
         private List<WardrobeMenu.Variant> _variants = new List<WardrobeMenu.Variant>();
         private string _category;
@@ -53,7 +54,7 @@ namespace Strefa.Debugging
         public bool IsOpen => _mirror != null;
         public ArmoryMirror Mirror => _mirror;
         public Camera MirrorCamera => _cam;
-        public RadialSession Radial => _radial;
+        public RingSession Radial => _radial;
         /// <summary>Wybrana kategoria (null = menu kategorii).</summary>
         public string Category => _category;
         public IReadOnlyList<string> Categories => _categories;
@@ -97,9 +98,10 @@ namespace Strefa.Debugging
             var go = new GameObject("MirrorCamera");
             _cam = go.AddComponent<Camera>();
             _cam.fieldOfView = FieldOfView;
-            _rt = new RenderTexture(Mathf.Max(64, Screen.width), Mathf.Max(64, Screen.height), 24) { name = "MirrorRT" };
-            _cam.targetTexture = _rt;
-            _cam.depth = -10f;
+            // Kamera lustra rysuje prosto na ekran nad kamerą gracza (pierścień 3D jest w jej stosie).
+            var main = _look != null && _look.CameraTransform != null ? _look.CameraTransform.GetComponent<Camera>() : Camera.main;
+            _cam.depth = (main != null ? main.depth : 0f) + 1f;
+            _radial.ViewCamera = _cam;
             _hidden.Clear();
             if (_rig != null) _hidden.AddRange(_rig.HiddenRenderers());
             // Tabliczki z napisami (TextMesh) w odbiciu byłyby lustrzane i zasłaniały postać: kamera lustra ich nie rysuje.
@@ -124,8 +126,8 @@ namespace Strefa.Debugging
             RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
             RenderPipelineManager.endCameraRendering -= OnEndCamera;
             if (_cam != null) Destroy(_cam.gameObject);
-            if (_rt != null) { _rt.Release(); Destroy(_rt); }
-            _cam = null; _rt = null;
+            _cam = null;
+            _radial.ViewCamera = null;
             if (motor != null) motor.MovementLocked = false;
             if (_look != null) _look.MouseCaptured = false;
             if (input != null) input.HandsBusy = false;
@@ -142,6 +144,7 @@ namespace Strefa.Debugging
             var entries = new List<RadialEntry>();
             foreach (var c in _categories) entries.Add(new RadialEntry(c, RadialIcon.Clothing));
             _confirmed = false;
+            Configure(_radial);
             _radial.Open(input, _look, "Lustro: kategoria", entries, i => { _confirmed = true; OpenVariants(_categories[i]); });
         }
 
@@ -153,8 +156,21 @@ namespace Strefa.Debugging
             foreach (var v in _variants)
                 entries.Add(new RadialEntry(v.Label, v.TakeOff != null ? RadialIcon.Remove : RadialIcon.Clothing, v.TakeOff != null || !v.IsWorn));
             _confirmed = false;
-            _radial.Open(input, _look, $"Lustro: {category}", entries, i => { _confirmed = true; Apply(_variants[i]); OpenVariants(category); });
+            Configure(_radial);
+            int keep = _variants.FindIndex(v => v.IsWorn && v.Wear != null);
+            _radial.Open(input, _look, $"Lustro: {category}", entries, i => { _confirmed = true; Apply(_variants[i]); OpenVariants(category); }, 0f, Mathf.Max(0, keep));
             if (!_radial.IsOpen) OpenCategories();
+        }
+
+        private void Configure(RingSession ring)
+        {
+            ring.StepTime = RingStepTime;
+            ring.Wheel = true;
+            ring.Width = 0.42f;
+            ring.Height = 0.45f;
+            ring.DisabledSuffix = "(założone)";
+            ring.Hint = "E / Q / kółko: obróć   LPM: wybierz   PPM / Esc: wstecz";
+            ring.ViewCamera = _cam;
         }
 
         /// <summary>Zakłada wariant (kolidujące wracają do szafy) albo zdejmuje element do szafy.</summary>
@@ -187,7 +203,7 @@ namespace Strefa.Debugging
             if (input != null)
             {
                 _confirmed = false;
-                _radial.Tick(input.InteractPressedThisFrame);
+                _radial.Tick();
                 if (!_radial.IsOpen && !_confirmed)
                 {
                     // Zamknięte bez wyboru: z wariantów do kategorii, z kategorii – wyjście.
@@ -224,12 +240,14 @@ namespace Strefa.Debugging
             var view = _cam.worldToCameraMatrix;
             var p = view.MultiplyPoint(_mirror.Center + _mirror.Normal * 0.03f);
             var n = view.MultiplyVector(_mirror.Normal).normalized;
-            _cam.projectionMatrix = _cam.CalculateObliqueMatrix(new Vector4(n.x, n.y, n.z, -Vector3.Dot(p, n)));
+            // Odbicie w poziomie (lustro): odwrócona oś x rzutu, przy renderze odwrócone ścianki (GL.invertCulling).
+            _cam.projectionMatrix = Matrix4x4.Scale(new Vector3(-1f, 1f, 1f)) * _cam.CalculateObliqueMatrix(new Vector4(n.x, n.y, n.z, -Vector3.Dot(p, n)));
         }
 
         private void OnBeginCamera(ScriptableRenderContext context, Camera camera)
         {
             if (camera != _cam) return;
+            GL.invertCulling = true;
             foreach (var r in _hidden) if (r != null) r.shadowCastingMode = ShadowCastingMode.On;
             foreach (var r in _signs) if (r != null) r.enabled = false;
         }
@@ -237,18 +255,19 @@ namespace Strefa.Debugging
         private void OnEndCamera(ScriptableRenderContext context, Camera camera)
         {
             if (camera != _cam) return;
+            GL.invertCulling = false;
             foreach (var r in _hidden) if (r != null) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
             foreach (var r in _signs) if (r != null) r.enabled = true;
         }
 
-        /// <summary>Punkt na ekranie (GUI, y w dół) w obrazie lustra: odbity w poziomie.</summary>
+        /// <summary>Punkt na ekranie (GUI, y w dół) w obrazie lustra (odbicie w poziomie jest już w rzucie kamery).</summary>
         public bool ToScreen(Vector3 world, out Vector2 gui)
         {
             gui = default;
-            if (_cam == null || _rt == null) return false;
+            if (_cam == null) return false;
             var p = _cam.WorldToViewportPoint(world);
             if (p.z <= 0f) return false;
-            gui = new Vector2((1f - p.x) * Screen.width, (1f - p.y) * Screen.height);
+            gui = new Vector2(p.x * Screen.width, (1f - p.y) * Screen.height);
             return true;
         }
 
@@ -268,10 +287,9 @@ namespace Strefa.Debugging
 
         private void OnGUI()
         {
-            if (_mirror == null || _rt == null) return;
+            if (_mirror == null || _cam == null) return;
             Styles();
             var screen = new Vector2(Screen.width, Screen.height);
-            GUI.DrawTextureWithTexCoords(new Rect(0f, 0f, screen.x, screen.y), _rt, new Rect(1f, 0f, -1f, 1f));
             GUI.Label(new Rect(16f, 8f, screen.x - 32f, 30f), "Lustro", _title);
 
             float width = Mathf.Clamp(screen.x * 0.27f, 220f, 420f);
@@ -288,7 +306,6 @@ namespace Strefa.Debugging
             }
             GUI.Label(new Rect(16f, screen.y - 34f, screen.x - 32f, 28f),
                 $"{_message}    (kategorie → warianty, PPM/Esc: wstecz / wyjście)", _style);
-            _radial.Draw("LPM / E: wybierz   PPM / Esc: wstecz");
         }
 
         private void Line(Vector2 a, Vector2 b, Color c, float width)
