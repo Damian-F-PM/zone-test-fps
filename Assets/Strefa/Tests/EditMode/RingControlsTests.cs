@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Strefa.Tests
 {
-    /// <summary>Sterowanie menu ekwipunku: F interakcja / zatwierdzenie, E/Q obrót, R wstecz, blokada myszy, rozmiar pierścienia, koło linii 1.</summary>
+    /// <summary>Sterowanie menu ekwipunku: F interakcja / zatwierdzenie, E/Q obrót, R wstecz, mysz obraca kamerę (poza kołem V), rozmiar pierścienia, koło linii 1.</summary>
     public class RingControlsTests
     {
         [Test]
@@ -31,7 +31,18 @@ namespace Strefa.Tests
             Assert.IsFalse(r.Interact || r.InteractHeld, "F nie trafia do świata (drzwi, stanowiska)");
             Assert.IsFalse(r.Reload, "R w menu nie przeładowuje");
             Assert.IsFalse(r.Kick);
-            Assert.AreEqual(Vector2.zero, r.Look, "mysz nie obraca kamery przy otwartym menu");
+            Assert.AreEqual(new Vector2(3f, -2f), r.Look, "przy grzebaniu w ekwipunku mysz dalej obraca kamerę");
+        }
+
+        [Test]
+        public void Route_LookBlockedOnlyByExplicitBlock()
+        {
+            var raw = new RawControls { Use = true, Mouse = new Vector2(3f, -2f) };
+            var wheel = ControlScheme.Route(raw, true, lookBlocked: true);
+            Assert.AreEqual(Vector2.zero, wheel.Look, "koło linii 1: mysz wybiera kierunek, kamera stoi");
+            Assert.IsTrue(wheel.MenuConfirm, "F dalej zatwierdza");
+            Assert.AreEqual(Vector2.zero, ControlScheme.Route(raw, false, lookBlocked: true).Look);
+            Assert.AreEqual(raw.Mouse, ControlScheme.Route(raw, false).Look);
         }
 
         [Test]

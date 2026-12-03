@@ -6,10 +6,10 @@ using UnityEngine;
 namespace Strefa.UI
 {
     /// <summary>
-    /// Otwarty pierścień wyboru po stronie gracza: kamera stoi (mysz zabrana), strzał i celowanie zablokowane.
+    /// Otwarty pierścień wyboru po stronie gracza: strzał i celowanie zablokowane, mysz dalej obraca kamerę (pierścień jest przypięty do kamery).
     /// Póki pierścień jest otwarty, trzyma menu w <see cref="PlayerInputReader.SetMenu"/>: E / Q obracają do następnej / poprzedniej pozycji,
     /// kółko myszy też obraca, gdy <see cref="Wheel"/>; F albo LPM zatwierdza; R, PPM albo Esc cofa (organizer: poziom wyżej, lustro: kategoria)
-    /// albo zamyka. F, R i ruch myszy nie trafiają wtedy do świata (bez przeładowania, bez obrotu kamery).
+    /// albo zamyka. F i R nie trafiają wtedy do świata (bez przeładowania, bez drzwi).
     /// Wygląd: <see cref="RingView"/> (pierścień 3D przed kamerą). Jeden obiekt na system (kieszenie, zbrojownia, lustro).
     /// </summary>
     public sealed class RingSession
@@ -57,7 +57,6 @@ namespace Strefa.UI
             _input = input; _look = look;
             IsOpen = true;
             _openedFrame = Time.frameCount;
-            if (_look != null) _look.MouseCaptured = true;
             if (_input != null && !_input.HandsBusy) { _input.HandsBusy = true; _setHandsBusy = true; }
             _input?.SetMenu(this, true);
             var cam = ViewCamera != null ? ViewCamera : _look != null && _look.CameraTransform != null ? _look.CameraTransform.GetComponent<Camera>() : Camera.main;
@@ -74,7 +73,6 @@ namespace Strefa.UI
             IsOpen = false;
             _onConfirm = null;
             _onCancel = null;
-            if (_look != null) _look.MouseCaptured = false;
             if (_setHandsBusy && _input != null) _input.HandsBusy = false;
             _input?.SetMenu(this, false);
             _setHandsBusy = false;
