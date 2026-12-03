@@ -5,7 +5,8 @@ Stan: pierwsza wersja (etap 3). Kamizelki i plecaki mają zewnętrzne punkty moc
 ## Jak to działa
 - Punkt zewnętrzny to zwykła kieszeń (`PocketSpec`) z `Mount` = `Carabiner` albo `Strap` (`MountKind` z etapu 2) i `MaxSlots` = 1 (jeden przedmiot). Dzięki temu dostęp działa jak przy ładownicach: kropka i numer w linii elementu (kamizelka = linia 2 z Altem, plecak = linia 3 po zdjęciu), wzrok + E, cyfra, schowanie trzymanego przedmiotu tą samą cyfrą.
 - Definicja: `WearableDefinition.AttachPoints` (lista `PocketSpec`, fabryki `PocketSpec.Carabiner` / `PocketSpec.Strap`). Pola punktu: `Outward` (kierunek na zewnątrz w układzie kości), `AttachNoise`, `AttachDropChance`.
-- Co pasuje: tag przedmiotu (`Attach.Carabiner`, `Attach.Strap`) i rozmiar (karabińczyk do 2×2, troki do 2×3).
+- Co pasuje: tag przedmiotu (`Attach.Carabiner`, `Attach.Strap`, `Attach.Bottle`) i rozmiar (karabińczyk do 2×2, troki do 2×3, kieszeń na butelkę 1×2).
+- Kieszeń boczna na butelkę/termos: `PocketSpec.BottleHolder` (troki z `AttachUpright`: przedmiot stoi pionowo, okucie to opaska i dno z gumy/siatki).
 - `Attachments` (bez MonoBehaviour): `PointsOf`, `CanAttach` (powód po polsku: „za duże”, „zajęte”, „na karabińczyk nie da się tego przypiąć”), `TryAttach`, `NoiseScale`, `DropChance`, `Shake` (losowanie odpadnięcia z podanym `System.Random`, deterministyczne dla ziarna).
 - Chowanie: `InventoryQuery.TryStore` pomija punkty zewnętrzne; `Armory.StoreOnBody` najpierw kieszenie linii 1–3, potem `Armory.AttachOnBody` (wolny punkt oporządzenia, potem plecaka), na końcu ręka. Tak działa skrzynka z przedmiotami i zwijanie liny.
 - Wygląd: `AttachVisual` na punkcie (na postaci w `Equipment`, na zdjętym plecaku w `WorldItem`): okucie (karabińczyk albo dwie taśmy) i model przedmiotu z `HeldVisuals` (na karabińczyku zwisa w dół, w trokach leży w poprzek). Zawartość sprawdzana co klatkę.
@@ -14,14 +15,16 @@ Stan: pierwsza wersja (etap 3). Kamizelki i plecaki mają zewnętrzne punkty moc
 
 ## Dane
 - Karabińczyk: hałas +12% kroków, szansa odpadnięcia przy upadku 35%. Troki: +4%, 6%.
-- Plate carrier: karabińczyk pod przednim panelem (prawa strona), troki na lewym boku. Chest rig: karabińczyk. Plecaki: karabińczyk na pętli lub boku, troki pod spodem (ALICE tylko karabińczyk, ma własne troki jako komorę).
-- Przedmioty: rękawice, butelka wody, lina 15 m (karabińczyk); łom, lina 15 m, lina 30 m (troki).
+- Plate carrier: karabińczyk pod przednim panelem (prawa strona), troki na lewym boku. Chest rig: karabińczyk.
+- Plecaki (każdy inny zestaw, zgodny z taśmami modelu): mały – karabińczyk, troki pod spodem, kieszeń na butelkę z lewej; ALICE – dwa D-ringi, troki pod klapą, troki pod spodem; Bundeswehra – pętla na dole, troki pod spodem, pod klapą i z przodu (narzędzie); assault – karabińczyk, troki pod spodem, dwie kieszenie na butelkę; Zipperfox – dwie pętle, troki pod spodem i na górze, dwie kieszenie na butelkę.
+- Przedmioty: rękawice, butelka wody, lina 15 m, kubek (karabińczyk); łom, liny, siekierka, termos, karimata, śpiwór (troki); butelka, termos (kieszeń na butelkę). Biwak to placeholdery bez działania, z prostymi bryłami (`HeldVisuals`: rulon karimaty, worek śpiwora, siekierka, termos, kubek).
+- Zestawy w skrzyni ze sprzętem (zbrojownia): assault, Zipperfox, Bundeswehra i ALICE z przypiętym biwakiem (`LoadoutDefinition.Entry.Attached`: id punktu + przedmiot).
 
 ## Testy
-`AttachmentTests`: dane punktów, dopasowanie i jeden przedmiot na punkt, przypięcie i odpięcie, dostęp w liniach, kolejność chowania, hałas, odpadanie z ziarnem (powtarzalność, troki pewniejsze, upadek groźniejszy niż zjazd), edytor stołu, układ ekranu.
+`BackpackMountTests`: różne zestawy punktów plecaków (≥ 4, bez nakładania), dopasowanie biwaku, przypinanie z zestawu wg id punktu, hałas pełnego plecaka. `AttachmentTests`: dane punktów, dopasowanie i jeden przedmiot na punkt, przypięcie i odpięcie, dostęp w liniach, kolejność chowania, hałas, odpadanie z ziarnem (powtarzalność, troki pewniejsze, upadek groźniejszy niż zjazd), edytor stołu, układ ekranu.
 
 ## Otwarte kwestie
 - Przedmioty bez modelu (rękawice) wiszą jako szary klocek; modele do zrobienia.
 - Odpięte na stole z noszonej kamizelki przepadają (jak ładownice w etapie 2); presety MOLLE nie zapisują przypiętych przedmiotów.
 - Brak dokładania własnego karabińczyka na dowolną pętlę/MOLLE: punkty są stałe dla modelu.
-- Brak karimaty i śpiwora (troki są na nie gotowe: tag `Attach.Strap`).
+- Śpiwór pod klapą Bundeswehry wystaje nad plecak (punkt rzutowany na ścianę bryły modelu, nie wciśnięty pod klapę).

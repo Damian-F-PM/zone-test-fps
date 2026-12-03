@@ -56,6 +56,8 @@ namespace Strefa.Inventory
         [Min(0)] public int MaxSlots;
         [Tooltip("Kierunek na zewnątrz od punktu (w układzie kości strefy): przedmiot wisi przed tą powierzchnią.")]
         public Vector3 Outward = Vector3.forward;
+        [Tooltip("Przedmiot stoi pionowo (kieszeń boczna na butelkę), zamiast wisieć albo leżeć w poprzek.")]
+        public bool AttachUpright;
         [Tooltip("Przyrost mnożnika hałasu kroków, gdy coś tu wisi (0,1 = +10%).")]
         public float AttachNoise;
         [Tooltip("Szansa odpadnięcia przy upadku (pełna siła zdarzenia, 0–1); słabsze zdarzenia mnożą ją przez swoją siłę.")]
@@ -89,6 +91,14 @@ namespace Strefa.Inventory
         /// <summary>Troki: długie i duże rzeczy (tag „Attach.Strap”, do 2×3), ciche i pewne.</summary>
         public static PocketSpec Strap(string id, string name, BodyZone zone, Vector3 offset, Vector3 outward) =>
             AttachPoint(id, name, MountKind.Strap, 2, 3, "Attach.Strap", zone, offset, outward, Attachments.StrapNoise, Attachments.StrapDropChance);
+
+        /// <summary>Boczna kieszeń z gumą na butelkę albo termos (tag „Attach.Bottle”, 1×2): przedmiot stoi pionowo, cicha i pewna jak troki.</summary>
+        public static PocketSpec BottleHolder(string id, string name, BodyZone zone, Vector3 offset, Vector3 outward)
+        {
+            var spec = AttachPoint(id, name, MountKind.Strap, 1, 2, "Attach.Bottle", zone, offset, outward, Attachments.StrapNoise, Attachments.StrapDropChance);
+            spec.AttachUpright = true;
+            return spec;
+        }
 
         public static PocketSpec AttachPoint(string id, string name, MountKind kind, int width, int height, string tag,
             BodyZone zone, Vector3 offset, Vector3 outward, float noise, float dropChance) =>

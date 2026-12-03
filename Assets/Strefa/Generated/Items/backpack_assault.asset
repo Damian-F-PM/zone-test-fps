@@ -85,6 +85,7 @@ MonoBehaviour:
     Mount: 2
     MaxSlots: 1
     Outward: {x: 0, y: 0, z: -1}
+    AttachUpright: 0
     AttachNoise: 0.12
     AttachDropChance: 0.35
     Entries: []
@@ -103,6 +104,45 @@ MonoBehaviour:
     Mount: 3
     MaxSlots: 1
     Outward: {x: 0, y: -1, z: 0}
+    AttachUpright: 0
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
+    Entries: []
+  - Id: bottle_left
+    DisplayName: "Kiesze\u0144 na butelk\u0119 (lewa)"
+    Grid: {x: 1, y: 2}
+    Accepts:
+      Any:
+      - Attach.Bottle
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: -0.16, y: -0.06, z: -0.26}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: -1, y: 0, z: 0}
+    AttachUpright: 1
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
+    Entries: []
+  - Id: bottle_right
+    DisplayName: "Kiesze\u0144 na butelk\u0119 (prawa)"
+    Grid: {x: 1, y: 2}
+    Accepts:
+      Any:
+      - Attach.Bottle
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0.16, y: -0.06, z: -0.26}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: 1, y: 0, z: 0}
+    AttachUpright: 1
     AttachNoise: 0.04
     AttachDropChance: 0.06
     Entries: []
@@ -121,6 +161,7 @@ MonoBehaviour:
     Mount: 0
     MaxSlots: 0
     Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
     AttachNoise: 0
     AttachDropChance: 0
     Entries:
@@ -146,6 +187,7 @@ MonoBehaviour:
     Mount: 0
     MaxSlots: 0
     Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
     AttachNoise: 0
     AttachDropChance: 0
     Entries: []

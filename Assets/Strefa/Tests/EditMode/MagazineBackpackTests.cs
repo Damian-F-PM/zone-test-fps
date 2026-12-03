@@ -130,7 +130,7 @@ namespace Strefa.Tests
             Assert.IsTrue(worn.Remove(pack));
             var world = WorldItem.Spawn(pack, Vector3.zero, Quaternion.identity, null);
             Assert.IsTrue(world.IsContainer);
-            Assert.AreEqual(4, world.Pockets.Count, "Na ziemi: obie komory, karabińczyk i troki");
+            Assert.AreEqual(5, world.Pockets.Count, "Na ziemi: obie komory, karabińczyk, troki i kieszeń na butelkę");
             foreach (var p in world.Pockets) Assert.IsNotNull(world.AnchorOf(p));
             Assert.AreSame(world, WorldItem.Find(pack));
             Assert.AreSame(world, WorldItem.Owning(world.Pockets[0]));
