@@ -12,14 +12,17 @@ namespace Strefa.Inventory
     /// <summary>
     /// Kieszenie w pierwszej osobie, bez ekranu ekwipunku. Spojrzenie w dół włącza tryb kieszeni: broń schodzi
     /// do low ready, przy kieszeniach i ładownicach pojawiają się szare kropki ze stałymi numerami 1–9/0 (poza kadrem: numer przy krawędzi).
-    /// Zawartość widać dopiero po spojrzeniu na kieszeń; wtedy E działa jak jej cyfra. Cyfry działają też bez patrzenia.
+    /// Zawartość widać dopiero po spojrzeniu na kieszeń; F (interakcja) ją otwiera. Cyfry 1–9/0 to ładownice linii 2 (oporządzenie),
+    /// działają też bez patrzenia; linia 1 (ubranie) nie ma cyfr – cała jest pod V (płaskie koło 2D, wybór kierunkiem myszy).
     /// Cyfra: jeden przedmiot → akcja domyślna; kilka → lista przy kieszeni i druga cyfra; przedmiot w ręce → schowaj.
     /// Lewa dłoń sięga do punktu kieszeni (cel IK przez ILeftHandGoal). PPM albo spojrzenie w górę zamyka listę i tryb.
     /// Przedmiot w świecie przed oczami i w zasięgu ręki (zdjęty plecak, zrzucony magazynek): bez numerów. Kieszeń wybiera się
-    /// spojrzeniem (pojawia się wyraźny opis zawartości), potwierdza klawiszem interakcji E; przy kilku przedmiotach lista i cyfra.
+    /// spojrzeniem (pojawia się wyraźny opis zawartości), potwierdza klawiszem interakcji F; przy kilku przedmiotach pierścień.
     /// Pozostałe widoczne kieszenie mają szarą, przygaszoną kropkę. Przy oglądanym plecaku są też symbole (strzałki obrotu, góra,
-    /// położenie na plecach): spojrzenie na symbol i E zmienia widok (BackpackHandling.UseControl).
-    /// Luźny przedmiot: spojrzenie i E bierze go do ręki. G upuszcza trzymany przedmiot.
+    /// położenie na plecach): spojrzenie na symbol i F zmienia widok (BackpackHandling.UseControl).
+    /// Luźny przedmiot: spojrzenie i F bierze go do ręki. G upuszcza trzymany przedmiot.
+    /// Pierścień kieszeni ma szerokość wg pojemności kieszeni (<see cref="RingSizing"/>). Otwarte menu (pierścień, schemat H, koło V)
+    /// trzyma <see cref="PlayerInputReader.SetMenu"/>: mysz nie obraca kamery.
     /// Ręka wg zegara (z góry, 12 na wprost): przód i lewa strona lewą ręką, od 1:30 do 6 prawą (puszcza chwyt,
     /// broń trzyma sama lewa). Zgodny magazynek z ładownicy nie trafia do ręki, tylko do broni (przeładowanie taktyczne).
     /// </summary>
@@ -107,8 +110,14 @@ namespace Strefa.Inventory
         private float _viewBlend;
         private readonly RingSession _radial = new RingSession();
         private readonly List<Pocket> _line1Pockets = new List<Pocket>();
-        /// <summary>Otwarty pierścień całej linii 1 (V): działa bez trybu kieszeni (bez patrzenia w dół).</summary>
-        private bool _lineRing;
+        /// <summary>Koło całej linii 1 (V): płaskie, bez obrotu, działa bez trybu kieszeni (bez patrzenia w dół).</summary>
+        private readonly FlatWheel _wheel = new FlatWheel();
+        private readonly List<CombinedPockets.Slot> _wheelSlots = new List<CombinedPockets.Slot>();
+        private bool _wheelOpen;
+        private int _wheelOpenedFrame = -1;
+        private GUIStyle _wheelStyle;
+        /// <summary>Klucz blokady menu dla schematu (H) i koła (V).</summary>
+        private readonly object _schematicMenu = new object(), _wheelMenu = new object();
         /// <summary>Pierścień otwarty cyfrą przy schemacie ciała (H): też działa bez trybu kieszeni.</summary>
         private bool _schematicRing;
         private bool _schematicOpen;
@@ -210,7 +219,12 @@ namespace Strefa.Inventory
         }
 
         private void OnEnable() { if (equipment != null) equipment.Changed += RefreshHotkeys; }
-        private void OnDisable() { if (equipment != null) equipment.Changed -= RefreshHotkeys; }
+        private void OnDisable()
+        {
+            if (equipment != null) equipment.Changed -= RefreshHotkeys;
+            CloseWheel();
+            SetSchematic(false);
+        }
 
         private void Start()
         {
@@ -289,23 +303,29 @@ namespace Strefa.Inventory
             var bodyGaze = _modeActive && _focus == null && !_busy ? FindBodyGaze() : (_busy ? _bodyGaze : null);
             if (bodyGaze != _bodyGaze) _bodyGaze = bodyGaze;
 
-            // Otwarty pierścień (wybór z kieszeni): przejmuje mysz, E/Q obraca, LPM zatwierdza, PPM/Esc zamyka.
+            // Koło linii 1 (V): mysz wybiera kierunkiem, F/LPM bierze, R/PPM/Esc/V zamyka.
+            if (_wheelOpen)
+            {
+                if (busy || BackpackOpen || _held != null) CloseWheel();
+                else { SetSchematic(false); TickWheel(); return; }
+            }
+
+            // Otwarty pierścień (wybór z kieszeni): przejmuje mysz, E/Q obraca, F/LPM zatwierdza, R/PPM/Esc cofa albo zamyka.
             if (_radial.IsOpen)
             {
-                bool free = _lineRing || _schematicRing;
+                bool free = _schematicRing;
                 if (busy || (!_modeActive && !free) || (free && BackpackOpen)) _radial.Close();
-                else { _schematicOpen = false; _radial.Tick(); return; }
+                else { SetSchematic(false); _radial.Tick(); return; }
             }
-            _lineRing = false;
             _schematicRing = false;
 
             // Linia 2 (oporządzenie) działa, dopóki trwa freelook (lewy Alt przytrzymany); bez freelooka linia 1 (ubranie).
             if (!_busy) SetLine(InventoryLines.LineFor(input.Freelook)); // sięganie w trakcie kończy się na swojej linii
             if (!busy && input.ForearmHeld && !_forearmPhase && !_forearmPending && !BackpackOpen && !reloading) { StartForearm(); busy = _busy || ExternalBusy; }
             if (!busy && input.QuickAccessPressedThisFrame) OnQuickAccess();
-            if (!busy && input.LineRingPressedThisFrame) OpenLineRing();
-            // H przytrzymane: schemat ciała; cyfra sięga do kieszeni aktywnej linii (Alt: linia 2) jak w trybie kieszeni.
-            _schematicOpen = input.SchematicHeld && !busy && !BackpackOpen;
+            if (!busy && input.LineRingPressedThisFrame) { OpenLineWheel(); if (_wheelOpen) { SetSchematic(false); return; } }
+            // H przytrzymane: schemat ciała; cyfra sięga do ładownicy linii 2 jak w trybie kieszeni.
+            SetSchematic(input.SchematicHeld && !busy && !BackpackOpen);
             if (_schematicOpen) RefreshSchematic();
             if (_schematicOpen && !_modeActive && input.DigitPressedThisFrame >= 0)
             {
@@ -313,7 +333,7 @@ namespace Strefa.Inventory
                 _schematicRing = _radial.IsOpen;
             }
             if (_modeActive && !busy && input.InteractPressedThisFrame) { if (_focus != null) OnInteract(); else OnBodyInteract(); }
-            // Cyfry: kieszenie na ciele (przy przedmiocie w świecie wybór jest wzrokiem i E).
+            // Cyfry: ładownice linii 2 (przy przedmiocie w świecie wybór jest wzrokiem i F).
             if (_modeActive && !busy && input.DigitPressedThisFrame >= 0 && _focus == null) OnDigit(input.DigitPressedThisFrame);
             if (!busy && _held != null && input.DropPressedThisFrame) DropHeld();
 
@@ -321,10 +341,10 @@ namespace Strefa.Inventory
                 $"{(_held != null ? $", w ręce: {_held}" : "")}{(string.IsNullOrEmpty(_lastMessage) ? "" : $" | {_lastMessage}")}");
         }
 
-        /// <summary>Kieszeń pod cyfrą: przedmiotu w świecie przed oczami albo na ciele.</summary>
+        /// <summary>Kieszeń pod cyfrą: przedmiotu w świecie przed oczami albo ładownica linii 2 (linia 1 nie ma cyfr, jest pod V).</summary>
         private Pocket Target(int digit)
         {
-            if (_focus == null) return _hotkeys[digit];
+            if (_focus == null) return _line2[digit];
             return digit >= 0 && digit < _focus.Pockets.Count ? _focus.Pockets[digit] : null;
         }
 
@@ -384,7 +404,7 @@ namespace Strefa.Inventory
         /// <summary>Jak bardzo ściana kieszeni musi patrzeć na oko: plecak w ręce obraca się skokowo, więc i kieszenie na skos się liczą.</summary>
         private float MinFacing() => _focus != null && _focus.IsHeld ? -0.1f : 0.2f;
 
-        /// <summary>E przy przedmiocie w świecie: symbol widoku plecaka, albo schowaj trzymany, albo menu kołowe z zawartością kieszeni.</summary>
+        /// <summary>F przy przedmiocie w świecie: symbol widoku plecaka, albo schowaj trzymany, albo menu kołowe z zawartością kieszeni.</summary>
         private void OnInteract()
         {
             if (_gazeControl >= 0 && backpack != null) { backpack.UseControl(_gazeControl); return; }
@@ -417,10 +437,10 @@ namespace Strefa.Inventory
             return pick >= 0 ? _hotkeys[pick] : null;
         }
 
-        /// <summary>E przy kieszeni na ciele: schowaj trzymany albo menu kołowe z zawartością.</summary>
+        /// <summary>F przy kieszeni na ciele: schowaj trzymany albo menu kołowe z zawartością.</summary>
         private void OnBodyInteract()
         {
-            if (_bodyGaze == null) { if (!HoldsTool) _lastMessage = "spójrz na kieszeń albo użyj cyfry"; return; } // z narzędziem E może iść do drzwi
+            if (_bodyGaze == null) { if (!HoldsTool) _lastMessage = "spójrz na kieszeń albo użyj cyfry"; return; } // z narzędziem F może iść do drzwi
             if (AnchorOf(_bodyGaze) == null) return;
             if (_held != null) { StartCoroutine(StoreRoutine(_bodyGaze)); return; }
             if (_bodyGaze.IsEmpty) { _lastMessage = $"{_bodyGaze.Spec.DisplayName}: pusta"; return; }
@@ -504,6 +524,7 @@ namespace Strefa.Inventory
             var veil = equipment != null ? equipment.Worn.VeiledBy(pocket) : null;
             if (veil != null) title = $"{title} (pod: {veil.Definition.DisplayName})";
             _radial.StepTime = ringStepTime * (veil != null ? WornSet.VeiledStepFactor : 1f);
+            _radial.Width = RingSizing.WidthFor(Capacity(pocket));
             _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
             _organizerRing = false;
             _radial.Open(input, look, title, entries, index =>
@@ -536,6 +557,9 @@ namespace Strefa.Inventory
             foreach (var s in slots) entries.Add(new RadialEntry(Label(s.Item), RadialIcons.For(s.Item.Definition), true, s.Cells, s.Item));
             entries.Add(new RadialEntry($"Weź całą: {organizer.Definition.DisplayName}", RadialIcons.For(organizer.Definition), true, 1f, organizer));
             _radial.StepTime = ringStepTime;
+            int capacity = 0;
+            foreach (var p in pockets) capacity += Capacity(p);
+            _radial.Width = RingSizing.WidthFor(capacity);
             _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
             _radial.Open(input, look, organizer.Definition.DisplayName, entries, index =>
             {
@@ -547,30 +571,72 @@ namespace Strefa.Inventory
             _organizerRing = _radial.IsOpen;
         }
 
+        /// <summary>Pojemność kieszeni w kratkach (rozmiar pierścienia).</summary>
+        private static int Capacity(Pocket pocket) => pocket.Spec.Grid.x * pocket.Spec.Grid.y;
+
         /// <summary>Otwarty pierścień organizera (tytuł = nazwa organizera); do testów.</summary>
         public bool OrganizerRingOpen => _radial.IsOpen && _organizerRing;
         private bool _organizerRing;
 
         /// <summary>
-        /// V: pierścień z całą linią 1 – wszystkie kieszenie ubrania jako jedna ładownica (wycinki wg kratek, wolne miejsce razem).
-        /// Bez patrzenia w dół; wybrany przedmiot idzie tą samą drogą co cyfra.
+        /// V: płaskie koło z całą linią 1 – wszystkie kieszenie ubrania jako jedna kieszeń, przedmioty równo wokół środka ekranu.
+        /// Bez patrzenia w dół i bez obrotu z opóźnieniem (wzięcie z ubrania nie wymaga przeszukiwania); wybrany przedmiot idzie tą samą drogą co cyfra.
         /// </summary>
-        private void OpenLineRing()
+        private void OpenLineWheel()
         {
             if (BackpackOpen) { _lastMessage = "najpierw odłóż albo załóż plecak"; return; }
             if (_held != null) { _lastMessage = "ręka zajęta – schowaj albo upuść (G)"; return; }
-            var slots = CombinedPockets.Items(_line1Pockets);
-            if (slots.Count == 0) { _lastMessage = "linia 1: pusto"; return; }
-            var entries = new List<RadialEntry>();
-            foreach (var s in slots) entries.Add(new RadialEntry(s.Item.ToString(), RadialIcons.For(s.Item.Definition), true, s.Cells, s.Item));
-            _radial.StepTime = ringStepTime;
-            _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
-            _radial.Open(input, look, InventoryLines.Label(InventoryLine.Clothing), entries, index =>
+            _wheelSlots.Clear();
+            _wheelSlots.AddRange(CombinedPockets.Items(_line1Pockets));
+            if (_wheelSlots.Count == 0) { _lastMessage = "linia 1: pusto"; return; }
+            _wheel.Radius = Screen.height * 0.12f;
+            _wheel.Open(_wheelSlots.Count);
+            _wheelOpen = true;
+            _wheelOpenedFrame = Time.frameCount;
+            if (look != null) look.MouseCaptured = true;
+            input.HandsBusy = true;
+            input.SetMenu(_wheelMenu, true);
+        }
+
+        private void CloseWheel()
+        {
+            if (!_wheelOpen) return;
+            _wheelOpen = false;
+            if (look != null) look.MouseCaptured = false;
+            if (input != null) { input.HandsBusy = false; input.SetMenu(_wheelMenu, false); }
+        }
+
+        private void TickWheel()
+        {
+            if (Time.frameCount == _wheelOpenedFrame) return; // V, które otworzyło koło, nie zamyka go od razu
+            _wheel.Move(input.PointerDelta);
+            if (input.MenuBackPressedThisFrame || input.RightClickPressedThisFrame || input.CancelPressedThisFrame || input.LineRingPressedThisFrame)
             {
-                var s = slots[index];
+                CloseWheel();
+                return;
+            }
+            if ((input.MenuConfirmPressedThisFrame || input.LeftClickPressedThisFrame) && _wheel.Hover >= 0)
+            {
+                var s = _wheelSlots[_wheel.Hover];
+                CloseWheel();
                 if (s.Pocket.Contains(s.Item)) Pick(s.Pocket, s.Item);
-            }, CombinedPockets.FreeCells(_line1Pockets));
-            _lineRing = _radial.IsOpen;
+            }
+        }
+
+        /// <summary>Wskazuje pozycję koła linii 1 (do testów: zamiast ruchu myszy).</summary>
+        public void PointWheel(Vector2 direction) { if (_wheelOpen) _wheel.Move(direction.normalized * _wheel.Radius * 2f); }
+
+        /// <summary>Koło linii 1 (V) otwarte.</summary>
+        public bool LineWheelOpen => _wheelOpen;
+        /// <summary>Model koła linii 1 (wskazana pozycja); do testów.</summary>
+        public FlatWheel LineWheel => _wheel;
+        /// <summary>Przedmioty w kole linii 1 (kolejność pozycji).</summary>
+        public IReadOnlyList<CombinedPockets.Slot> LineWheelSlots => _wheelSlots;
+
+        private void SetSchematic(bool open)
+        {
+            _schematicOpen = open;
+            if (input != null) input.SetMenu(_schematicMenu, open);
         }
 
         /// <summary>Schemat ciała (H przytrzymane) widoczny.</summary>
@@ -603,8 +669,6 @@ namespace Strefa.Inventory
             _schematic.AddRange(BodySchematic.Layout(_schematicInput, eye / 0.93f));
         }
 
-        /// <summary>Pierścień otwarty z V (cała linia 1).</summary>
-        public bool LineRingOpen => _radial.IsOpen && _lineRing;
         /// <summary>Kieszenie linii 1 (ubranie) w kolejności numerów.</summary>
         public IReadOnlyList<Pocket> Line1Pockets => _line1Pockets;
 
@@ -1069,7 +1133,7 @@ namespace Strefa.Inventory
 
             if (open && _gazeControl >= 0 && _gazeControl < backpack.Controls.Count)
             {
-                var label = new GUIContent($"[E] {BackpackHandling.ControlLabel(backpack.Controls[_gazeControl], _focus.IsHeld)}");
+                var label = new GUIContent($"[F] {BackpackHandling.ControlLabel(backpack.Controls[_gazeControl], _focus.IsHeld)}");
                 Vector2 ls = _gazeStyle.CalcSize(label);
                 GUI.Box(new Rect((Screen.width - ls.x) * 0.5f, Screen.height * 0.5f + 24f, ls.x, ls.y), label, _gazeStyle);
                 return;
@@ -1079,12 +1143,12 @@ namespace Strefa.Inventory
             DrawPocketLabel(_focus.IsContainer ? PocketLayers.Title(_gazePocket.Spec, GazeEntry) : _focus.DisplayName, _gazePocket, _focus.IsContainer);
         }
 
-        /// <summary>Wyraźny opis wskazanej kieszeni pod celownikiem: nazwa, zawartość (z numerami, gdy lista otwarta) i akcja [E].</summary>
+        /// <summary>Wyraźny opis wskazanej kieszeni pod celownikiem: nazwa, zawartość (z numerami, gdy lista otwarta) i akcja [F].</summary>
         private void DrawPocketLabel(string name, Pocket pocket, bool listContents)
         {
             _gazeStyle ??= new GUIStyle(GUI.skin.box) { fontSize = gazeFontSize, alignment = TextAnchor.MiddleCenter, wordWrap = false, padding = new RectOffset(12, 12, 8, 8) };
-            string action = _held != null ? $"[E] schowaj: {_held.Definition.DisplayName}"
-                : pocket.IsEmpty ? "" : "[E] wybierz";
+            string action = _held != null ? $"[F] schowaj: {_held.Definition.DisplayName}"
+                : pocket.IsEmpty ? "" : "[F] wybierz";
             var sb = new System.Text.StringBuilder(name).Append('\n');
             if (listContents)
             {
@@ -1130,7 +1194,7 @@ namespace Strefa.Inventory
             var head = Gui(new Vector2(BodySchematic.Head.x, BodySchematic.Head.y));
             DrawIcon(GazeIcons.Dot, head, BodySchematic.Head.z * 2f * size, new Color(0.85f, 0.88f, 0.85f, 0.28f));
 
-            var title = new GUIContent("Kieszenie (widok od tyłu)   cyfra: sięgnij   Alt + cyfra: linia 2   kreski: pod okryciem");
+            var title = new GUIContent("Kieszenie (widok od tyłu)   czerwone: linia 1, cała pod V   żółte: linia 2, cyfra sięga   kreski: pod okryciem");
             Vector2 ts = _iconStyle.CalcSize(title);
             GUI.Box(new Rect(cx - ts.x * 0.5f, feet - size - ts.y - 6f, ts.x, ts.y), title, _iconStyle);
 
@@ -1165,8 +1229,39 @@ namespace Strefa.Inventory
                     }
                 }
                 _schematicKeyStyle.normal.textColor = line2 && !m.Back ? Color.black : Color.white;
-                GUI.Label(new Rect(p.x - marker, p.y - marker * 0.5f, marker * 2f, marker), ((m.Pocket.Digit + 1) % 10).ToString(), _schematicKeyStyle);
+                if (line2) GUI.Label(new Rect(p.x - marker, p.y - marker * 0.5f, marker * 2f, marker), m.Key, _schematicKeyStyle); // linia 1 bez numerów
             }
+        }
+
+        /// <summary>Koło linii 1 (IMGUI, placeholder): ikony przedmiotów równo wokół środka ekranu, wskazana większa, nazwa w środku.</summary>
+        private void DrawWheel()
+        {
+            _wheelStyle ??= new GUIStyle(GUI.skin.box) { fontSize = gazeFontSize, alignment = TextAnchor.MiddleCenter, wordWrap = false, padding = new RectOffset(12, 12, 8, 8) };
+            var c = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+            float r = Screen.height * 0.27f, icon = Screen.height * 0.075f;
+            DrawIcon(GazeIcons.Dot, c, r * 2.5f, new Color(0f, 0f, 0f, 0.35f));
+            int n = _wheelSlots.Count;
+            for (int i = 0; i < n; i++)
+            {
+                var d = FlatWheel.DirectionOf(i, n);
+                var p = c + new Vector2(d.x, -d.y) * r;
+                bool lit = i == _wheel.Hover;
+                float size = lit ? icon * 1.35f : icon;
+                DrawIcon(GazeIcons.Dot, p, size * 1.35f, lit ? new Color(0.95f, 0.82f, 0.45f, 0.9f) : new Color(0.1f, 0.1f, 0.1f, 0.6f));
+                var def = _wheelSlots[i].Item.Definition;
+                var kind = RadialIcons.For(def);
+                DrawIcon(RadialIcons.Texture(kind), p, size, RadialIcons.ColorOf(kind));
+            }
+            // Kierunek myszy: kreska od środka.
+            if (_wheel.Cursor.sqrMagnitude > 1f)
+            {
+                var k = _wheel.Cursor / Mathf.Max(1f, _wheel.Radius) * r * 0.55f;
+                DrawLine(c, c + new Vector2(k.x, -k.y), new Color(1f, 0.92f, 0.55f, 0.8f), 3f);
+            }
+            string name = _wheel.Hover >= 0 ? _wheelSlots[_wheel.Hover].Item.ToString() : "wskaż myszą";
+            var content = new GUIContent($"{InventoryLines.Label(InventoryLine.Clothing)}\n{name}\nmysz: wskaż   F / LPM: weź   R / PPM / V: zamknij");
+            Vector2 sz = _wheelStyle.CalcSize(content);
+            GUI.Box(new Rect(c.x - sz.x * 0.5f, c.y - sz.y * 0.5f, sz.x, sz.y), content, _wheelStyle);
         }
 
         private static void DrawLine(Vector2 a, Vector2 b, Color color, float width)
@@ -1249,58 +1344,51 @@ namespace Strefa.Inventory
             }
 
             // Aktywna linia ekwipunku (linia 2 tylko w trakcie freelooka).
-            var lineLabel = new GUIContent(InventoryLines.Label(_activeLine) + (_activeLine == InventoryLine.Combat ? "   (freelook)" : "   (Alt przytrzymany: linia 2)"));
+            var lineLabel = new GUIContent(InventoryLines.Label(_activeLine) + (_activeLine == InventoryLine.Combat ? "   (freelook)" : "   (V: koło linii 1, cyfry: linia 2)"));
             Vector2 lineSize = _iconStyle.CalcSize(lineLabel);
             GUI.Box(new Rect(16, Screen.height - lineSize.y - (_held != null ? 50f : 16f), lineSize.x, lineSize.y), lineLabel, _iconStyle);
 
+            if (_wheelOpen) { DrawWheel(); return; }
             if (_schematicOpen && !_radial.IsOpen) { DrawSchematic(); return; }
             if (!_modeActive) return;
             if (_radial.IsOpen) return; // pierścień jest w 3D
             if (_focus != null) { DrawFocusGui(); return; }
-            // Kieszenie na ciele: szara kropka z numerem, bez zawartości; wskazana wzrokiem świeci i ma opis jak przy plecaku.
-            // Linia 2 (oporządzenie): numer tylko przy ładownicach, których kropka jest w kręgu wokół środka ekranu.
-            // Druga, nieaktywna linia: same szare kropki (miejsca kieszeni i ładownic), bez numerów.
+            // Kieszenie na ciele: szara kropka bez zawartości; wskazana wzrokiem świeci i ma opis jak przy plecaku (F otwiera).
+            // Linia 1 (ubranie): same kropki, bez numerów (cała linia jest pod V). Linia 2 (oporządzenie): numer przy ładownicach,
+            // których kropka jest w kręgu wokół środka ekranu (cyfry działają zawsze); poza kręgiem i poza kadrem sama kropka / numer przy krawędzi.
+            // Linia nieaktywna dla wzroku (Alt przełącza) jest przygaszona.
             _numberStyle ??= new GUIStyle(GUI.skin.label) { fontSize = fontSize, alignment = TextAnchor.MiddleLeft };
-            var inactive = HotkeysOf(InventoryLines.Toggle(_activeLine));
-            for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
-            {
-                var other = inactive[i];
-                if (other == null || !TryScreenPoint(other, out var op, out bool otherOn) || !otherOn) continue;
-                DrawIcon(GazeIcons.Dot, op, dotSize * 0.8f, new Color(0.62f, 0.62f, 0.6f, 0.35f));
-            }
             var placed = new List<Rect>();
             var screen = new Vector2(Screen.width, Screen.height);
-            for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
+            foreach (var line in new[] { InventoryLine.Clothing, InventoryLine.Combat })
             {
-                var pocket = Target(i);
-                if (pocket == null || !TryScreenPoint(pocket, out var p, out bool onScreen)) continue;
-                bool lit = pocket == _bodyGaze;
-                if (_activeLine == InventoryLine.Combat && !(onScreen && InventoryLines.InNumberCircle(p, screen, numberCircleRadius)))
+                var map = HotkeysOf(line);
+                bool gazeLine = line == _activeLine;
+                for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
                 {
-                    // Poza kręgiem: sama szara kropka (cyfra działa dalej).
-                    if (onScreen) DrawIcon(GazeIcons.Dot, p, lit ? dotSize * 1.6f : dotSize, lit ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(0.62f, 0.62f, 0.6f, 0.5f));
-                    continue;
+                    var pocket = map[i];
+                    if (pocket == null || !TryScreenPoint(pocket, out var p, out bool onScreen)) continue;
+                    bool lit = pocket == _bodyGaze;
+                    float dot = lit ? dotSize * 1.6f : gazeLine ? dotSize : dotSize * 0.8f;
+                    var dotColor = lit ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(0.62f, 0.62f, 0.6f, gazeLine ? 0.5f : 0.35f);
+                    if (onScreen) DrawIcon(GazeIcons.Dot, p, dot, dotColor);
+                    if (line == InventoryLine.Clothing) continue;
+                    bool inCircle = onScreen && InventoryLines.InNumberCircle(p, screen, numberCircleRadius);
+                    if (onScreen && !inCircle) continue;
+                    Rect rect;
+                    if (onScreen) rect = new Rect(p.x + dot * 0.5f + 3f, p.y - 9f, 24f, 18f);
+                    else
+                    {
+                        // Poza kadrem: sam numer przy krawędzi, cyfra nadal działa.
+                        rect = new Rect(Mathf.Clamp(p.x - 16f, 2f, Screen.width - 34f), Mathf.Min(p.y - 9f, Screen.height - 20f), 32f, 18f);
+                        for (int guard = 0; guard < SlotCountGuard && placed.Exists(r => r.Overlaps(rect)); guard++) rect.y -= 20f;
+                        placed.Add(rect);
+                    }
+                    var old = GUI.color;
+                    GUI.color = lit ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.8f, 0.8f, 0.78f, gazeLine ? 0.6f : 0.45f);
+                    GUI.Label(rect, onScreen ? PocketHotkeyMap.Label(i) : $"{PocketHotkeyMap.Label(i)} ↓", _numberStyle);
+                    GUI.color = old;
                 }
-                var numberColor = lit ? new Color(1f, 0.92f, 0.55f, 1f) : new Color(0.8f, 0.8f, 0.78f, 0.6f);
-                Rect rect;
-                if (onScreen)
-                {
-                    float dot = lit ? dotSize * 1.6f : dotSize;
-                    DrawIcon(GazeIcons.Dot, p, dot, lit ? new Color(1f, 0.92f, 0.55f, 0.95f) : new Color(0.62f, 0.62f, 0.6f, 0.5f));
-                    rect = new Rect(p.x + dot * 0.5f + 3f, p.y - 9f, 24f, 18f);
-                }
-                else
-                {
-                    // Poza kadrem (np. biodrowa): sam numer przy krawędzi, cyfra nadal działa.
-                    rect = new Rect(Mathf.Clamp(p.x - 16f, 2f, Screen.width - 34f), Mathf.Min(p.y - 9f, Screen.height - 20f), 32f, 18f);
-                    for (int guard = 0; guard < SlotCountGuard && placed.Exists(r => r.Overlaps(rect)); guard++) rect.y -= 20f;
-                    placed.Add(rect);
-                }
-                var old = GUI.color;
-                GUI.color = numberColor;
-                GUI.Label(rect, onScreen ? PocketHotkeyMap.Label(i) : $"{PocketHotkeyMap.Label(i)} ↓", _numberStyle);
-                GUI.color = old;
-
             }
 
             GUI.Box(new Rect(Screen.width * 0.5f - 3f, Screen.height * 0.5f - 3f, 6f, 6f), GUIContent.none);

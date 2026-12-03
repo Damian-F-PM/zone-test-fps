@@ -15,7 +15,7 @@ namespace Strefa.Inventory
     /// <summary>
     /// Plecak pod B, z animacją. Zdejmowanie: broń przewieszona na prawe ramię (umowny pas dwupunktowy), dłonie do szelek, plecak przechodzi z pleców lewym bokiem
     /// do przodu. Do progu masy zostaje w ręce: lewa trzyma go za górę szelek na wysokości klatki, przed oczami (około 2/3 kadru).
-    /// Wzrok jest wtedy przypięty do plecaka: mysz rozgląda się po nim; strzałka obrotu przy boku (spojrzenie + E) obraca go skokowo
+    /// Wzrok jest wtedy przypięty do plecaka: mysz rozgląda się po nim; strzałka obrotu przy boku (spojrzenie + F) obraca go skokowo
     /// (lewy bok, przód, prawy bok). Kieszeń wybiera się spojrzeniem, potwierdza klawiszem interakcji (PocketInteraction); prawa ręka sięga do komór.
     /// Powyżej progu postać klęka i stawia plecak przed sobą; zamiast obracać plecak, sama obchodzi go na kolanach (lewa, front, prawa strona)
     /// albo wychyla się nad niego (góra). Plecak można położyć na plecach, żeby dostać się do spodu.
@@ -213,8 +213,8 @@ namespace Strefa.Inventory
 
             string where = _state switch
             {
-                BackpackState.InHands => $"w ręce, {(_face < 0 ? "lewy bok" : _face > 0 ? "prawy bok" : "przód")} (strzałka + E: obrót, E: kieszeń, B: załóż, G: odłóż)",
-                BackpackState.OnGround => $"na ziemi{(_laid ? ", na plecach" : "")}, widok: {ViewName(_view)} (strzałka + E: obejdź, B albo ruch: załóż)",
+                BackpackState.InHands => $"w ręce, {(_face < 0 ? "lewy bok" : _face > 0 ? "prawy bok" : "przód")} (strzałka + F: obrót, F: kieszeń, B: załóż, G: odłóż)",
+                BackpackState.OnGround => $"na ziemi{(_laid ? ", na plecach" : "")}, widok: {ViewName(_view)} (strzałka + F: obejdź, B albo ruch: załóż)",
                 BackpackState.Moving => "w ruchu",
                 _ => WornBackpack() != null ? "na plecach (B: zdejmij)" : NearestBackpack() != null ? "leży obok (B: załóż)" : "brak",
             };
@@ -249,14 +249,14 @@ namespace Strefa.Inventory
                 yield return Swing(HoldCenter(), Vector3.Lerp(HoldCenter(), groundPosition, 0.5f), groundPosition, lowerTime);
                 _world.SetFree();
                 _handsOnPack = false;
-                _status = $"{(backpack.Definition is BackpackDefinition { Large: true } ? "plecak duży" : "plecak ciężki")}: stoi przed tobą, spójrz na kieszeń albo strzałkę i E";
+                _status = $"{(backpack.Definition is BackpackDefinition { Large: true } ? "plecak duży" : "plecak ciężki")}: stoi przed tobą, spójrz na kieszeń albo strzałkę i F";
                 BeginGround();
                 End(BackpackState.OnGround);
             }
             else
             {
                 if (motor != null) motor.SpeedScale = carrySpeedScale;
-                _status = "plecak w ręce: spójrz na kieszeń albo strzałkę obrotu i E";
+                _status = "plecak w ręce: spójrz na kieszeń albo strzałkę obrotu i F";
                 _face = 0; _faceYaw = 0f; _faceYawVelocity = 0f;
                 End(BackpackState.InHands);
             }

@@ -169,7 +169,7 @@ namespace Strefa.Debugging
             ring.Width = 0.42f;
             ring.Height = 0.45f;
             ring.DisabledSuffix = "(założone)";
-            ring.Hint = "E / Q / kółko: obróć   LPM: wybierz   PPM / Esc: wstecz";
+            ring.Hint = "E / Q / kółko: obróć   F / LPM: wybierz   R / PPM: wstecz";
             ring.ViewCamera = _cam;
         }
 

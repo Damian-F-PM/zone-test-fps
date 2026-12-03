@@ -13,7 +13,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Drzwi i zamki, hałas | [drzwi.md](drzwi.md) | pierwsza wersja |
 | Lina: kotwiczenie, zjazd, wspinanie | [lina.md](lina.md) | pierwsza wersja |
 | Zbrojownia testowa (szafa, broń, sprzęt, przedmioty) | [zbrojownia.md](zbrojownia.md) | placeholder do debugowania |
-| Pierścień wyboru 3D (kieszenie, plecak, linia 1 pod V, zbrojownia, lustro) | [pierscien.md](pierscien.md) | pierwsza wersja |
+| Pierścień wyboru 3D (kieszenie, plecak, zbrojownia, lustro; rozmiar wg pojemności, F/E/Q/R) i koło 2D linii 1 (V) | [pierscien.md](pierscien.md) | druga wersja |
 | Schemat ciała z kieszeniami (H) | [schemat-kieszeni.md](schemat-kieszeni.md) | pierwsza wersja |
 | Przedramię (Tab): sloty na urządzenia naręczne, zegarek z czasem gry, kompas | [przedramie.md](przedramie.md) | pierwsza wersja |
 | Nakrycia głowy i twarzy, okrycia wierzchnie (płaszcz, rozpięta kurtka: zasłaniają ładownice) | [glowa-i-okrycia.md](glowa-i-okrycia.md) | pierwsza wersja |

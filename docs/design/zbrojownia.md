@@ -4,7 +4,7 @@ Stan: placeholder do debugowania (bez znaczenia dla rozgrywki). Pozwala szybko z
 
 ## Zasada
 - Pokój za punktem startu (obróć się, `TestGymBuilder.ArmoryOrigin` = (0, 0, −4)): cztery stanowiska z napisami.
-- Spojrzenie na stanowisko (do 2,5 m) + **E** otwiera pierścień wyboru (`docs/design/pierscien.md`): **E/Q** albo kółko obraca (krótko, 0,12 s), **LPM** zatwierdza, **PPM/Esc** zamyka. Otwarte menu blokuje cyfry kieszeni (`PocketInteraction.ExternalBusy`).
+- Spojrzenie na stanowisko (do 2,5 m) + **F** otwiera pierścień wyboru (`docs/design/pierscien.md`): **E/Q** albo kółko obraca (krótko, 0,12 s), **F/LPM** zatwierdza, **R/PPM/Esc** zamyka. Otwarte menu blokuje cyfry kieszeni (`PocketInteraction.ExternalBusy`).
 - **Szafa**: załóż ubranie (kolidujące zdjęte i odwieszone w szafie, ten sam egzemplarz z zawartością kieszeni wraca przy następnym założeniu) albo zdejmij założone. Pierwsza pozycja „Lustro: przebierz się” otwiera widok w lustrze obok szafy (`lustro.md`).
 - **Lustro**: przebieranie pierścieniem (kategorie, warianty) i opisy kieszeni na odbiciu, zob. `lustro.md`.
 - **Stojak z bronią**: konfiguracje broni z podzespołów (te same co F4, `ModularWeapon.BuildPreset`).

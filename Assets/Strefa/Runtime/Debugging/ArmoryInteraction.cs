@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Strefa.Debugging
 {
     /// <summary>
-    /// Gracz przy stanowisku zbrojowni testowej: patrzysz na stanowisko, E otwiera menu kołowe (ikony wg kategorii, nazwa
+    /// Gracz przy stanowisku zbrojowni testowej: patrzysz na stanowisko, F otwiera menu kołowe (ikony wg kategorii, nazwa
     /// podświetlonej pozycji w środku). Kierunek ruchu myszy wybiera, LPM albo E zatwierdza, PPM albo Esc zamyka.
     /// Menu blokuje cyfry kieszeni (<see cref="PocketInteraction.ExternalBusy"/>), a mysz nie obraca kamery.
     /// </summary>
@@ -120,7 +120,7 @@ namespace Strefa.Debugging
             foreach (var o in _options) entries.Add(new RadialEntry(o.Label, o.Icon));
             _radial.StepTime = ringStepTime;
             _radial.Wheel = true;
-            _radial.Hint = "E / Q / kółko: obróć   LPM: wybierz   PPM / Esc: zamknij";
+            _radial.Hint = "E / Q / kółko: obróć   F / LPM: wybierz   R / PPM: zamknij";
             _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
             _radial.Open(input, _look, station.Label, entries, Apply);
             if (!_radial.IsOpen) Close();
@@ -379,7 +379,7 @@ namespace Strefa.Debugging
             _hintStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 16, normal = { textColor = Color.white } };
             if (_open != null) return; // pierścień jest w 3D
             float y = Screen.height * 0.5f + 24f;
-            if (_focus != null) GUI.Label(new Rect(0, y, Screen.width, 24), $"{_focus.Label}: E – otwórz", _hintStyle);
+            if (_focus != null) GUI.Label(new Rect(0, y, Screen.width, 24), $"{_focus.Label}: F – otwórz", _hintStyle);
             if (_messageTimer > 0f && _message != null) GUI.Label(new Rect(0, y + 26, Screen.width, 24), _message, _hintStyle);
         }
     }

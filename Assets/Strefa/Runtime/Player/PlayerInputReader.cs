@@ -7,14 +7,16 @@ namespace Strefa.Player
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
     /// lewy Shift bieg (dwa razy: sprint taktyczny), C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
-    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, E interakcja (przytrzymane: wytrych, łom, lina), F kopniak, spacja odbicie od ściany na linie, Tab (przytrzymany) przedramię przed oczy.
+    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, F interakcja (przytrzymane: wytrych, łom, lina), K kopniak, spacja odbicie od ściany na linie, Tab (przytrzymany) przedramię przed oczy.
+    /// Przy otwartym menu ekwipunku (<see cref="SetMenu"/>: pierścień, schemat H, koło linii 1) wejście idzie do menu (<see cref="ControlScheme"/>):
+    /// E / Q obrót, F zatwierdź, R wstecz; mysz nie obraca kamery (<see cref="LookDelta"/> = 0, surowy ruch w <see cref="PointerDelta"/>).
     /// Gdy ręce są zajęte (<see cref="HandsBusy"/>, np. lina), LPM i PPM nie strzelają ani nie celują, tylko trafiają do LeftClick/RightClick.
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm;
         private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
@@ -36,11 +38,11 @@ namespace Strefa.Player
         public bool ReloadPressedThisFrame { get; private set; }
         public bool BackpackPressedThisFrame { get; private set; }
         public bool DropPressedThisFrame { get; private set; }
-        /// <summary>Interakcja (E): potwierdzenie kieszeni, na którą się patrzy.</summary>
+        /// <summary>Interakcja (F) w świecie: drzwi, stanowiska, lina, kieszeń, na którą się patrzy. Fałsz przy otwartym menu.</summary>
         public bool InteractPressedThisFrame { get; private set; }
-        /// <summary>E przytrzymane (czynności przy drzwiach: wytrych, łom).</summary>
+        /// <summary>F przytrzymane (czynności przy drzwiach: wytrych, łom; lina).</summary>
         public bool InteractHeld { get; private set; }
-        /// <summary>Kopniak (F).</summary>
+        /// <summary>Kopniak (K).</summary>
         public bool KickPressedThisFrame { get; private set; }
         /// <summary>Szybki dostęp (X): broń ↔ wybrane narzędzie.</summary>
         public bool QuickAccessPressedThisFrame { get; private set; }
@@ -50,11 +52,25 @@ namespace Strefa.Player
         public bool JumpPressedThisFrame { get; private set; }
         /// <summary>LPM / PPM wciśnięte w tej klatce przy zablokowanym kursorze, niezależnie od broni (QTE wspinania).</summary>
         public bool LeftClickPressedThisFrame { get; private set; }
-        /// <summary>Q: obrót pierścienia wyboru wstecz (Q nie ma innej akcji; gdyby miało, przy otwartym pierścieniu pierścień ma pierwszeństwo).</summary>
+        /// <summary>Q: obrót pierścienia wyboru wstecz (tylko przy otwartym menu).</summary>
         public bool RingPrevPressedThisFrame { get; private set; }
+        /// <summary>E: obrót pierścienia wyboru w przód (tylko przy otwartym menu).</summary>
+        public bool MenuNextPressedThisFrame { get; private set; }
+        /// <summary>F przy otwartym menu: zatwierdź wybór.</summary>
+        public bool MenuConfirmPressedThisFrame { get; private set; }
+        /// <summary>R przy otwartym menu: wstecz (poziom wyżej, kategoria w lustrze) albo zamknij.</summary>
+        public bool MenuBackPressedThisFrame { get; private set; }
+        /// <summary>Surowy ruch myszy (także przy otwartym menu: wybór kierunkiem w kole linii 1).</summary>
+        public Vector2 PointerDelta { get; private set; }
+        /// <summary>Menu ekwipunku otwarte (ktoś trzyma <see cref="SetMenu"/>); stan z początku klatki.</summary>
+        public bool MenuOpen => _menus.Any;
+        private readonly MenuLocks _menus = new MenuLocks();
+
+        /// <summary>Otwiera / zamyka menu w imieniu właściciela (pierścień, schemat, koło). Działa od następnej klatki odczytu.</summary>
+        public void SetMenu(object owner, bool open) => _menus.Set(owner, open);
         /// <summary>Kółko myszy w tej klatce (+1 w górę, −1 w dół), także gdy ręce zajęte (pierścień stanowisk debug).</summary>
         public int ScrollSteps { get; private set; }
-        /// <summary>V: pierścień z całą linią 1 (wszystkie kieszenie ubrania jako jedna ładownica), bez patrzenia w dół.</summary>
+        /// <summary>V: koło z całą linią 1 (wszystkie kieszenie ubrania jako jedna kieszeń), bez patrzenia w dół.</summary>
         public bool LineRingPressedThisFrame { get; private set; }
         /// <summary>H przytrzymane: schemat ciała z kieszeniami linii 1 i 2 (cyfra w trakcie sięga do kieszeni).</summary>
         public bool SchematicHeld { get; private set; }
@@ -101,8 +117,9 @@ namespace Strefa.Player
             _reload = new InputAction("Reload", InputActionType.Button, "<Keyboard>/r");
             _backpack = new InputAction("Backpack", InputActionType.Button, "<Keyboard>/b");
             _drop = new InputAction("Drop", InputActionType.Button, "<Keyboard>/g");
-            _interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/e");
-            _kick = new InputAction("Kick", InputActionType.Button, "<Keyboard>/f");
+            _interact = new InputAction("Interact", InputActionType.Button, "<Keyboard>/f");
+            _ringNext = new InputAction("RingNext", InputActionType.Button, "<Keyboard>/e");
+            _kick = new InputAction("Kick", InputActionType.Button, "<Keyboard>/k");
             _jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
             _quick = new InputAction("QuickAccess", InputActionType.Button, "<Keyboard>/x");
             _ringPrev = new InputAction("RingPrev", InputActionType.Button, "<Keyboard>/q");
@@ -119,7 +136,7 @@ namespace Strefa.Player
 
         private InputAction[] All()
         {
-            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm };
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm };
             list.AddRange(_digits);
             return list.ToArray();
         }
@@ -140,15 +157,26 @@ namespace Strefa.Player
             FirePressedThisFrame = !HandsBusy && LeftClickPressedThisFrame;
             Aim = !HandsBusy && CursorLocked && _aim.IsPressed();
             AimPressedThisFrame = !HandsBusy && RightClickPressedThisFrame;
-            ReloadPressedThisFrame = _reload.WasPressedThisFrame();
             BackpackPressedThisFrame = _backpack.WasPressedThisFrame();
             DropPressedThisFrame = _drop.WasPressedThisFrame();
-            InteractPressedThisFrame = _interact.WasPressedThisFrame();
-            InteractHeld = _interact.IsPressed();
-            KickPressedThisFrame = CursorLocked && _kick.WasPressedThisFrame();
+            PointerDelta = CursorLocked ? _look.ReadValue<Vector2>() : Vector2.zero;
+            var routed = ControlScheme.Route(new RawControls
+            {
+                Use = _interact.WasPressedThisFrame(), UseHeld = _interact.IsPressed(),
+                Next = _ringNext.WasPressedThisFrame(), Prev = _ringPrev.WasPressedThisFrame(),
+                Reload = _reload.WasPressedThisFrame(), Kick = CursorLocked && _kick.WasPressedThisFrame(), Mouse = PointerDelta,
+            }, MenuOpen);
+            InteractPressedThisFrame = routed.Interact;
+            InteractHeld = routed.InteractHeld;
+            ReloadPressedThisFrame = routed.Reload;
+            KickPressedThisFrame = routed.Kick;
+            MenuNextPressedThisFrame = routed.MenuNext;
+            RingPrevPressedThisFrame = routed.MenuPrev;
+            MenuConfirmPressedThisFrame = routed.MenuConfirm;
+            MenuBackPressedThisFrame = routed.MenuBack;
+            LookDelta = routed.Look;
             JumpPressedThisFrame = CursorLocked && _jump.WasPressedThisFrame();
             QuickAccessPressedThisFrame = _quick.WasPressedThisFrame();
-            RingPrevPressedThisFrame = _ringPrev.WasPressedThisFrame();
             LineRingPressedThisFrame = _lineRing.WasPressedThisFrame();
             SchematicHeld = _schematic.IsPressed();
             ForearmHeld = !_uiCursor && _forearm.IsPressed();
@@ -156,7 +184,6 @@ namespace Strefa.Player
             for (int i = 0; i < _digits.Length; i++)
                 if (_digits[i].WasPressedThisFrame()) { DigitPressedThisFrame = i; break; }
             Move = _uiCursor ? Vector2.zero : _move.ReadValue<Vector2>();
-            LookDelta = CursorLocked ? _look.ReadValue<Vector2>() : Vector2.zero;
             Freelook = _freelook.IsPressed();
             Sprint = _sprint.IsPressed();
             SprintDoubleTappedThisFrame = false;

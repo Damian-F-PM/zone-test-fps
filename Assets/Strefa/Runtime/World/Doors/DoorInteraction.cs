@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Strefa.World
 {
     /// <summary>
-    /// Gracz przy drzwiach. Patrzysz na drzwi: E otwiera/zamyka niezamknięte; przy zamkniętych na klucz E przytrzymane
-    /// pracuje narzędziem z lewej dłoni (wytrych albo łom, wyjęte z kieszeni). F to kopniak.
+    /// Gracz przy drzwiach. Patrzysz na drzwi: F otwiera/zamyka niezamknięte; przy zamkniętych na klucz F przytrzymane
+    /// pracuje narzędziem z lewej dłoni (wytrych albo łom, wyjęte z kieszeni). K to kopniak.
     /// Czynność blokuje ruch, przerwanie wytrycha zeruje jego postęp. Hałas idzie do <see cref="NoiseBus"/>.
     /// </summary>
     public sealed class DoorInteraction : MonoBehaviour
@@ -98,7 +98,7 @@ namespace Strefa.World
             var tool = HeldTool();
             if (tool == null)
             {
-                Show("Zamknięte na klucz. Weź łom albo wytrych do ręki: X (szybki dostęp) albo cyfrą z kieszeni. Albo kopnij (F).", 4f);
+                Show("Zamknięte na klucz. Weź łom albo wytrych do ręki: X (szybki dostęp) albo cyfrą z kieszeni. Albo kopnij (K).", 4f);
                 return;
             }
             if (tool.Kind == DoorToolKind.Crowbar && !model.Spec.CanPry)
@@ -126,7 +126,7 @@ namespace Strefa.World
             {
                 float tremor = vitals != null ? vitals.Get(VitalChannels.Tremor) : 0f;
                 step = model.Pick(dt, tool.Quality, tremor);
-                Show($"Wytrych: {model.PickProgress:P0} (puszczenie E zeruje postęp)", 0.2f);
+                Show($"Wytrych: {model.PickProgress:P0} (puszczenie F zeruje postęp)", 0.2f);
             }
             else
             {
@@ -210,10 +210,10 @@ namespace Strefa.World
             if (_focus == null) return null;
             var model = _focus.Model;
             if (_working != null) return null;
-            if (model.CanOpen) return $"{_focus.Label}: E {(model.IsOpen ? "zamknij" : "otwórz")}";
+            if (model.CanOpen) return $"{_focus.Label}: F {(model.IsOpen ? "zamknij" : "otwórz")}";
             var tool = HeldTool();
-            string withTool = tool == null ? "potrzebny łom albo wytrych w ręce (X: szybki dostęp)" : tool.Kind == DoorToolKind.Lockpick ? "E (trzymaj): wytrych, cicho i wolno" : "E (trzymaj): łom, głośno, zostaje ślad";
-            return $"{_focus.Label} (zamknięte)   {withTool}   F: kopniak, bardzo głośno";
+            string withTool = tool == null ? "potrzebny łom albo wytrych w ręce (X: szybki dostęp)" : tool.Kind == DoorToolKind.Lockpick ? "F (trzymaj): wytrych, cicho i wolno" : "F (trzymaj): łom, głośno, zostaje ślad";
+            return $"{_focus.Label} (zamknięte)   {withTool}   K: kopniak, bardzo głośno";
         }
 
         private void OnGUI()

@@ -7,8 +7,8 @@ using UnityEngine;
 namespace Strefa.World
 {
     /// <summary>
-    /// Gracz i lina. Kotwiczenie: lina w lewej dłoni, patrzysz na punkt kotwiczny, E przytrzymane. Krótkie E na punkcie
-    /// z liną = szarpnięcie (sprawdza, czy trzyma), E przytrzymane = zwinięcie liny. Przy krawędzi E = zjazd (W hamuje,
+    /// Gracz i lina. Kotwiczenie: lina w lewej dłoni, patrzysz na punkt kotwiczny, F przytrzymane. Krótkie F na punkcie
+    /// z liną = szarpnięcie (sprawdza, czy trzyma), F przytrzymane = zwinięcie liny. Przy krawędzi F = zjazd (W hamuje,
     /// S puszcza, spacja odbicie od ściany, na końcu liny spacja puszcza). Pod liną E = wspinanie: na przemian LPM i PPM
     /// w rytmie. Na górze E = wyjście na krawędź. Logika w <see cref="RopeModel"/> i <see cref="AnchorModel"/>.
     /// </summary>
@@ -38,7 +38,7 @@ namespace Strefa.World
         public float HangOut = 0.45f;
         [Tooltip("Czas zwijania liny (s).")]
         public float CoilSeconds = 2f;
-        [Tooltip("Krótsze wciśnięcie E na punkcie z liną to szarpnięcie (s).")]
+        [Tooltip("Krótsze wciśnięcie F na punkcie z liną to szarpnięcie (s).")]
         public float TapSeconds = 0.3f;
         [Tooltip("Upadek z większej wysokości (m) to twarde lądowanie; dwa razy wyżej bardzo twarde.")]
         public float HardLanding = 2.5f;
@@ -141,10 +141,10 @@ namespace Strefa.World
             Cancel(null);
             if (anchor.HangingLength > 0.5f)
             {
-                // Po zawiązaniu lina zostaje w rękach: podejdź do krawędzi i E = zjazd.
+                // Po zawiązaniu lina zostaje w rękach: podejdź do krawędzi i F = zjazd.
                 _ropeAnchor = anchor;
                 _phase = Phase.Holding;
-                Show($"Lina zawiązana na: {anchor.Label} ({anchor.GradeLabel}), zwisa {anchor.HangingLength:0.0} m. Trzymasz ją: podejdź do krawędzi, E = zjazd.", 4f);
+                Show($"Lina zawiązana na: {anchor.Label} ({anchor.GradeLabel}), zwisa {anchor.HangingLength:0.0} m. Trzymasz ją: podejdź do krawędzi, F = zjazd.", 4f);
             }
             else
             {
@@ -480,21 +480,21 @@ namespace Strefa.World
         {
             if (_phase == Phase.OnRope)
             {
-                if (_rope.AtTop) return "E: wyjdź na krawędź";
+                if (_rope.AtTop) return "F: wyjdź na krawędź";
                 return _rope.Mode == RopeMode.Climbing
                     ? $"Następna: {(_rope.ExpectLeft ? "LEWA (LPM)" : "PRAWA (PPM)")} {(_rope.InWindow ? "TERAZ" : _rope.SinceLastPull < Settings.WindowMin ? "czekaj" : "ręce słabną")}   siły {_rope.Grip:P0}   S: zjazd"
                     : $"W hamuj, S puść, spacja odbicie   siły {_rope.Grip:P0}, dłonie {_rope.Heat:P0}   LPM/PPM: wspinaj się";
             }
             if (_phase == Phase.Holding && _ropeAnchor != null)
                 return Horizontal(transform.position - _ropeAnchor.EdgePoint) <= HoldEdgeDistance
-                    ? "Trzymasz linę. E: zjazd   G: puść linę" : "Trzymasz linę: podejdź do krawędzi (E: zjazd)   G: puść linę";
+                    ? "Trzymasz linę. F: zjazd   G: puść linę" : "Trzymasz linę: podejdź do krawędzi (F: zjazd)   G: puść linę";
             if (_phase != Phase.Idle) return null;
             if (_focus != null)
                 return _focus.Deployed
-                    ? $"{_focus.Label}: E szarpnij (sprawdź), E przytrzymaj: zwiń linę"
-                    : HeldRope() != null ? $"{_focus.Label} ({_focus.GradeLabel}): E przytrzymaj, zawiąż linę" : $"{_focus.Label} ({_focus.GradeLabel}): punkt kotwiczny";
-            if (NearTop() != null) return "E: zjazd na linie";
-            if (NearBottom(out bool reachable) != null) return reachable ? "E: złap linę i wspinaj się" : "Koniec liny za wysoko";
+                    ? $"{_focus.Label}: F szarpnij (sprawdź), F przytrzymaj: zwiń linę"
+                    : HeldRope() != null ? $"{_focus.Label} ({_focus.GradeLabel}): F przytrzymaj, zawiąż linę" : $"{_focus.Label} ({_focus.GradeLabel}): punkt kotwiczny";
+            if (NearTop() != null) return "F: zjazd na linie";
+            if (NearBottom(out bool reachable) != null) return reachable ? "F: złap linę i wspinaj się" : "Koniec liny za wysoko";
             return null;
         }
 

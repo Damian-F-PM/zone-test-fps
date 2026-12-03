@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Strefa.Inventory
 {
-    /// <summary>Trzy linie ekwipunku: 1 ubranie (zawsze pod cyframi), 2 oporządzenie (cyfry po przełączeniu Altem), 3 plecak (zdejmowany).</summary>
+    /// <summary>Trzy linie ekwipunku: 1 ubranie (cała pod V, bez cyfr), 2 oporządzenie (cyfry 1–9/0), 3 plecak (zdejmowany).</summary>
     public enum InventoryLine { Clothing = 1, Combat = 2, Backpack = 3 }
 
     public static class InventoryLines
@@ -25,7 +25,7 @@ namespace Strefa.Inventory
             _ => "Linia 1: ubranie",
         };
 
-        /// <summary>Linia cyfr: w trakcie freelooka (lewy Alt przytrzymany) oporządzenie, poza nim ubranie.</summary>
+        /// <summary>Linia wskazywana wzrokiem w trybie kieszeni: w trakcie freelooka (lewy Alt przytrzymany) oporządzenie, poza nim ubranie.</summary>
         public static InventoryLine LineFor(bool freelook) => freelook ? InventoryLine.Combat : InventoryLine.Clothing;
 
         /// <summary>Druga z linii 1 i 2 (np. ta, której kropki rysujemy przygaszone); linia 3 (plecak) ma własną obsługę.</summary>

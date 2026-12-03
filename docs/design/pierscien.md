@@ -1,22 +1,25 @@
 # Pierścień wyboru (3D)
 
-Stan: pierwsza wersja (etap A). Zastąpił płaskie menu kołowe: wybór z kieszeni, ładownic, komór plecaka, punktów zewnętrznych, całej linii 1 (V), stanowisk zbrojowni i ubrań w lustrze. Sterowanie: `README.md`.
+Stan: druga wersja (sterowanie F/E/Q/R, rozmiar wg pojemności). Wybór z kieszeni, ładownic, komór plecaka, punktów zewnętrznych, stanowisk zbrojowni i ubrań w lustrze. Linia 1 pod V ma osobne płaskie koło 2D (niżej). Sterowanie: `README.md`.
 
 ## Zasada
-- Okrąg 3D przed kamerą, pochylony do gracza: na ekranie spłaszczona elipsa w górnej części (szeroka na ok. 60% ekranu), przód elipsy u dołu to pozycja wybrana (podświetlony wycinek, większa ikona, nazwa pod nią). Tytuł (kieszeń, stanowisko) nad elipsą.
+- Okrąg 3D przed kamerą, pochylony do gracza: na ekranie spłaszczona elipsa w górnej części, przód elipsy u dołu to pozycja wybrana (podświetlony wycinek, większa ikona, nazwa pod nią). Tytuł (kieszeń, stanowisko) nad elipsą.
 - Obwód podzielony na wycinki: każdy przedmiot zajmuje łuk proporcjonalny do zajętych kratek kieszeni, wycinki na przemian w dwóch odcieniach szarości; wolne miejsce to prawie przezroczysty łuk za ostatnim przedmiotem. Rozmiaru nie pokazujemy liczbą.
+- **Rozmiar pierścienia = pojemność kieszeni** (`RingSizing.WidthFor`): szerokość rośnie z pierwiastkiem liczby kratek (jak bok kieszeni), od 0,3 ekranu (kieszonka 1 kratka) do 0,72 (komora plecaka i większe; przycięte, żeby się mieściło). Gracz od razu widzi, ile się zmieści; organizer liczy sumę swoich przegródek. Zbrojownia i lustro mają stałą szerokość.
 - **E** / **Q**: obrót do następnej / poprzedniej pozycji, skokowo z animacją. Kieszenie: 1 s na krok (`PocketInteraction.ringStepTime`), więc im więcej rzeczy, tym dłużej się szuka – bez dodatkowych statystyk. Wciśnięcia w trakcie obrotu czekają w kolejce (najwyżej 3; przeciwne kasuje krok) – naturalniejsze niż gubienie wciśnięć.
-- **LPM** zatwierdza (w trakcie obrotu: po jego końcu), **PPM** / **Esc** zamyka. E otwiera pierścień, a w otwartym obraca; zatwierdzenie tylko LPM. Q nie miało innej akcji (brak wychylania), więc nie ma kolizji.
+- **F** (albo LPM) zatwierdza (w trakcie obrotu: po jego końcu). **R** (albo PPM / Esc) cofa: w organizerze poziom wyżej, w lustrze do kategorii, inaczej zamyka. F otwiera pierścień (interakcja w całej grze), E obraca tylko w otwartym.
+- Otwarty pierścień trzyma menu (`PlayerInputReader.SetMenu`, `ControlScheme`): F, R i K nie trafiają do świata (bez przeładowania, drzwi, kopniaka), a mysz nie obraca kamery ani nie kołysze bronią (`LookDelta` = 0).
 - Stanowiska zbrojowni i lustro: krok 0,12 s i kółko myszy (`Wheel`), żeby debug nie męczył.
-- **V**: cała linia 1 (wszystkie kieszenie ubrania) jako jedna połączona ładownica, bez patrzenia w dół (`CombinedPockets`: przedmioty kieszeń po kieszeni, wolne miejsce zsumowane). Cyfry linii 1 dalej dają szybki dostęp do pojedynczych kieszeni.
+- **V: koło linii 1** (`FlatWheel`, rysowane w `PocketInteraction.DrawWheel`): wszystkie kieszenie ubrania jako jedna kieszeń (`CombinedPockets`), przedmioty równo wokół środka ekranu (0 = góra, zgodnie z ruchem wskazówek). Bez obrotu i opóźnienia: mysz przesuwa wirtualny kursor, kierunek wskazuje przedmiot (martwa strefa przy środku), nazwa wskazanego w środku. F / LPM bierze, R / PPM / Esc / V zamyka. Wzięcie z ubrania nie wymaga przeszukiwania, więc to szybki wybór, a linia 2 i plecak zostają na pierścieniu 3D. Linia 1 nie ma cyfr.
 - Pozycje niewybieralne (np. założone ubranie w lustrze) da się obrócić na przód, ale nie zatwierdzić (dopisek przy nazwie).
 
 ## Kod (`Strefa.UI`)
 - `RingMenu` (bez MonoBehaviour, testy `RingMenuTests`): `RadialEntry` (napis, ikona, aktywna, waga, egzemplarz przedmiotu), `Layout` (łuki), `StepAngle`, `Step` (z kolejką), `Tick` (animacja; zwraca zatwierdzenie z kolejki), `Confirm`, `Selected`, `FrontIndex`, `Select`.
-- `RingSession`: otwarty pierścień po stronie gracza (blokady myszy i rąk, klawisze, `StepTime`, `Wheel`, `Width`, `Height`, `ConfirmSelected`).
+- `RingSession`: otwarty pierścień po stronie gracza (blokady myszy, rąk i menu, klawisze, `StepTime`, `Wheel`, `Width`, `Height`, `ConfirmSelected`).
+- `RingSizing` (szerokość z pojemności), `FlatWheel` (koło 2D: `Pick`, `Move`, `AngleOf`); `Strefa.Player.ControlScheme` (rozdział klawiszy świat / menu) i `MenuLocks`. Testy: `RingControlsTests`.
 - `RingView`: wygląd. Osobna kamera nakładkowa w stosie kamery bazowej (URP), warstwa 31, więc pierścień nie wchodzi w ściany i jest na zrzutach z kamery. Siatka wycinków z kolorami wierzchołków, przedmioty: model z `ItemModels` albo ikona-billboard z `RadialIcons` na ciemnym kółku, napisy `TextMesh`. Perspektywa częściowo wyrównana (przód nie jest olbrzymi).
 - `CombinedPockets` (`Strefa.Inventory`): kilka kieszeni jako jedna ładownica.
-- Użycie: `PocketInteraction.OpenRadial` i `OpenLineRing`, `ArmoryInteraction`, `MirrorView` (kamera lustra rysuje teraz wprost na ekran z odbiciem w rzucie, więc pierścień jest w jej stosie).
+- Użycie: `PocketInteraction.OpenRadial`, `OpenOrganizer` i `OpenLineWheel` (koło), `ArmoryInteraction`, `MirrorView` (kamera lustra rysuje teraz wprost na ekran z odbiciem w rzucie, więc pierścień jest w jej stosie).
 
 ## Dalej
 - Modele 3D mają na razie tylko przedmioty z `ItemModelComponent` (łom); reszta to ikony kategorii.
