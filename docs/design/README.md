@@ -6,6 +6,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | --- | --- | --- |
 | Statusy gracza, kołysanie broni | [statusy-gracza.md](statusy-gracza.md) | zrobione (etap 1) |
 | Ekwipunek, kieszenie, plecaki | [ekwipunek.md](ekwipunek.md) | zrobione (placeholdery) |
+| Ekwipunek: opis całości (jest / planowane) i recenzja | [ekwipunek-opis-systemu.md](ekwipunek-opis-systemu.md), [ekwipunek-recenzja.md](ekwipunek-recenzja.md) | opis na 2026-12-03 |
 | Modele placeholderów z Blendera (plecaki, ubrania, kamizelki, łom) | [modele-placeholdery.md](modele-placeholdery.md) | pierwsza wersja |
 | Broń z podzespołów, brud i zużycie | [bron-modulowa.md](bron-modulowa.md) | rdzeń i placeholdery |
 | Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |
