@@ -51,6 +51,7 @@ namespace Strefa.Player
             {
                 solver.LeanOffset = LeanModel.Offset(_state, settings);
                 solver.LeanRoll = LeanModel.Roll(_state, settings);
+                solver.LeanCameraRoll = LeanModel.CameraRoll(_state, settings);
             }
             DebugOverlay.SetLine("Wychylenie", $"{_state.Amount:+0.00;-0.00;0.00} (miejsce L {ClearanceLeft:0.00} / P {ClearanceRight:0.00} m)");
         }
