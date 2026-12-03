@@ -25,6 +25,10 @@ namespace Strefa.Inventory
         public abstract ActionMotion Motion { get; }
         /// <summary>Czas samej czynności po wyjęciu (s), np. picie.</summary>
         public virtual float Duration => 0f;
+        /// <summary>Czas czynności dla tego gracza (np. leczenie trwa dłużej, gdy boli). Domyślnie <see cref="Duration"/>.</summary>
+        public virtual float DurationFor(Equipment equipment) => Duration;
+        /// <summary>Powód, dla którego akcja nic nie da (dłoń nie sięga, przedmiot zostaje); null = można.</summary>
+        public virtual string Refusal(ItemInstance item, Equipment equipment) => null;
 
         /// <summary>Skutek na końcu akcji. Zwraca opis do nakładki; null = nic się nie stało.</summary>
         public virtual string Apply(ItemInstance item, Pocket pocket) => null;
@@ -59,9 +63,16 @@ namespace Strefa.Inventory
         {
             if (item == null) return null;
             string name = item.Definition.DisplayName;
+            UseOne(item, pocket);
+            return $"{Verb}: {name}";
+        }
+
+        /// <summary>Zużywa jedną sztukę ze stosu albo cały przedmiot.</summary>
+        public static void UseOne(ItemInstance item, Pocket pocket)
+        {
+            if (item == null) return;
             if (item.Count > 1) item.Count -= 1;
             else pocket?.Remove(item);
-            return $"{Verb}: {name}";
         }
     }
 

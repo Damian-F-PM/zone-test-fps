@@ -440,6 +440,53 @@ namespace Strefa.Editor.Building
             player.transform.position = Vector3.zero;
             player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
             BuildArmory(catalog);
+            BuildHealRoom(catalog);
+        }
+
+        /// <summary>
+        /// Pokój testowy leczenia z zadaniem: zasadzka zadaje krwotok w lewej nodze, złamanie prawej i ranę ciętą ręki.
+        /// Opatrz się materiałami z szafki i dojdź korytarzem do wyjścia. Opaska szybka, ale noga drętwieje; gaza wolna,
+        /// ale noga zostaje sprawna; bandaż na krwotok przesiąka; szyna przyspiesza marsz; leki zagłuszają ból i oględziny.
+        /// </summary>
+        private static void BuildHealRoom(Strefa.Editor.Inventory.ItemCatalog catalog)
+        {
+            var root = new GameObject("HealRoom").transform;
+            root.position = L.HealRoomOrigin;
+            var padMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
+            var healMat = MaterialLibrary.GetOrCreate("Greybox_HealPad", new Color(0.25f, 0.70f, 0.35f));
+            var white = MaterialLibrary.GetOrCreate("Greybox_MedCabinet", new Color(0.85f, 0.85f, 0.82f));
+            float len = L.HealCorridorLength, w = 2f, h = 2.4f, t = L.WallThickness;
+
+            CreateLabel(root, "ZADANIE: wejdź na czerwone pole (zasadzka: krwotok, złamanie, rana cięta), opatrz się i dojdź do wyjścia.\n" +
+                "Szafka: bandaż, gaza, opaska, szyna, leki (F). Użycie: cyfrą z kieszeni. I (przytrzymaj): oględziny. Zielone pole leczy.",
+                new Vector3(0f, 2.8f, -1.5f));
+            var ambush = GreyboxFactory.VisualBox("AmbushPad", root, new Vector3(-2f, 0.01f, 0f), new Vector3(1.2f, 0.02f, 1.2f), Quaternion.identity, padMat);
+            var pad = ambush.AddComponent<WoundTestPad>();
+            pad.ClearFirst = true;
+            pad.WoundId = "artery";
+            pad.Part = Strefa.Vitals.BodyPart.LeftLeg;
+            pad.More.Add(new WoundTestPad.Hit("fracture", Strefa.Vitals.BodyPart.RightLeg));
+            pad.More.Add(new WoundTestPad.Hit("laceration", Strefa.Vitals.BodyPart.LeftArm));
+            CreateLabel(root, "Zasadzka", new Vector3(-2f, 0.8f, 0f));
+            var heal = GreyboxFactory.VisualBox("HealPad", root, new Vector3(-4f, 0.01f, 0f), new Vector3(1f, 0.02f, 1f), Quaternion.identity, healMat);
+            var hp = heal.AddComponent<WoundTestPad>();
+            hp.HealAll = true;
+            CreateLabel(root, "Wylecz\nwszystko", new Vector3(-4f, 0.8f, 0f));
+
+            var cabinet = Station(root, "Szafka medyczna", ArmoryStationKind.Supplies, new Vector3(1.5f, 1.0f, 0.5f), new Vector3(1.0f, 1.2f, 0.4f), white,
+                "Szafka medyczna\nbandaż, gaza, opaska, szyna, leki");
+            foreach (var id in new[] { "bandage", "gauze", "tourniquet", "splint", "painkillers" })
+            {
+                var d = catalog.Get<ItemDefinition>(id);
+                if (d != null) cabinet.Items.Add(d);
+            }
+
+            // Korytarz do wyjścia wzdłuż +Z (marsz z raną nogi trwa).
+            float z0 = 2f;
+            GreyboxFactory.Box("Corridor_W", root, new Vector3(-w / 2f - t / 2f, h / 2f, z0 + len / 2f), new Vector3(t, h, len), _wall);
+            GreyboxFactory.Box("Corridor_E", root, new Vector3(w / 2f + t / 2f, h / 2f, z0 + len / 2f), new Vector3(t, h, len), _wall);
+            GreyboxFactory.Box("Exit", root, new Vector3(0f, 1.0f, z0 + len + 0.3f), new Vector3(w, 2.0f, 0.3f), _accent);
+            CreateLabel(root, "WYJŚCIE", new Vector3(0f, 2.3f, z0 + len));
         }
 
         public static readonly Vector3 ArmoryOrigin = new Vector3(0f, 0f, -4f);

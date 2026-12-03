@@ -24,7 +24,23 @@ MonoBehaviour:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.08
-  Components: []
+  Components:
+  - rid: 508706729125740549
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 508706729125740549
+      type: {class: TreatmentAction, ns: Strefa.Vitals, asm: Strefa.Runtime}
+      data:
+        Verb: "Za\u0142\xF3\u017C opask\u0119"
+        Spec:
+          Kind: 1
+          Seconds: 4
+          PainSlowdown: 0.3
+          StopsBleedUpTo: 0.05
+          ResidualBleed: 0.5
+          ConditionId: tourniquet
+          SplintEffectScale: 0.45
+          SplintPainScale: 0.6
+          PainRelief: 0.7
+          ReliefSeconds: 600

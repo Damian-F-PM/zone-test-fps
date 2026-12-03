@@ -67,7 +67,7 @@ namespace Strefa.Vitals
 
         private void OnDestroy() => DebugOverlay.RemoveLine("Rany");
 
-        private void Show(string text, float seconds = 3f) { _message = text; _messageTimer = seconds; }
+        public void Show(string text, float seconds = 3f) { _message = text; _messageTimer = seconds; }
 
         private void OnGUI()
         {

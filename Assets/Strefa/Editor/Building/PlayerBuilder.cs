@@ -145,7 +145,10 @@ namespace Strefa.Editor.Building
             player.AddComponent<WeaponSway>().Configure(handler, vitals);
 
             // Rany (status w PlayerVitals, wejście dla świata) i hałas kroków.
-            player.AddComponent<PlayerWounds>().Configure(vitals);
+            var wounds = player.AddComponent<PlayerWounds>();
+            wounds.Configure(vitals);
+            // Oględziny (I): opis ran słowami zamiast paska życia.
+            player.AddComponent<WoundInspectionView>().Configure(input, wounds);
             player.AddComponent<Strefa.World.FootstepNoise>().Configure(motor, vitals);
 
             // Drzwi: F (wytrych, łom z lewej dłoni), K kopniak.

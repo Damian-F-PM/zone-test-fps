@@ -23,7 +23,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Lustro przy szafie (przebieranie, opisy kieszeni) | [lustro.md](lustro.md) | pierwsza wersja |
 | Rany, krew, ból, hałas kroków | [rany.md](rany.md) | pierwsza wersja |
 | Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
-| Leczenie | (do dodania) | planowane, priorytet 4 |
+| Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | pierwsza wersja |
 | Shader retro i efekty stanu | (do dodania) | planowane, priorytet 5 |
 | Obóz i zapis gry | (do dodania) | planowane, priorytet 6 |
 | Assety graficzne (modele, materiały, Blender) | [assety.md](assety.md) | greybox + modele z Blendera |
