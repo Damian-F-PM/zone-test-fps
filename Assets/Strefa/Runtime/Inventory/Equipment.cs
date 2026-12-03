@@ -173,8 +173,23 @@ namespace Strefa.Inventory
             foreach (var smr in surfaces) visual.Parts.Add(smr.gameObject);
             bool skinned = surfaces.Count > 0;
 
+            // Bryły placeholdera (nakrycia głowy i twarzy, okrycia wierzchnie) zamiast powłoki z kształtu ciała.
+            var parts = (def as ClothingDefinition)?.Parts;
+            bool hasParts = parts != null && parts.Count > 0;
+            if (hasParts)
+                foreach (var part in parts)
+                {
+                    var bone = Bone(part.Bone);
+                    if (bone == null || part == null) continue;
+                    var go = Box($"{def.Id}_{part.Bone}_{part.Shape}", bone, part.Offset, Quaternion.Euler(part.Euler), part.Size,
+                        part.Color.a > 0f ? part.Color : color, part.Shape);
+                    // Na głowie: z oczu niewidoczne (jak głowa), widać w lustrze i w cieniu.
+                    if (part.OnHead) go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                    visual.Parts.Add(go);
+                }
+
             // Z meshem ciała: warstwy na kształcie ciała (jedna na warstwę), kieszenie przyklejone do ich powierzchni.
-            if (body != null && !skinned)
+            if (body != null && !skinned && !hasParts)
             {
                 var byLayer = new Dictionary<WearLayer, HashSet<BodyZone>>();
                 foreach (var c in def.Coverage)
@@ -204,7 +219,7 @@ namespace Strefa.Inventory
                         visual.Parts.Add(Box($"{def.Id}_Back", chest, new Vector3(0f, 0.12f, -0.25f), Quaternion.identity, new Vector3(0.32f, 0.42f, 0.22f), color));
                     continue;
                 }
-                if (body != null || skinned) continue; // warstwa już jest z meshu ciała albo z modelu
+                if (body != null || skinned || hasParts) continue; // warstwa już jest z meshu ciała, modelu albo brył
                 foreach (var s in BodyZoneMap.Segments(c.Zone))
                 {
                     var from = Bone(s.From);
@@ -436,9 +451,10 @@ namespace Strefa.Inventory
             return result;
         }
 
-        private GameObject Box(string name, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector3 size, Color color)
+        private GameObject Box(string name, Transform parent, Vector3 localPosition, Quaternion localRotation, Vector3 size, Color color,
+            PrimitiveType shape = PrimitiveType.Cube)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var go = GameObject.CreatePrimitive(shape);
             go.name = name;
             var collider = go.GetComponent<Collider>();
             if (Application.isPlaying) UnityEngine.Object.Destroy(collider); else UnityEngine.Object.DestroyImmediate(collider);

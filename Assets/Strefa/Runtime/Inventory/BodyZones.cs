@@ -12,8 +12,11 @@ namespace Strefa.Inventory
         LeftThigh, RightThigh, LeftShin, RightShin, Feet,
     }
 
-    /// <summary>Warstwy od ciała na zewnątrz. Dwa elementy kolidują tylko w tej samej strefie i na tej samej warstwie.</summary>
-    public enum WearLayer { Underwear, Clothing, Outer, Armor, Gear, Back }
+    /// <summary>
+    /// Warstwy od ciała na zewnątrz. Dwa elementy kolidują tylko w tej samej strefie i na tej samej warstwie.
+    /// <see cref="Overcoat"/> (okrycie wierzchnie na oporządzeniu: płaszcz, rozpięta kurtka) nie blokuje kieszeni pod spodem, tylko je zasłania.
+    /// </summary>
+    public enum WearLayer { Underwear, Clothing, Outer, Armor, Gear, Back, Overcoat }
 
     /// <summary>Jedna strefa zajmowana przez element zakładany, z warstwą i właściwościami zależnymi od strefy.</summary>
     [Serializable]

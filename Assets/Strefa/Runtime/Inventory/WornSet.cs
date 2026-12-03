@@ -108,10 +108,40 @@ namespace Strefa.Inventory
             {
                 if (other == owner) continue;
                 foreach (var c in WearableOf(other).Coverage)
-                    if (c.Zone == zone && (int)c.Layer > ownerLayer && c.Layer != WearLayer.Back) return true;
+                    if (c.Zone == zone && (int)c.Layer > ownerLayer && c.Layer != WearLayer.Back && c.Layer != WearLayer.Overcoat) return true;
             }
             return false;
         }
+
+        /// <summary>Krok obrotu pierścienia w kieszeni zasłoniętej okryciem wierzchnim jest tyle razy dłuższy.</summary>
+        public const float VeiledStepFactor = 3f;
+
+        /// <summary>Okrycie wierzchnie (inne niż właściciel), które zasłania punkt (strefa + położenie przy kości strefy); null, gdy żadne.</summary>
+        public ItemInstance VeiledBy(ItemInstance owner, BodyZone zone, Vector3 offset)
+        {
+            foreach (var other in _worn)
+                if (other != owner && other.Definition is ClothingDefinition c && c.IsOvercoat && c.Veils(zone, offset)) return other;
+            return null;
+        }
+
+        /// <summary>Okrycie wierzchnie, które zasłania kieszeń (wszytą albo ładownicę) założonego elementu; null, gdy odsłonięta albo niezałożona.</summary>
+        public ItemInstance VeiledBy(Pocket pocket)
+        {
+            if (pocket == null) return null;
+            foreach (var worn in _worn)
+            {
+                var container = worn.GetState<ContainerState>();
+                if (container != null)
+                    foreach (var p in container.Pockets)
+                        if (p == pocket) return VeiledBy(worn, p.Spec.Zone, p.Spec.LocalOffset);
+                foreach (var m in Molle.Placements(worn))
+                    foreach (var p in InventoryQuery.PocketsOf(m.Pouch))
+                        if (p == pocket) return VeiledBy(worn, m.Zone, m.Center);
+            }
+            return null;
+        }
+
+        public bool IsVeiled(Pocket pocket) => VeiledBy(pocket) != null;
 
         private bool Accessible(ItemInstance owner, WearableDefinition def, Pocket p, BodyZone zone, bool includeRemovalRequired, bool includeCovered)
         {

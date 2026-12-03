@@ -89,7 +89,7 @@ namespace Strefa.Inventory
         public static string DisplayName(WearLayer layer) => layer switch
         {
             WearLayer.Underwear => "bielizna", WearLayer.Clothing => "ubranie", WearLayer.Outer => "wierzchnie",
-            WearLayer.Armor => "pancerz", WearLayer.Gear => "oporządzenie", WearLayer.Back => "plecy",
+            WearLayer.Armor => "pancerz", WearLayer.Gear => "oporządzenie", WearLayer.Back => "plecy", WearLayer.Overcoat => "okrycie wierzchnie",
             _ => layer.ToString(),
         };
     }

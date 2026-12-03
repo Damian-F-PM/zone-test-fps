@@ -248,6 +248,9 @@ namespace Strefa.Debugging
         {
             if (camera != _cam) return;
             GL.invertCulling = true;
+            // Odświeżane przy każdym renderze: nakrycie głowy założone przy lustrze ma od razu być widoczne w odbiciu.
+            _hidden.Clear();
+            if (_rig != null) _hidden.AddRange(_rig.HiddenRenderers());
             foreach (var r in _hidden) if (r != null) r.shadowCastingMode = ShadowCastingMode.On;
             foreach (var r in _signs) if (r != null) r.enabled = false;
         }
