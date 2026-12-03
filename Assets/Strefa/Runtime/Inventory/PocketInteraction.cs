@@ -101,6 +101,12 @@ namespace Strefa.Inventory
         private readonly List<Pocket> _line1Pockets = new List<Pocket>();
         /// <summary>Otwarty pierścień całej linii 1 (V): działa bez trybu kieszeni (bez patrzenia w dół).</summary>
         private bool _lineRing;
+        /// <summary>Pierścień otwarty cyfrą przy schemacie ciała (H): też działa bez trybu kieszeni.</summary>
+        private bool _schematicRing;
+        private bool _schematicOpen;
+        private readonly List<SchematicMarker> _schematic = new List<SchematicMarker>();
+        private readonly List<SchematicPocket> _schematicInput = new List<SchematicPocket>();
+        private GUIStyle _schematicStyle, _schematicKeyStyle;
         [Tooltip("Pierścień wyboru z kieszeni: czas obrotu o jedną rzecz (s). Im więcej rzeczy, tym dłużej się szuka.")]
         [SerializeField] private float ringStepTime = 1f;
         private bool _busy;
@@ -267,15 +273,25 @@ namespace Strefa.Inventory
             // Otwarty pierścień (wybór z kieszeni): przejmuje mysz, E/Q obraca, LPM zatwierdza, PPM/Esc zamyka.
             if (_radial.IsOpen)
             {
-                if (busy || (!_modeActive && !_lineRing) || (_lineRing && BackpackOpen)) _radial.Close();
-                else { _radial.Tick(); return; }
+                bool free = _lineRing || _schematicRing;
+                if (busy || (!_modeActive && !free) || (free && BackpackOpen)) _radial.Close();
+                else { _schematicOpen = false; _radial.Tick(); return; }
             }
             _lineRing = false;
+            _schematicRing = false;
 
             // Linia 2 (oporządzenie) działa, dopóki trwa freelook (lewy Alt przytrzymany); bez freelooka linia 1 (ubranie).
             if (!_busy) SetLine(InventoryLines.LineFor(input.Freelook)); // sięganie w trakcie kończy się na swojej linii
             if (!busy && input.QuickAccessPressedThisFrame) OnQuickAccess();
             if (!busy && input.LineRingPressedThisFrame) OpenLineRing();
+            // H przytrzymane: schemat ciała; cyfra sięga do kieszeni aktywnej linii (Alt: linia 2) jak w trybie kieszeni.
+            _schematicOpen = input.SchematicHeld && !busy && !BackpackOpen;
+            if (_schematicOpen) RefreshSchematic();
+            if (_schematicOpen && !_modeActive && input.DigitPressedThisFrame >= 0)
+            {
+                OnDigit(input.DigitPressedThisFrame);
+                _schematicRing = _radial.IsOpen;
+            }
             if (_modeActive && !busy && input.InteractPressedThisFrame) { if (_focus != null) OnInteract(); else OnBodyInteract(); }
             // Cyfry: kieszenie na ciele (przy przedmiocie w świecie wybór jest wzrokiem i E).
             if (_modeActive && !busy && input.DigitPressedThisFrame >= 0 && _focus == null) OnDigit(input.DigitPressedThisFrame);
@@ -532,6 +548,36 @@ namespace Strefa.Inventory
                 if (s.Pocket.Contains(s.Item)) Pick(s.Pocket, s.Item);
             }, CombinedPockets.FreeCells(_line1Pockets));
             _lineRing = _radial.IsOpen;
+        }
+
+        /// <summary>Schemat ciała (H przytrzymane) widoczny.</summary>
+        public bool SchematicOpen => _schematicOpen;
+        /// <summary>Znaczniki ostatnio pokazanego schematu (do testów i podglądu).</summary>
+        public IReadOnlyList<SchematicMarker> Schematic => _schematic;
+
+        /// <summary>Znaczniki kieszeni obu linii z punktów na ciele (układ postaci: od stóp, x w prawo).</summary>
+        private void RefreshSchematic()
+        {
+            _schematicInput.Clear();
+            foreach (var line in new[] { InventoryLine.Clothing, InventoryLine.Combat })
+            {
+                var map = HotkeysOf(line);
+                for (int i = 0; i < PocketHotkeyMap.SlotCount; i++)
+                {
+                    var pocket = map[i];
+                    var anchor = pocket != null && equipment != null ? equipment.AnchorOf(pocket) : null;
+                    if (anchor == null) continue;
+                    var names = new List<string>();
+                    foreach (var item in pocket.Items)
+                        names.Add(string.IsNullOrEmpty(item.Definition.ShortName) ? item.Definition.DisplayName : item.Definition.ShortName);
+                    _schematicInput.Add(new SchematicPocket(i, line == InventoryLine.Combat ? 2 : 1, pocket.Spec.DisplayName,
+                        transform.InverseTransformPoint(anchor.position), names));
+                }
+            }
+            // Wysokość postaci z wysokości oczu (oczy ok. 93% wzrostu).
+            float eye = viewCamera != null ? transform.InverseTransformPoint(viewCamera.transform.position).y : 1.65f;
+            _schematic.Clear();
+            _schematic.AddRange(BodySchematic.Layout(_schematicInput, eye / 0.93f));
         }
 
         /// <summary>Pierścień otwarty z V (cała linia 1).</summary>
@@ -978,6 +1024,65 @@ namespace Strefa.Inventory
             GUI.Box(new Rect((Screen.width - size.x) * 0.5f, Screen.height * 0.5f + 24f, size.x, size.y), content, _gazeStyle);
         }
 
+        /// <summary>Schemat ciała (IMGUI, placeholder): półprzezroczysta sylwetka w pozie T, czerwone znaczniki z numerem, opisy w kolumnach.</summary>
+        private void DrawSchematic()
+        {
+            _schematicStyle ??= new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleLeft, wordWrap = false, padding = new RectOffset(8, 8, 4, 4), richText = true };
+            _schematicKeyStyle ??= new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(fontSize * 0.9f), alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+            float size = Screen.height * 0.78f;
+            float cx = Screen.width * 0.5f, feet = Screen.height * 0.5f + size * 0.5f;
+            Vector2 Gui(Vector2 p) => new Vector2(cx + p.x * size, feet - p.y * size);
+            var old = GUI.color;
+
+            GUI.color = new Color(0f, 0f, 0f, 0.35f);
+            GUI.DrawTexture(new Rect(cx - size * 0.5f, feet - size, size, size), Texture2D.whiteTexture);
+            GUI.color = new Color(0.85f, 0.88f, 0.85f, 0.28f);
+            foreach (var r in BodySchematic.Body)
+            {
+                var a = Gui(new Vector2(r.xMin, r.yMax));
+                GUI.DrawTexture(new Rect(a.x, a.y, r.width * size, r.height * size), Texture2D.whiteTexture);
+            }
+            GUI.color = old;
+            var head = Gui(new Vector2(BodySchematic.Head.x, BodySchematic.Head.y));
+            DrawIcon(GazeIcons.Dot, head, BodySchematic.Head.z * 2f * size, new Color(0.85f, 0.88f, 0.85f, 0.28f));
+
+            var title = new GUIContent("Kieszenie (widok od tyłu)   cyfra: sięgnij   Alt + cyfra: linia 2");
+            Vector2 ts = _iconStyle.CalcSize(title);
+            GUI.Box(new Rect(cx - ts.x * 0.5f, feet - size - ts.y - 6f, ts.x, ts.y), title, _iconStyle);
+
+            float marker = Mathf.Max(22f, size * 0.042f);
+            foreach (var m in _schematic)
+            {
+                var p = Gui(m.Point);
+                var text = new GUIContent($"<b>{m.Key}</b>  {m.Pocket.Name}\n{m.Contents}");
+                Vector2 ls = _schematicStyle.CalcSize(text);
+                var l = Gui(m.Label);
+                var rect = new Rect(m.Side < 0 ? l.x - ls.x : l.x, l.y - ls.y * 0.5f, ls.x, ls.y);
+                DrawLine(p, new Vector2(m.Side < 0 ? rect.xMax : rect.xMin, l.y), new Color(0.9f, 0.2f, 0.15f, 0.55f), 2f);
+                GUI.color = new Color(0.07f, 0.07f, 0.07f, 0.85f); // nieprzezroczyste tło (pod spodem bywa nakładka debug)
+                GUI.DrawTexture(rect, Texture2D.whiteTexture);
+                GUI.color = old;
+                GUI.Box(rect, text, _schematicStyle);
+                bool line2 = m.Pocket.Line == 2;
+                var red = line2 ? new Color(0.95f, 0.35f, 0.12f, 0.95f) : new Color(0.9f, 0.12f, 0.1f, 0.95f);
+                DrawIcon(GazeIcons.Dot, p, marker, red);
+                if (m.Back) DrawIcon(GazeIcons.Dot, p, marker * 0.55f, new Color(0.1f, 0.1f, 0.1f, 0.9f)); // z tyłu: pusty środek
+                GUI.Label(new Rect(p.x - marker, p.y - marker * 0.5f, marker * 2f, marker), ((m.Pocket.Digit + 1) % 10).ToString(), _schematicKeyStyle);
+            }
+        }
+
+        private static void DrawLine(Vector2 a, Vector2 b, Color color, float width)
+        {
+            var matrix = GUI.matrix;
+            var old = GUI.color;
+            GUI.color = color;
+            Vector2 d = b - a;
+            GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, a);
+            GUI.DrawTexture(new Rect(a.x, a.y - width * 0.5f, d.magnitude, width), Texture2D.whiteTexture);
+            GUI.matrix = matrix;
+            GUI.color = old;
+        }
+
         private bool TryGuiPoint(Vector3 world, out Vector2 gui)
         {
             gui = default;
@@ -1031,6 +1136,7 @@ namespace Strefa.Inventory
         private void OnGUI()
         {
             if (equipment == null) return;
+            GUI.depth = _schematicOpen ? -10 : 0; // schemat nad nakładką debug
             if (_iconStyle == null)
             {
                 _iconStyle = new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(6, 6, 3, 3) };
@@ -1049,6 +1155,7 @@ namespace Strefa.Inventory
             Vector2 lineSize = _iconStyle.CalcSize(lineLabel);
             GUI.Box(new Rect(16, Screen.height - lineSize.y - (_held != null ? 50f : 16f), lineSize.x, lineSize.y), lineLabel, _iconStyle);
 
+            if (_schematicOpen && !_radial.IsOpen) { DrawSchematic(); return; }
             if (!_modeActive) return;
             if (_radial.IsOpen) return; // pierścień jest w 3D
             if (_focus != null) { DrawFocusGui(); return; }
