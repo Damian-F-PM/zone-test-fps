@@ -28,6 +28,7 @@ MonoBehaviour:
       Value: 6
   Components: []
   Connector: Connector.Handguard.Carbine
+  Description: 
   Slots:
   - Id: rail_bottom
     DisplayName: Szyna dolna
@@ -37,6 +38,7 @@ MonoBehaviour:
       - WeaponPart.Foregrip
       None: []
     Required: 0
+    Internal: 0
     Position: {x: 0, y: -0.025, z: 0.12}
     Euler: {x: 0, y: 0, z: 0}
   Anchors: []

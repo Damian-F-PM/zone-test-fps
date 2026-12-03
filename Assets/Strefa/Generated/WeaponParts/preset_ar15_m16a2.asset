@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_ar15_m16a2
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: M16A2
+  Root: {fileID: 11400000, guid: 4ca26bd88bf486c46ac6e0f57a0ec22c, type: 2}
+  Parts:
+  - Path: upper
+    Part: {fileID: 11400000, guid: 1cc945836aaf5aa449f3a6f4c0058103, type: 2}
+  - Path: upper/bolt
+    Part: {fileID: 11400000, guid: 27b46d3499668254ebcdb33132f27b2c, type: 2}
+  - Path: upper/bolt/firing_pin
+    Part: {fileID: 11400000, guid: b8feb0ecea22e6041bbae19004f26cd2, type: 2}
+  - Path: spring
+    Part: {fileID: 11400000, guid: e6bb20361f4c6cf4d80a87749cf34f9f, type: 2}
+  - Path: upper/barrel
+    Part: {fileID: 11400000, guid: 3733c6809630845458f840d4f97dc991, type: 2}
+  - Path: upper/barrel/handguard
+    Part: {fileID: 11400000, guid: 3946af6e0af724a4682059bdd98cfefc, type: 2}
+  - Path: upper/barrel/muzzle
+    Part: {fileID: 11400000, guid: 1dd1f84a78b7537448e4a6aa84fb4a9c, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 214694b1ec930694599e308bfbb9cdb1, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: 1542835bcdd2c144d800bf7e26f6821f, type: 2}

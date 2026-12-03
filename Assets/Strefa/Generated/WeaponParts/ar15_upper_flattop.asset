@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: ar15_upper_flattop
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: ar15_upper_flattop
+  DisplayName: "Komora g\xF3rna p\u0142aska (szyna)"
+  ShortName: "Komora g\xF3rna p\u0142aska (szyna)"
+  Size: {x: 2, y: 1}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Upper
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.35
+    - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
+      Value: 5
+  Components:
+  - rid: 508706731486085181
+  Connector: Connector.AR15.Upper
+  Description: "Szyna zamiast r\u0105czki, jak w M4A1: za\u0142\xF3\u017C kolimator, r\u0105czk\u0119 albo przeziernik sk\u0142adany."
+  Slots:
+  - Id: barrel
+    DisplayName: Lufa
+    Connector: Connector.AR15.Barrel
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Internal: 0
+    Position: {x: 0, y: 0, z: 0.175}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: bolt
+    DisplayName: Zamek
+    Connector: Connector.Bolt.Carbine
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Internal: 1
+    Position: {x: 0, y: 0, z: 0.08}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: top
+    DisplayName: "Szyna g\xF3rna (celownik)"
+    Connector: Connector.Rail.Picatinny
+    Accepts:
+      Any:
+      - WeaponPart.Sight
+      None: []
+    Required: 0
+    Internal: 0
+    Position: {x: 0, y: 0.027, z: 0.09}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: SightEye
+    Position: {x: 0, y: 0.04, z: -0.08}
+    Euler: {x: 0, y: 0, z: 0}
+  Visuals:
+  - Center: {x: 0, y: 0.005, z: 0.09}
+    Size: {x: 0.024, y: 0.035, z: 0.175}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 508706731486085181
+      type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
+      data:
+        Model: {fileID: 919132149155446097, guid: 5591ce23c7162964b8118f858c1ffffb, type: 3}
+        SlotColors:
+        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
+        - {r: 0.07, g: 0.07, b: 0.07, a: 1}
+        - {r: 0.42, g: 0.41, b: 0.38, a: 1}
+        GroundEuler: {x: 0, y: 0, z: 90}

@@ -26,6 +26,7 @@ MonoBehaviour:
       Value: 0.04
   Components: []
   Connector: Connector.Rail.Picatinny
+  Description: 
   Slots: []
   Anchors:
   - Id: SightEye

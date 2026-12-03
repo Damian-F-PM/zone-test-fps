@@ -28,6 +28,7 @@ MonoBehaviour:
       Value: 10
   Components: []
   Connector: Connector.Grip.Carbine
+  Description: 
   Slots: []
   Anchors:
   - Id: RightGrip

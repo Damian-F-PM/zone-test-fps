@@ -25,22 +25,23 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.01
   Components:
-  - rid: 508706729463382034
-  - rid: 508706729463382035
+  - rid: 508706731486085183
+  - rid: 508706731486085184
   Connector: Connector.FiringPin.Carbine
+  Description: 
   Slots: []
   Anchors: []
   Visuals: []
   references:
     version: 2
     RefIds:
-    - rid: 508706729463382034
+    - rid: 508706731486085183
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.002
         WearPerUse: 0.0005
         DirtWearBoost: 2
-    - rid: 508706729463382035
+    - rid: 508706731486085184
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.006

@@ -34,4 +34,13 @@ MonoBehaviour:
   - WeaponPart.Internal.Bolt
   - WeaponPart.Internal.FiringPin
   - WeaponPart.Internal.Spring
+  - Connector.AR15
+  - Connector.AR15.Upper
+  - Connector.AR15.Buffer
+  - Connector.AR15.Grip
+  - Connector.AR15.Barrel
+  - Connector.AR15.Handguard
+  - Connector.AR15.Handguard.Carbine
+  - Connector.AR15.Handguard.Rifle
+  - WeaponPart.Upper
   Labels: []

@@ -28,8 +28,10 @@ MonoBehaviour:
       Value: 4
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 0.95
-  Components: []
+  Components:
+  - rid: 508706731486085218
   Connector: Connector.Rail.Picatinny
+  Description: "Pewniejszy chwyt lewej d\u0142oni, troch\u0119 mniejszy odrzut."
   Slots: []
   Anchors:
   - Id: LeftGrip
@@ -42,4 +44,13 @@ MonoBehaviour:
     Accent: 0
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 508706731486085218
+      type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
+      data:
+        Model: {fileID: 919132149155446097, guid: ba1ac94819a7da948a66135c19d92e73, type: 3}
+        SlotColors:
+        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
+        - {r: 0.07, g: 0.07, b: 0.07, a: 1}
+        - {r: 0.42, g: 0.41, b: 0.38, a: 1}
+        GroundEuler: {x: 0, y: 0, z: 90}

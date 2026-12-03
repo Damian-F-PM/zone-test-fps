@@ -30,6 +30,7 @@ MonoBehaviour:
       Value: 0.85
   Components: []
   Connector: Connector.Thread.762
+  Description: 'Na gwint 7,62: na lufy 5,56 nie wejdzie.'
   Slots: []
   Anchors:
   - Id: Muzzle

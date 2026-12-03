@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: ar15_hg_ris
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: ar15_hg_ris
+  DisplayName: "\u0141o\u017Ce z szynami (RIS)"
+  ShortName: "\u0141o\u017Ce z szynami (RIS)"
+  Size: {x: 2, y: 1}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Handguard
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.35
+    - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
+      Value: 3
+  Components:
+  - rid: 508706731486085203
+  Connector: Connector.AR15.Handguard.Carbine
+  Description: "Cztery szyny: od spodu chwyt przedni. Ci\u0119\u017Csze. Do kr\xF3tkich luf."
+  Slots:
+  - Id: rail_bottom
+    DisplayName: Szyna dolna (chwyt przedni)
+    Connector: Connector.Rail.Picatinny
+    Accepts:
+      Any:
+      - WeaponPart.Foregrip
+      None: []
+    Required: 0
+    Internal: 0
+    Position: {x: 0, y: -0.03, z: 0.09}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: LeftGrip
+    Position: {x: -0.05, y: -0.04, z: 0.09625}
+    Euler: {x: 0, y: 0, z: 180}
+  Visuals:
+  - Center: {x: 0, y: 0, z: 0.0875}
+    Size: {x: 0.05, y: 0.05, z: 0.175}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 508706731486085203
+      type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
+      data:
+        Model: {fileID: 919132149155446097, guid: c757790917896bb4ca855510d5daa546, type: 3}
+        SlotColors:
+        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
+        - {r: 0.07, g: 0.07, b: 0.07, a: 1}
+        - {r: 0.42, g: 0.41, b: 0.38, a: 1}
+        GroundEuler: {x: 0, y: 0, z: 90}

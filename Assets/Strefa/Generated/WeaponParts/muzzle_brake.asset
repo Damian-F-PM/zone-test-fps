@@ -30,6 +30,7 @@ MonoBehaviour:
       Value: 0.85
   Components: []
   Connector: Connector.Thread.556
+  Description: "Mniejszy odrzut, ale g\u0142o\u015Bniej na boki."
   Slots: []
   Anchors:
   - Id: Muzzle

@@ -30,6 +30,7 @@ MonoBehaviour:
       Value: 0.9
   Components: []
   Connector: Connector.Stock.Buffer
+  Description: 
   Slots: []
   Anchors:
   - Id: Butt

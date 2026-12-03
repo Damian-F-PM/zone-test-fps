@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_ar15_car15
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: CAR-15
+  Root: {fileID: 11400000, guid: 4ca26bd88bf486c46ac6e0f57a0ec22c, type: 2}
+  Parts:
+  - Path: upper
+    Part: {fileID: 11400000, guid: 991c957a7136b1e4a9ea0aeef18fdf4f, type: 2}
+  - Path: upper/bolt
+    Part: {fileID: 11400000, guid: 27b46d3499668254ebcdb33132f27b2c, type: 2}
+  - Path: upper/bolt/firing_pin
+    Part: {fileID: 11400000, guid: b8feb0ecea22e6041bbae19004f26cd2, type: 2}
+  - Path: spring
+    Part: {fileID: 11400000, guid: e6bb20361f4c6cf4d80a87749cf34f9f, type: 2}
+  - Path: upper/barrel
+    Part: {fileID: 11400000, guid: 3679f48a66a6b284585d72a9cad315f0, type: 2}
+  - Path: upper/barrel/handguard
+    Part: {fileID: 11400000, guid: b38ac1dddde3f7449b5324ba6da3dc9c, type: 2}
+  - Path: upper/barrel/muzzle
+    Part: {fileID: 11400000, guid: b2e4d0ee5167ec541b64a3d67380ad30, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: f569d25ea6e5f2c4aa7d62a8e556b1f4, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: 357e49200e3c1c1499c30f672c91a8fe, type: 2}

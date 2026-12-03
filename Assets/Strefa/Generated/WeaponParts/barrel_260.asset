@@ -29,9 +29,10 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 1.08
   Components:
-  - rid: 508706729463382040
-  - rid: 508706729463382041
+  - rid: 508706731486085196
+  - rid: 508706731486085197
   Connector: Connector.Barrel.Carbine
+  Description: 
   Slots:
   - Id: muzzle
     DisplayName: "Urz\u0105dzenie wylotowe"
@@ -41,6 +42,7 @@ MonoBehaviour:
       - WeaponPart.Muzzle
       None: []
     Required: 0
+    Internal: 0
     Position: {x: 0, y: 0, z: 0.26}
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
@@ -59,13 +61,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706729463382040
+    - rid: 508706731486085196
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.003
         WearPerUse: 0.0002
         DirtWearBoost: 2
-    - rid: 508706729463382041
+    - rid: 508706731486085197
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.012

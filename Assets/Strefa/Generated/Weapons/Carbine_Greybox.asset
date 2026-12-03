@@ -15,6 +15,9 @@ MonoBehaviour:
   DisplayName: Karabinek (greybox)
   Length: 0.85
   Builds:
+  - {fileID: 11400000, guid: d42d5f1ae99a5724cba32ebac8ed80c6, type: 2}
+  - {fileID: 11400000, guid: 16052ffad3b56ba4eb21fe0001f525a7, type: 2}
+  - {fileID: 11400000, guid: 74b9932b0a85d73479f728883fbcafbe, type: 2}
   - {fileID: 11400000, guid: bb6387de4ace33648ad4c8b609062416, type: 2}
   - {fileID: 11400000, guid: 0ccd3da22b3a44549a9853334e1e1dbf, type: 2}
   - {fileID: 11400000, guid: 1c61418c29bdbbe4da1d65d0e94da5cd, type: 2}
