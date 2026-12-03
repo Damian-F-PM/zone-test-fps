@@ -25,7 +25,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.06
   Components:
-  - rid: 508706731505746012
+  - rid: 508706731912593500
   Connector: Connector.Rail.Picatinny
   Description: "Ma\u0142y, lekki przeziernik z ty\u0142u szyny."
   Slots: []
@@ -41,12 +41,11 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731505746012
+    - rid: 508706731912593500
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 9e6b64b1a4e4f614384549429b47a63f, type: 3}
         SlotColors:
         - {r: 0.2, g: 0.2, b: 0.21, a: 1}
-        - {r: 0.07, g: 0.07, b: 0.07, a: 1}
         - {r: 0.42, g: 0.41, b: 0.38, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}

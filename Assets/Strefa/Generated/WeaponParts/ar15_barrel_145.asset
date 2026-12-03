@@ -29,9 +29,9 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 1
   Components:
-  - rid: 508706731505746020
-  - rid: 508706731505746021
-  - rid: 508706731505746022
+  - rid: 508706731912593508
+  - rid: 508706731912593509
+  - rid: 508706731912593510
   Connector: Connector.AR15.Barrel
   Description: "\u015Arodek: karabinek do wszystkiego. Kr\xF3tkie \u0142o\u017Ce."
   Slots:
@@ -71,22 +71,21 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731505746020
+    - rid: 508706731912593508
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: ac96993c43d9d3844a12da2736eb3e0b, type: 3}
         SlotColors:
-        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
         - {r: 0.42, g: 0.41, b: 0.38, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}
-    - rid: 508706731505746021
+    - rid: 508706731912593509
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.003
         WearPerUse: 0.0002
         DirtWearBoost: 2
-    - rid: 508706731505746022
+    - rid: 508706731912593510
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.012

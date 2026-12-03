@@ -31,7 +31,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 167cc74ab7ae9224e9ea04f771c17939, type: 2}
       Value: 2
   Components:
-  - rid: 508706731505745990
+  - rid: 508706731912593478
   Connector: Connector.Thread.556
   Description: "Ciszej i bez b\u0142ysku, mniejszy odrzut. D\u0142ugi, ci\u0119\u017Cki z przodu, bro\u0144 szybciej si\u0119 brudzi."
   Slots: []
@@ -47,12 +47,11 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731505745990
+    - rid: 508706731912593478
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: c84d946653fa2da48b84db28dba5298d, type: 3}
         SlotColors:
         - {r: 0.2, g: 0.2, b: 0.21, a: 1}
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
-        - {r: 0.42, g: 0.41, b: 0.38, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}
