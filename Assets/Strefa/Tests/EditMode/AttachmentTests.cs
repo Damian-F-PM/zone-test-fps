@@ -159,22 +159,31 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void Drop_StrapSaferThanCarabiner_FallWorseThanRope()
+        public void Drop_OnlyOnDamagingFall_StrapSaferThanCarabiner()
         {
-            int carabinerFall = 0, strapFall = 0, carabinerRope = 0;
+            int carabinerFall = 0, strapFall = 0;
             for (int seed = 1; seed <= 2000; seed++)
-            {
                 foreach (var d in ShakeFresh(seed, AttachShock.Fall, out _))
                     if (d.Point.Spec.Mount == MountKind.Carabiner) carabinerFall++; else strapFall++;
-                foreach (var d in ShakeFresh(seed, AttachShock.RopeDescent, out _))
-                    if (d.Point.Spec.Mount == MountKind.Carabiner) carabinerRope++;
-            }
             Assert.Greater(carabinerFall, strapFall * 2, "Karabińczyk odpada wyraźnie częściej niż troki");
-            Assert.Greater(carabinerFall, carabinerRope * 2, "Upadek groźniejszy niż odcinek zjazdu");
-            Assert.Greater(carabinerRope, 0);
             Assert.AreEqual(Attachments.CarabinerDropChance, carabinerFall / 2000f, 0.05f);
+            // Jedyne zdarzenie zrywające rzeczy to upadek z obrażeniami (zjazd na linie i lądowania nic nie robią).
+            CollectionAssert.AreEqual(new[] { AttachShock.Fall }, (AttachShock[])System.Enum.GetValues(typeof(AttachShock)));
             Assert.AreEqual(0f, Attachments.DropChance(null, AttachShock.Fall));
             Assert.IsEmpty(Attachments.Shake(new[] { New("plate_carrier") }, AttachShock.Fall, new System.Random(1)), "Puste punkty: nic");
+        }
+
+        [Test]
+        public void Noise_SmallAndCapped()
+        {
+            var pack = _c.Get<BackpackDefinition>("backpack_zipperfox40").CreateItem();
+            var carrier = New("plate_carrier");
+            Point(carrier, MountKind.Carabiner).TryAdd(New("gloves_work"));
+            Point(carrier, MountKind.Strap).TryAdd(New("crowbar_short"));
+            foreach (var p in Attachments.PointsOf(pack).Where(p => p.Spec.Mount == MountKind.Carabiner)) p.TryAdd(New("mug"));
+            float scale = Attachments.NoiseScale(new[] { carrier, pack });
+            Assert.Greater(scale, 1f);
+            Assert.LessOrEqual(scale, Attachments.MaxNoiseScale + 1e-5f, "wkład do hałasu kroków drobny, z górną granicą");
         }
 
         [Test]
