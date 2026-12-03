@@ -12,9 +12,10 @@
 - `LeanSettings`: przesunięcie, przechył, czas przejścia, promień kuli (w Inspectorze na `LeanController`).
 - `LeanController` (komponent gracza): czyta `PlayerInputReader.LeanAxis`, `PlayerMotor.Running` / `ExternalControl`, rzuca kule i ustawia `FirstPersonBodySolver.LeanOffset` / `LeanRoll`.
 - `ControlScheme.Route`: `LeanLeft` / `LeanRight` tylko przy zamkniętym menu; `PlayerInputReader.LeanAxis` dodatkowo zeruje ekran z kursorem (stół MOLLE).
-- `FirstPersonBodySolver`: przechył tułowia (cały łańcuch kręgosłupa), szyi i głowy wokół osi patrzenia; przesunięcie oka, którego nie daje sam przechył kręgosłupa, dokłada do kamery i broni (`leanShift`). Oko bez wychylenia (`UnleanedEye`) służy do rzutu kul.
+- `FirstPersonBodySolver`: przechył tułowia (cały łańcuch kręgosłupa), szyi i głowy wokół osi patrzenia; przesunięcie oka, którego nie daje sam przechył, dokłada przesunięciem kości kręgosłupa (barki, ręce, dołek strzelecki i broń idą razem z głową, dłonie zostają na chwytach). Kamera = wygładzone oko bez wychylenia + przesunięcie z modelu (bez drugiego wygładzania, więc skrócenie przy ścianie działa w tej samej klatce). Oko bez wychylenia (`UnleanedEye`) służy do rzutu kul.
 - `MotorMath.IsRunning`: bieg = docelowa prędkość powyżej chodu.
 
 ## Otwarte kwestie
 - Lufa w wychyleniu może wejść w ścianę (kamera nie): broń nie ma jeszcze kolizji z otoczeniem.
-- Nogi stoją w miejscu, przesuwa się tylko górna część ciała; bez wpływu na hałas i na widoczność dla przeciwników (ich jeszcze nie ma).
+- Nogi stoją w miejscu, przesuwa się tylko górna część ciała (w pasie siatka się ścina, z perspektywy FPP prawie niewidoczne); bez wpływu na hałas i na widoczność dla przeciwników (ich jeszcze nie ma).
+- Kapsuła gracza ma promień 0,3 m, więc oko nigdy nie stoi bliżej ściany niż ok. 0,3 m: przy ścianie wychylenie skraca się do ok. 0,2 m, kamera zostaje 0,12 m od ściany.
