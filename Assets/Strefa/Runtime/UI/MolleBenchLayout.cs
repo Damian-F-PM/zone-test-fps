@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Strefa.UI
 {
-    public enum MolleHitKind { None, Cell, Palette, Save, Take, Exit, Preset, Background, Point, ItemTile }
+    public enum MolleHitKind { None, Cell, Palette, Save, Take, Exit, Preset, Background, Point, ItemTile, TurnLeft, TurnRight }
 
     /// <summary>Co jest pod kursorem na ekranie stołu MOLLE.</summary>
     public readonly struct MolleHit
@@ -42,6 +42,40 @@ namespace Strefa.UI
         public readonly List<Rect> ItemTiles = new List<Rect>();
         public Rect ItemsHeader;
         public Rect Frame, Palette, SaveButton, TakeButton, ExitButton, Header, Footer;
+        /// <summary>Widok 3D (stół): obszar modelu na blacie (bez tła, kursor trafia w model) i strzałki obrotu.</summary>
+        public Rect ModelArea, TurnLeft, TurnRight;
+        public bool ModelView;
+
+        /// <summary>
+        /// Układ przy modelu 3D na stole: paleta po prawej jak zwykle, siatki rysuje model, więc paneli nie ma;
+        /// punkty zewnętrzne, przyciski i presety idą na dół, środek zostaje na model, po bokach strzałki obrotu.
+        /// </summary>
+        public static MolleBenchLayout ComputeModelView(Vector2 screen, int paletteCount, int presetCount, int pointCount = 0, int itemCount = 0)
+        {
+            var l = Compute(screen, null, paletteCount, presetCount, pointCount, itemCount);
+            l.ModelView = true;
+            float top = float.MaxValue, bottom = float.MinValue;
+            void Span(Rect r, float header = 0f) { top = Mathf.Min(top, r.y - header); bottom = Mathf.Max(bottom, r.yMax); }
+            foreach (var r in l.Points) Span(r, 22f); // nad punktami podpis
+            Span(l.SaveButton);
+            foreach (var r in l.PresetButtons) Span(r);
+            float shift = (l.Footer.y - 8f) - bottom;
+            if (shift > 0f)
+            {
+                for (int i = 0; i < l.Points.Count; i++) l.Points[i] = Move(l.Points[i], shift);
+                for (int i = 0; i < l.PresetButtons.Count; i++) l.PresetButtons[i] = Move(l.PresetButtons[i], shift);
+                l.SaveButton = Move(l.SaveButton, shift); l.TakeButton = Move(l.TakeButton, shift); l.ExitButton = Move(l.ExitButton, shift);
+                top += shift;
+            }
+            float left = l.Frame.x, right = l.Palette.x - 10f;
+            l.ModelArea = new Rect(left, l.Header.yMax + 4f, right - left, Mathf.Max(40f, top - 8f - (l.Header.yMax + 4f)));
+            float aw = 48f, ah = 60f, ay = l.ModelArea.y + 6f; // w górnych rogach: nie zasłaniają modelu ani kratownicy
+            l.TurnLeft = new Rect(l.ModelArea.x + 8f, ay, aw, ah);
+            l.TurnRight = new Rect(l.ModelArea.xMax - aw - 8f, ay, aw, ah);
+            return l;
+        }
+
+        private static Rect Move(Rect r, float dy) => new Rect(r.x, r.y + dy, r.width, r.height);
         public float Cell;
 
         public static MolleBenchLayout Compute(Vector2 screen, IReadOnlyList<MolleGridSpec> grids, int paletteCount, int presetCount,
@@ -152,6 +186,8 @@ namespace Strefa.UI
                 if (Points[i].Contains(point)) return new MolleHit(MolleHitKind.Point, index: i);
             for (int i = 0; i < ItemTiles.Count; i++)
                 if (ItemTiles[i].Contains(point)) return new MolleHit(MolleHitKind.ItemTile, index: i);
+            if (ModelView && TurnLeft.Contains(point)) return new MolleHit(MolleHitKind.TurnLeft);
+            if (ModelView && TurnRight.Contains(point)) return new MolleHit(MolleHitKind.TurnRight);
             if (SaveButton.Contains(point)) return new MolleHit(MolleHitKind.Save);
             if (TakeButton.Contains(point)) return new MolleHit(MolleHitKind.Take);
             if (ExitButton.Contains(point)) return new MolleHit(MolleHitKind.Exit);

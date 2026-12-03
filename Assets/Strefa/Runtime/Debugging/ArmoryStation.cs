@@ -21,6 +21,8 @@ namespace Strefa.Debugging
         public List<ArmoryKit> Kits = new List<ArmoryKit>();
         [Tooltip("Skrzynka: przedmioty (narzędzia, leki, dokumenty, przetrwanie). Stół MOLLE: ładownice na paletę.")]
         public List<ItemDefinition> Items = new List<ItemDefinition>();
+        [Tooltip("Stół MOLLE: blat (gracz siada przed nim, model elementu stoi na wierzchu).")]
+        public Transform Desk;
 
         /// <summary>Zdjęte egzemplarze (wracają z zawartością kieszeni) według definicji.</summary>
         private readonly Dictionary<WearableDefinition, ItemInstance> _stash = new Dictionary<WearableDefinition, ItemInstance>();
