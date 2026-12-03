@@ -8,35 +8,30 @@ using UnityEngine;
 namespace Strefa.World
 {
     /// <summary>
-    /// Wady rzeczy przypiętych na zewnątrz (karabińczyki, troki; logika w <see cref="Attachments"/>): brzęk dokłada wkład do kanału
-    /// <see cref="RattleChannel"/> (mnożnik hałasu kroków), a upadek, ostre lądowanie i zjazd na linie mogą je zerwać –
-    /// spadają na ziemię jako <see cref="WorldItem"/>.
+    /// Rzeczy przypięte na zewnątrz (karabińczyki, troki; logika w <see cref="Attachments"/>): mogą odpaść tylko przy upadku,
+    /// który zadał obrażenia (<see cref="RopeInteraction.DamagingFall"/>) – spadają na ziemię jako <see cref="WorldItem"/>.
+    /// Brzęk przy ruchu to dźwięk i kołysanie (<see cref="AttachVisual"/>, <see cref="AttachSway"/>); do hałasu kroków idzie tylko
+    /// drobny wkład w kanale <see cref="RattleChannel"/> (najwyżej <see cref="Attachments.MaxNoiseScale"/>). Bez liczb na ekranie.
     /// </summary>
     public sealed class AttachmentHazards : MonoBehaviour
     {
-        /// <summary>Mnożnik hałasu kroków od przypiętych rzeczy (iloczyn wkładów; 1 = cicho).</summary>
-        public static readonly StatChannel RattleChannel = new StatChannel("attach_rattle", "Brzęk przypiętych rzeczy (mnożnik hałasu kroków)", ChannelAggregation.Product);
+        /// <summary>Mnożnik hałasu kroków od przypiętych rzeczy (iloczyn wkładów; 1 = cicho, drobny wkład dla przyszłego AI).</summary>
+        public static readonly StatChannel RattleChannel = new StatChannel("attach_rattle", "Brzęk przypiętych rzeczy (drobny wkład do hałasu kroków)", ChannelAggregation.Product);
 
         [SerializeField] private Equipment equipment;
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private PlayerVitals vitals;
         [SerializeField] private RopeInteraction rope;
 
-        [Tooltip("Spadek z tej wysokości (m) to ostre lądowanie.")]
-        public float HardLandingHeight = 1.2f;
-        [Tooltip("Spadek z tej wysokości (m) to upadek (pełna szansa odpadnięcia).")]
-        public float FallHeight = 2.5f;
-        [Tooltip("Co tyle metrów zjazdu na linie losowane jest odpadnięcie.")]
-        public float RopeDescentStep = 3f;
         [Tooltip("Ziarno losowania (0 = losowe). Stałe ziarno daje powtarzalne odpadanie.")]
         public int Seed;
 
         private System.Random _random;
-        private bool _airborne, _onRope;
-        private float _peakY, _ropeY, _noiseTimer, _messageTimer;
+        private float _noiseTimer, _messageTimer;
         private string _message;
         private GUIStyle _style;
         private readonly object _source = new object();
+        private RopeInteraction _subscribed;
 
         /// <summary>Ostatnio odpadnięte przedmioty (do komunikatu i testów).</summary>
         public readonly List<AttachDrop> LastDrops = new List<AttachDrop>();
@@ -49,6 +44,24 @@ namespace Strefa.World
 
         private void Start() => _random = new System.Random(Seed != 0 ? Seed : System.Environment.TickCount);
 
+        private void OnEnable() => Subscribe();
+
+        private void OnDisable()
+        {
+            if (_subscribed != null) _subscribed.DamagingFall -= OnDamagingFall;
+            _subscribed = null;
+        }
+
+        private void Subscribe()
+        {
+            if (rope == null || _subscribed == rope) return;
+            if (_subscribed != null) _subscribed.DamagingFall -= OnDamagingFall;
+            _subscribed = rope;
+            rope.DamagingFall += OnDamagingFall;
+        }
+
+        private void OnDamagingFall(float height) { if (equipment != null) Shake(AttachShock.Fall); }
+
         private void OnDestroy()
         {
             if (vitals != null) vitals.Model.RemoveSource(_source);
@@ -58,39 +71,9 @@ namespace Strefa.World
         private void Update()
         {
             if (equipment == null) return;
+            Subscribe();
             if ((_noiseTimer -= Time.deltaTime) <= 0f) { _noiseTimer = 0.25f; UpdateNoise(); }
             _messageTimer -= Time.deltaTime;
-            if (motor == null) return;
-
-            bool onRope = rope != null && rope.OnRope;
-            if (onRope)
-            {
-                if (!_onRope) { _onRope = true; _ropeY = transform.position.y; }
-                _airborne = false;
-                // Zjazd: każdy odcinek RopeDescentStep w dół to szansa odpadnięcia (wspinanie w górę nie liczy się).
-                if (_ropeY - transform.position.y >= RopeDescentStep)
-                {
-                    _ropeY = transform.position.y;
-                    Shake(AttachShock.RopeDescent);
-                }
-                else if (transform.position.y > _ropeY) _ropeY = transform.position.y;
-                return;
-            }
-            _onRope = false;
-            if (motor.ExternalControl) { _airborne = false; return; }
-
-            float y = transform.position.y;
-            if (!motor.Grounded)
-            {
-                if (!_airborne) { _airborne = true; _peakY = y; }
-                else _peakY = Mathf.Max(_peakY, y);
-                return;
-            }
-            if (!_airborne) return;
-            _airborne = false;
-            float drop = _peakY - y;
-            if (drop >= FallHeight) Shake(AttachShock.Fall);
-            else if (drop >= HardLandingHeight) Shake(AttachShock.HardLanding);
         }
 
         private void UpdateNoise()
@@ -103,10 +86,10 @@ namespace Strefa.World
             }
             int hanging = 0;
             foreach (var (_, p) in Attachments.Points(equipment.Items)) hanging += p.ItemCount;
-            DebugOverlay.SetLine("Przypięte", hanging == 0 ? "—" : $"{hanging} na karabińczykach/trokach, kroki ×{scale:0.00}");
+            DebugOverlay.SetLine("Przypięte", hanging == 0 ? "—" : $"{hanging} na karabińczykach/trokach");
         }
 
-        /// <summary>Losuje odpadnięcie przypiętych rzeczy przy zdarzeniu; odpadnięte kładzie na ziemi obok gracza.</summary>
+        /// <summary>Losuje odpadnięcie przypiętych rzeczy przy upadku z obrażeniami; odpadnięte kładzie na ziemi obok gracza.</summary>
         public List<AttachDrop> Shake(AttachShock shock)
         {
             _random ??= new System.Random(Seed != 0 ? Seed : System.Environment.TickCount);

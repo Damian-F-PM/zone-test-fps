@@ -14,6 +14,17 @@ namespace Strefa.Inventory
         private ItemInstance _shown;
         private GameObject _model;
         private bool _built;
+        private AttachSway _sway;
+        private Quaternion _baseRotation = Quaternion.identity;
+        private Vector3 _baseShift, _lastPosition, _lastVelocity;
+        private bool _hasLast;
+        private AudioSource _audio;
+        private static AudioClip _clink;
+
+        /// <summary>Kołysanie pokazywanego przedmiotu (do testów i podglądu).</summary>
+        public AttachSway Sway => _sway;
+        /// <summary>Ile razy brzęknęło (do testów).</summary>
+        public int ClinkCount { get; private set; }
 
         public Pocket Point => _point;
         /// <summary>Pokazywany przedmiot (null = punkt pusty).</summary>
@@ -25,12 +36,71 @@ namespace Strefa.Inventory
             var v = anchor.gameObject.AddComponent<AttachVisual>();
             v._point = point;
             v._material = material;
+            v._sway = AttachSway.For(point.Spec);
             v.BuildHardware();
             v.Sync();
             return v;
         }
 
-        private void LateUpdate() => Sync();
+        private void LateUpdate()
+        {
+            Sync();
+            UpdateSway();
+        }
+
+        /// <summary>Kołysanie z przyspieszenia punktu i cichy brzęk przy zawróceniu (tylko karabińczyk).</summary>
+        private void UpdateSway()
+        {
+            float dt = Time.deltaTime;
+            var pos = transform.position;
+            if (!_hasLast || dt <= 0f) { _lastPosition = pos; _lastVelocity = Vector3.zero; _hasLast = true; return; }
+            // Teleport albo zmiana rodzica (plecak zdjęty, wzięty do rąk): bez szarpnięcia.
+            if ((pos - _lastPosition).sqrMagnitude > 0.5f * 0.5f) { _lastPosition = pos; _lastVelocity = Vector3.zero; return; }
+            var velocity = (pos - _lastPosition) / dt;
+            // Przyspieszenie = zmiana prędkości / dt: przy dużym FPS skok prędkości daje duży, ale krótki impuls (ta sama zmiana prędkości).
+            var accel = (velocity - _lastVelocity) / dt;
+            _lastPosition = pos; _lastVelocity = velocity;
+            if (_model == null) return;
+            if (_sway.Step(dt, transform.InverseTransformDirection(accel))) Clink(_sway.LastClinkStrength);
+            var r = _sway.Rotation;
+            _model.transform.localRotation = r * _baseRotation;
+            _model.transform.localPosition = r * _baseShift;
+        }
+
+        private void Clink(float strength)
+        {
+            ClinkCount++;
+            if (!Application.isPlaying) return;
+            _clink ??= MakeClink();
+            if (_audio == null)
+            {
+                _audio = gameObject.AddComponent<AudioSource>();
+                _audio.playOnAwake = false;
+                _audio.spatialBlend = 1f;
+                _audio.minDistance = 0.4f;
+                _audio.maxDistance = 10f;
+                _audio.rolloffMode = AudioRolloffMode.Linear;
+            }
+            _audio.pitch = Random.Range(0.85f, 1.2f);
+            _audio.PlayOneShot(_clink, Mathf.Lerp(0.05f, 0.18f, strength));
+        }
+
+        /// <summary>Krótki metaliczny brzęk (placeholder, generowany): kilka tonów wygasających w 0,12 s.</summary>
+        private static AudioClip MakeClink()
+        {
+            const int rate = 44100;
+            int n = (int)(rate * 0.12f);
+            var data = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)rate;
+                float env = Mathf.Exp(-t * 45f);
+                data[i] = env * (0.5f * Mathf.Sin(2f * Mathf.PI * 2350f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * 3710f * t) + 0.2f * Mathf.Sin(2f * Mathf.PI * 5230f * t));
+            }
+            var clip = AudioClip.Create("AttachClink", n, 1, rate, false);
+            clip.SetData(data, 0);
+            return clip;
+        }
 
         private void Sync()
         {
@@ -58,6 +128,8 @@ namespace Strefa.Inventory
                 ? new Vector3(-b.center.x, -b.center.y, 0.012f - b.min.z)
                 : new Vector3(-b.center.x, -0.025f - b.max.y, 0.012f - b.min.z);
             _model.transform.localPosition = shift;
+            _baseRotation = _model.transform.localRotation;
+            _baseShift = shift;
         }
 
         private void BuildHardware()

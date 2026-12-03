@@ -43,6 +43,9 @@ namespace Strefa.World
         [Tooltip("Upadek z większej wysokości (m) to twarde lądowanie; dwa razy wyżej bardzo twarde.")]
         public float HardLanding = 2.5f;
 
+        /// <summary>Upadek, który zadał obrażenia (twarde lądowanie); argument: wysokość (m). Tylko wtedy mogą odpaść przypięte rzeczy.</summary>
+        public event System.Action<float> DamagingFall;
+
         private Phase _phase;
         private RopeAnchor _focus, _target, _ropeAnchor;
         private RopeModel _rope;
@@ -381,6 +384,7 @@ namespace Strefa.World
             if (_wounds != null)
                 _wounds.Inflict(drop >= HardLanding * 3f ? "fracture" : severe ? "sprain" : "bruise", PlayerWounds.RandomLeg());
             NoiseBus.Emit(transform.position, severe ? 15f : 8f, "upadek");
+            DamagingFall?.Invoke(drop);
             if (vitals != null) vitals.Model.AddModifier(_pullSource, VitalChannels.HeartRateOffset, severe ? 35f : 20f, 10f);
         }
 
