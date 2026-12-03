@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 5
   Components:
-  - rid: 508706731486085208
+  - rid: 508706731505746008
   Connector: Connector.AR15.Handguard.Carbine
   Description: "Stare \u0142o\u017Ce z CAR-15. Do kr\xF3tkich luf."
   Slots: []
@@ -43,7 +43,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085208
+    - rid: 508706731505746008
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: eebc3d5c203907a45ab7afc0de2bf73e, type: 3}

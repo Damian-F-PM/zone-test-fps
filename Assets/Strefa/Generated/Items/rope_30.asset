@@ -26,11 +26,11 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 2
   Components:
-  - rid: 508706731486085121
+  - rid: 508706731505745921
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085121
+    - rid: 508706731505745921
       type: {class: RopeGearComponent, ns: Strefa.World, asm: Strefa.Runtime}
       data:
         Kind: 0

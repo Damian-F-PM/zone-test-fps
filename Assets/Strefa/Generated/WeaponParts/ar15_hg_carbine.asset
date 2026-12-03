@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 5
   Components:
-  - rid: 508706731486085200
+  - rid: 508706731505746000
   Connector: Connector.AR15.Handguard.Carbine
   Description: "Lekkie, okr\u0105g\u0142e, jak w M4. Do kr\xF3tkich luf."
   Slots: []
@@ -43,7 +43,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085200
+    - rid: 508706731505746000
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 872de2e9c0e8f1b41969b381a58bc865, type: 3}

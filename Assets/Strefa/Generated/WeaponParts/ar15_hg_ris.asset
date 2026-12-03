@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 3
   Components:
-  - rid: 508706731486085203
+  - rid: 508706731505746003
   Connector: Connector.AR15.Handguard.Carbine
   Description: "Cztery szyny: od spodu chwyt przedni. Ci\u0119\u017Csze. Do kr\xF3tkich luf."
   Slots:
@@ -54,7 +54,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085203
+    - rid: 508706731505746003
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: c757790917896bb4ca855510d5daa546, type: 3}

@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 7
   Components:
-  - rid: 508706731486085211
+  - rid: 508706731505746011
   Connector: Connector.AR15.Grip
   Description: "Z wypustk\u0105 pod palec: d\u0142o\u0144 sama trafia na miejsce."
   Slots: []
@@ -43,7 +43,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085211
+    - rid: 508706731505746011
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 9668f105464001f418d1484c3bbf8a0a, type: 3}

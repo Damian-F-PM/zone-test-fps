@@ -29,7 +29,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 0.97
   Components:
-  - rid: 508706731486085185
+  - rid: 508706731505745985
   Connector: Connector.Thread.556
   Description: "Gasi b\u0142ysk, troch\u0119 trzyma luf\u0119 w miejscu. Kr\xF3tki."
   Slots: []
@@ -45,7 +45,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085185
+    - rid: 508706731505745985
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 547704c5a0dfa154eb3c80b69b8998cc, type: 3}

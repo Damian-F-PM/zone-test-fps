@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 4
   Components:
-  - rid: 508706731486085202
+  - rid: 508706731505746002
   Connector: Connector.AR15.Upper
   Description: "R\u0105czka transportowa z prostym przeziernikiem, jak w CAR-15. Celownika nie zmienisz."
   Slots:
@@ -63,7 +63,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085202
+    - rid: 508706731505746002
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 20eff9b050951204597db2fa8ff6b8c3, type: 3}

@@ -27,9 +27,9 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 30
   Components:
-  - rid: 508706731486085204
-  - rid: 508706731486085205
-  - rid: 508706731486085206
+  - rid: 508706731505746004
+  - rid: 508706731505746005
+  - rid: 508706731505746006
   Connector: 
   Description: "Serce broni: spust, gniazdo magazynka. Na niej buduje si\u0119 reszt\u0119."
   Slots:
@@ -100,7 +100,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085204
+    - rid: 508706731505746004
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 1a67b889efd498746a09d268fc855cd9, type: 3}
@@ -109,13 +109,13 @@ MonoBehaviour:
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
         - {r: 0.42, g: 0.41, b: 0.38, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}
-    - rid: 508706731486085205
+    - rid: 508706731505746005
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.001
         WearPerUse: 0.0001
         DirtWearBoost: 2
-    - rid: 508706731486085206
+    - rid: 508706731505746006
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.004

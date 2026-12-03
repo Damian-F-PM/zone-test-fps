@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 4
   Components:
-  - rid: 508706731486085187
+  - rid: 508706731505745987
   Connector: Connector.AR15.Upper
   Description: "R\u0105czka z przeziernikiem z pokr\u0119t\u0142ami i odbijaczem \u0142usek, jak w M16A2. Celownika nie zmienisz."
   Slots:
@@ -63,7 +63,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085187
+    - rid: 508706731505745987
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 0955f03144d71d14288eff16a97b0644, type: 3}

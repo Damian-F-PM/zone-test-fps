@@ -29,7 +29,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 0.85
   Components:
-  - rid: 508706731486085189
+  - rid: 508706731505745989
   Connector: Connector.AR15.Buffer
   Description: "Z\u0142oty \u015Brodek: kr\xF3tka i wygodna."
   Slots: []
@@ -45,7 +45,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731486085189
+    - rid: 508706731505745989
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: ffb89fb005d0da74792c683081e170da, type: 3}
