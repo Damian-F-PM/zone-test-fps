@@ -51,6 +51,9 @@ MonoBehaviour:
   - Device.Wrist
   - Device.Wrist.Watch
   - Device.Wrist.Compass
+  - Clothing.Head
+  - Clothing.Face
+  - Clothing.Overcoat
   Labels:
   - Tag: Magazine
     Label: magazynek

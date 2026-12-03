@@ -80,6 +80,8 @@ MonoBehaviour:
     AttachDropChance: 0
     Entries: []
   Category: "G\xF3ra"
+  Drapes: []
+  Parts: []
   references:
     version: 2
     RefIds: []
