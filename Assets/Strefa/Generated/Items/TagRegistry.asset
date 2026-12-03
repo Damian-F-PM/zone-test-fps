@@ -48,6 +48,9 @@ MonoBehaviour:
   - Tool.Hatchet
   - Container.Thermos
   - Container.Mug
+  - Device.Wrist
+  - Device.Wrist.Watch
+  - Device.Wrist.Compass
   Labels:
   - Tag: Magazine
     Label: magazynek
@@ -85,3 +88,9 @@ MonoBehaviour:
     Label: "\u015Bpiw\xF3r"
   - Tag: Tool.Hatchet
     Label: siekierka
+  - Tag: Device.Wrist
+    Label: "urz\u0105dzenie nar\u0119czne"
+  - Tag: Device.Wrist.Watch
+    Label: zegarek
+  - Tag: Device.Wrist.Compass
+    Label: kompas

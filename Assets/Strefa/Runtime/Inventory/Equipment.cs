@@ -24,6 +24,16 @@ namespace Strefa.Inventory
         private MaterialPropertyBlock _block;
 
         public WornSet Worn => _worn;
+        /// <summary>Sloty lewego przedramienia (zegarek, kompas, panel detektora); zmiana wywołuje <see cref="Changed"/>.</summary>
+        public ForearmSlots Forearm
+        {
+            get
+            {
+                if (_forearm == null) { _forearm = new ForearmSlots(); _forearm.Changed += OnChanged; }
+                return _forearm;
+            }
+        }
+        private ForearmSlots _forearm;
         public Material GreyboxMaterial => greyboxMaterial;
         public IReadOnlyList<ItemInstance> Items => _worn.Items;
         public event Action Changed;
@@ -55,7 +65,7 @@ namespace Strefa.Inventory
         {
             foreach (var v in _visuals.Values) v.Destroy();
             _visuals.Clear();
-            foreach (var key in new[] { "Założone", "Masa niesiona", "Kieszenie", "Izolacja" }) DebugOverlay.RemoveLine(key);
+            foreach (var key in new[] { "Założone", "Przedramię", "Masa niesiona", "Kieszenie", "Izolacja" }) DebugOverlay.RemoveLine(key);
         }
 
         public bool CanWear(ItemInstance item, out List<ItemInstance> conflicts)
@@ -452,6 +462,9 @@ namespace Strefa.Inventory
         private void RefreshDebug()
         {
             DebugOverlay.SetLine("Założone", _worn.Items.Count == 0 ? "—" : Names(_worn.Items));
+            var onForearm = new List<ItemInstance>();
+            foreach (var (_, item) in Forearm.Worn()) onForearm.Add(item);
+            DebugOverlay.SetLine("Przedramię", onForearm.Count == 0 ? "—" : Names(onForearm));
             if (massProperty != null) DebugOverlay.SetLine("Masa niesiona", massProperty.Format(_worn.CarriedTotals().Get(massProperty)));
 
             int open = 0, all = 0, items = 0;

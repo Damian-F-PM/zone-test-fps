@@ -89,6 +89,14 @@ namespace Strefa.Inventory
         [SerializeField] private Vector3 heldToolOffset = new Vector3(-0.15f, -0.22f, 0.42f);
         [SerializeField] private Vector3 heldToolEuler = new Vector3(35f, 15f, 0f);
 
+        [Header("Przedramię (Tab)")]
+        [Tooltip("Nadgarstek lewej ręki przed oczami, w układzie oka (x w prawo, y w górę, z do przodu).")]
+        [SerializeField] private Vector3 forearmWrist = new Vector3(0.03f, -0.05f, 0.30f);
+        [Tooltip("Obrót dłoni względem kierunku „od oka do nadgarstka” (grzbiet dłoni do oczu, palce w prawo).")]
+        [SerializeField] private Vector3 forearmHandEuler = Vector3.zero;
+        [Tooltip("Podpowiedź łokcia przy uniesionym przedramieniu, w układzie oka (łokieć w lewo i w dół).")]
+        [SerializeField] private Vector3 forearmElbowHint = new Vector3(-0.6f, -0.35f, 0.25f);
+
         // Linia 1: kieszenie ubrania; linia 2: oporządzenie (kamizelka, rig, ładownice). Cyfry działają na aktywnej linii (Alt krótko przełącza).
         private readonly PocketHotkeyMap _line1 = new PocketHotkeyMap(), _line2 = new PocketHotkeyMap();
         private InventoryLine _activeLine = InventoryLine.Clothing;
@@ -137,6 +145,10 @@ namespace Strefa.Inventory
         private bool _toolSlung;
 
         public bool ModeActive => _modeActive;
+        /// <summary>Lewe przedramię uniesione przed oczy (Tab, po dojściu ręki).</summary>
+        public bool ForearmRaised => _forearmRaised;
+        private bool _forearmRaised, _forearmPhase, _forearmPending;
+        private float _elbowBlend;
         /// <summary>Dłoń sięga albo wykonuje akcję.</summary>
         public bool Busy => _busy;
         /// <summary>Ręce zajęte przez inny system (np. zdejmowanie plecaka): cyfry nieaktywne, broń w low ready.</summary>
@@ -256,6 +268,13 @@ namespace Strefa.Inventory
                 look.HoldBody = _modeActive && !BackpackOpen;
             }
 
+            _elbowBlend = Mathf.MoveTowards(_elbowBlend, _forearmPhase ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, moveTime));
+            if (bodySolver != null)
+            {
+                bodySolver.LeftElbowHintWeight = Mathf.SmoothStep(0f, 1f, _elbowBlend);
+                if (eye != null) bodySolver.LeftElbowHintOverride = eye.TransformPoint(forearmElbowHint);
+            }
+
             bool busy = _busy || ExternalBusy;
             if (handler != null) handler.StanceOverride = _modeActive || busy ? ReadyStance.LowReady : (ReadyStance?)null;
             if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null || BackpackInHands || _radial.IsOpen;
@@ -282,6 +301,7 @@ namespace Strefa.Inventory
 
             // Linia 2 (oporządzenie) działa, dopóki trwa freelook (lewy Alt przytrzymany); bez freelooka linia 1 (ubranie).
             if (!_busy) SetLine(InventoryLines.LineFor(input.Freelook)); // sięganie w trakcie kończy się na swojej linii
+            if (!busy && input.ForearmHeld && !_forearmPhase && !_forearmPending && !BackpackOpen && !reloading) { StartForearm(); busy = _busy || ExternalBusy; }
             if (!busy && input.QuickAccessPressedThisFrame) OnQuickAccess();
             if (!busy && input.LineRingPressedThisFrame) OpenLineRing();
             // H przytrzymane: schemat ciała; cyfra sięga do kieszeni aktywnej linii (Alt: linia 2) jak w trybie kieszeni.
@@ -673,7 +693,7 @@ namespace Strefa.Inventory
                         ? (System.Func<(Vector3, Quaternion)>)(() => MouthPose(_hand)) : () => FrontPose(_hand);
                     yield return Move(() => PocketPose(anchor), use, moveTime);
                     yield return Hold(use, action.Duration);
-                    _lastMessage = action.Apply(item, pocket) ?? "";
+                    _lastMessage = action.Apply(item, pocket, equipment) ?? "";
                     HideHeld();
                     yield return BackToWeapon(use);
                     break;
@@ -881,6 +901,67 @@ namespace Strefa.Inventory
             int source = _quick.FindSource(pockets, out var item);
             if (source < 0) { _lastMessage = "Szybki dostęp: brak narzędzia w kieszeniach na ciele"; return; }
             StartCoroutine(TakeRoutine(pockets[source], item));
+        }
+
+        // --- Przedramię (Tab): lewa ręka unosi przedramię przed oczy ---
+
+        private void StartForearm()
+        {
+            // Lewa dłoń zajęta (albo prawa trzyma coś, a broń jest tylko w lewej): najpierw chowa przedmiot, potem unosi przedramię.
+            // Narzędzie w prawej przy broni na pasie nie przeszkadza: lewa jest wolna.
+            if (_held != null && (_heldHand == Hand.Left || !_toolSlung))
+            {
+                var pockets = BodyPockets();
+                int home = _quick.FindHome(pockets, _held);
+                if (home < 0) { _lastMessage = $"W lewej ręce: {_held.Definition.DisplayName}. Nie ma gdzie schować, upuść (G)"; return; }
+                StartCoroutine(StowThenForearm(pockets[home]));
+                return;
+            }
+            StartCoroutine(ForearmRoutine());
+        }
+
+        private IEnumerator StowThenForearm(Pocket home)
+        {
+            _forearmPending = true; // bez ponownego startu w trakcie chowania
+            yield return StoreRoutine(home);
+            _forearmPending = false;
+            if (_held == null && input.ForearmHeld && !BackpackOpen) yield return ForearmRoutine();
+        }
+
+        private IEnumerator ForearmRoutine()
+        {
+            _busy = true;
+            _forearmPhase = true;
+            _hand = Hand.Left;
+            if (_toolSlung) yield return Move(() => RestPose(Hand.Left), ForearmPose, moveTime);
+            else
+            {
+                yield return Release(ForearmPose);
+                yield return Hold(ForearmPose, moveTime * 0.5f);
+            }
+            _forearmRaised = true;
+            _lastMessage = equipment.Forearm.IsEmpty ? "Przedramię: nic nie założone" : "";
+            while (input.ForearmHeld && !BackpackOpen && !ExternalBusy)
+            {
+                SetGoal(ForearmPose());
+                yield return null;
+            }
+            _forearmRaised = false;
+            _forearmPhase = false;
+            _hand = Hand.Left;
+            if (_toolSlung) { yield return Move(ForearmPose, () => RestPose(Hand.Left), moveTime); ClearGoal(); }
+            else yield return BackToWeapon(ForearmPose);
+            _busy = false;
+        }
+
+        /// <summary>Lewa dłoń z przedramieniem poziomo przed oczami: grzbiet nadgarstka do oczu, palce w prawo.</summary>
+        private (Vector3, Quaternion) ForearmPose()
+        {
+            if (eye == null) return RestPose(Hand.Left);
+            var pos = eye.TransformPoint(forearmWrist);
+            var dir = pos - eye.position;
+            if (dir.sqrMagnitude < 1e-6f) dir = eye.forward;
+            return (pos, Quaternion.LookRotation(dir.normalized, -eye.up) * Quaternion.Euler(forearmHandEuler));
         }
 
         private (Vector3, Quaternion) PocketPose(Transform anchor)

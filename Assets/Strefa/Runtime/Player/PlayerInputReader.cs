@@ -7,14 +7,14 @@ namespace Strefa.Player
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
     /// lewy Shift bieg (dwa razy: sprint taktyczny), C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
-    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, E interakcja (przytrzymane: wytrych, łom, lina), F kopniak, spacja odbicie od ściany na linie.
+    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, E interakcja (przytrzymane: wytrych, łom, lina), F kopniak, spacja odbicie od ściany na linie, Tab (przytrzymany) przedramię przed oczy.
     /// Gdy ręce są zajęte (<see cref="HandsBusy"/>, np. lina), LPM i PPM nie strzelają ani nie celują, tylko trafiają do LeftClick/RightClick.
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm;
         private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
@@ -58,6 +58,8 @@ namespace Strefa.Player
         public bool LineRingPressedThisFrame { get; private set; }
         /// <summary>H przytrzymane: schemat ciała z kieszeniami linii 1 i 2 (cyfra w trakcie sięga do kieszeni).</summary>
         public bool SchematicHeld { get; private set; }
+        /// <summary>Tab przytrzymany: lewe przedramię uniesione przed oczy (zegarek, kompas).</summary>
+        public bool ForearmHeld { get; private set; }
         public bool RightClickPressedThisFrame { get; private set; }
         /// <summary>Ręce zajęte (np. lina): strzał, celowanie i zmiana pozycji broni wyłączone.</summary>
         public bool HandsBusy { get; set; }
@@ -106,6 +108,7 @@ namespace Strefa.Player
             _ringPrev = new InputAction("RingPrev", InputActionType.Button, "<Keyboard>/q");
             _lineRing = new InputAction("LineRing", InputActionType.Button, "<Keyboard>/v");
             _schematic = new InputAction("Schematic", InputActionType.Button, "<Keyboard>/h");
+            _forearm = new InputAction("Forearm", InputActionType.Button, "<Keyboard>/tab");
             for (int i = 0; i < _digits.Length; i++)
                 _digits[i] = new InputAction($"Digit{(i + 1) % 10}", InputActionType.Button, $"<Keyboard>/{(i + 1) % 10}");
         }
@@ -116,7 +119,7 @@ namespace Strefa.Player
 
         private InputAction[] All()
         {
-            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic };
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm };
             list.AddRange(_digits);
             return list.ToArray();
         }
@@ -148,6 +151,7 @@ namespace Strefa.Player
             RingPrevPressedThisFrame = _ringPrev.WasPressedThisFrame();
             LineRingPressedThisFrame = _lineRing.WasPressedThisFrame();
             SchematicHeld = _schematic.IsPressed();
+            ForearmHeld = !_uiCursor && _forearm.IsPressed();
             DigitPressedThisFrame = -1;
             for (int i = 0; i < _digits.Length; i++)
                 if (_digits[i].WasPressedThisFrame()) { DigitPressedThisFrame = i; break; }
