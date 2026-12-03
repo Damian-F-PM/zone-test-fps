@@ -301,6 +301,14 @@ namespace Strefa.Debugging
 
         private void SupplyOptions(ArmoryStation s)
         {
+            // Urządzenia na przedramieniu: zdjęcie wraca do skrzynki.
+            foreach (var (slot, item) in new List<(int, ItemInstance)>(equipment.Forearm.Worn()))
+            {
+                int k = slot;
+                var it = item;
+                _options.Add(new Option($"Zdejmij z przedramienia: {it.Definition.DisplayName}", () =>
+                    equipment.Forearm.Remove(k) != null ? $"Zdjęte z przedramienia: {it.Definition.DisplayName} (w skrzynce)" : "Nic do zdjęcia", RadialIcon.Remove));
+            }
             foreach (var def in s.Items)
             {
                 if (def == null) continue;
@@ -334,6 +342,11 @@ namespace Strefa.Debugging
         private string GiveItem(ItemDefinition def)
         {
             var item = def.CreateItem(def.MaxStack);
+            if (WristDevice.Of(item) != null)
+            {
+                int slot = equipment.Forearm.TryEquip(item);
+                if (slot >= 0) return $"Na przedramieniu ({equipment.Forearm.Spec(slot).DisplayName}): {def.DisplayName}  (Tab: spójrz)";
+            }
             var pocket = Armory.StoreOnBody(equipment, item);
             if (pocket != null) return $"{def.DisplayName} → {pocket.Spec.DisplayName}";
             if (pockets != null && pockets.TryGiveToHand(item)) return $"{def.DisplayName}: nigdzie się nie mieści, w ręce";

@@ -28,6 +28,9 @@ namespace Strefa.Inventory
 
         /// <summary>Skutek na końcu akcji. Zwraca opis do nakładki; null = nic się nie stało.</summary>
         public virtual string Apply(ItemInstance item, Pocket pocket) => null;
+
+        /// <summary>Skutek z dostępem do ekwipunku gracza (np. założenie na przedramię). Domyślnie jak <see cref="Apply(ItemInstance, Pocket)"/>.</summary>
+        public virtual string Apply(ItemInstance item, Pocket pocket, Equipment equipment) => Apply(item, pocket);
     }
 
     /// <summary>Weź do lewej dłoni (domyślna akcja każdego przedmiotu).</summary>

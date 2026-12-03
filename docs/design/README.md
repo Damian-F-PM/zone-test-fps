@@ -15,6 +15,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Zbrojownia testowa (szafa, broń, sprzęt, przedmioty) | [zbrojownia.md](zbrojownia.md) | placeholder do debugowania |
 | Pierścień wyboru 3D (kieszenie, plecak, linia 1 pod V, zbrojownia, lustro) | [pierscien.md](pierscien.md) | pierwsza wersja |
 | Schemat ciała z kieszeniami (H) | [schemat-kieszeni.md](schemat-kieszeni.md) | pierwsza wersja |
+| Przedramię (Tab): sloty na urządzenia naręczne, zegarek z czasem gry, kompas | [przedramie.md](przedramie.md) | pierwsza wersja |
 | Organizery i warstwy w komorach plecaka (wejścia z kilku stron) | [organizery.md](organizery.md) | pierwsza wersja |
 | Stół MOLLE (siatki MOLLE, układanie ładownic, presety) | [stol-molle.md](stol-molle.md) | pierwsza wersja |
 | Karabińczyki, troki i kieszenie na butelkę (przypinanie na zewnątrz, mocowania plecaków, biwak, hałas, odpadanie) | [karabinczyki.md](karabinczyki.md) | pierwsza wersja |

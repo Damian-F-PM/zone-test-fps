@@ -102,6 +102,7 @@ namespace Strefa.Editor.Inventory
                 "Documents", "Survival.Fire", "Survival.Food", "Survival.Knife",
                 "Attach.Carabiner", "Attach.Strap", "Organizer",
                 "Attach.Bottle", "Gear.SleepingPad", "Gear.SleepingBag", "Tool.Hatchet", "Container.Thermos", "Container.Mug",
+                "Device.Wrist", "Device.Wrist.Watch", "Device.Wrist.Compass",
             };
 
             // Nazwy tagów dla gracza (opisy kieszeni w lustrze); tag bez wpisu dziedziczy nazwę rodzica.
@@ -112,6 +113,7 @@ namespace Strefa.Editor.Inventory
                 ("Explosive.Grenade", "granat"), ("Documents", "dokumenty"), ("Survival.Fire", "zapalniczka, zapałki"), ("Survival.Food", "konserwa"),
                 ("Survival.Knife", "nóż"), ("Tool.Lockpick", "wytrychy"), ("Tool.Crowbar", "łom"), ("Tool.Rope", "lina"), ("Clothing.Gloves", "rękawice"), ("Organizer", "organizer"),
                 ("Attach.Bottle", "butelka, termos"), ("Gear.SleepingPad", "karimata"), ("Gear.SleepingBag", "śpiwór"), ("Tool.Hatchet", "siekierka"),
+                ("Device.Wrist", "urządzenie naręczne"), ("Device.Wrist.Watch", "zegarek"), ("Device.Wrist.Compass", "kompas"),
             })
                 c.Tags.Labels.Add(new TagRegistry.TagLabel { Tag = tag, Label = label });
 
@@ -179,6 +181,10 @@ namespace Strefa.Editor.Inventory
             Item<SimpleItemDefinition>(c, "hatchet", "Siekierka", 1, 2, 0.7f, "Tool.Hatchet", "Attach.Strap").ShortName = "Siekierka";
             Item<SimpleItemDefinition>(c, "sleeping_pad", "Karimata (rulon)", 2, 3, 0.4f, "Gear.SleepingPad", "Attach.Strap").ShortName = "Karimata";
             Item<SimpleItemDefinition>(c, "sleeping_bag", "Śpiwór w worku", 2, 3, 1.3f, "Gear.SleepingBag", "Attach.Strap").ShortName = "Śpiwór";
+
+            // Urządzenia naręczne (sloty lewego przedramienia, Tab: przedramię przed oczy).
+            WristItem(c, "wrist_watch", "Zegarek naręczny", "Zegarek", 0.05f, WristDeviceKind.Watch, "Device.Wrist.Watch");
+            WristItem(c, "wrist_compass", "Kompas naręczny", "Kompas", 0.04f, WristDeviceKind.Compass, "Device.Wrist.Compass");
 
             // Organizery: małe ładownice wkładane do komór plecaka (na pierścieniu jedna pozycja, wybór otwiera ich zawartość).
             Organizer(c, "organizer_pouch", "Saszetka na drobiazgi", "Saszetka", 2, 1, 0.06f,
@@ -518,6 +524,15 @@ namespace Strefa.Editor.Inventory
 
         private static PocketSpec Compartment(string id, string name, int w, int h, float x, float y, float z) =>
             new PocketSpec(id, name, w, h).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, x, y, z);
+
+        private static SimpleItemDefinition WristItem(ItemCatalog c, string id, string name, string shortName, float mass, WristDeviceKind kind, string tag)
+        {
+            var d = Item<SimpleItemDefinition>(c, id, name, 1, 1, mass, "Device.Wrist", tag);
+            d.ShortName = shortName;
+            d.Components.Add(new WearOnForearmAction());
+            d.Components.Add(new WristDevice { Kind = kind });
+            return d;
+        }
 
         private static T Item<T>(ItemCatalog c, string id, string name, int w, int h, float mass, params string[] tags) where T : ItemDefinition
         {

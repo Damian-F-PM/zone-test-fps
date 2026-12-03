@@ -125,6 +125,9 @@ namespace Strefa.Editor.Building
             var pockets = player.AddComponent<PocketInteraction>();
             pockets.Configure(input, look, handler, reload, equipment, cam, Bone(HumanBodyBones.LeftHand), leftRest, eye);
             pockets.SetBodySolver(solver);
+            // Przedramię (Tab): urządzenia naręczne na lewym przedramieniu, zegar gry.
+            player.AddComponent<Strefa.World.GameTime>();
+            player.AddComponent<ForearmView>().Configure(equipment, Bone(HumanBodyBones.LeftLowerArm), Bone(HumanBodyBones.LeftHand), eye, gearMaterial != null ? gearMaterial : material);
             if (catalog != null)
             {
                 var supply = player.AddComponent<MagazineSupply>();

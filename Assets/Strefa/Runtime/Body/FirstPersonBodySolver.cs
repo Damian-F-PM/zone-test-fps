@@ -92,6 +92,10 @@ namespace Strefa.Body
             if (_camera != null) _hipFov = _camera.fieldOfView;
         }
 
+        /// <summary>Podpowiedź łokcia lewej ręki ustawiana przez inny system (np. przedramię przed oczami), z wagą 0–1.</summary>
+        public Vector3 LeftElbowHintOverride { get; set; }
+        public float LeftElbowHintWeight { get; set; }
+
         private void LateUpdate()
         {
             if (look == null || _restBones == null) return;
@@ -199,6 +203,7 @@ namespace Strefa.Body
                     restRot = goalRot;
                 }
                 Vector3 lHint = leftElbowHint != null ? leftElbowHint.position : leftLowerArm.position + body * Vector3.down;
+                if (LeftElbowHintWeight > 0f) lHint = Vector3.Lerp(lHint, LeftElbowHintOverride, LeftElbowHintWeight);
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, rig.LeftGrip.position, lw), lHint, 1f);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, rig.LeftGrip.rotation, lw);
 

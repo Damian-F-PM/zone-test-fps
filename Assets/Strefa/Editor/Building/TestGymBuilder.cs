@@ -519,6 +519,7 @@ namespace Strefa.Editor.Building
                          "documents", "passport", "map_local", "notes",
                          "lighter", "matches", "knife_folding", "water_bottle", "food_can",
                          "thermos", "mug", "hatchet", "sleeping_pad", "sleeping_bag",
+                         "wrist_watch", "wrist_compass",
                          "mag_stanag30", "grenade_frag",
                          "organizer_pouch", "organizer_medkit", "organizer_clothes", "organizer_cover" })
             {
