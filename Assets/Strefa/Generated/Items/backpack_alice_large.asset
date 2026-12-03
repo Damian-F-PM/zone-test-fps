@@ -51,6 +51,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: -1}
     AttachNoise: 0.12
     AttachDropChance: 0.35
+    Entries: []
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"
@@ -68,6 +69,15 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries:
+    - Id: top
+      DisplayName: "z g\xF3ry"
+      Side: 0
+      Sign: 1
+    - Id: side
+      DisplayName: boczny zamek
+      Side: 2
+      Sign: -1
   - Id: pocket_left
     DisplayName: "Kiesze\u0144 lewa"
     Grid: {x: 2, y: 3}
@@ -84,6 +94,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: pocket_center
     DisplayName: "Kiesze\u0144 \u015Brodkowa"
     Grid: {x: 2, y: 3}
@@ -100,6 +111,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: pocket_right
     DisplayName: "Kiesze\u0144 prawa"
     Grid: {x: 2, y: 3}
@@ -116,6 +128,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: side_left
     DisplayName: "Kiesze\u0144 boczna lewa"
     Grid: {x: 1, y: 2}
@@ -132,6 +145,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: side_right
     DisplayName: "Kiesze\u0144 boczna prawa"
     Grid: {x: 1, y: 2}
@@ -148,6 +162,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: bottom
     DisplayName: Troki pod spodem (karimata)
     Grid: {x: 4, y: 2}
@@ -164,6 +179,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   Large: 1
   references:
     version: 2

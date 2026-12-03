@@ -61,6 +61,9 @@ namespace Strefa.Inventory
         [Tooltip("Szansa odpadnięcia przy upadku (pełna siła zdarzenia, 0–1); słabsze zdarzenia mnożą ją przez swoją siłę.")]
         [Range(0f, 1f)] public float AttachDropChance;
 
+        [Tooltip("Wejścia do komory (plecak): góra/klapa, dolny i boczny zamek, panel przedni. Puste = jedno wejście z góry.")]
+        public List<PocketEntry> Entries = new List<PocketEntry>();
+
         public PocketSpec() { }
         public PocketSpec(string id, string displayName, int width, int height)
         {
@@ -69,6 +72,7 @@ namespace Strefa.Inventory
 
         public PocketSpec WithPacking(TagFilter filter, int depth) { Packing.Add(new PackingRule(filter, depth)); return this; }
         public PocketSpec WithAccepts(TagFilter filter) { Accepts = filter; return this; }
+        public PocketSpec WithEntry(string id, string name, EntrySide side, int sign = 1) { Entries.Add(new PocketEntry(id, name, side, sign)); return this; }
         public PocketSpec WithAccess(PocketAccess access) { Access = access; return this; }
         public PocketSpec WithZone(BodyZone zone) { Zone = zone; return this; }
         public PocketSpec At(BodyZone zone, float x, float y, float z) { Zone = zone; LocalOffset = new Vector3(x, y, z); return this; }

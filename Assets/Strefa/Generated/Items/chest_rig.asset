@@ -55,6 +55,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0.12
     AttachDropChance: 0.35
+    Entries: []
   FixedPockets:
   - Id: mag_1
     DisplayName: "\u0141adownica 1"
@@ -77,6 +78,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: mag_2
     DisplayName: "\u0141adownica 2"
     Grid: {x: 2, y: 1}
@@ -98,6 +100,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: mag_3
     DisplayName: "\u0141adownica 3"
     Grid: {x: 2, y: 1}
@@ -119,6 +122,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: small_left
     DisplayName: Kieszonka lewa
     Grid: {x: 1, y: 1}
@@ -135,6 +139,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: small_right
     DisplayName: Kieszonka prawa
     Grid: {x: 1, y: 1}
@@ -151,6 +156,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   MountSlots: []
   references:
     version: 2

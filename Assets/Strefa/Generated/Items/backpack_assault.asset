@@ -87,6 +87,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: -1}
     AttachNoise: 0.12
     AttachDropChance: 0.35
+    Entries: []
   - Id: strap
     DisplayName: Troki pod spodem
     Grid: {x: 2, y: 3}
@@ -104,6 +105,7 @@ MonoBehaviour:
     Outward: {x: 0, y: -1, z: 0}
     AttachNoise: 0.04
     AttachDropChance: 0.06
+    Entries: []
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"
@@ -121,6 +123,15 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries:
+    - Id: top
+      DisplayName: "z g\xF3ry"
+      Side: 0
+      Sign: 1
+    - Id: front
+      DisplayName: panel przedni
+      Side: 3
+      Sign: 1
   - Id: admin
     DisplayName: "Kiesze\u0144 organizacyjna"
     Grid: {x: 3, y: 1}
@@ -137,6 +148,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   Large: 0
   references:
     version: 2

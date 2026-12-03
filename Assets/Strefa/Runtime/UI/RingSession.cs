@@ -33,6 +33,7 @@ namespace Strefa.UI
         public string Hint = "E / Q: obróć   LPM: wybierz   PPM / Esc: zamknij";
 
         private Action<int> _onConfirm;
+        private Action _onCancel;
         private PlayerInputReader _input;
         private LookController _look;
         private bool _setHandsBusy;
@@ -42,7 +43,7 @@ namespace Strefa.UI
         public RingView View => _view;
 
         public void Open(PlayerInputReader input, LookController look, string title, IEnumerable<RadialEntry> entries, Action<int> onConfirm,
-            float freeWeight = 0f, int select = 0)
+            float freeWeight = 0f, int select = 0, Action onCancel = null)
         {
             if (IsOpen) Close();
             Menu.StepTime = StepTime;
@@ -51,6 +52,7 @@ namespace Strefa.UI
             if (select != 0) Menu.Select(select);
             Title = title;
             _onConfirm = onConfirm;
+            _onCancel = onCancel;
             _input = input; _look = look;
             IsOpen = true;
             _openedFrame = Time.frameCount;
@@ -69,6 +71,7 @@ namespace Strefa.UI
             if (!IsOpen) return;
             IsOpen = false;
             _onConfirm = null;
+            _onCancel = null;
             if (_look != null) _look.MouseCaptured = false;
             if (_setHandsBusy && _input != null) _input.HandsBusy = false;
             _setHandsBusy = false;
@@ -84,7 +87,14 @@ namespace Strefa.UI
             if (!IsOpen) return false;
             if (_input != null && Time.frameCount != _openedFrame)
             {
-                if (_input.RightClickPressedThisFrame || _input.CancelPressedThisFrame) { Close(); return true; }
+                if (_input.RightClickPressedThisFrame || _input.CancelPressedThisFrame)
+                {
+                    // Zagnieżdżony pierścień (organizer): PPM/Esc wraca poziom wyżej.
+                    var back = _onCancel;
+                    Close();
+                    back?.Invoke();
+                    return true;
+                }
                 if (_input.InteractPressedThisFrame) Menu.Step(1);
                 if (_input.RingPrevPressedThisFrame) Menu.Step(-1);
                 if (Wheel && _input.ScrollSteps != 0) Menu.Step(-_input.ScrollSteps);

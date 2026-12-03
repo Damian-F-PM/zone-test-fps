@@ -39,6 +39,48 @@ namespace Strefa.Inventory
 
         public Transform AnchorOf(Pocket pocket) => pocket != null && _anchors.TryGetValue(pocket, out var t) ? t : null;
 
+        /// <summary>Wejście do kieszeni z punktem na bryle (komora z kilkoma wejściami ma kilka; zwykła kieszeń jedno, bez danych wejścia).</summary>
+        public readonly struct EntryAnchor
+        {
+            public readonly Pocket Pocket;
+            /// <summary>Dane wejścia albo null (jedno domyślne, z góry).</summary>
+            public readonly PocketEntry Entry;
+            public readonly Transform Anchor;
+            public EntryAnchor(Pocket pocket, PocketEntry entry, Transform anchor) { Pocket = pocket; Entry = entry; Anchor = anchor; }
+            public EntrySide Side => Entry != null ? Entry.Side : EntrySide.Top;
+        }
+
+        private readonly List<EntryAnchor> _entries = new List<EntryAnchor>();
+        /// <summary>Wszystkie wejścia (kropki) kieszeni tego przedmiotu.</summary>
+        public IReadOnlyList<EntryAnchor> Entries => _entries;
+
+        /// <summary>Punkty wejść komory na ścianach bryły (góra, spód, bok, przód) na wysokości/szerokości komory.</summary>
+        private void AddEntries(Pocket pocket, Transform pocketAnchor, Bounds local)
+        {
+            var entries = pocket.Spec.Entries;
+            if (entries == null || entries.Count == 0) { _entries.Add(new EntryAnchor(pocket, null, pocketAnchor)); return; }
+            var p = pocketAnchor.localPosition;
+            foreach (var e in entries)
+            {
+                Vector3 normal, at;
+                switch (e.Side)
+                {
+                    case EntrySide.Top: normal = Vector3.up; at = new Vector3(p.x, local.max.y, p.z); break;
+                    case EntrySide.Bottom: normal = Vector3.down; at = new Vector3(p.x, local.min.y, p.z); break;
+                    case EntrySide.Side: normal = Vector3.right * e.Sign; at = new Vector3(e.Sign > 0 ? local.max.x : local.min.x, p.y, Mathf.Lerp(p.z, local.center.z, 0.5f)); break;
+                    // Panel przedni: ściana, na której leży sama komora (tam, gdzie patrzy jej punkt).
+                    default: normal = pocketAnchor.localRotation * Vector3.forward; at = p; break;
+                }
+                var a = new GameObject($"Entry_{pocket.Spec.Id}_{e.Id}").transform;
+                a.SetParent(transform, false);
+                a.localPosition = at + normal * 0.01f;
+                a.localRotation = Quaternion.LookRotation(normal, Mathf.Abs(normal.y) > 0.5f ? Vector3.forward : Vector3.up);
+                _entries.Add(new EntryAnchor(pocket, e, a));
+            }
+            // Ręka sięga do pierwszego wejścia, gdy nie wiadomo, którym otwarto komorę.
+            _anchors[pocket] = _entries[_entries.Count - entries.Count].Anchor;
+        }
+
         public static WorldItem Find(ItemInstance instance)
         {
             foreach (var w in AllItems)
@@ -109,6 +151,7 @@ namespace Strefa.Inventory
                         a.localRotation = Quaternion.LookRotation(normal, Mathf.Abs(normal.y) > 0.5f ? Vector3.forward : Vector3.up);
                         world._anchors[world._pockets[i]] = a;
                         AttachVisual.Add(a, world._pockets[i], material);
+                        world.AddEntries(world._pockets[i], a, local);
                         continue;
                     }
                     float t = n == 1 ? 0.5f : i / (float)(n - 1);
@@ -118,6 +161,7 @@ namespace Strefa.Inventory
                     anchor.localRotation = Quaternion.identity; // ściana +z
                     world._anchors[world._pockets[i]] = anchor;
                     AttachVisual.Add(anchor, world._pockets[i], material);
+                    world.AddEntries(world._pockets[i], anchor, local);
                 }
             }
             else
@@ -129,6 +173,7 @@ namespace Strefa.Inventory
                 anchor.SetParent(root.transform, false);
                 anchor.localPosition = local.center;
                 world._anchors[world._ground] = anchor;
+                world._entries.Add(new EntryAnchor(world._ground, null, anchor));
             }
             return world;
         }

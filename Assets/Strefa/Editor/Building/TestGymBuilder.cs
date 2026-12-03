@@ -497,7 +497,8 @@ namespace Strefa.Editor.Building
             if (loadoutPack != null) kit.Kits.Add(new ArmoryKit { Name = $"{loadoutPack.Wearable.DisplayName}: zestaw startowy (ciężki)", Entry = Copy(loadoutPack) });
             kit.Kits.Add(Kit("Assault pack: woda, 2 magazynki", Def<WearableDefinition>("backpack_assault"), Def<ItemDefinition>("water_bottle"), mag, mag));
             kit.Kits.Add(Kit("Zipperfox 40 l: konserwy, woda", Def<WearableDefinition>("backpack_zipperfox40"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("water_bottle")));
-            kit.Kits.Add(Kit("Plecak Bundeswehry: lina 15 m", Def<WearableDefinition>("backpack_bundeswehr"), Def<ItemDefinition>("rope_15")));
+            kit.Kits.Add(Kit("Plecak Bundeswehry: lina 15 m, worek, pokrowiec", Def<WearableDefinition>("backpack_bundeswehr"), Def<ItemDefinition>("rope_15"),
+                Def<ItemDefinition>("organizer_clothes"), Def<ItemDefinition>("organizer_cover")));
             kit.Kits.Add(Kit("ALICE: skrzynka amunicji, lina 30 m", Def<WearableDefinition>("backpack_alice_large"), Def<ItemDefinition>("ammo_can"), Def<ItemDefinition>("rope_30")));
 
             var supplies = Station(root, "Skrzynka z narzędziami i przedmiotami", ArmoryStationKind.Supplies, new Vector3(4.5f, 1.0f, 0f), new Vector3(1.0f, 0.6f, 0.6f), wood,
@@ -506,7 +507,8 @@ namespace Strefa.Editor.Building
                          "bandage", "gauze", "tourniquet", "painkillers", "antiseptic",
                          "documents", "passport", "map_local", "notes",
                          "lighter", "matches", "knife_folding", "water_bottle", "food_can",
-                         "mag_stanag30", "grenade_frag" })
+                         "mag_stanag30", "grenade_frag",
+                         "organizer_pouch", "organizer_medkit", "organizer_clothes", "organizer_cover" })
             {
                 var d = Def<ItemDefinition>(id);
                 if (d != null) supplies.Items.Add(d);
