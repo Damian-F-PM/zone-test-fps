@@ -14,7 +14,7 @@ namespace Strefa.Player
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic;
         private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
@@ -56,6 +56,8 @@ namespace Strefa.Player
         public int ScrollSteps { get; private set; }
         /// <summary>V: pierścień z całą linią 1 (wszystkie kieszenie ubrania jako jedna ładownica), bez patrzenia w dół.</summary>
         public bool LineRingPressedThisFrame { get; private set; }
+        /// <summary>H przytrzymane: schemat ciała z kieszeniami linii 1 i 2 (cyfra w trakcie sięga do kieszeni).</summary>
+        public bool SchematicHeld { get; private set; }
         public bool RightClickPressedThisFrame { get; private set; }
         /// <summary>Ręce zajęte (np. lina): strzał, celowanie i zmiana pozycji broni wyłączone.</summary>
         public bool HandsBusy { get; set; }
@@ -103,6 +105,7 @@ namespace Strefa.Player
             _quick = new InputAction("QuickAccess", InputActionType.Button, "<Keyboard>/x");
             _ringPrev = new InputAction("RingPrev", InputActionType.Button, "<Keyboard>/q");
             _lineRing = new InputAction("LineRing", InputActionType.Button, "<Keyboard>/v");
+            _schematic = new InputAction("Schematic", InputActionType.Button, "<Keyboard>/h");
             for (int i = 0; i < _digits.Length; i++)
                 _digits[i] = new InputAction($"Digit{(i + 1) % 10}", InputActionType.Button, $"<Keyboard>/{(i + 1) % 10}");
         }
@@ -113,7 +116,7 @@ namespace Strefa.Player
 
         private InputAction[] All()
         {
-            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing };
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic };
             list.AddRange(_digits);
             return list.ToArray();
         }
@@ -144,6 +147,7 @@ namespace Strefa.Player
             QuickAccessPressedThisFrame = _quick.WasPressedThisFrame();
             RingPrevPressedThisFrame = _ringPrev.WasPressedThisFrame();
             LineRingPressedThisFrame = _lineRing.WasPressedThisFrame();
+            SchematicHeld = _schematic.IsPressed();
             DigitPressedThisFrame = -1;
             for (int i = 0; i < _digits.Length; i++)
                 if (_digits[i].WasPressedThisFrame()) { DigitPressedThisFrame = i; break; }
