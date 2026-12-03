@@ -9,7 +9,8 @@ namespace Strefa.Player
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
     /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, F interakcja (przytrzymane: wytrych, łom, lina), K kopniak, spacja odbicie od ściany na linie, Tab (przytrzymany) przedramię przed oczy.
     /// Przy otwartym menu ekwipunku (<see cref="SetMenu"/>: pierścień, schemat H, koło linii 1) wejście idzie do menu (<see cref="ControlScheme"/>):
-    /// E / Q obrót, F zatwierdź, R wstecz; mysz nie obraca kamery (<see cref="LookDelta"/> = 0, surowy ruch w <see cref="PointerDelta"/>).
+    /// E / Q obrót, F zatwierdź, R wstecz; mysz dalej obraca kamerę. Tylko <see cref="BlockLook"/> (koło linii 1) zeruje <see cref="LookDelta"/>
+    /// (surowy ruch zawsze w <see cref="PointerDelta"/>).
     /// Gdy ręce są zajęte (<see cref="HandsBusy"/>, np. lina), LPM i PPM nie strzelają ani nie celują, tylko trafiają do LeftClick/RightClick.
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.
     /// </summary>
@@ -68,6 +69,10 @@ namespace Strefa.Player
 
         /// <summary>Otwiera / zamyka menu w imieniu właściciela (pierścień, schemat, koło). Działa od następnej klatki odczytu.</summary>
         public void SetMenu(object owner, bool open) => _menus.Set(owner, open);
+        /// <summary>Kamera stoi (mysz wybiera kierunkiem, np. koło linii 1), póki ktokolwiek trzyma blokadę.</summary>
+        public void BlockLook(object owner, bool on) => _lookBlocks.Set(owner, on);
+        public bool LookBlocked => _lookBlocks.Any;
+        private readonly MenuLocks _lookBlocks = new MenuLocks();
         /// <summary>Kółko myszy w tej klatce (+1 w górę, −1 w dół), także gdy ręce zajęte (pierścień stanowisk debug).</summary>
         public int ScrollSteps { get; private set; }
         /// <summary>V: koło z całą linią 1 (wszystkie kieszenie ubrania jako jedna kieszeń), bez patrzenia w dół.</summary>
@@ -165,7 +170,7 @@ namespace Strefa.Player
                 Use = _interact.WasPressedThisFrame(), UseHeld = _interact.IsPressed(),
                 Next = _ringNext.WasPressedThisFrame(), Prev = _ringPrev.WasPressedThisFrame(),
                 Reload = _reload.WasPressedThisFrame(), Kick = CursorLocked && _kick.WasPressedThisFrame(), Mouse = PointerDelta,
-            }, MenuOpen);
+            }, MenuOpen, LookBlocked);
             InteractPressedThisFrame = routed.Interact;
             InteractHeld = routed.InteractHeld;
             ReloadPressedThisFrame = routed.Reload;

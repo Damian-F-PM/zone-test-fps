@@ -22,7 +22,7 @@ namespace Strefa.Inventory
     /// położenie na plecach): spojrzenie na symbol i F zmienia widok (BackpackHandling.UseControl).
     /// Luźny przedmiot: spojrzenie i F bierze go do ręki. G upuszcza trzymany przedmiot.
     /// Pierścień kieszeni ma szerokość wg pojemności kieszeni (<see cref="RingSizing"/>). Otwarte menu (pierścień, schemat H, koło V)
-    /// trzyma <see cref="PlayerInputReader.SetMenu"/>: mysz nie obraca kamery.
+    /// trzyma <see cref="PlayerInputReader.SetMenu"/> (klawisze idą do menu); mysz obraca kamerę, poza kołem V (wybór kierunkiem myszy).
     /// Ręka wg zegara (z góry, 12 na wprost): przód i lewa strona lewą ręką, od 1:30 do 6 prawą (puszcza chwyt,
     /// broń trzyma sama lewa). Zgodny magazynek z ładownicy nie trafia do ręki, tylko do broni (przeładowanie taktyczne).
     /// </summary>
@@ -596,6 +596,7 @@ namespace Strefa.Inventory
             if (look != null) look.MouseCaptured = true;
             input.HandsBusy = true;
             input.SetMenu(_wheelMenu, true);
+            input.BlockLook(_wheelMenu, true); // na chwilę koła mysz wybiera kierunek, kamera stoi
         }
 
         private void CloseWheel()
@@ -603,7 +604,7 @@ namespace Strefa.Inventory
             if (!_wheelOpen) return;
             _wheelOpen = false;
             if (look != null) look.MouseCaptured = false;
-            if (input != null) { input.HandsBusy = false; input.SetMenu(_wheelMenu, false); }
+            if (input != null) { input.HandsBusy = false; input.SetMenu(_wheelMenu, false); input.BlockLook(_wheelMenu, false); }
         }
 
         private void TickWheel()
