@@ -45,12 +45,12 @@ namespace Strefa.Editor.Building
                 if (p != null) station.Spares.Add(p);
             }
 
-            Label(root, "STÓŁ DO BRONI: spójrz na stół, F – usiądź", new Vector3(0f, 2.3f, 0.3f), 0.1f);
+            Label(root, "STÓŁ DO BRONI: spójrz na stół, F – usiądź", new Vector3(0f, 2.55f, 0.3f), 0.05f);
             Label(root, "Kółka na broni = punkty montażu. LPM: wybierz, potem część ze skrzyni po prawej.\n" +
                         "A / D albo PPM: obróć broń. Esc / F: wstań (broń wraca do rąk).\n" +
                         "ZADANIE: złóż krótką broń do korytarzy obok (długa lufa i kolba zahaczają o ściany),\n" +
                         "a potem długą na strzelnicę (spokojniej trzyma się celu). Bez lufy albo chwytu broń nie strzeli.",
-                new Vector3(0f, 1.85f, 0.3f), 0.045f);
+                new Vector3(0f, 2.22f, 0.3f), 0.02f);
             return station;
         }
 

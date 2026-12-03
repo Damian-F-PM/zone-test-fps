@@ -197,6 +197,16 @@ namespace Strefa.Debugging
             stand.transform.localScale = new Vector3(0.25f, 0.01f, 0.25f);
             if (_material != null) stand.GetComponent<Renderer>().sharedMaterial = _material;
             Tint(stand.GetComponent<Renderer>(), new Color(0.25f, 0.22f, 0.18f));
+            // Słupek podstawki do spodu broni (broń leży na podstawce, nie wisi nad blatem).
+            var post = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            Destroy(post.GetComponent<Collider>());
+            post.name = "Post";
+            post.transform.SetParent(_root, false);
+            float postHeight = Mathf.Max(0.02f, StandHeight - 0.08f);
+            post.transform.localPosition = new Vector3(0f, postHeight * 0.5f, 0f);
+            post.transform.localScale = new Vector3(0.03f, postHeight * 0.5f, 0.03f);
+            if (_material != null) post.GetComponent<Renderer>().sharedMaterial = _material;
+            Tint(post.GetComponent<Renderer>(), new Color(0.25f, 0.22f, 0.18f));
 
             _turn = new GameObject("Turntable").transform;
             _turn.SetParent(_root, false);
