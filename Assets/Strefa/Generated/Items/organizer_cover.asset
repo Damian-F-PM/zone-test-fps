@@ -41,6 +41,7 @@ MonoBehaviour:
     Mount: 0
     MaxSlots: 0
     Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
     AttachNoise: 0
     AttachDropChance: 0
     Entries: []

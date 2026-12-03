@@ -71,7 +71,7 @@ MonoBehaviour:
       None: []
   AttachPoints:
   - Id: carabiner
-    DisplayName: "Karabi\u0144czyk"
+    DisplayName: "P\u0119tla lewa"
     Grid: {x: 2, y: 2}
     Accepts:
       Any:
@@ -81,10 +81,11 @@ MonoBehaviour:
     Packing: []
     Access: 1
     Zone: 5
-    LocalOffset: {x: 0, y: -0.21, z: -0.44}
+    LocalOffset: {x: -0.08, y: -0.225, z: -0.43}
     Mount: 2
     MaxSlots: 1
     Outward: {x: 0, y: 0, z: -1}
+    AttachUpright: 0
     AttachNoise: 0.12
     AttachDropChance: 0.35
     Entries: []
@@ -103,6 +104,83 @@ MonoBehaviour:
     Mount: 3
     MaxSlots: 1
     Outward: {x: 0, y: -1, z: 0}
+    AttachUpright: 0
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
+    Entries: []
+  - Id: carabiner_right
+    DisplayName: "P\u0119tla prawa"
+    Grid: {x: 2, y: 2}
+    Accepts:
+      Any:
+      - Attach.Carabiner
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0.08, y: -0.225, z: -0.43}
+    Mount: 2
+    MaxSlots: 1
+    Outward: {x: 0, y: 0, z: -1}
+    AttachUpright: 0
+    AttachNoise: 0.12
+    AttachDropChance: 0.35
+    Entries: []
+  - Id: top_strap
+    DisplayName: "Troki na g\xF3rze"
+    Grid: {x: 2, y: 3}
+    Accepts:
+      Any:
+      - Attach.Strap
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0, y: 0.34, z: -0.29}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: 0, y: 1, z: 0}
+    AttachUpright: 0
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
+    Entries: []
+  - Id: bottle_left
+    DisplayName: "Kiesze\u0144 na butelk\u0119 (lewa)"
+    Grid: {x: 1, y: 2}
+    Accepts:
+      Any:
+      - Attach.Bottle
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: -0.175, y: -0.05, z: -0.28}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: -1, y: 0, z: 0}
+    AttachUpright: 1
+    AttachNoise: 0.04
+    AttachDropChance: 0.06
+    Entries: []
+  - Id: bottle_right
+    DisplayName: "Kiesze\u0144 na butelk\u0119 (prawa)"
+    Grid: {x: 1, y: 2}
+    Accepts:
+      Any:
+      - Attach.Bottle
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 1
+    Zone: 5
+    LocalOffset: {x: 0.175, y: -0.05, z: -0.28}
+    Mount: 3
+    MaxSlots: 1
+    Outward: {x: 1, y: 0, z: 0}
+    AttachUpright: 1
     AttachNoise: 0.04
     AttachDropChance: 0.06
     Entries: []
@@ -121,6 +199,7 @@ MonoBehaviour:
     Mount: 0
     MaxSlots: 0
     Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
     AttachNoise: 0
     AttachDropChance: 0
     Entries:
@@ -150,6 +229,7 @@ MonoBehaviour:
     Mount: 0
     MaxSlots: 0
     Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
     AttachNoise: 0
     AttachDropChance: 0
     Entries: []

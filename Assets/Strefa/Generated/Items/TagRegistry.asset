@@ -42,6 +42,12 @@ MonoBehaviour:
   - Attach.Carabiner
   - Attach.Strap
   - Organizer
+  - Attach.Bottle
+  - Gear.SleepingPad
+  - Gear.SleepingBag
+  - Tool.Hatchet
+  - Container.Thermos
+  - Container.Mug
   Labels:
   - Tag: Magazine
     Label: magazynek
@@ -71,3 +77,11 @@ MonoBehaviour:
     Label: "r\u0119kawice"
   - Tag: Organizer
     Label: organizer
+  - Tag: Attach.Bottle
+    Label: butelka, termos
+  - Tag: Gear.SleepingPad
+    Label: karimata
+  - Tag: Gear.SleepingBag
+    Label: "\u015Bpiw\xF3r"
+  - Tag: Tool.Hatchet
+    Label: siekierka
