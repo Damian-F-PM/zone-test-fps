@@ -23,29 +23,29 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.55
+      Value: 0.3
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 8
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 0.8
   Components:
-  - rid: 508706731912593495
-  Connector: Connector.AR15.Buffer
-  Description: "D\u0142uga i sta\u0142a: bro\u0144 najspokojniej le\u017Cy w ramieniu. Najci\u0119\u017Csza i najd\u0142u\u017Csza."
+  - rid: 508706732700336227
+  Connector: Connector.AR15.Stock.Rifle
+  Description: "D\u0142uga i sta\u0142a: bro\u0144 najspokojniej le\u017Cy w ramieniu. Tylko na rur\u0119 karabinu."
   Slots: []
   Anchors:
   - Id: Butt
-    Position: {x: 0, y: -0.015, z: -0.27}
+    Position: {x: 0, y: -0.015, z: -0.292}
     Euler: {x: 0, y: 0, z: 0}
   Visuals:
-  - Center: {x: 0, y: -0.03, z: -0.135}
-    Size: {x: 0.036, y: 0.1, z: 0.27}
+  - Center: {x: 0, y: -0.03, z: -0.1752}
+    Size: {x: 0.036, y: 0.1, z: 0.2336}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593495
+    - rid: 508706732700336227
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: cdc07e6b9a4a01943b655a2608212627, type: 3}

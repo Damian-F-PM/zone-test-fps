@@ -27,13 +27,13 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 6
   Components:
-  - rid: 508706731912593474
+  - rid: 508706732700336201
   Connector: Connector.AR15.Grip
   Description: "G\u0142adki, stary chwyt."
   Slots: []
   Anchors:
   - Id: RightGrip
-    Position: {x: 0.03, y: 0.02, z: -0.015}
+    Position: {x: 0.03, y: 0.006, z: -0.015}
     Euler: {x: 0, y: 0, z: -90}
   Visuals:
   - Center: {x: 0, y: -0.05, z: -0.015}
@@ -43,7 +43,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593474
+    - rid: 508706732700336201
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 50c0cd38b3d35b641bc8b0a1a3ac23ba, type: 3}

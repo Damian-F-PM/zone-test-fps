@@ -25,11 +25,11 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.12
   Components:
-  - rid: 508706731912593421
+  - rid: 508706732700336141
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593421
+    - rid: 508706732700336141
       type: {class: TreatmentAction, ns: Strefa.Vitals, asm: Strefa.Runtime}
       data:
         Verb: Usztywnij

@@ -23,18 +23,28 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.6
+      Value: 0.55
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 6
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 1.12
   Components:
-  - rid: 508706731912593481
-  - rid: 508706731912593482
-  - rid: 508706731912593483
+  - rid: 508706732700336209
+  - rid: 508706732700336210
+  - rid: 508706732700336211
   Connector: Connector.AR15.Barrel
-  Description: "Najkr\xF3tsza: bro\u0144 por\u0119czna w ciasnych miejscach, ale g\u0142o\u015Bna i mocniej podbija. Kr\xF3tkie \u0142o\u017Ce."
+  Description: "Najkr\xF3tsza: bro\u0144 por\u0119czna w ciasnych miejscach, ale g\u0142o\u015Bna i mocniej podbija. Gaz karabinka: kr\xF3tkie \u0142o\u017Ce."
   Slots:
+  - Id: gas
+    DisplayName: Podstawa muszki (blok gazowy)
+    Connector: Connector.AR15.GasBlock
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Internal: 0
+    Position: {x: 0, y: 0, z: 0.188}
+    Euler: {x: 0, y: 0, z: 0}
   - Id: handguard
     DisplayName: "\u0141o\u017Ce"
     Connector: Connector.AR15.Handguard.Carbine
@@ -43,7 +53,7 @@ MonoBehaviour:
       None: []
     Required: 0
     Internal: 0
-    Position: {x: 0, y: 0, z: 0}
+    Position: {x: 0, y: 0, z: 0.022}
     Euler: {x: 0, y: 0, z: 0}
   - Id: muzzle
     DisplayName: "Urz\u0105dzenie wylotowe"
@@ -54,38 +64,39 @@ MonoBehaviour:
       None: []
     Required: 0
     Internal: 0
-    Position: {x: 0, y: 0, z: 0.255}
+    Position: {x: 0, y: 0, z: 0.258}
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
   - Id: Muzzle
-    Position: {x: 0, y: 0, z: 0.255}
+    Position: {x: 0, y: 0, z: 0.258}
     Euler: {x: 0, y: 0, z: 0}
   - Id: LeftGrip
-    Position: {x: -0.045, y: -0.03, z: 0.105000004}
+    Position: {x: -0.045, y: -0.03, z: 0.1034}
     Euler: {x: 0, y: 0, z: 180}
   Visuals:
-  - Center: {x: 0, y: 0, z: 0.1275}
-    Size: {x: 0.019, y: 0.019, z: 0.255}
+  - Center: {x: 0, y: 0, z: 0.129}
+    Size: {x: 0.019, y: 0.019, z: 0.258}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593481
+    - rid: 508706732700336209
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 7852b17fda0ca1746a41e069c9bc17b0, type: 3}
         SlotColors:
+        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
         - {r: 0.42, g: 0.41, b: 0.38, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}
-    - rid: 508706731912593482
+    - rid: 508706732700336210
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.003
         WearPerUse: 0.0002
         DirtWearBoost: 2
-    - rid: 508706731912593483
+    - rid: 508706732700336211
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.012

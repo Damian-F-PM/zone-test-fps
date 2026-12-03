@@ -28,7 +28,8 @@ MonoBehaviour:
       Value: -1
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 0.85
-  Components: []
+  Components:
+  - rid: 508706732700336212
   Connector: Connector.Thread.556
   Description: "Mniejszy odrzut, ale g\u0142o\u015Bniej na boki."
   Slots: []
@@ -43,4 +44,12 @@ MonoBehaviour:
     Accent: 0
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 508706732700336212
+      type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
+      data:
+        Model: {fileID: 919132149155446097, guid: cb9d072d44151d64c960f46af98b29aa, type: 3}
+        SlotColors:
+        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
+        - {r: 0.07, g: 0.07, b: 0.07, a: 1}
+        GroundEuler: {x: 0, y: 0, z: 90}

@@ -23,30 +23,31 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.18
+      Value: 0.16
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 5
   Components:
-  - rid: 508706731912593496
+  - rid: 508706732700336228
   Connector: Connector.AR15.Handguard.Carbine
-  Description: "Stare \u0142o\u017Ce z CAR-15. Do kr\xF3tkich luf."
+  Description: "Stare \u0142o\u017Ce z CAR-15. Do luf z gazem karabinka."
   Slots: []
   Anchors:
   - Id: LeftGrip
-    Position: {x: -0.05, y: -0.04, z: 0.09625}
+    Position: {x: -0.05, y: -0.04, z: 0.091800004}
     Euler: {x: 0, y: 0, z: 180}
   Visuals:
-  - Center: {x: 0, y: 0, z: 0.0875}
-    Size: {x: 0.05, y: 0.05, z: 0.175}
+  - Center: {x: 0, y: 0, z: 0.0765}
+    Size: {x: 0.042, y: 0.042, z: 0.153}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593496
+    - rid: 508706732700336228
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: eebc3d5c203907a45ab7afc0de2bf73e, type: 3}
         SlotColors:
+        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}

@@ -36,11 +36,19 @@ MonoBehaviour:
   - WeaponPart.Internal.Spring
   - Connector.AR15
   - Connector.AR15.Upper
-  - Connector.AR15.Buffer
   - Connector.AR15.Grip
+  - Connector.AR15.Charging
   - Connector.AR15.Barrel
+  - Connector.AR15.GasBlock
   - Connector.AR15.Handguard
   - Connector.AR15.Handguard.Carbine
   - Connector.AR15.Handguard.Rifle
+  - Connector.AR15.BufferTube
+  - Connector.AR15.Stock
+  - Connector.AR15.Stock.Carbine
+  - Connector.AR15.Stock.Rifle
   - WeaponPart.Upper
+  - WeaponPart.Charging
+  - WeaponPart.GasBlock
+  - WeaponPart.BufferTube
   Labels: []

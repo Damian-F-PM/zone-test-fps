@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: ar15_hg_rifle
   DisplayName: "\u0141o\u017Ce d\u0142ugie (M16A2)"
   ShortName: "\u0141o\u017Ce d\u0142ugie (M16A2)"
-  Size: {x: 4, y: 1}
+  Size: {x: 3, y: 1}
   MaxStack: 1
   Tags:
     tags:
@@ -23,11 +23,11 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.35
+      Value: 0.33
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 2
   Components:
-  - rid: 508706731912593472
+  - rid: 508706732700336197
   Connector: Connector.AR15.Handguard.Rifle
   Description: "D\u0142ugie, \u017Cebrowane, do lufy 20\"."
   Slots: []
@@ -36,17 +36,18 @@ MonoBehaviour:
     Position: {x: -0.05, y: -0.04, z: 0.1}
     Euler: {x: 0, y: 0, z: 180}
   Visuals:
-  - Center: {x: 0, y: 0, z: 0.155}
-    Size: {x: 0.05, y: 0.05, z: 0.31}
+  - Center: {x: 0, y: 0, z: 0.1495}
+    Size: {x: 0.042, y: 0.042, z: 0.299}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593472
+    - rid: 508706732700336197
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: b85062cd72e7e81498cdab098a95de66, type: 3}
         SlotColors:
+        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}

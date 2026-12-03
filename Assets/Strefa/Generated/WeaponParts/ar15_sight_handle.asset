@@ -25,13 +25,13 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.2
   Components:
-  - rid: 508706731912593507
+  - rid: 508706732700336241
   Connector: Connector.Rail.Picatinny
-  Description: "Klasyczny przeziernik na r\u0105czce. Przy okazji wygodnie si\u0119 nosi."
+  Description: "Klasyczny przeziernik na odczepianej r\u0105czce. Przy okazji wygodnie si\u0119 nosi."
   Slots: []
   Anchors:
   - Id: SightEye
-    Position: {x: 0, y: 0.041, z: -0.195}
+    Position: {x: 0, y: 0.035, z: -0.197}
     Euler: {x: 0, y: 0, z: 0}
   Visuals:
   - Center: {x: 0, y: 0.02, z: 0}
@@ -41,7 +41,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593507
+    - rid: 508706732700336241
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: b01edda3f669b2846b32bcc1fe3885a3, type: 3}

@@ -23,11 +23,11 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.35
+      Value: 0.25
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 5
   Components:
-  - rid: 508706731912593469
+  - rid: 508706732700336196
   Connector: Connector.AR15.Upper
   Description: "Szyna zamiast r\u0105czki, jak w M4A1: za\u0142\xF3\u017C kolimator, r\u0105czk\u0119 albo przeziernik sk\u0142adany."
   Slots:
@@ -39,7 +39,17 @@ MonoBehaviour:
       None: []
     Required: 1
     Internal: 0
-    Position: {x: 0, y: 0, z: 0.175}
+    Position: {x: 0, y: 0, z: 0.18}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: charging
+    DisplayName: "R\u0105czka prze\u0142adowania"
+    Connector: Connector.AR15.Charging
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Internal: 0
+    Position: {x: 0, y: 0.013, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: bolt
     DisplayName: Zamek
@@ -60,25 +70,26 @@ MonoBehaviour:
       None: []
     Required: 0
     Internal: 0
-    Position: {x: 0, y: 0.027, z: 0.09}
+    Position: {x: 0, y: 0.031, z: 0.09}
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
   - Id: SightEye
     Position: {x: 0, y: 0.04, z: -0.08}
     Euler: {x: 0, y: 0, z: 0}
   Visuals:
-  - Center: {x: 0, y: 0.005, z: 0.09}
-    Size: {x: 0.024, y: 0.035, z: 0.175}
+  - Center: {x: 0, y: 0.008, z: 0.09}
+    Size: {x: 0.024, y: 0.04, z: 0.18}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593469
+    - rid: 508706732700336196
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 5591ce23c7162964b8118f858c1ffffb, type: 3}
         SlotColors:
         - {r: 0.2, g: 0.2, b: 0.21, a: 1}
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
+        - {r: 0.42, g: 0.41, b: 0.38, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}

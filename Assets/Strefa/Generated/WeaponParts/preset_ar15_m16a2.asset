@@ -17,6 +17,8 @@ MonoBehaviour:
   Parts:
   - Path: upper
     Part: {fileID: 11400000, guid: 1cc945836aaf5aa449f3a6f4c0058103, type: 2}
+  - Path: upper/charging
+    Part: {fileID: 11400000, guid: 628695c647e58c44bae3804c787d094a, type: 2}
   - Path: upper/bolt
     Part: {fileID: 11400000, guid: 27b46d3499668254ebcdb33132f27b2c, type: 2}
   - Path: upper/bolt/firing_pin
@@ -25,11 +27,15 @@ MonoBehaviour:
     Part: {fileID: 11400000, guid: e6bb20361f4c6cf4d80a87749cf34f9f, type: 2}
   - Path: upper/barrel
     Part: {fileID: 11400000, guid: 3733c6809630845458f840d4f97dc991, type: 2}
+  - Path: upper/barrel/gas
+    Part: {fileID: 11400000, guid: c37b10a5d2ad36c4c9f3333fbcc9f2cc, type: 2}
+  - Path: buffer
+    Part: {fileID: 11400000, guid: 597ecae342a605648af4ab6075e1c826, type: 2}
   - Path: upper/barrel/handguard
     Part: {fileID: 11400000, guid: 3946af6e0af724a4682059bdd98cfefc, type: 2}
   - Path: upper/barrel/muzzle
     Part: {fileID: 11400000, guid: 1dd1f84a78b7537448e4a6aa84fb4a9c, type: 2}
-  - Path: stock
+  - Path: buffer/stock
     Part: {fileID: 11400000, guid: 214694b1ec930694599e308bfbb9cdb1, type: 2}
   - Path: grip
     Part: {fileID: 11400000, guid: 1542835bcdd2c144d800bf7e26f6821f, type: 2}

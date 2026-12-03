@@ -23,29 +23,29 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.25
+      Value: 0.2
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 12
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 0.9
   Components:
-  - rid: 508706731912593511
-  Connector: Connector.AR15.Buffer
-  Description: "Lekka, aluminiowa: kr\xF3tka bro\u0144, ale s\u0142absze oparcie."
+  - rid: 508706732700336245
+  Connector: Connector.AR15.Stock.Carbine
+  Description: "Lekka, aluminiowa: kr\xF3tka bro\u0144, ale s\u0142absze oparcie. Na rur\u0119 karabinka."
   Slots: []
   Anchors:
   - Id: Butt
-    Position: {x: 0, y: -0.015, z: -0.21}
+    Position: {x: 0, y: -0.015, z: -0.214}
     Euler: {x: 0, y: 0, z: 0}
   Visuals:
-  - Center: {x: 0, y: -0.03, z: -0.105}
-    Size: {x: 0.036, y: 0.1, z: 0.21}
+  - Center: {x: 0, y: -0.03, z: -0.12840001}
+    Size: {x: 0.036, y: 0.1, z: 0.1712}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593511
+    - rid: 508706732700336245
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 142d7efd7045fd7448d3099fccd4d8e4, type: 3}

@@ -23,13 +23,13 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.45
+      Value: 0.33
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 4
   Components:
-  - rid: 508706731912593475
+  - rid: 508706732700336203
   Connector: Connector.AR15.Upper
-  Description: "R\u0105czka z przeziernikiem z pokr\u0119t\u0142ami i odbijaczem \u0142usek, jak w M16A2. Celownika nie zmienisz."
+  Description: "R\u0105czka z przeziernikiem z b\u0119bnami i odbijacz \u0142usek, jak w M16A2. Celownika nie zmienisz."
   Slots:
   - Id: barrel
     DisplayName: Lufa
@@ -39,7 +39,17 @@ MonoBehaviour:
       None: []
     Required: 1
     Internal: 0
-    Position: {x: 0, y: 0, z: 0.175}
+    Position: {x: 0, y: 0, z: 0.18}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: charging
+    DisplayName: "R\u0105czka prze\u0142adowania"
+    Connector: Connector.AR15.Charging
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Internal: 0
+    Position: {x: 0, y: 0.013, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: bolt
     DisplayName: Zamek
@@ -53,17 +63,17 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
   - Id: SightEye
-    Position: {x: 0, y: 0.066, z: -0.11799999}
+    Position: {x: 0, y: 0.066, z: -0.109}
     Euler: {x: 0, y: 0, z: 0}
   Visuals:
   - Center: {x: 0, y: 0.02, z: 0.09}
-    Size: {x: 0.024, y: 0.07, z: 0.175}
+    Size: {x: 0.024, y: 0.075, z: 0.18}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593475
+    - rid: 508706732700336203
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 0955f03144d71d14288eff16a97b0644, type: 3}

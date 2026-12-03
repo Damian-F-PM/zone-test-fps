@@ -23,29 +23,29 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.08
+      Value: 0.05
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 0
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 0.97
   Components:
-  - rid: 508706731912593473
+  - rid: 508706732700336200
   Connector: Connector.Thread.556
-  Description: "Gasi b\u0142ysk, troch\u0119 trzyma luf\u0119 w miejscu. Kr\xF3tki."
+  Description: "Gasi b\u0142ysk, zamkni\u0119ty sp\xF3d nie wzbija kurzu i troch\u0119 trzyma luf\u0119 w miejscu."
   Slots: []
   Anchors:
   - Id: Muzzle
-    Position: {x: 0, y: 0, z: 0.045}
+    Position: {x: 0, y: 0, z: 0.042}
     Euler: {x: 0, y: 0, z: 0}
   Visuals:
-  - Center: {x: 0, y: 0, z: 0.0225}
-    Size: {x: 0.021, y: 0.021, z: 0.045}
+  - Center: {x: 0, y: 0, z: 0.021}
+    Size: {x: 0.022, y: 0.022, z: 0.042}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593473
+    - rid: 508706732700336200
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 547704c5a0dfa154eb3c80b69b8998cc, type: 3}

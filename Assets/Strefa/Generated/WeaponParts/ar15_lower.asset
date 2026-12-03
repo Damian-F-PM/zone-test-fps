@@ -23,15 +23,15 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.35
+      Value: 0.33
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 30
   Components:
-  - rid: 508706731912593492
-  - rid: 508706731912593493
-  - rid: 508706731912593494
+  - rid: 508706732700336223
+  - rid: 508706732700336224
+  - rid: 508706732700336225
   Connector: 
-  Description: "Serce broni: spust, gniazdo magazynka. Na niej buduje si\u0119 reszt\u0119."
+  Description: "Serce broni: spust, prze\u0142\u0105cznik, gniazdo magazynka. Na niej buduje si\u0119 reszt\u0119."
   Slots:
   - Id: upper
     DisplayName: "Komora g\xF3rna"
@@ -43,16 +43,6 @@ MonoBehaviour:
     Internal: 0
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
-  - Id: stock
-    DisplayName: Kolba
-    Connector: Connector.AR15.Buffer
-    Accepts:
-      Any: []
-      None: []
-    Required: 0
-    Internal: 0
-    Position: {x: 0, y: 0, z: 0}
-    Euler: {x: 0, y: 0, z: 0}
   - Id: grip
     DisplayName: Chwyt pistoletowy
     Connector: Connector.AR15.Grip
@@ -61,7 +51,17 @@ MonoBehaviour:
       None: []
     Required: 1
     Internal: 0
-    Position: {x: 0, y: -0.062, z: 0.045}
+    Position: {x: 0, y: -0.048, z: 0.04}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: buffer
+    DisplayName: Rura bufora
+    Connector: Connector.AR15.BufferTube
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Internal: 0
+    Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: spring
     DisplayName: "Spr\u0119\u017Cyna powrotna"
@@ -81,16 +81,16 @@ MonoBehaviour:
     Position: {x: -0.05, y: -0.04, z: 0.27}
     Euler: {x: 0, y: 0, z: 180}
   - Id: Magazine
-    Position: {x: 0, y: -0.095, z: 0.14}
+    Position: {x: 0, y: -0.095, z: 0.141}
     Euler: {x: 0, y: 0, z: 0}
   - Id: MagazineGrip
-    Position: {x: -0.035, y: -0.085, z: 0.14}
+    Position: {x: -0.035, y: -0.085, z: 0.141}
     Euler: {x: -0, y: 0, z: 90}
   - Id: MagazineOut
-    Position: {x: -0.035, y: -0.245, z: 0.14}
+    Position: {x: -0.035, y: -0.245, z: 0.141}
     Euler: {x: -0, y: 0, z: 90}
   - Id: BoltCatch
-    Position: {x: -0.04, y: -0.03, z: 0.115}
+    Position: {x: -0.04, y: -0.024, z: 0.112}
     Euler: {x: 270, y: 90, z: 0}
   Visuals:
   - Center: {x: 0, y: -0.05, z: 0.1}
@@ -100,7 +100,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593492
+    - rid: 508706732700336223
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 1a67b889efd498746a09d268fc855cd9, type: 3}
@@ -109,13 +109,13 @@ MonoBehaviour:
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
         - {r: 0.42, g: 0.41, b: 0.38, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}
-    - rid: 508706731912593493
+    - rid: 508706732700336224
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.001
         WearPerUse: 0.0001
         DirtWearBoost: 2
-    - rid: 508706731912593494
+    - rid: 508706732700336225
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.004

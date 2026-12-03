@@ -27,13 +27,13 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -2
   Components:
-  - rid: 508706731912593476
+  - rid: 508706732700336204
   Connector: Connector.Rail.Picatinny
   Description: "Czerwona kropka: szybkie celowanie, oboje oczu otwarte. Ci\u0119\u017Cki."
   Slots: []
   Anchors:
   - Id: SightEye
-    Position: {x: 0, y: 0.034, z: -0.18}
+    Position: {x: 0, y: 0.035, z: -0.18}
     Euler: {x: 0, y: 0, z: 0}
   Visuals:
   - Center: {x: 0, y: 0.02, z: 0}
@@ -43,7 +43,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593476
+    - rid: 508706732700336204
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 7fcfb6561d7399d44a6201c05ef971c6, type: 3}

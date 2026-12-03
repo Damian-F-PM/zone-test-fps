@@ -15,7 +15,7 @@ MonoBehaviour:
   Id: ar15_moderator
   DisplayName: "T\u0142umik p\u0142omieni CAR-15 (d\u0142ugi)"
   ShortName: "T\u0142umik p\u0142omieni CAR-15 (d\u0142ugi)"
-  Size: {x: 2, y: 1}
+  Size: {x: 1, y: 1}
   MaxStack: 1
   Tags:
     tags:
@@ -23,32 +23,33 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.2
+      Value: 0.09
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -1
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 0.95
   Components:
-  - rid: 508706731912593487
+  - rid: 508706732700336219
   Connector: Connector.Thread.556
   Description: "D\u0142ugi t\u0142umik p\u0142omieni z kr\xF3tkich CAR-15: mniej b\u0142ysku i huku z kr\xF3tkiej lufy."
   Slots: []
   Anchors:
   - Id: Muzzle
-    Position: {x: 0, y: 0, z: 0.11}
+    Position: {x: 0, y: 0, z: 0.094}
     Euler: {x: 0, y: 0, z: 0}
   Visuals:
-  - Center: {x: 0, y: 0, z: 0.055}
-    Size: {x: 0.029, y: 0.029, z: 0.11}
+  - Center: {x: 0, y: 0, z: 0.047}
+    Size: {x: 0.03, y: 0.03, z: 0.094}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   references:
     version: 2
     RefIds:
-    - rid: 508706731912593487
+    - rid: 508706732700336219
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: d6483e548ed37394093ead4ecf68a554, type: 3}
         SlotColors:
+        - {r: 0.2, g: 0.2, b: 0.21, a: 1}
         - {r: 0.07, g: 0.07, b: 0.07, a: 1}
         GroundEuler: {x: 0, y: 0, z: 90}
