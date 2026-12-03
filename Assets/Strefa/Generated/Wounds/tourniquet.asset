@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bff68cb23d0468db21ef086f5b0ff87, type: 3}
+  m_Name: tourniquet
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Vitals.WoundDefinition
+  Id: tourniquet
+  DisplayName: Opaska uciskowa
+  Description: "\u015Aci\u015Bni\u0119ta ko\u0144czyna: nie krwawi, ale dr\u0119twieje. Zdj\u0119cie dopiero w obozie."
+  BleedPerMinute: 0
+  ClotSeconds: 0
+  Pain: 0.35
+  PainResidual: 1
+  PainHalfLife: 60
+  Splintable: 0
+  StopsBleedingOnPart: 1
+  AllowedRegions: 0300000004000000i
+  Effects:
+  - Region: 4
+    Kind: 1
+    Value: 0.75
+  - Region: 4
+    Kind: 2
+    Value: 1.3
+  - Region: 4
+    Kind: 3
+    Value: 0.4
+  - Region: 3
+    Kind: 0
+    Value: 0.6
+  - Region: 3
+    Kind: 4
+    Value: 3
+  - Region: 3
+    Kind: 5
+    Value: 0.6

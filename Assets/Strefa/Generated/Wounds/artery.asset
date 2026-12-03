@@ -20,6 +20,8 @@ MonoBehaviour:
   Pain: 0.8
   PainResidual: 0.6
   PainHalfLife: 60
+  Splintable: 0
+  StopsBleedingOnPart: 0
   AllowedRegions: 
   Effects:
   - Region: 0

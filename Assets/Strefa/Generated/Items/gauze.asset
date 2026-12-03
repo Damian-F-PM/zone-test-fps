@@ -24,7 +24,23 @@ MonoBehaviour:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.04
-  Components: []
+  Components:
+  - rid: 508706729125740553
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 508706729125740553
+      type: {class: TreatmentAction, ns: Strefa.Vitals, asm: Strefa.Runtime}
+      data:
+        Verb: "Upchnij gaz\u0119"
+        Spec:
+          Kind: 0
+          Seconds: 12
+          PainSlowdown: 0.6
+          StopsBleedUpTo: 0.2
+          ResidualBleed: 0.3
+          ConditionId: tourniquet
+          SplintEffectScale: 0.45
+          SplintPainScale: 0.6
+          PainRelief: 0.7
+          ReliefSeconds: 600
