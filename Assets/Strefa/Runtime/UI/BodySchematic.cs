@@ -12,9 +12,11 @@ namespace Strefa.UI
         /// <summary>Punkt w układzie postaci (m): x w prawo, y w górę od stóp, z do przodu.</summary>
         public readonly Vector3 Local;
         public readonly IReadOnlyList<string> Contents;
-        public SchematicPocket(int digit, int line, string name, Vector3 local, IReadOnlyList<string> contents)
+        /// <summary>Zasłonięta okryciem wierzchnim (płaszcz, rozpięta kurtka): dostępna, ale wolniej się w niej szuka. Na schemacie kreskowana.</summary>
+        public readonly bool Veiled;
+        public SchematicPocket(int digit, int line, string name, Vector3 local, IReadOnlyList<string> contents, bool veiled = false)
         {
-            Digit = digit; Line = line; Name = name; Local = local; Contents = contents ?? new string[0];
+            Digit = digit; Line = line; Name = name; Local = local; Contents = contents ?? new string[0]; Veiled = veiled;
         }
     }
 

@@ -500,7 +500,10 @@ namespace Strefa.Inventory
             var entries = new List<RadialEntry>();
             foreach (var item in items)
                 entries.Add(new RadialEntry(Label(item), RadialIcons.For(item.Definition), true, CombinedPockets.CellsOf(item), item));
-            _radial.StepTime = ringStepTime;
+            // Kieszeń pod okryciem wierzchnim (płaszcz, rozpięta kurtka): dostępna, ale szuka się w niej wolniej.
+            var veil = equipment != null ? equipment.Worn.VeiledBy(pocket) : null;
+            if (veil != null) title = $"{title} (pod: {veil.Definition.DisplayName})";
+            _radial.StepTime = ringStepTime * (veil != null ? WornSet.VeiledStepFactor : 1f);
             _radial.ModelMaterial = equipment != null ? equipment.GreyboxMaterial : null;
             _organizerRing = false;
             _radial.Open(input, look, title, entries, index =>
@@ -591,7 +594,7 @@ namespace Strefa.Inventory
                     foreach (var item in pocket.Items)
                         names.Add(string.IsNullOrEmpty(item.Definition.ShortName) ? item.Definition.DisplayName : item.Definition.ShortName);
                     _schematicInput.Add(new SchematicPocket(i, line == InventoryLine.Combat ? 2 : 1, pocket.Spec.DisplayName,
-                        transform.InverseTransformPoint(anchor.position), names));
+                        transform.InverseTransformPoint(anchor.position), names, equipment.Worn.IsVeiled(pocket)));
                 }
             }
             // Wysokość postaci z wysokości oczu (oczy ok. 93% wzrostu).
@@ -1127,7 +1130,7 @@ namespace Strefa.Inventory
             var head = Gui(new Vector2(BodySchematic.Head.x, BodySchematic.Head.y));
             DrawIcon(GazeIcons.Dot, head, BodySchematic.Head.z * 2f * size, new Color(0.85f, 0.88f, 0.85f, 0.28f));
 
-            var title = new GUIContent("Kieszenie (widok od tyłu)   cyfra: sięgnij   Alt + cyfra: linia 2");
+            var title = new GUIContent("Kieszenie (widok od tyłu)   cyfra: sięgnij   Alt + cyfra: linia 2   kreski: pod okryciem");
             Vector2 ts = _iconStyle.CalcSize(title);
             GUI.Box(new Rect(cx - ts.x * 0.5f, feet - size - ts.y - 6f, ts.x, ts.y), title, _iconStyle);
 
@@ -1138,7 +1141,7 @@ namespace Strefa.Inventory
                 bool line2 = m.Pocket.Line == 2;
                 // Linia 1 czerwona, linia 2 żółta (wyraźnie inna).
                 var color = line2 ? new Color(1f, 0.84f, 0.1f, 0.95f) : new Color(0.9f, 0.12f, 0.1f, 0.95f);
-                var text = new GUIContent($"<b>{m.Key}</b>  {m.Pocket.Name}\n{m.Contents}");
+                var text = new GUIContent($"<b>{m.Key}</b>  {m.Pocket.Name}{(m.Pocket.Veiled ? "  <i>(pod okryciem)</i>" : "")}\n{m.Contents}");
                 Vector2 ls = _schematicStyle.CalcSize(text);
                 var l = Gui(m.Label);
                 var rect = new Rect(m.Side < 0 ? l.x - ls.x : l.x, l.y - ls.y * 0.5f, ls.x, ls.y);
@@ -1149,6 +1152,18 @@ namespace Strefa.Inventory
                 GUI.Box(rect, text, _schematicStyle);
                 DrawIcon(GazeIcons.Dot, p, marker, color);
                 if (m.Back) DrawIcon(GazeIcons.Dot, p, marker * 0.55f, new Color(0.1f, 0.1f, 0.1f, 0.9f)); // z tyłu: pusty środek
+                if (m.Pocket.Veiled)
+                {
+                    // Zasłonięta okryciem: kreskowanie ukośne przez znacznik.
+                    float h = marker * 0.5f;
+                    var hatch = new Color(0.05f, 0.05f, 0.05f, 0.9f);
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        float o = k * h * 0.6f;
+                        float half = h * 0.8f - Mathf.Abs(o) * 0.55f;
+                        DrawLine(p + new Vector2(o - half * 0.7f, half * 0.7f), p + new Vector2(o + half * 0.7f, -half * 0.7f), hatch, 2f);
+                    }
+                }
                 _schematicKeyStyle.normal.textColor = line2 && !m.Back ? Color.black : Color.white;
                 GUI.Label(new Rect(p.x - marker, p.y - marker * 0.5f, marker * 2f, marker), ((m.Pocket.Digit + 1) % 10).ToString(), _schematicKeyStyle);
             }

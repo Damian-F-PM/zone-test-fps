@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94e47f6187e09e940bc3e916a68793af, type: 3}
+  m_Name: goggles
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.ClothingDefinition
+  Id: goggles
+  DisplayName: Gogle
+  ShortName: 
+  Size: {x: 1, y: 1}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Clothing.Face
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.12
+  Components: []
+  Coverage:
+  - Zone: 1
+    Layer: 3
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 0
+  GreyboxColor: {r: 0.15, g: 0.15, b: 0.15, a: 1}
+  Model: {fileID: 0}
+  MolleGrids: []
+  AttachPoints: []
+  IntegratedPockets: []
+  Category: Twarz
+  Drapes: []
+  Parts:
+  - Bone: 10
+    Shape: 3
+    Offset: {x: 0, y: 0.1, z: 0.135}
+    Euler: {x: 0, y: 0, z: 0}
+    Size: {x: 0.18, y: 0.05, z: 0.035}
+    Color: {r: 0.2, g: 0.32, b: 0.36, a: 1}
+  - Bone: 10
+    Shape: 3
+    Offset: {x: 0, y: 0.1, z: 0.125}
+    Euler: {x: 0, y: 0, z: 0}
+    Size: {x: 0.22, y: 0.06, z: 0.02}
+    Color: {r: 0, g: 0, b: 0, a: 0}
+  - Bone: 10
+    Shape: 3
+    Offset: {x: 0, y: 0.1, z: 0.01}
+    Euler: {x: 0, y: 0, z: 0}
+    Size: {x: 0.235, y: 0.025, z: 0.22}
+    Color: {r: 0, g: 0, b: 0, a: 0}
+  references:
+    version: 2
+    RefIds: []

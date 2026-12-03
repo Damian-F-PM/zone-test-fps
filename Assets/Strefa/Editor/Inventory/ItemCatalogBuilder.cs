@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using Strefa.Inventory;
@@ -103,6 +104,7 @@ namespace Strefa.Editor.Inventory
                 "Attach.Carabiner", "Attach.Strap", "Organizer",
                 "Attach.Bottle", "Gear.SleepingPad", "Gear.SleepingBag", "Tool.Hatchet", "Container.Thermos", "Container.Mug",
                 "Device.Wrist", "Device.Wrist.Watch", "Device.Wrist.Compass",
+                "Clothing.Head", "Clothing.Face", "Clothing.Overcoat",
             };
 
             // Nazwy tagów dla gracza (opisy kieszeni w lustrze); tag bez wpisu dziedziczy nazwę rodzica.
@@ -268,6 +270,9 @@ namespace Strefa.Editor.Inventory
                 new PocketSpec("belly_right", "Kieszeń prawa", 2, 1).At(BodyZone.Abdomen, 0.09f, 0.04f, 0.14f),
                 new PocketSpec("chest", "Kieszeń na piersi", 1, 1).At(BodyZone.Chest, 0.08f, 0.18f, 0.16f),
             };
+
+            HeadAndFace(c);
+            Overcoats(c);
 
             // Oporządzenie
             var rig = Item<GearDefinition>(c, "chest_rig", "Chest rig (3 ładownice)", 4, 2, 0.9f, "Gear.ChestRig");
@@ -524,6 +529,100 @@ namespace Strefa.Editor.Inventory
 
         private static PocketSpec Compartment(string id, string name, int w, int h, float x, float y, float z) =>
             new PocketSpec(id, name, w, h).WithAccess(PocketAccess.RequiresRemoval).At(BodyZone.Back, x, y, z);
+
+        // --- Nakrycia głowy i twarzy, okrycia wierzchnie (placeholdery z brył na kościach) ---
+
+        private static ClothingDefinition Worn(ItemCatalog c, string id, string name, string category, float mass, string tag, Color color,
+            IEnumerable<ZoneCoverage> coverage, params WornPart[] parts)
+        {
+            var d = Item<ClothingDefinition>(c, id, name, 1, 1, mass, tag);
+            d.Category = category;
+            d.GreyboxColor = color;
+            d.Coverage = new List<ZoneCoverage>(coverage);
+            d.Parts = new List<WornPart>(parts);
+            return d;
+        }
+
+        private static WornPart HeadPart(PrimitiveType shape, Vector3 at, Vector3 size, Vector3 euler = default, Color color = default) =>
+            new WornPart(HumanBodyBones.Head, shape, at, size, euler, color);
+
+        /// <summary>Głowa (kość Head u podstawy czaszki: oczy 9 cm wyżej i 10 cm z przodu, czubek ok. 22 cm) i twarz.</summary>
+        private static void HeadAndFace(ItemCatalog c)
+        {
+            var dark = new Color(0.1f, 0.1f, 0.1f);
+            Worn(c, "cap", "Czapka z daszkiem", "Głowa", 0.1f, "Clothing.Head", new Color(0.32f, 0.35f, 0.26f),
+                new[] { Zone(c, BodyZone.Head, WearLayer.Outer, 0.5f) },
+                HeadPart(PrimitiveType.Sphere, new Vector3(0f, 0.17f, 0f), new Vector3(0.215f, 0.15f, 0.235f)),
+                HeadPart(PrimitiveType.Cube, new Vector3(0f, 0.16f, 0.15f), new Vector3(0.17f, 0.012f, 0.09f), new Vector3(-8f, 0f, 0f)));
+            Worn(c, "beanie", "Czapka zimowa (beanie)", "Głowa", 0.08f, "Clothing.Head", new Color(0.18f, 0.2f, 0.18f),
+                new[] { Zone(c, BodyZone.Head, WearLayer.Clothing, 1.5f) },
+                HeadPart(PrimitiveType.Sphere, new Vector3(0f, 0.16f, 0f), new Vector3(0.22f, 0.19f, 0.24f)));
+            Worn(c, "balaclava", "Kominiarka", "Głowa", 0.08f, "Clothing.Head", new Color(0.12f, 0.12f, 0.12f),
+                new[] { Zone(c, BodyZone.Head, WearLayer.Underwear, 1f), Zone(c, BodyZone.Face, WearLayer.Underwear, 1f), Zone(c, BodyZone.Neck, WearLayer.Underwear, 0.5f) },
+                HeadPart(PrimitiveType.Sphere, new Vector3(0f, 0.1f, 0.025f), new Vector3(0.25f, 0.31f, 0.27f)),
+                // Otwór na oczy (jasny pas = skóra).
+                HeadPart(PrimitiveType.Cube, new Vector3(0f, 0.095f, 0.145f), new Vector3(0.13f, 0.035f, 0.02f), default, new Color(0.75f, 0.6f, 0.5f)));
+            Worn(c, "helmet", "Hełm (placeholder)", "Głowa", 1.3f, "Clothing.Head", new Color(0.26f, 0.29f, 0.22f),
+                new[] { Zone(c, BodyZone.Head, WearLayer.Outer, 0.5f) },
+                HeadPart(PrimitiveType.Sphere, new Vector3(0f, 0.17f, -0.005f), new Vector3(0.26f, 0.2f, 0.28f)),
+                HeadPart(PrimitiveType.Cylinder, new Vector3(0f, 0.12f, -0.005f), new Vector3(0.27f, 0.008f, 0.29f)),
+                HeadPart(PrimitiveType.Cube, new Vector3(0f, 0.2f, 0.135f), new Vector3(0.05f, 0.04f, 0.025f), default, dark));
+
+            Worn(c, "bandana", "Chusta na twarz", "Twarz", 0.05f, "Clothing.Face", new Color(0.45f, 0.38f, 0.28f),
+                new[] { Zone(c, BodyZone.Face, WearLayer.Outer, 0.5f), Zone(c, BodyZone.Neck, WearLayer.Outer, 0.5f) },
+                HeadPart(PrimitiveType.Cube, new Vector3(0f, 0.04f, 0.125f), new Vector3(0.22f, 0.09f, 0.05f)),
+                HeadPart(PrimitiveType.Cube, new Vector3(0f, -0.01f, 0.135f), new Vector3(0.09f, 0.09f, 0.03f), new Vector3(0f, 0f, 45f)));
+            Worn(c, "dust_mask", "Maska przeciwpyłowa", "Twarz", 0.15f, "Clothing.Face", new Color(0.7f, 0.7f, 0.68f),
+                new[] { Zone(c, BodyZone.Face, WearLayer.Clothing, 0f) },
+                HeadPart(PrimitiveType.Sphere, new Vector3(0f, 0.045f, 0.14f), new Vector3(0.1f, 0.09f, 0.08f)),
+                HeadPart(PrimitiveType.Cylinder, new Vector3(0.04f, 0.035f, 0.165f), new Vector3(0.035f, 0.012f, 0.035f), new Vector3(90f, 0f, 0f), new Color(0.75f, 0.55f, 0.15f)),
+                HeadPart(PrimitiveType.Cylinder, new Vector3(-0.04f, 0.035f, 0.165f), new Vector3(0.035f, 0.012f, 0.035f), new Vector3(90f, 0f, 0f), new Color(0.75f, 0.55f, 0.15f)));
+            Worn(c, "goggles", "Gogle", "Twarz", 0.12f, "Clothing.Face", new Color(0.15f, 0.15f, 0.15f),
+                new[] { Zone(c, BodyZone.Face, WearLayer.Armor, 0f) },
+                HeadPart(PrimitiveType.Cube, new Vector3(0f, 0.1f, 0.135f), new Vector3(0.18f, 0.05f, 0.035f), default, new Color(0.2f, 0.32f, 0.36f)),
+                HeadPart(PrimitiveType.Cube, new Vector3(0f, 0.1f, 0.125f), new Vector3(0.22f, 0.06f, 0.02f)),
+                HeadPart(PrimitiveType.Cube, new Vector3(0f, 0.1f, 0.01f), new Vector3(0.235f, 0.025f, 0.22f)));
+        }
+
+        private static WornPart ChestPart(Vector3 at, Vector3 size, Vector3 euler = default) =>
+            new WornPart(HumanBodyBones.Chest, PrimitiveType.Cube, at, size, euler);
+
+        /// <summary>
+        /// Okrycia wierzchnie na oporządzeniu (warstwa Overcoat): ładownice pod nimi są zasłonięte, nie zablokowane
+        /// (pierścień w nich obraca się 3× wolniej, na schemacie H kreskowanie). Dobrze izolują (właściwość izolacji per strefa).
+        /// </summary>
+        private static void Overcoats(ItemCatalog c)
+        {
+            var torso = new[] { BodyZone.Chest, BodyZone.Abdomen, BodyZone.Back, BodyZone.LeftArm, BodyZone.RightArm };
+            var cape = Worn(c, "poncho_cape", "Płaszcz z pałatki", "Okrycie", 1.6f, "Clothing.Overcoat", new Color(0.29f, 0.31f, 0.2f),
+                torso.Select(z => Zone(c, z, WearLayer.Overcoat, 3f)).Append(Zone(c, BodyZone.Hips, WearLayer.Overcoat, 2f)),
+                // Pałatka z kości Chest (oś Z do przodu): przód nad ładownicami, tył, boki; do kolan. Bez daszków na ramionach (z oczu zasłaniałyby pół kadru).
+                ChestPart(new Vector3(0f, -0.25f, 0.3f), new Vector3(0.64f, 1.05f, 0.02f), new Vector3(-6f, 0f, 0f)),
+                ChestPart(new Vector3(0f, -0.25f, -0.29f), new Vector3(0.64f, 1.05f, 0.02f), new Vector3(6f, 0f, 0f)),
+                ChestPart(new Vector3(-0.33f, -0.25f, 0f), new Vector3(0.02f, 1.05f, 0.6f)),
+                ChestPart(new Vector3(0.33f, -0.25f, 0f), new Vector3(0.02f, 1.05f, 0.6f)));
+            cape.Drapes = new List<DrapeRegion>
+            {
+                new DrapeRegion(BodyZone.Chest), new DrapeRegion(BodyZone.Abdomen), new DrapeRegion(BodyZone.Back), new DrapeRegion(BodyZone.Hips),
+                new DrapeRegion(BodyZone.LeftArm), new DrapeRegion(BodyZone.RightArm), new DrapeRegion(BodyZone.LeftThigh), new DrapeRegion(BodyZone.RightThigh),
+            };
+
+            var open = Worn(c, "jacket_open", "Kurtka rozpięta (na oporządzenie)", "Okrycie", 1.4f, "Clothing.Overcoat", new Color(0.36f, 0.33f, 0.25f),
+                torso.Select(z => Zone(c, z, WearLayer.Overcoat, 2f)),
+                // Poły po bokach (środek klatki odkryty), tył, boki.
+                ChestPart(new Vector3(-0.22f, -0.04f, 0.27f), new Vector3(0.2f, 0.62f, 0.02f), new Vector3(-4f, 12f, 0f)),
+                ChestPart(new Vector3(0.22f, -0.04f, 0.27f), new Vector3(0.2f, 0.62f, 0.02f), new Vector3(-4f, -12f, 0f)),
+                ChestPart(new Vector3(0f, -0.04f, -0.26f), new Vector3(0.6f, 0.62f, 0.02f)),
+                ChestPart(new Vector3(-0.31f, -0.04f, 0f), new Vector3(0.02f, 0.62f, 0.54f)),
+                ChestPart(new Vector3(0.31f, -0.04f, 0f), new Vector3(0.02f, 0.62f, 0.54f)));
+            open.Drapes = new List<DrapeRegion>
+            {
+                // Rozpięta: zasłania boki klatki i brzucha (|x| ≥ 7 cm), tył i ramiona; środek z przodu odkryty.
+                new DrapeRegion(BodyZone.Chest, -1f, -0.07f), new DrapeRegion(BodyZone.Chest, 0.07f, 1f),
+                new DrapeRegion(BodyZone.Abdomen, -1f, -0.07f), new DrapeRegion(BodyZone.Abdomen, 0.07f, 1f),
+                new DrapeRegion(BodyZone.Back), new DrapeRegion(BodyZone.LeftArm), new DrapeRegion(BodyZone.RightArm),
+            };
+        }
 
         private static SimpleItemDefinition WristItem(ItemCatalog c, string id, string name, string shortName, float mass, WristDeviceKind kind, string tag)
         {

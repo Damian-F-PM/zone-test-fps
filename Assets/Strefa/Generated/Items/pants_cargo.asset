@@ -135,6 +135,8 @@ MonoBehaviour:
     AttachDropChance: 0
     Entries: []
   Category: Spodnie
+  Drapes: []
+  Parts: []
   references:
     version: 2
     RefIds: []
