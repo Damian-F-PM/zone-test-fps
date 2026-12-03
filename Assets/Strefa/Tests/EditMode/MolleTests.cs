@@ -130,7 +130,7 @@ namespace Strefa.Tests
             Molle.TryPlace(pack, P("pouch_small").CreateItem(), "front", Vector2Int.zero);
             worn.TryWear(pack);
             Assert.AreEqual(0, worn.Pockets().Count(), "Ładownica na plecaku na plecach nie jest pod ręką");
-            Assert.AreEqual(5, worn.Pockets(true).Count(), "2 komory + ładownica + karabińczyk i troki po zdjęciu");
+            Assert.AreEqual(7, worn.Pockets(true).Count(), "2 komory + ładownica + karabińczyk, troki i 2 kieszenie na butelkę po zdjęciu");
             var carrier = Carrier();
             Molle.TryPlace(carrier, P("pouch_small").CreateItem(), "front", Vector2Int.zero);
             worn.TryWear(carrier);

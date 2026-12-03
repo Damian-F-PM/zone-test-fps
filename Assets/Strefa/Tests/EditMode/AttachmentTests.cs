@@ -43,7 +43,7 @@ namespace Strefa.Tests
             Assert.IsTrue(points.All(p => p.Spec.Access == PocketAccess.Always && p.Spec.MaxSlots == 1));
             Assert.AreEqual(1, Attachments.PointsOf(New("chest_rig")).Count());
             var pack = Attachments.PointsOf(New("backpack_small")).ToList();
-            Assert.AreEqual(2, pack.Count);
+            Assert.AreEqual(3, pack.Count, "karabińczyk, troki, kieszeń na butelkę");
             Assert.IsTrue(pack.All(p => p.Spec.Access == PocketAccess.RequiresRemoval), "Na plecaku: linia 3, po zdjęciu");
             Assert.IsTrue(Attachments.HasPoints(_c.Get<WearableDefinition>("backpack_alice_large")));
             Assert.IsFalse(Attachments.HasPoints(_c.Get<WearableDefinition>("pants_cargo")));

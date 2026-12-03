@@ -47,9 +47,10 @@ namespace Strefa.Inventory
             _model.name = $"Attached_{item.Definition.Id}";
             _model.transform.SetParent(transform, false);
             bool strap = _point.Spec.Mount == MountKind.Strap;
-            // Model narzędzia wychodzi wzdłuż +Z: na karabińczyku zwisa w dół, w trokach leży w poprzek (wzdłuż +X punktu).
-            _model.transform.localRotation = strap
-                ? Quaternion.LookRotation(Vector3.right, Vector3.forward)
+            // Model narzędzia wychodzi wzdłuż +Z: na karabińczyku zwisa w dół, w trokach leży w poprzek (wzdłuż +X punktu),
+            // w kieszeni na butelkę stoi pionowo.
+            _model.transform.localRotation = _point.Spec.AttachUpright ? Quaternion.LookRotation(Vector3.up, Vector3.back)
+                : strap ? Quaternion.LookRotation(Vector3.right, Vector3.forward)
                 : Quaternion.LookRotation(Vector3.down, Vector3.forward);
             _model.transform.localPosition = Vector3.zero;
             var b = LocalBounds(_model);
@@ -62,7 +63,14 @@ namespace Strefa.Inventory
         private void BuildHardware()
         {
             var steel = new Color(0.20f, 0.21f, 0.22f);
-            if (_point.Spec.Mount == MountKind.Strap)
+            if (_point.Spec.AttachUpright)
+            {
+                // Kieszeń z siatki/gumy: dno i opaska.
+                var mesh = new Color(0.16f, 0.17f, 0.14f);
+                Part("Holder_Band", new Vector3(0f, -0.02f, 0.035f), new Vector3(0.085f, 0.03f, 0.008f), mesh);
+                Part("Holder_Bottom", new Vector3(0f, -0.13f, 0.035f), new Vector3(0.085f, 0.012f, 0.07f), mesh);
+            }
+            else if (_point.Spec.Mount == MountKind.Strap)
             {
                 var webbing = new Color(0.14f, 0.15f, 0.12f);
                 Part("Strap_L", new Vector3(-0.09f, 0f, 0.02f), new Vector3(0.025f, 0.10f, 0.008f), webbing);

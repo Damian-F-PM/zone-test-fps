@@ -1,7 +1,7 @@
 # Schemat kieszeni (H)
 
 ## Stan
-- **Przytrzymanie H** pokazuje półprzezroczysty schemat 2D: sylwetka w pozie T na ciemnym tle, czerwone znaczniki kieszeni linii 1 (ubranie) i pomarańczowe linii 2 (oporządzenie) z numerem cyfry, kreska do opisu w kolumnie obok sylwetki: klawisz („3” albo „Alt 3”), nazwa kieszeni, krótka zawartość („STANAG ×2”, „+2” za resztę). Puszczenie H chowa schemat. Tab zostaje wolny (przedramię).
+- **Przytrzymanie H** pokazuje półprzezroczysty schemat 2D: sylwetka w pozie T na ciemnym tle, czerwone znaczniki kieszeni linii 1 (ubranie) i żółte linii 2 (oporządzenie) z numerem cyfry, kreska do opisu w kolumnie obok sylwetki: klawisz („3” albo „Alt 3”), nazwa kieszeni, krótka zawartość („STANAG ×2”, „+2” za resztę). Puszczenie H chowa schemat. Tab zostaje wolny (przedramię).
 - **Widok od tyłu** (jak gracz widzi siebie): lewa strona ciała po lewej. Kieszeń za osią ciała (np. tylna kieszeń spodni) ma znacznik z ciemnym środkiem.
 - **Cyfra przy schemacie** działa jak w trybie kieszeni, bez patrzenia w dół: linia 1, z Altem linia 2. Kieszeń z kilkoma rzeczami otwiera pierścień, z jedną – ręka sięga od razu (magazynek z ładownicy: przeładowanie taktyczne). Pierścień i sięganie trwają po puszczeniu H.
 - Plecak (linia 3) nie jest na schemacie; przy oglądanym plecaku H nic nie pokazuje.

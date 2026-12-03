@@ -87,7 +87,7 @@ namespace Strefa.Tests
             worn.TryWear(New("pants_cargo"));
             worn.TryWear(New("backpack_small"));
             Assert.AreEqual(4, worn.Pockets().Count());
-            Assert.AreEqual(8, worn.Pockets(true).Count(), "4 spodnie + 2 komory + karabińczyk i troki plecaka");
+            Assert.AreEqual(9, worn.Pockets(true).Count(), "4 spodnie + 2 komory + karabińczyk, troki i kieszeń na butelkę plecaka");
         }
 
         [Test]

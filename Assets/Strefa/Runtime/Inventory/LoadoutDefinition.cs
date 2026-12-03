@@ -15,6 +15,14 @@ namespace Strefa.Inventory
             public PouchDefinition Pouch;
         }
 
+        /// <summary>Przedmiot przypięty na zewnątrz: punkt (karabińczyk, troki, kieszeń na butelkę) wg id.</summary>
+        [Serializable]
+        public sealed class Attach
+        {
+            public string PointId;
+            public ItemDefinition Item;
+        }
+
         [Serializable]
         public sealed class Entry
         {
@@ -22,6 +30,8 @@ namespace Strefa.Inventory
             public List<Mount> Mounts = new List<Mount>();
             [Tooltip("Przedmioty wkładane do pierwszej pasującej kieszeni tego elementu (stosy pełne).")]
             public List<ItemDefinition> Contents = new List<ItemDefinition>();
+            [Tooltip("Przedmioty przypięte do punktów zewnętrznych (id punktu).")]
+            public List<Attach> Attached = new List<Attach>();
         }
 
         public List<Entry> Entries = new List<Entry>();
@@ -49,6 +59,16 @@ namespace Strefa.Inventory
             foreach (var d in e.Contents)
                 if (d != null && InventoryQuery.TryStore(item, d.CreateItem(d.MaxStack)) == null)
                     Debug.LogWarning($"[Strefa] {source}: {d.DisplayName} nie mieści się w {e.Wearable.DisplayName}", context);
+            if (e.Attached != null)
+                foreach (var a in e.Attached)
+                {
+                    if (a?.Item == null) continue;
+                    Pocket point = null;
+                    foreach (var p in Attachments.PointsOf(item)) if (p.Spec.Id == a.PointId) { point = p; break; }
+                    var thing = a.Item.CreateItem();
+                    if (point == null || !Attachments.CanAttach(point, thing, out var why) || !point.TryAdd(thing))
+                        Debug.LogWarning($"[Strefa] {source}: {a.Item.DisplayName} nie przypina się do {a.PointId} ({e.Wearable.DisplayName})", context);
+                }
             return item;
         }
     }

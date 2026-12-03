@@ -1054,19 +1054,21 @@ namespace Strefa.Inventory
             foreach (var m in _schematic)
             {
                 var p = Gui(m.Point);
+                bool line2 = m.Pocket.Line == 2;
+                // Linia 1 czerwona, linia 2 żółta (wyraźnie inna).
+                var color = line2 ? new Color(1f, 0.84f, 0.1f, 0.95f) : new Color(0.9f, 0.12f, 0.1f, 0.95f);
                 var text = new GUIContent($"<b>{m.Key}</b>  {m.Pocket.Name}\n{m.Contents}");
                 Vector2 ls = _schematicStyle.CalcSize(text);
                 var l = Gui(m.Label);
                 var rect = new Rect(m.Side < 0 ? l.x - ls.x : l.x, l.y - ls.y * 0.5f, ls.x, ls.y);
-                DrawLine(p, new Vector2(m.Side < 0 ? rect.xMax : rect.xMin, l.y), new Color(0.9f, 0.2f, 0.15f, 0.55f), 2f);
+                DrawLine(p, new Vector2(m.Side < 0 ? rect.xMax : rect.xMin, l.y), new Color(color.r, color.g, color.b, 0.55f), 2f);
                 GUI.color = new Color(0.07f, 0.07f, 0.07f, 0.85f); // nieprzezroczyste tło (pod spodem bywa nakładka debug)
                 GUI.DrawTexture(rect, Texture2D.whiteTexture);
                 GUI.color = old;
                 GUI.Box(rect, text, _schematicStyle);
-                bool line2 = m.Pocket.Line == 2;
-                var red = line2 ? new Color(0.95f, 0.35f, 0.12f, 0.95f) : new Color(0.9f, 0.12f, 0.1f, 0.95f);
-                DrawIcon(GazeIcons.Dot, p, marker, red);
+                DrawIcon(GazeIcons.Dot, p, marker, color);
                 if (m.Back) DrawIcon(GazeIcons.Dot, p, marker * 0.55f, new Color(0.1f, 0.1f, 0.1f, 0.9f)); // z tyłu: pusty środek
+                _schematicKeyStyle.normal.textColor = line2 && !m.Back ? Color.black : Color.white;
                 GUI.Label(new Rect(p.x - marker, p.y - marker * 0.5f, marker * 2f, marker), ((m.Pocket.Digit + 1) % 10).ToString(), _schematicKeyStyle);
             }
         }

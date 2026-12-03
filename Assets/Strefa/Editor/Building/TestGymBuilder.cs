@@ -461,6 +461,13 @@ namespace Strefa.Editor.Building
             CreateLabel(root, "ZBROJOWNIA (test): spójrz na stanowisko, E – lista, cyfry – wybór", new Vector3(0f, 2.7f, 0f));
 
             T Def<T>(string id) where T : ItemDefinition => catalog.Get<T>(id);
+            // Zestaw z przedmiotami przypiętymi na zewnątrz: pary „id punktu”, „id przedmiotu”.
+            ArmoryKit WithAttached(ArmoryKit kit, params string[] pointAndItem)
+            {
+                for (int i = 0; i + 1 < pointAndItem.Length; i += 2)
+                    kit.Entry.Attached.Add(new LoadoutDefinition.Attach { PointId = pointAndItem[i], Item = Def<ItemDefinition>(pointAndItem[i + 1]) });
+                return kit;
+            }
 
             var wardrobe = Station(root, "Szafa", ArmoryStationKind.Wardrobe, new Vector3(-4.5f, 1.0f, 0f), new Vector3(1.2f, 2.0f, 0.6f), wood,
                 "Szafa\nubrania (załóż / zdejmij), lustro");
@@ -495,11 +502,15 @@ namespace Strefa.Editor.Building
             kit.Kits.Add(Kit("Chest rig: 3 magazynki", Def<WearableDefinition>("chest_rig"), mag, mag, mag));
             var loadoutPack = catalog.Loadout.Entries.Find(e => e.Wearable is BackpackDefinition);
             if (loadoutPack != null) kit.Kits.Add(new ArmoryKit { Name = $"{loadoutPack.Wearable.DisplayName}: zestaw startowy (ciężki)", Entry = Copy(loadoutPack) });
-            kit.Kits.Add(Kit("Assault pack: woda, 2 magazynki", Def<WearableDefinition>("backpack_assault"), Def<ItemDefinition>("water_bottle"), mag, mag));
-            kit.Kits.Add(Kit("Zipperfox 40 l: konserwy, woda", Def<WearableDefinition>("backpack_zipperfox40"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("water_bottle")));
-            kit.Kits.Add(Kit("Plecak Bundeswehry: lina 15 m, worek, pokrowiec", Def<WearableDefinition>("backpack_bundeswehr"), Def<ItemDefinition>("rope_15"),
-                Def<ItemDefinition>("organizer_clothes"), Def<ItemDefinition>("organizer_cover")));
-            kit.Kits.Add(Kit("ALICE: skrzynka amunicji, lina 30 m", Def<WearableDefinition>("backpack_alice_large"), Def<ItemDefinition>("ammo_can"), Def<ItemDefinition>("rope_30")));
+            kit.Kits.Add(WithAttached(Kit("Assault pack: woda, 2 magazynki; butelka, termos, kubek, karimata", Def<WearableDefinition>("backpack_assault"), Def<ItemDefinition>("water_bottle"), mag, mag),
+                "bottle_left", "water_bottle", "bottle_right", "thermos", "carabiner", "mug", "strap", "sleeping_pad"));
+            kit.Kits.Add(WithAttached(Kit("Zipperfox 40 l: konserwy, woda; biwak na zewnątrz", Def<WearableDefinition>("backpack_zipperfox40"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("water_bottle")),
+                "bottle_left", "thermos", "bottle_right", "water_bottle", "carabiner", "mug", "carabiner_right", "gloves_work", "strap", "sleeping_bag", "top_strap", "sleeping_pad"));
+            kit.Kits.Add(WithAttached(Kit("Plecak Bundeswehry: lina 15 m, worek, pokrowiec; siekierka, karimata, śpiwór, kubek", Def<WearableDefinition>("backpack_bundeswehr"), Def<ItemDefinition>("rope_15"),
+                Def<ItemDefinition>("organizer_clothes"), Def<ItemDefinition>("organizer_cover")),
+                "tool_strap", "hatchet", "strap", "sleeping_pad", "lid_strap", "sleeping_bag", "carabiner", "mug"));
+            kit.Kits.Add(WithAttached(Kit("ALICE: skrzynka amunicji, lina 30 m; karimata, śpiwór, kubek", Def<WearableDefinition>("backpack_alice_large"), Def<ItemDefinition>("ammo_can"), Def<ItemDefinition>("rope_30")),
+                "strap", "sleeping_pad", "lid_strap", "sleeping_bag", "carabiner", "mug", "carabiner_right", "gloves_work"));
 
             var supplies = Station(root, "Skrzynka z narzędziami i przedmiotami", ArmoryStationKind.Supplies, new Vector3(4.5f, 1.0f, 0f), new Vector3(1.0f, 0.6f, 0.6f), wood,
                 "Skrzynka\nnarzędzia, leki, dokumenty, przetrwanie");
@@ -507,6 +518,7 @@ namespace Strefa.Editor.Building
                          "bandage", "gauze", "tourniquet", "painkillers", "antiseptic",
                          "documents", "passport", "map_local", "notes",
                          "lighter", "matches", "knife_folding", "water_bottle", "food_can",
+                         "thermos", "mug", "hatchet", "sleeping_pad", "sleeping_bag",
                          "mag_stanag30", "grenade_frag",
                          "organizer_pouch", "organizer_medkit", "organizer_clothes", "organizer_cover" })
             {
@@ -547,6 +559,7 @@ namespace Strefa.Editor.Building
             Wearable = e.Wearable,
             Mounts = e.Mounts.ConvertAll(m => new LoadoutDefinition.Mount { SlotId = m.SlotId, Pouch = m.Pouch }),
             Contents = new List<ItemDefinition>(e.Contents),
+            Attached = e.Attached.ConvertAll(a => new LoadoutDefinition.Attach { PointId = a.PointId, Item = a.Item }),
         };
 
         public const string CarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Carbine_Greybox.asset";
