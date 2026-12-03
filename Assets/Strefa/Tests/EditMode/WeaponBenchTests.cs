@@ -112,7 +112,7 @@ namespace Strefa.Tests
         public void Points_SkipInternalMechanism()
         {
             var paths = Bench(M4()).Points().Select(p => p.Path).ToList();
-            CollectionAssert.IsSubsetOf(new[] { "upper", "stock", "grip", "upper/barrel", "upper/barrel/handguard", "upper/barrel/muzzle",
+            CollectionAssert.IsSubsetOf(new[] { "upper", "upper/charging", "buffer", "buffer/stock", "grip", "upper/barrel", "upper/barrel/gas", "upper/barrel/handguard", "upper/barrel/muzzle",
                 "upper/top", "upper/barrel/handguard/rail_bottom" }, paths);
             CollectionAssert.DoesNotContain(paths, "spring");
             CollectionAssert.DoesNotContain(paths, "upper/bolt");
@@ -128,11 +128,13 @@ namespace Strefa.Tests
             var flash = a.Find("upper/barrel/muzzle");
             var ris = a.Find("upper/barrel/handguard");
             var foregrip = a.Find("upper/barrel/handguard/rail_bottom");
+            var gas = a.Find("upper/barrel/gas");
             var longBarrel = bench.Stash.First(i => i.Definition.Id == "ar15_barrel_20");
 
             Assert.IsTrue(bench.Install(bench.Point("upper/barrel"), longBarrel, out string msg), msg);
             Assert.AreSame(longBarrel, a.Find("upper/barrel"));
             Assert.AreSame(flash, a.Find("upper/barrel/muzzle"), "Tłumik płomieni przechodzi na nową lufę");
+            Assert.AreSame(gas, a.Find("upper/barrel/gas"), "Blok gazowy z muszką przechodzi na nową lufę");
             Assert.IsNull(a.Find("upper/barrel/handguard"), "Krótkie łoże nie pasuje do długiej lufy");
             CollectionAssert.Contains(bench.Stash, oldBarrel);
             CollectionAssert.Contains(bench.Stash, ris);
@@ -183,6 +185,40 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void RifleStock_RefusedOnCarbineTube_WithReason()
+        {
+            var a = M4();
+            var bench = Bench(a, "ar15_stock_a2", "ar15_stock_car15");
+            var point = bench.Point("buffer/stock");
+            var options = bench.Options(point);
+            Assert.AreEqual("ar15_stock_car15", options[0].Definition.Id);
+            Assert.IsTrue(options[0].Fits);
+            var a2 = options.First(o => o.Definition.Id == "ar15_stock_a2");
+            Assert.IsFalse(a2.Fits);
+            StringAssert.Contains("długie", a2.Reason);
+            Assert.IsFalse(bench.Install(point, a2.Item, out _));
+
+            // Długa rura bufora: kolba A2 pasuje, teleskopowa M4 zjeżdża do skrzyni.
+            var bench2 = Bench(a, "ar15_buffer_rifle", "ar15_stock_a2");
+            var m4Stock = a.Find("buffer/stock");
+            Assert.IsTrue(bench2.Install(bench2.Point("buffer"), bench2.Stash.First(i => i.Definition.Id == "ar15_buffer_rifle"), out _));
+            CollectionAssert.Contains(bench2.Stash, m4Stock);
+            Assert.IsTrue(bench2.Install(bench2.Point("buffer/stock"), bench2.Stash.First(i => i.Definition.Id == "ar15_stock_a2"), out string msg), msg);
+        }
+
+        [Test]
+        public void RemoveBufferTube_MakesWeaponIncomplete_StockGoesWithIt()
+        {
+            var a = M4();
+            var bench = Bench(a);
+            var stock = a.Find("buffer/stock");
+            Assert.IsTrue(bench.Remove(bench.Point("buffer"), out _));
+            Assert.IsFalse(a.IsComplete);
+            CollectionAssert.Contains(bench.MissingLabels(), "Rura bufora");
+            CollectionAssert.Contains(bench.Stash, stock);
+        }
+
+        [Test]
         public void WrongThread_ListedWithReason_AndRefused()
         {
             var a = M4();
@@ -205,11 +241,11 @@ namespace Strefa.Tests
         {
             string d = WeaponBench.Delta(_c.Get("ar15_barrel_145"), _c.Get("ar15_barrel_20"));
             StringAssert.StartsWith("+0", d);
-            StringAssert.Contains("45 kg", d);
+            StringAssert.Contains("32 kg", d);
             StringAssert.Contains(", +1", d);
             StringAssert.EndsWith(" cm", d);
             StringAssert.Contains("−", WeaponBench.Delta(_c.Get("ar15_stock_a2"), _c.Get("ar15_stock_car15")), "Lżejsza i krótsza kolba");
-            Assert.AreEqual(0.222f, WeaponBench.PartReach(_c.Get("ar15_stock_m4")), 1e-4f);
+            Assert.AreEqual(0.232f, WeaponBench.PartReach(_c.Get("ar15_stock_m4")), 1e-4f);
             StringAssert.DoesNotContain("cm", WeaponBench.Delta(_c.Get("ar15_grip_a1"), _c.Get("ar15_grip_a2")));
         }
 

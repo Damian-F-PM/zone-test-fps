@@ -119,7 +119,7 @@ namespace Strefa.Devices
             return false;
         }
 
-        /// <summary>Złącza z jednej rodziny: ten sam rodzic w ścieżce tagu (Handguard.Rifle i Handguard.Carbine, Thread.556 i Thread.762).</summary>
+        /// <summary>Złącza z jednej rodziny: ten sam rodzic w ścieżce tagu (Handguard.Rifle i Handguard.Carbine, Stock.Rifle i Stock.Carbine, Thread.556 i Thread.762).</summary>
         public static bool SameFamily(string a, string b)
         {
             if (string.IsNullOrEmpty(a) || string.IsNullOrEmpty(b)) return false;
@@ -134,7 +134,7 @@ namespace Strefa.Devices
 
         private static readonly Dictionary<string, string> Words = new Dictionary<string, string>
         {
-            { "Carbine", "krótkie" }, { "Rifle", "długie" }, { "556", "5,56" }, { "762", "7,62" },
+            { "Carbine", "krótkie (karabinek)" }, { "Rifle", "długie (karabin)" }, { "556", "5,56" }, { "762", "7,62" },
         };
 
         private static string Word(string tag)

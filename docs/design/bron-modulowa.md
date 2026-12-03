@@ -1,6 +1,6 @@
 # Broń z podzespołów: notatka projektowa
 
-Stan: rdzeń, karabinek z klocków (3 konfiguracje) i rodzina AR-15 z modelami (CAR-15, M16A2, M4A1). Stół do broni: [stacja-broni.md](stacja-broni.md). Bez serwisu.
+Stan: rdzeń, karabinek z klocków (3 konfiguracje) i rodzina AR-15 z podzespołów, każdy z własnym modelem (CAR-15, M16A2, M4A1). Stół do broni: [stacja-broni.md](stacja-broni.md). Bez serwisu.
 
 ## Rdzeń wspólny dla broni i detektorów (`Strefa.Devices`)
 - `PartDefinition` (przedmiot ekwipunku): **złącze** (`Connector`, tag np. `Connector.Thread.556`), **sloty** na kolejne części, **punkty** (`Anchors`: wylot, oko, chwyty...), klocki placeholdera.

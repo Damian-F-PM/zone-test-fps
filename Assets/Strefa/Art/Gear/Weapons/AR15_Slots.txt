@@ -1,25 +1,31 @@
 AR15_Lower: 0 1 2
 AR15_Upper_A1: 0 1 2
 AR15_Upper_A2: 0 1 2
-AR15_Upper_Flattop: 0 1
-AR15_Barrel_115: 1 2
-AR15_Barrel_145: 1 2
-AR15_Barrel_20: 1 2
-AR15_Handguard_Carbine: 1
-AR15_Handguard_Triangle: 1
-AR15_Handguard_Rifle: 1
-AR15_Handguard_RIS: 0
+AR15_Upper_Flattop: 0 1 2
+AR15_ChargingHandle: 0 1
+AR15_ChargingHandle_Ext: 0 1
+AR15_Barrel_115: 0 1 2
+AR15_Barrel_145: 0 1 2
+AR15_Barrel_20: 0 1 2
+AR15_FrontSightBase: 1 2
+AR15_Handguard_Carbine: 0 1
+AR15_Handguard_Triangle: 0 1
+AR15_Handguard_Rifle: 0 1
+AR15_Handguard_RIS: 0 1
 AR15_Muzzle_A2: 0 1
-AR15_Muzzle_Moderator: 1
+AR15_Muzzle_Moderator: 0 1
+Muzzle_Brake: 0 1
 Suppressor_556: 0 1
+AR15_BufferTube_Carbine: 0 1
+AR15_BufferTube_Rifle: 0 1
 AR15_Stock_A2: 0 1 2
 AR15_Stock_CAR15: 0 1 2
-AR15_Stock_M4: 0 1 2
+AR15_Stock_M4: 0 1
 AR15_Grip_A1: 1
 AR15_Grip_A2: 1
 AR15_Sight_CarryHandle: 0 1 2
 AR15_Sight_RedDot: 0 1 2
-AR15_Sight_BUIS: 0 2
+AR15_Sight_BUIS: 0 1 2
 AR15_Foregrip: 0 1
 Mag_STANAG30: 0 1 2
 Mag_STANAG20: 0 1 2
