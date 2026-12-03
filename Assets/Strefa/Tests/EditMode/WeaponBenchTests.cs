@@ -55,6 +55,22 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Ar15Parts_SlotColorsMatchSubmeshes()
+        {
+            // Unity pomija nieużyte sloty materiałów: kolorów ma być tyle, ile podsiatek, w kolejności użytych slotów.
+            foreach (var p in WeaponPartCatalogBuilder.Ar15Parts(_c))
+            {
+                var m = p.FindComponent<ItemModelComponent>();
+                var mesh = m.Model.GetComponentInChildren<MeshFilter>().sharedMesh;
+                Assert.AreEqual(mesh.subMeshCount, m.SlotColors.Count, p.Id);
+            }
+            var grip = _c.Get("ar15_grip_a2").FindComponent<ItemModelComponent>();
+            Assert.AreEqual(WeaponPartCatalogBuilder.Ar15.Black, grip.SlotColor(0), "chwyt czarny, nie w kolorze metalu");
+            var stock = _c.Get("ar15_stock_car15").FindComponent<ItemModelComponent>();
+            Assert.AreEqual(3, stock.SlotColors.Count);
+        }
+
+        [Test]
         public void Ar15Rifles_InHands_HaveSensibleGeometry()
         {
             var def = WeaponBuilder.CreateCarbineDefinition();

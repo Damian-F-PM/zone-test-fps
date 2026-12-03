@@ -414,7 +414,28 @@ namespace Strefa.Editor.WeaponParts
             var go = AssetDatabase.LoadAssetAtPath<GameObject>(ModelFolder + model + ".fbx");
             if (go == null) return;
             p.Components.RemoveAll(x => x is ItemModelComponent);
-            p.Components.Add(new ItemModelComponent { Model = go, SlotColors = new List<Color> { Ar15.Metal, Ar15.Black, Ar15.Steel } });
+            p.Components.Add(new ItemModelComponent { Model = go, SlotColors = SlotColorsOf(model) });
+        }
+
+        /// <summary>
+        /// Kolory podsiatek modelu: Unity pomija nieużyte sloty materiałów, więc kolejne podsiatki to kolejne użyte sloty
+        /// (metal, czerń, stal) z <c>AR15_Slots.txt</c> (zapisuje make_weapons.py). Brak wpisu = wszystkie trzy.
+        /// </summary>
+        public static List<Color> SlotColorsOf(string model)
+        {
+            var palette = new[] { Ar15.Metal, Ar15.Black, Ar15.Steel };
+            var colors = new List<Color>();
+            string map = ModelFolder + "AR15_Slots.txt";
+            if (File.Exists(map))
+                foreach (var line in File.ReadAllLines(map))
+                {
+                    int colon = line.IndexOf(':');
+                    if (colon <= 0 || line.Substring(0, colon).Trim() != model) continue;
+                    foreach (var token in line.Substring(colon + 1).Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries))
+                        if (int.TryParse(token, out int slot) && slot >= 0 && slot < palette.Length) colors.Add(palette[slot]);
+                }
+            if (colors.Count == 0) colors.AddRange(palette);
+            return colors;
         }
 
         // ---------- Pomocnicze ----------

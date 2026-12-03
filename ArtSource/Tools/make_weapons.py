@@ -391,6 +391,17 @@ PRESETS = [
 ]
 
 
+
+def sort_slots(ob):
+    """Ściany posortowane po materiale: kolejność podsiatek w FBX = kolejność slotów. Zwraca użyte sloty (METAL, BLACK, STEEL)."""
+    me = ob.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.sort(key=lambda f: f.material_index)
+    bm.to_mesh(me)
+    bm.free()
+    return sorted({p.material_index for p in me.polygons})
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     os.makedirs(FBX_DIR, exist_ok=True)
@@ -399,9 +410,12 @@ def main():
     col = bpy.data.collections.new('Modules')
     bpy.context.scene.collection.children.link(col)
     objs = {}
+    slots = []
+    LF = chr(10)
     total = 0
     for key, make in MODULES.items():
         ob = make().finish(mats, col)
+        slots.append('%s: %s' % (ob.name, ' '.join(str(i) for i in sort_slots(ob))))
         objs[key] = ob
         C.export_rigid(ob, os.path.join(FBX_DIR, ob.name + '.fbx'))
         n = C.tris(ob)
@@ -410,6 +424,9 @@ def main():
         print('%-24s %4d tris  Unity x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f' % (ob.name, n, min(v.x for v in bb), max(v.x for v in bb),
               min(v.z for v in bb), max(v.z for v in bb), min(v.y for v in bb), max(v.y for v in bb)))
     print('razem', total, 'tris w', len(objs), 'modułach')
+    # Mapa sloty FBX -> sloty materiałów (Unity pomija nieużyte sloty, więc kolory przypisuje się według tej listy).
+    with open(os.path.join(FBX_DIR, 'AR15_Slots.txt'), 'w', encoding='utf-8', newline=LF) as f:
+        f.write(LF.join(slots) + LF)
 
     # Złożone konfiguracje (kopie modułów) do podglądu, jedna nad drugą.
     show = bpy.data.collections.new('Presets')
