@@ -35,8 +35,8 @@ namespace Strefa.Tests
             Assert.AreEqual(1, markers[1].Side);
             Assert.IsFalse(markers[0].Back);
             Assert.IsTrue(markers[1].Back, "kieszeń za osią ciała: znacznik pusty");
-            Assert.AreEqual("1", markers[0].Key);
-            Assert.AreEqual("Alt 3", markers[2].Key, "linia 2 z Altem");
+            Assert.AreEqual("V", markers[0].Key, "linia 1 bez numerów: cała pod V");
+            Assert.AreEqual("3", markers[2].Key, "linia 2: sama cyfra, bez Alt");
             Assert.AreEqual("STANAG ×2", markers[2].Contents);
             foreach (var m in markers) Assert.Greater(Mathf.Abs(m.Label.x), 0.5f, "opis poza sylwetką");
         }

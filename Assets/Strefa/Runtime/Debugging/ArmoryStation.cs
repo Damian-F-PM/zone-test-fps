@@ -9,7 +9,7 @@ namespace Strefa.Debugging
     /// <summary>
     /// Stanowisko zbrojowni testowej (placeholder do szybkiego debugowania): szafa z ubraniami, stojak z bronią,
     /// skrzynia ze sprzętem (zestawy oporządzenia i plecaki) albo skrzynka z narzędziami i przedmiotami.
-    /// Gracz patrzy na stanowisko i E otwiera listę (<see cref="ArmoryInteraction"/>). Zdjęte rzeczy wracają do stanowiska.
+    /// Gracz patrzy na stanowisko i F otwiera listę (<see cref="ArmoryInteraction"/>). Zdjęte rzeczy wracają do stanowiska.
     /// </summary>
     public sealed class ArmoryStation : MonoBehaviour
     {

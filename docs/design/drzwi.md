@@ -5,9 +5,9 @@ Stan: pierwsza wersja (logika, interakcja, pokój testowy). Placeholder animacji
 ## Zasada
 Te same drzwi przechodzi się kilkoma sposobami, które różnią się czasem, hałasem i sprzętem:
 - narzędzie trzeba najpierw wziąć do ręki (X: szybki dostęp albo cyfrą z kieszeni); bez niego podpowiedź mówi, czego brakuje; z narzędziem w dłoni broń wisi na pasie;
-- **wytrych** (przedmiot w dłoni, E przytrzymane): cicho, wolno, bez śladów; drżenie rąk (kanał `Tremor`, np. po sprincie) spowalnia; puszczenie E zeruje postęp;
-- **łom** (dłoń, E przytrzymane): szybciej, hałas przez cały czas, zamek zostaje wyłamany i widać ślad; postęp zostaje po przerwaniu;
-- **kopniak** (F, na stojąco): natychmiast, bardzo głośno, kilka prób przy zwykłych drzwiach, czasem od razu; skok tętna; stalowe drzwi nie ustąpią.
+- **wytrych** (przedmiot w dłoni, F przytrzymane): cicho, wolno, bez śladów; drżenie rąk (kanał `Tremor`, np. po sprincie) spowalnia; puszczenie F zeruje postęp;
+- **łom** (dłoń, F przytrzymane): szybciej, hałas przez cały czas, zamek zostaje wyłamany i widać ślad; postęp zostaje po przerwaniu;
+- **kopniak** (K, na stojąco): natychmiast, bardzo głośno, kilka prób przy zwykłych drzwiach, czasem od razu; skok tętna; stalowe drzwi nie ustąpią.
 
 ## Kod (`Strefa.World`)
 - `DoorSpec` (dane w Inspectorze i w generatorze sceny): czasy, hałasy, `CanPry`, `KickStrength`, uszkodzenie framugi na kopniak, szansa na szczęśliwy kopniak.

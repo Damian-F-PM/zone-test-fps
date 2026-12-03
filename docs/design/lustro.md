@@ -1,6 +1,6 @@
 # Lustro przy szafie
 
-Stan: pierwsza wersja (etap 4). Obok szafy w zbrojowni stoi lustro: E na lustrze (albo „Lustro: przebierz się” w menu szafy) przełącza na widok odbicia, gdzie gracz przebiera się pierścieniem wyboru (`pierscien.md`) i widzi opisy kieszeni na tym, co ma na sobie. Sterowanie: `README.md`.
+Stan: pierwsza wersja (etap 4). Obok szafy w zbrojowni stoi lustro: F na lustrze (albo „Lustro: przebierz się” w menu szafy) przełącza na widok odbicia, gdzie gracz przebiera się pierścieniem wyboru (`pierscien.md`) i widzi opisy kieszeni na tym, co ma na sobie. Sterowanie: `README.md`.
 
 ## Jak to działa
 - Stanowisko `ArmoryStationKind.Mirror` z komponentem `ArmoryMirror`: tafla (`Surface`, +Z do gracza), szafa (`Wardrobe`), dane do opisów (`Catalog` – przedmioty bez ubrań i ładownic, `Tags` – rejestr tagów z nazwami), `ViewDistance` 1,7 m.

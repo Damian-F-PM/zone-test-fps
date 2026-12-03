@@ -147,7 +147,7 @@ namespace Strefa.Editor.Building
             player.AddComponent<PlayerWounds>().Configure(vitals);
             player.AddComponent<Strefa.World.FootstepNoise>().Configure(motor, vitals);
 
-            // Drzwi: E (wytrych, łom z lewej dłoni), F kopniak.
+            // Drzwi: F (wytrych, łom z lewej dłoni), K kopniak.
             player.AddComponent<Strefa.World.DoorInteraction>().Configure(input, camGo.transform, pockets, motor, vitals);
             var rope = player.AddComponent<Strefa.World.RopeInteraction>();
             rope.Configure(input, camGo.transform, pockets, motor, vitals, equipment);

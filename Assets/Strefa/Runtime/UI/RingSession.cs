@@ -7,8 +7,9 @@ namespace Strefa.UI
 {
     /// <summary>
     /// Otwarty pierścień wyboru po stronie gracza: kamera stoi (mysz zabrana), strzał i celowanie zablokowane.
-    /// E / Q: obrót do następnej / poprzedniej pozycji (Q ma pierwszeństwo przed innymi akcjami, póki pierścień jest otwarty),
-    /// kółko myszy też obraca, gdy <see cref="Wheel"/>; LPM zatwierdza, PPM albo Esc zamyka bez wyboru.
+    /// Póki pierścień jest otwarty, trzyma menu w <see cref="PlayerInputReader.SetMenu"/>: E / Q obracają do następnej / poprzedniej pozycji,
+    /// kółko myszy też obraca, gdy <see cref="Wheel"/>; F albo LPM zatwierdza; R, PPM albo Esc cofa (organizer: poziom wyżej, lustro: kategoria)
+    /// albo zamyka. F, R i ruch myszy nie trafiają wtedy do świata (bez przeładowania, bez obrotu kamery).
     /// Wygląd: <see cref="RingView"/> (pierścień 3D przed kamerą). Jeden obiekt na system (kieszenie, zbrojownia, lustro).
     /// </summary>
     public sealed class RingSession
@@ -30,7 +31,7 @@ namespace Strefa.UI
         public float Height = 0.32f;
         /// <summary>Dopisek przy pozycji, której nie da się wybrać (lustro: „(założone)”).</summary>
         public string DisabledSuffix = "(niedostępne)";
-        public string Hint = "E / Q: obróć   LPM: wybierz   PPM / Esc: zamknij";
+        public string Hint = "E / Q: obróć   F / LPM: wybierz   R / PPM: zamknij";
 
         private Action<int> _onConfirm;
         private Action _onCancel;
@@ -58,6 +59,7 @@ namespace Strefa.UI
             _openedFrame = Time.frameCount;
             if (_look != null) _look.MouseCaptured = true;
             if (_input != null && !_input.HandsBusy) { _input.HandsBusy = true; _setHandsBusy = true; }
+            _input?.SetMenu(this, true);
             var cam = ViewCamera != null ? ViewCamera : _look != null && _look.CameraTransform != null ? _look.CameraTransform.GetComponent<Camera>() : Camera.main;
             _view ??= new RingView();
             _view.ScreenWidth = Width;
@@ -74,31 +76,32 @@ namespace Strefa.UI
             _onCancel = null;
             if (_look != null) _look.MouseCaptured = false;
             if (_setHandsBusy && _input != null) _input.HandsBusy = false;
+            _input?.SetMenu(this, false);
             _setHandsBusy = false;
             _view?.Hide();
         }
 
         /// <summary>
         /// Co klatkę, gdy otwarte (po odczycie wejścia). Zwraca true, gdy pierścień przejął wejście w tej klatce.
-        /// W klatce otwarcia wejście jest pomijane (E, które otworzyło pierścień, nie obraca go od razu).
+        /// W klatce otwarcia wejście jest pomijane (F, które otworzyło pierścień, nie zatwierdza od razu).
         /// </summary>
         public bool Tick()
         {
             if (!IsOpen) return false;
             if (_input != null && Time.frameCount != _openedFrame)
             {
-                if (_input.RightClickPressedThisFrame || _input.CancelPressedThisFrame)
+                if (_input.RightClickPressedThisFrame || _input.CancelPressedThisFrame || _input.MenuBackPressedThisFrame)
                 {
-                    // Zagnieżdżony pierścień (organizer): PPM/Esc wraca poziom wyżej.
+                    // Zagnieżdżony pierścień (organizer): R / PPM / Esc wraca poziom wyżej.
                     var back = _onCancel;
                     Close();
                     back?.Invoke();
                     return true;
                 }
-                if (_input.InteractPressedThisFrame) Menu.Step(1);
+                if (_input.MenuNextPressedThisFrame) Menu.Step(1);
                 if (_input.RingPrevPressedThisFrame) Menu.Step(-1);
                 if (Wheel && _input.ScrollSteps != 0) Menu.Step(-_input.ScrollSteps);
-                if (_input.LeftClickPressedThisFrame)
+                if (_input.LeftClickPressedThisFrame || _input.MenuConfirmPressedThisFrame)
                 {
                     int now = Menu.Confirm();
                     if (now >= 0) { Fire(now); return true; }

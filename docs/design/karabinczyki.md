@@ -3,7 +3,7 @@
 Stan: pierwsza wersja (etap 3). Kamizelki i plecaki mają zewnętrzne punkty mocowania: karabińczyk (małe rzeczy) i troki (długie, duże). Przypięta rzecz wisi widocznie na zewnątrz, kołysze się i cicho brzęczy; odpaść może tylko przy upadku z obrażeniami. Zasada: klimat, nie hardkor – kary widać i słychać, bez liczb na ekranie. Sterowanie: `README.md`.
 
 ## Jak to działa
-- Punkt zewnętrzny to zwykła kieszeń (`PocketSpec`) z `Mount` = `Carabiner` albo `Strap` (`MountKind` z etapu 2) i `MaxSlots` = 1 (jeden przedmiot). Dzięki temu dostęp działa jak przy ładownicach: kropka i numer w linii elementu (kamizelka = linia 2 z Altem, plecak = linia 3 po zdjęciu), wzrok + E, cyfra, schowanie trzymanego przedmiotu tą samą cyfrą.
+- Punkt zewnętrzny to zwykła kieszeń (`PocketSpec`) z `Mount` = `Carabiner` albo `Strap` (`MountKind` z etapu 2) i `MaxSlots` = 1 (jeden przedmiot). Dzięki temu dostęp działa jak przy ładownicach: kropka i numer w linii elementu (kamizelka = linia 2, plecak = linia 3 po zdjęciu), wzrok + F, cyfra, schowanie trzymanego przedmiotu tą samą cyfrą.
 - Definicja: `WearableDefinition.AttachPoints` (lista `PocketSpec`, fabryki `PocketSpec.Carabiner` / `PocketSpec.Strap`). Pola punktu: `Outward` (kierunek na zewnątrz w układzie kości), `AttachNoise`, `AttachDropChance`.
 - Co pasuje: tag przedmiotu (`Attach.Carabiner`, `Attach.Strap`, `Attach.Bottle`) i rozmiar (karabińczyk do 2×2, troki do 2×3, kieszeń na butelkę 1×2).
 - Kieszeń boczna na butelkę/termos: `PocketSpec.BottleHolder` (troki z `AttachUpright`: przedmiot stoi pionowo, okucie to opaska i dno z gumy/siatki).

@@ -13,7 +13,7 @@ namespace Strefa.World
         public AnchorGrade Grade = AnchorGrade.Solid;
         [Tooltip("Szansa, że punkt puści pod obciążeniem (losowana przy kotwiczeniu).")]
         [Range(0f, 1f)] public float FailChance;
-        [Tooltip("Czas kotwiczenia (s, E przytrzymane z liną w lewej dłoni).")]
+        [Tooltip("Czas kotwiczenia (s, F przytrzymane z liną w lewej dłoni).")]
         [Min(0.1f)] public float AnchorSeconds = 3f;
         [Tooltip("Zasięg hałasu szarpnięcia (m).")]
         [Min(0f)] public float TugNoise = 4f;

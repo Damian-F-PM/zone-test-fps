@@ -32,7 +32,7 @@ namespace Strefa.UI
         public int Side;
         /// <summary>Środek opisu (kolumna poza sylwetką).</summary>
         public Vector2 Label;
-        /// <summary>Klawisz: „3” dla linii 1, „Alt 3” dla linii 2.</summary>
+        /// <summary>Klawisz: „V” dla linii 1 (cała linia pod V), „3” dla linii 2.</summary>
         public string Key;
         /// <summary>Krótka lista zawartości, np. „STANAG ×2, Woda”.</summary>
         public string Contents;
@@ -61,7 +61,7 @@ namespace Strefa.UI
             return new Vector2(Mathf.Clamp(local.x / height, -0.5f, 0.5f), Mathf.Clamp01(local.y / height));
         }
 
-        public static string KeyOf(int digit, int line) => (line == 2 ? "Alt " : "") + ((digit + 1) % 10);
+        public static string KeyOf(int digit, int line) => line == 1 ? "V" : ((digit + 1) % 10).ToString();
 
         /// <summary>Zawartość krótko: te same nazwy zliczone („STANAG ×2”), najwyżej <paramref name="max"/> pozycji, reszta jako „+N”.</summary>
         public static string ContentsLine(IReadOnlyList<string> names, int max = 3)

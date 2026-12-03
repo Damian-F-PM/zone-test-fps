@@ -253,7 +253,7 @@ namespace Strefa.Editor.Building
 
         private static DoorCell[] DoorCells() => new[]
         {
-            new DoorCell("Pakamera", "niezamknięte (E)", new Strefa.World.DoorSpec { StartsLocked = false }),
+            new DoorCell("Pakamera", "niezamknięte (F)", new Strefa.World.DoorSpec { StartsLocked = false }),
             new DoorCell("Schowek", "słaby zamek, cienkie drzwi", new Strefa.World.DoorSpec { PickSeconds = 4f, PrySeconds = 2.5f, KickStrength = 0.6f }),
             new DoorCell("Biuro", "dobry zamek, solidne drzwi", new Strefa.World.DoorSpec { PickSeconds = 12f, PrySeconds = 5f, KickStrength = 1.6f }),
             new DoorCell("Magazyn", "stalowe: tylko wytrych", new Strefa.World.DoorSpec { PickSeconds = 20f, CanPry = false, KickStrength = 100f }),
@@ -271,7 +271,7 @@ namespace Strefa.Editor.Building
             float h = L.WallHeight, t = L.WallThickness, w = L.DoorCellWidth, d = L.DoorCellDepth, dw = L.DoorRoomDoorWidth;
             var cells = DoorCells();
             var doors = new List<GameObject>();
-            CreateLabel(g, "ZADANIE: dostań się do magazynu. Wytrych i łom masz w kieszeniach spodni (cargo). F: kopniak.",
+            CreateLabel(g, "ZADANIE: dostań się do magazynu. Wytrych i łom masz w kieszeniach spodni (cargo). K: kopniak.",
                 new Vector3(cells.Length * w / 2f, 2.6f, -1.2f));
             for (int i = 0; i < cells.Length; i++)
             {
@@ -446,7 +446,7 @@ namespace Strefa.Editor.Building
 
         /// <summary>
         /// Zbrojownia testowa za punktem startu (obróć się): szafa z ubraniami, stojak z bronią, skrzynia ze sprzętem
-        /// (zestawy oporządzenia i plecaki) i skrzynka z narzędziami i przedmiotami. Spojrzenie na stanowisko + E: lista, cyfry: wybór.
+        /// (zestawy oporządzenia i plecaki) i skrzynka z narzędziami i przedmiotami. Spojrzenie na stanowisko + F: pierścień wyboru.
         /// </summary>
         private static void BuildArmory(Strefa.Editor.Inventory.ItemCatalog catalog)
         {
@@ -458,7 +458,7 @@ namespace Strefa.Editor.Building
             // Stanowiska na wysokości wzroku (skrzynie na stołach): patrzenie stromo w dół włącza tryb kieszeni.
             GreyboxFactory.Box("Armory_KitTable", root, new Vector3(1.5f, 0.25f, 0f), new Vector3(1.5f, 0.5f, 0.8f), wood);
             GreyboxFactory.Box("Armory_SupplyTable", root, new Vector3(4.5f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.7f), wood);
-            CreateLabel(root, "ZBROJOWNIA (test): spójrz na stanowisko, E – lista, cyfry – wybór", new Vector3(0f, 2.7f, 0f));
+            CreateLabel(root, "ZBROJOWNIA (test): spójrz na stanowisko, F – pierścień (E / Q obrót, F wybór, R wstecz)", new Vector3(0f, 2.7f, 0f));
 
             T Def<T>(string id) where T : ItemDefinition => catalog.Get<T>(id);
             // Zestaw z przedmiotami przypiętymi na zewnątrz: pary „id punktu”, „id przedmiotu”.
@@ -474,7 +474,7 @@ namespace Strefa.Editor.Building
             foreach (var item in catalog.Items)
                 if (item is ClothingDefinition clothing) wardrobe.Clothing.Add(clothing);
 
-            // Lustro obok szafy: E – widok w lustrze (przebieranie, opisy kieszeni). Tafla +Z do gracza (front zbrojowni = −Z lokalnie).
+            // Lustro obok szafy: F – widok w lustrze (przebieranie, opisy kieszeni). Tafla +Z do gracza (front zbrojowni = −Z lokalnie).
             var mirrorStation = Station(root, "Lustro", ArmoryStationKind.Mirror, new Vector3(-6.2f, 1.05f, 0f), new Vector3(0.8f, 1.8f, 0.06f), wood,
                 "Lustro\nprzebierz się, zobacz kieszenie");
             var glassMat = MaterialLibrary.GetOrCreate("Greybox_MirrorGlass", new Color(0.62f, 0.70f, 0.74f));
