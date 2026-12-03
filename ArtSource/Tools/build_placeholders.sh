@@ -32,5 +32,8 @@ run make_tools.py "$ROOT/Assets/Strefa/Art/Gear/Tools" "$TMP/tools"
 cp "$TMP/tools/Tools.blend" "$ROOT/ArtSource/Gear/Tools.blend"
 cp "$TMP/tools/Tools_Preview.png" "$ROOT/ArtSource/Gear/Tools_Preview.png"
 
+# Broń: moduły AR-15 (pivot = punkt montażu w slocie rodzica, wymiary wspólne z WeaponPartCatalogBuilder.Ar15).
+run make_weapons.py "$ROOT/Assets/Strefa/Art/Gear/Weapons" "$ROOT/ArtSource/Gear"
+
 rm -rf "$ROOT/ArtSource/Characters/_tmp_preview" "$ROOT/ArtSource/Gear/_tmp_preview"
 echo "Gotowe. W Unity: Strefa → Zbuduj scenę testową (przepina ubrania na manekina i zapisuje prefaby w Generated/Wearables)."

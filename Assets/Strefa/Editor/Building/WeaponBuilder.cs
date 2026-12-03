@@ -9,6 +9,8 @@ namespace Strefa.Editor.Building
     /// <summary>Greyboxowy karabinek z podzespołów, z punktami chwytu, wylotu lufy i oka. Początek = stopka kolby, +Z = lufa.</summary>
     public static class WeaponBuilder
     {
+        public const string MagazineModelPath = WeaponPartCatalogBuilder.ModelFolder + "Mag_STANAG30.fbx";
+
         public static WeaponDefinition CreateCarbineDefinition()
         {
             var def = ScriptableObject.CreateInstance<WeaponDefinition>();
@@ -28,7 +30,32 @@ namespace Strefa.Editor.Building
             var t = root.transform;
 
             // Magazynek zostaje osobnym obiektem (przenosi go przeładowanie); położenie daje komora zamkowa.
-            var magazine = Part("Magazine", t, new Vector3(0f, -0.07f, 0.40f), new Vector3(0.025f, 0.14f, 0.07f), body);
+            // Wygląd: model STANAG 30 z Blendera (pivot = środek „pudełka”), bez modelu klocek.
+            var magazine = new GameObject("Magazine");
+            magazine.transform.SetParent(t, false);
+            magazine.transform.localPosition = new Vector3(0f, -0.07f, 0.40f);
+            var magModel = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(MagazineModelPath);
+            if (magModel != null)
+            {
+                var m = (GameObject)Object.Instantiate(magModel, magazine.transform, false);
+                m.name = "Mag_STANAG30";
+                var block = new MaterialPropertyBlock();
+                foreach (var r in m.GetComponentsInChildren<Renderer>())
+                {
+                    var mats = new Material[r.sharedMaterials.Length];
+                    for (int i = 0; i < mats.Length; i++) mats[i] = body;
+                    if (body != null) r.sharedMaterials = mats;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        var color = i == 0 ? WeaponPartCatalogBuilder.Ar15.Metal : i == 1 ? WeaponPartCatalogBuilder.Ar15.Black : new Color(0.7f, 0.55f, 0.25f);
+                        block.Clear();
+                        block.SetColor("_BaseColor", color);
+                        block.SetColor("_Color", color);
+                        r.SetPropertyBlock(block, i);
+                    }
+                }
+            }
+            else Part("Box", magazine.transform, Vector3.zero, new Vector3(0.025f, 0.14f, 0.07f), body);
 
             var rig = root.AddComponent<WeaponRig>();
             rig.Definition = definition;

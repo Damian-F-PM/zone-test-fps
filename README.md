@@ -54,7 +54,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Karabińczyki i troki: przypięte rzeczy wiszą na zewnątrz (kamizelka: linia 2, plecak: po zdjęciu), cyfra albo wzrok + F bierze do ręki, ta sama cyfra przypina z powrotem; na stole MOLLE przeciągnij przedmiot z palety na punkt, PPM odpina. Rzecz na karabińczyku kołysze się i cicho brzęczy przy ruszaniu, zatrzymaniu i skrętach (troki trzymają mocno). Odpaść może tylko przy upadku, który zadaje obrażenia | cyfra / F, stół: LPM, PPM |
 | Lustro obok szafy w zbrojowni: F na lustrze (albo „Lustro: przebierz się” w menu szafy) – widok na odbicie, przy kieszeniach noszonego ubrania i oporządzenia opisy (nazwa, rozmiar, co się mieści). Pierścień: kategoria (spodnie, góra, kurtka), potem wariant albo „Zdejmij”; zdjęte wraca do szafy z zawartością kieszeni | F, E / Q / kółko: obróć, F / LPM: wybierz, R / PPM / Esc: wstecz i wyjście |
 | Nakładka debugowa | F3 |
-| Broń z podzespołów (test): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
+| Stół do broni (warsztat między zbrojownią a korytarzami): spójrz na stół, F – usiądź. Kółka na broni to punkty montażu (czerwone: brakuje potrzebnej części). LPM na kółku albo części wybiera punkt, w panelu po prawej klik w część ze skrzyni zakłada ją (części, które na niej siedziały, przechodzą na nową, jeśli pasują),  / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |
 | Statusy testowe: tętno +30, zmęczenie długie (0 / 0,4 / 0,8), zmęczone ręce | F10, F11, F12 |
 | Ekwipunek testowy: nogi (spodnie / ogrodniczki / nic), kurtka, oporządzenie (plate carrier / chest rig / nic), plecak | F6, F7, F8, F9 |

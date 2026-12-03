@@ -441,6 +441,7 @@ namespace Strefa.Editor.Building
             player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
             BuildArmory(catalog);
             BuildHealRoom(catalog);
+            WeaponBenchBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
         }
 
         /// <summary>
@@ -623,7 +624,11 @@ namespace Strefa.Editor.Building
                 AssetDatabase.CreateAsset(def, CarbineDefinitionPath);
             }
             // Konfiguracje z podzespołów zawsze świeże (generowane); reszta strojenia z Inspectora zostaje.
-            def.Builds = new List<Strefa.Devices.DevicePreset>(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate().Presets);
+            // Najpierw rodzina AR-15 (gracz zaczyna z M4A1), potem karabinek z klocków.
+            var presets = Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate().Presets;
+            def.Builds = presets.FindAll(p => p.name.StartsWith("preset_ar15_"));
+            def.Builds.Reverse();
+            def.Builds.AddRange(presets.FindAll(p => !p.name.StartsWith("preset_ar15_")));
             EditorUtility.SetDirty(def);
             AssetDatabase.SaveAssets();
             return def;

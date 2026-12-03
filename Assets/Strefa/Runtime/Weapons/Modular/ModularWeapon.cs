@@ -73,6 +73,12 @@ namespace Strefa.Weapons
             Rebuild();
         }
 
+        /// <summary>Broń zmieniona ręcznie (stół do broni): nazwa konfiguracji to „własna”.</summary>
+        public void MarkCustom() => presetIndex = -1;
+
+        /// <summary>Wszystkie wymagane części są na miejscu (bez lufy, zamka... broń nie strzela).</summary>
+        public bool IsComplete => Assembly == null || Assembly.IsComplete;
+
         /// <summary>Po montażu lub demontażu części w <see cref="Assembly"/>.</summary>
         public void Rebuild()
         {
@@ -81,8 +87,7 @@ namespace Strefa.Weapons
             if (assembly == null) return;
             var layout = assembly.Layout();
 
-            float buttZ = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.Butt, out var butt, out _) ? butt.z : 0f;
-            var offset = new Vector3(0f, 0f, -buttZ);
+            var offset = ButtOffset(layout);
 
             BuildVisuals(layout, offset);
             PlacePoints(layout, offset);
@@ -159,31 +164,21 @@ namespace Strefa.Weapons
                 if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
             }
 
-            foreach (var p in layout)
-            {
-                if (p.Definition.Visuals.Count == 0) continue;
-                var go = new GameObject(string.IsNullOrEmpty(p.Path) ? p.Definition.Id : p.Path.Replace('/', '.'));
-                go.transform.SetParent(parts, false);
-                go.transform.localPosition = p.Position + offset;
-                go.transform.localRotation = p.Rotation;
-                foreach (var v in p.Definition.Visuals) Box(go.transform, v);
-            }
+            DeviceVisuals.Build(layout, parts, offset, bodyMaterial, accentMaterial);
         }
 
-        private void Box(Transform parent, PartVisualBox v)
+        public Material BodyMaterial => bodyMaterial;
+        public Material AccentMaterial => accentMaterial;
+
+        /// <summary>Przesunięcie, które stawia stopkę kolby w początku układu broni (jak w <see cref="Rebuild"/>).</summary>
+        public static Vector3 ButtOffset(List<PlacedPart> layout) =>
+            new Vector3(0f, 0f, DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.Butt, out var butt, out _) ? -butt.z : 0f);
+
+        /// <summary>Długość broni z drzewa (od stopki kolby do wylotu), bez budowania obiektów.</summary>
+        public static float LengthOf(List<PlacedPart> layout)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Box";
-            var col = go.GetComponent<Collider>();
-            if (Application.isPlaying) Destroy(col); else DestroyImmediate(col);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = v.Center;
-            go.transform.localRotation = Quaternion.Euler(v.Euler);
-            go.transform.localScale = v.Size;
-            var r = go.GetComponent<Renderer>();
-            var mat = v.Accent && accentMaterial != null ? accentMaterial : bodyMaterial;
-            if (mat != null) r.sharedMaterial = mat;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            if (!DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.Muzzle, out var muzzle, out _)) return 0f;
+            return muzzle.z + ButtOffset(layout).z;
         }
 
         private void PlacePoints(List<PlacedPart> layout, Vector3 offset)
