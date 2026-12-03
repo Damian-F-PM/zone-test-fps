@@ -86,7 +86,7 @@ MonoBehaviour:
     MaxSlots: 1
     Outward: {x: 0, y: 0, z: -1}
     AttachUpright: 0
-    AttachNoise: 0.12
+    AttachNoise: 0.03
     AttachDropChance: 0.35
     Entries: []
   - Id: strap
@@ -105,7 +105,7 @@ MonoBehaviour:
     MaxSlots: 1
     Outward: {x: 0, y: -1, z: 0}
     AttachUpright: 0
-    AttachNoise: 0.04
+    AttachNoise: 0.01
     AttachDropChance: 0.06
     Entries: []
   - Id: bottle_left
@@ -124,7 +124,7 @@ MonoBehaviour:
     MaxSlots: 1
     Outward: {x: -1, y: 0, z: 0}
     AttachUpright: 1
-    AttachNoise: 0.04
+    AttachNoise: 0.01
     AttachDropChance: 0.06
     Entries: []
   - Id: bottle_right
@@ -143,7 +143,7 @@ MonoBehaviour:
     MaxSlots: 1
     Outward: {x: 1, y: 0, z: 0}
     AttachUpright: 1
-    AttachNoise: 0.04
+    AttachNoise: 0.01
     AttachDropChance: 0.06
     Entries: []
   Compartments:

@@ -3,15 +3,14 @@ using System.Collections.Generic;
 
 namespace Strefa.Inventory
 {
-    /// <summary>Zdarzenie, przy którym przypięte na zewnątrz rzeczy mogą odpaść.</summary>
+    /// <summary>
+    /// Zdarzenie, przy którym przypięte na zewnątrz rzeczy mogą odpaść. Tylko naprawdę duży upadek – taki, który zadaje obrażenia;
+    /// skoki, ostre lądowania i zjazd na linie niczego nie zrywają (klimat, nie hardkor).
+    /// </summary>
     public enum AttachShock
     {
-        /// <summary>Upadek (twarde lądowanie z wysokości): pełna szansa z punktu.</summary>
+        /// <summary>Upadek z obrażeniami: pełna szansa z punktu.</summary>
         Fall,
-        /// <summary>Ostre lądowanie (skok, krótki spadek).</summary>
-        HardLanding,
-        /// <summary>Odcinek zjazdu na linie (szarpanie, ocieranie o ścianę).</summary>
-        RopeDescent,
     }
 
     /// <summary>Przedmiot, który odpadł z punktu zewnętrznego.</summary>
@@ -26,12 +25,15 @@ namespace Strefa.Inventory
     /// <summary>
     /// Karabińczyki i troki (bez MonoBehaviour): punkty zewnętrzne to kieszenie z <see cref="PocketSpec.Mount"/> = Carabiner / Strap
     /// i jednym miejscem, więc dostęp (cyfry, wzrok, menu kołowe, branie do ręki) działa jak przy ładownicach. Tu wady:
-    /// hałas przy ruchu i odpadanie przy upadku, lądowaniu i zjeździe; oraz chowanie „najpierw kieszenie, potem punkty”.
+    /// lekki brzęk przy ruchu (dźwięk i kołysanie, w hałasie kroków drobny wkład) i odpadanie tylko przy upadku z obrażeniami; oraz chowanie „najpierw kieszenie, potem punkty”.
     /// </summary>
     public static class Attachments
     {
-        public const float CarabinerNoise = 0.12f;
-        public const float StrapNoise = 0.04f;
+        /// <summary>Drobny wkład do hałasu kroków (dla przyszłego AI); gracz słyszy i widzi brzęk, liczby nie pokazujemy.</summary>
+        public const float CarabinerNoise = 0.03f;
+        public const float StrapNoise = 0.01f;
+        /// <summary>Górna granica mnożnika hałasu kroków od przypiętych rzeczy, choćby wisiało ich dużo.</summary>
+        public const float MaxNoiseScale = 1.08f;
         public const float CarabinerDropChance = 0.35f;
         public const float StrapDropChance = 0.06f;
 
@@ -39,8 +41,6 @@ namespace Strefa.Inventory
         public static float Severity(AttachShock shock) => shock switch
         {
             AttachShock.Fall => 1f,
-            AttachShock.HardLanding => 0.4f,
-            AttachShock.RopeDescent => 0.15f,
             _ => 0f,
         };
 
@@ -64,13 +64,13 @@ namespace Strefa.Inventory
 
         public static bool HasPoints(WearableDefinition def) => def?.AttachPoints != null && def.AttachPoints.Exists(a => a != null && a.IsAttachPoint);
 
-        /// <summary>Mnożnik hałasu kroków: 1 + suma <see cref="PocketSpec.AttachNoise"/> zajętych punktów.</summary>
+        /// <summary>Mnożnik hałasu kroków: 1 + suma <see cref="PocketSpec.AttachNoise"/> zajętych punktów, najwyżej <see cref="MaxNoiseScale"/>.</summary>
         public static float NoiseScale(IEnumerable<ItemInstance> worn)
         {
             float scale = 1f;
             foreach (var (_, p) in Points(worn))
                 if (!p.IsEmpty) scale += Math.Max(0f, p.Spec.AttachNoise);
-            return scale;
+            return Math.Min(MaxNoiseScale, scale);
         }
 
         /// <summary>Szansa odpadnięcia z punktu przy zdarzeniu (0–1).</summary>
