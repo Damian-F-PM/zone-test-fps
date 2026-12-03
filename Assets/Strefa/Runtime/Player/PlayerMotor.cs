@@ -31,6 +31,8 @@ namespace Strefa.Player
         public bool MovementLocked { get; set; }
         /// <summary>Sprint taktyczny w toku (broń w górze, szybszy bieg).</summary>
         public bool TacticalSprint { get; private set; }
+        /// <summary>Bieg w toku (Shift, ruch do przodu, bez kucania; także sprint taktyczny).</summary>
+        public bool Running { get; private set; }
         /// <summary>Czy wolno zacząć lub ciągnąć sprint taktyczny (np. tętno poniżej limitu; ustawiają statusy gracza).</summary>
         public bool TacticalSprintAllowed { get; set; } = true;
         /// <summary>Pozycją steruje inny system (np. lina): bez ruchu WSAD i grawitacji; pozycję ustawia <see cref="Teleport"/>.</summary>
@@ -81,7 +83,9 @@ namespace Strefa.Player
             TacticalSprint = input != null && MotorMath.TacticalSprint(TacticalSprint, input.SprintDoubleTappedThisFrame, input.Sprint, Crouched, move.y,
                 input.Aim, MovementLocked, TacticalSprintAllowed);
             if (MovementLocked || ExternalControl) move = Vector2.zero;
-            float targetSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings, TacticalSprint) * Mathf.Max(0f, SpeedScale) * Mathf.Max(0f, ConditionSpeedScale);
+            float baseSpeed = MotorMath.TargetSpeed(move.magnitude, input != null && input.Sprint, Crouched, move.y, settings, TacticalSprint);
+            Running = MotorMath.IsRunning(baseSpeed, settings);
+            float targetSpeed = baseSpeed * Mathf.Max(0f, SpeedScale) * Mathf.Max(0f, ConditionSpeedScale);
             float aimYaw = look != null ? look.State.AimYaw : transform.eulerAngles.y;
             Vector3 dir = Quaternion.Euler(0f, aimYaw, 0f) * new Vector3(move.x, 0f, move.y);
             if (dir.sqrMagnitude > 1f) dir.Normalize();

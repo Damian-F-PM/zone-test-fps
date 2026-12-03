@@ -7,7 +7,7 @@ namespace Strefa.Player
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
     /// lewy Shift bieg (dwa razy: sprint taktyczny), C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
-    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, F interakcja (przytrzymane: wytrych, łom, lina), K kopniak, spacja odbicie od ściany na linie, Tab (przytrzymany) przedramię przed oczy.
+    /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, F interakcja (przytrzymane: wytrych, łom, lina), K kopniak, Q / E (przytrzymane) wychylenie w lewo / w prawo, spacja odbicie od ściany na linie, Tab (przytrzymany) przedramię przed oczy.
     /// Przy otwartym menu ekwipunku (<see cref="SetMenu"/>: pierścień, schemat H, koło linii 1) wejście idzie do menu (<see cref="ControlScheme"/>):
     /// E / Q obrót, F zatwierdź, R wstecz; mysz dalej obraca kamerę. Tylko <see cref="BlockLook"/> (koło linii 1) zeruje <see cref="LookDelta"/>
     /// (surowy ruch zawsze w <see cref="PointerDelta"/>).
@@ -57,6 +57,8 @@ namespace Strefa.Player
         public bool RingPrevPressedThisFrame { get; private set; }
         /// <summary>E: obrót pierścienia wyboru w przód (tylko przy otwartym menu).</summary>
         public bool MenuNextPressedThisFrame { get; private set; }
+        /// <summary>Wychylenie z Q / E przytrzymanych: -1 w lewo, +1 w prawo, 0 brak (oba naraz, otwarte menu albo ekran z kursorem).</summary>
+        public int LeanAxis { get; private set; }
         /// <summary>F przy otwartym menu: zatwierdź wybór.</summary>
         public bool MenuConfirmPressedThisFrame { get; private set; }
         /// <summary>R przy otwartym menu: wstecz (poziom wyżej, kategoria w lustrze) albo zamknij.</summary>
@@ -169,6 +171,7 @@ namespace Strefa.Player
             {
                 Use = _interact.WasPressedThisFrame(), UseHeld = _interact.IsPressed(),
                 Next = _ringNext.WasPressedThisFrame(), Prev = _ringPrev.WasPressedThisFrame(),
+                NextHeld = _ringNext.IsPressed(), PrevHeld = _ringPrev.IsPressed(),
                 Reload = _reload.WasPressedThisFrame(), Kick = CursorLocked && _kick.WasPressedThisFrame(), Mouse = PointerDelta,
             }, MenuOpen, LookBlocked);
             InteractPressedThisFrame = routed.Interact;
@@ -180,6 +183,8 @@ namespace Strefa.Player
             MenuConfirmPressedThisFrame = routed.MenuConfirm;
             MenuBackPressedThisFrame = routed.MenuBack;
             LookDelta = routed.Look;
+            // Ekran z kursorem (stół MOLLE) działa jak menu: Q / E nie wychylają.
+            LeanAxis = _uiCursor ? 0 : (routed.LeanRight ? 1 : 0) - (routed.LeanLeft ? 1 : 0);
             JumpPressedThisFrame = CursorLocked && _jump.WasPressedThisFrame();
             QuickAccessPressedThisFrame = _quick.WasPressedThisFrame();
             LineRingPressedThisFrame = _lineRing.WasPressedThisFrame();

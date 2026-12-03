@@ -25,6 +25,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Bieg | lewy Shift; dwa razy Shift: sprint taktyczny (broń w górze, szybciej, kończy się przy wysokim tętnie) |
 | Wstrzymanie oddechu | lewy Shift w celowaniu na stojąco (3–8 s, krócej przy wysokim tętnie) |
 | Kucanie | C (przełącznik) |
+| Wychylenie w lewo / w prawo (w staniu i kucaniu, nie w biegu; przy ścianie krótsze). Przy otwartym menu Q / E obracają pierścień zamiast wychylać | Q / E (przytrzymane) |
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
 | Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ładownicy (linia 2) bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach otwiera się pierścień wyboru; spojrzenie na kieszeń/ładownicę/komorę plecaka + F zawsze otwiera pierścień; PPM lub spojrzenie w górę zamyka tryb. Ręka wg zegara: przód i lewa strona lewą, od 1:30 do 6 prawą (puszcza chwyt). Magazynek z ładownicy: przeładowanie taktyczne (nowy w dłoni, wypięcie starego, wpięcie nowego, stary do tej ładownicy) | 1–9, 0 |
 | Plecak: zdejmij (broń na pas, plecak lewym bokiem do przodu; do 8 kg zostaje w rękach, cięższy: kucasz i kładziesz go przed sobą) / załóż (z rąk, z ziemi; przy ciężkim także ruch). Przedmiot w dłoni (np. lina wyjęta z plecaka) nie blokuje zakładania; zdjęcie z pleców wymaga wolnych rąk | B |

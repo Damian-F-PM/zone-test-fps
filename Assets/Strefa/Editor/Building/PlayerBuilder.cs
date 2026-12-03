@@ -120,6 +120,7 @@ namespace Strefa.Editor.Building
                 Bone(HumanBodyBones.RightUpperArm), Bone(HumanBodyBones.RightLowerArm), Bone(HumanBodyBones.RightHand),
                 Bone(HumanBodyBones.LeftUpperArm), Bone(HumanBodyBones.LeftLowerArm), Bone(HumanBodyBones.LeftHand),
                 FingerBones(player, right: true), FingerBones(player, right: false));
+            player.AddComponent<LeanController>().Configure(input, motor, look, solver);
 
             var equipment = AddEquipment(player, animator, catalog, gearMaterial != null ? gearMaterial : material);
             var pockets = player.AddComponent<PocketInteraction>();

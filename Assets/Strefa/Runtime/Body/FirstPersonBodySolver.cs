@@ -50,6 +50,7 @@ namespace Strefa.Body
 
         private Transform[] _restBones;
         private Quaternion[] _restRotations;
+        private Vector3 _spineRestPosition;
         private Vector3 _cameraPosition, _cameraVelocity;
         private bool _cameraInitialized;
         private Camera _camera;
@@ -80,12 +81,20 @@ namespace Strefa.Body
         public float TorsoPitchScale { get; set; } = 1f;
         /// <summary>Ile skrętu celowania w bok przejmuje tułów (1 = jak zwykle). Przy patrzeniu na kieszenie skręca się głowa, nie tułów.</summary>
         public float TorsoYawScale { get; set; } = 1f;
+        /// <summary>Wychylenie w bok (m, + w prawo), prostopadle do kierunku celowania; ustawia <see cref="LeanController"/>.</summary>
+        public float LeanOffset { get; set; }
+        /// <summary>Przechył przy wychyleniu (stopnie, + w prawo): kamera, tułów i broń.</summary>
+        public float LeanRoll { get; set; }
+        /// <summary>Oko bez wychylenia z ostatniej klatki (świat): stąd sprawdza się miejsce po bokach.</summary>
+        public Vector3 UnleanedEye { get; private set; }
+        public bool HasUnleanedEye { get; private set; }
 
         private void Start()
         {
             _restBones = new[] { spine[0], spine[1], spine[2], neck, head, rightUpperArm, rightLowerArm, rightHand, leftUpperArm, leftLowerArm, leftHand };
             _restRotations = new Quaternion[_restBones.Length];
             for (int i = 0; i < _restBones.Length; i++) _restRotations[i] = _restBones[i] != null ? _restBones[i].localRotation : Quaternion.identity;
+            if (spine[0] != null) _spineRestPosition = spine[0].localPosition;
             rightFingers.CaptureRest();
             leftFingers.CaptureRest();
             _camera = cameraTransform != null ? cameraTransform.GetComponent<Camera>() : null;
@@ -96,35 +105,58 @@ namespace Strefa.Body
         public Vector3 LeftElbowHintOverride { get; set; }
         public float LeftElbowHintWeight { get; set; }
 
+        private void ApplySpineAndNeck(Quaternion body, Quaternion torso, Quaternion cameraRotation)
+        {
+            SpineSolver.ApplyChain(spine, limits.SpineWeights, body, torso);
+            Quaternion gazeRelative = Quaternion.Inverse(body) * cameraRotation;
+            Quaternion neckTotal = SpineSolver.NeckRotation(Quaternion.Inverse(torso) * gazeRelative, limits);
+            SpineSolver.ApplyChain(new[] { neck, head }, new[] { limits.NeckShare, 1f - limits.NeckShare }, body * torso, neckTotal);
+        }
+
         private void LateUpdate()
         {
             if (look == null || _restBones == null) return;
             for (int i = 0; i < _restBones.Length; i++) if (_restBones[i] != null) _restBones[i].localRotation = _restRotations[i];
+            if (spine[0] != null) spine[0].localPosition = _spineRestPosition;
 
             var state = look.State;
             Quaternion body = state.BodyRotation;
 
-            // 1) Tułów.
+            // 1) Tułów, 2) szyja i głowa: reszta do kierunku wzroku.
             Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * TorsoPitchScale, limits);
-            SpineSolver.ApplyChain(spine, limits.SpineWeights, body, torso);
+            Quaternion cameraRotation = state.CameraRotation;
+            ApplySpineAndNeck(body, torso, cameraRotation);
+            Vector3 eyeUnleaned = eyePoint != null ? eyePoint.position : transform.position;
+            UnleanedEye = eyeUnleaned; HasUnleanedEye = eyePoint != null;
 
-            // 2) Szyja i głowa: reszta do kierunku wzroku.
-            Quaternion gazeRelative = Quaternion.Inverse(body) * state.CameraRotation;
-            Quaternion neckTotal = SpineSolver.NeckRotation(Quaternion.Inverse(torso) * gazeRelative, limits);
-            SpineSolver.ApplyChain(new[] { neck, head }, new[] { limits.NeckShare, 1f - limits.NeckShare }, body * torso, neckTotal);
+            // Wychylenie: tułów, głowa, kamera i broń przechylają się wokół osi patrzenia; oko przesuwa się w bok o LeanOffset
+            // (ile nie da sam przechył kręgosłupa, dokłada przesunięcie całej górnej części ciała od kręgosłupa w górę:
+            // barki, ręce, dołek strzelecki i broń idą razem z głową).
+            Quaternion lean = LeanModel.RollRotation(LeanRoll);
+            Vector3 leanSide = Quaternion.Euler(0f, state.AimYaw, 0f) * Vector3.right * LeanOffset;
+            if (LeanRoll != 0f || LeanOffset != 0f)
+            {
+                for (int i = 0; i < 5; i++) if (_restBones[i] != null) _restBones[i].localRotation = _restRotations[i];
+                torso *= lean;
+                cameraRotation *= lean;
+                ApplySpineAndNeck(body, torso, cameraRotation);
+                if (eyePoint != null && spine[0] != null)
+                    spine[0].position += eyeUnleaned + leanSide - eyePoint.position;
+            }
 
             var rig = weapon != null ? weapon.Weapon : null;
             var def = rig != null ? rig.Definition : null;
             float ads = weapon != null ? weapon.AdsWeight : 0f;
-            Quaternion aim = state.AimRotation;
+            Quaternion aim = state.AimRotation * lean;
 
             // 3) Kamera w oczach; w celowaniu oko idzie do kolby (policzek przy kolbie).
             if (cameraTransform != null && eyePoint != null)
             {
-                Vector3 eyeTarget = eyePoint.position + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero) + body * ViewOffset;
+                Vector3 eyeTarget = eyeUnleaned + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero) + body * ViewOffset;
                 if (!_cameraInitialized) { _cameraPosition = eyeTarget; _cameraInitialized = true; }
                 _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyeTarget, ref _cameraVelocity, cameraSmoothTime);
-                cameraTransform.SetPositionAndRotation(_cameraPosition, state.CameraRotation);
+                // Wygładzane jest oko bez wychylenia; wychylenie jest już wygładzone w modelu, więc skrócenie przy ścianie działa od razu.
+                cameraTransform.SetPositionAndRotation(_cameraPosition + leanSide, cameraRotation);
                 if (_camera != null && def != null)
                 {
                     _camera.fieldOfView = AdsMath.Fov(_hipFov, def.AdsFov, ads);
@@ -142,7 +174,7 @@ namespace Strefa.Body
                     // Punkt oka przyrządów względem uchwytu (stały, niezależny od bieżącej pozy).
                     Vector3 sightLocal = Quaternion.Inverse(holder.rotation) * (rig.SightEye.position - holder.position);
                     Quaternion sightLocalRot = Quaternion.Inverse(holder.rotation) * rig.SightEye.rotation;
-                    Vector3 eye = cameraTransform != null ? _cameraPosition : eyePoint.position;
+                    Vector3 eye = cameraTransform != null ? _cameraPosition + leanSide : eyePoint.position;
                     var (adsPos, adsRot) = AdsMath.HolderPoseForSight(eye, aim * weapon.SwayRotation, sightLocal, sightLocalRot);
                     adsPos += aim * (Vector3.back * weapon.Retract + weapon.AdsEyeOffset);
                     float eased = Mathf.SmoothStep(0f, 1f, ads);
