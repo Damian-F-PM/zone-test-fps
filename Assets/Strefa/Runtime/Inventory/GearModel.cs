@@ -90,6 +90,10 @@ namespace Strefa.Inventory
         public static bool IsSkinned(WearableDefinition def) =>
             def != null && def.Model != null && def.Model.GetComponentInChildren<SkinnedMeshRenderer>(true) != null;
 
+        /// <summary>Kopia modelu jest skórowana (kamizelka, ubranie w pozie wiązania z własnym szkieletem).</summary>
+        public static bool IsSkinnedModel(GameObject model) =>
+            model != null && model.GetComponentInChildren<SkinnedMeshRenderer>(true) != null;
+
         /// <summary>Szelki modelu (obiekty z sufiksem _Harness): widoczne tylko na plecach, nie na ziemi i w rękach.</summary>
         public static void ShowHarness(GameObject model, bool show)
         {
