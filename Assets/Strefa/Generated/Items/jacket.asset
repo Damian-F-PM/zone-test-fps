@@ -77,6 +77,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: belly_right
     DisplayName: "Kiesze\u0144 prawa"
     Grid: {x: 2, y: 1}
@@ -93,6 +94,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   - Id: chest
     DisplayName: "Kiesze\u0144 na piersi"
     Grid: {x: 1, y: 1}
@@ -109,6 +111,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   Category: Kurtka
   references:
     version: 2

@@ -95,6 +95,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0.12
     AttachDropChance: 0.35
+    Entries: []
   - Id: strap
     DisplayName: Troki na boku
     Grid: {x: 2, y: 3}
@@ -112,6 +113,7 @@ MonoBehaviour:
     Outward: {x: -1, y: 0, z: 0}
     AttachNoise: 0.04
     AttachDropChance: 0.06
+    Entries: []
   FixedPockets: []
   MountSlots: []
   references:

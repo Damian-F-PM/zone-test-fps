@@ -41,6 +41,7 @@ MonoBehaviour:
   - Survival.Knife
   - Attach.Carabiner
   - Attach.Strap
+  - Organizer
   Labels:
   - Tag: Magazine
     Label: magazynek
@@ -68,3 +69,5 @@ MonoBehaviour:
     Label: lina
   - Tag: Clothing.Gloves
     Label: "r\u0119kawice"
+  - Tag: Organizer
+    Label: organizer

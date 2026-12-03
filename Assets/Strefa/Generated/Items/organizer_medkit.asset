@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 168409a18c6f72e49bf6c2566d593f8a, type: 3}
+  m_Name: organizer_medkit
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.OrganizerDefinition
+  Id: organizer_medkit
+  DisplayName: Kosmetyczka-apteczka
+  ShortName: Apteczka
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Organizer
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.12
+  Components: []
+  Pockets:
+  - Id: main
+    DisplayName: "Wn\u0119trze"
+    Grid: {x: 2, y: 2}
+    Accepts:
+      Any:
+      - Consumable.Medical
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 3
+    LocalOffset: {x: 0, y: 0, z: 0}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachNoise: 0
+    AttachDropChance: 0
+    Entries: []
+  StartContents:
+  - {fileID: 11400000, guid: cdccf4d0af07e1648ae6e1d44b769c57, type: 2}
+  - {fileID: 11400000, guid: 84214d8778bd8fd46bf9708d98937e06, type: 2}
+  - {fileID: 11400000, guid: cb639fd61ba0ec3449ec08ab71556607, type: 2}
+  - {fileID: 11400000, guid: b92b7ff0ec426b840ab5ad2d94afc980, type: 2}
+  references:
+    version: 2
+    RefIds: []

@@ -43,6 +43,7 @@ MonoBehaviour:
     Outward: {x: 0, y: 0, z: 1}
     AttachNoise: 0
     AttachDropChance: 0
+    Entries: []
   MountWidth: 2
   MountHeight: 2
   references:
