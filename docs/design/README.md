@@ -27,3 +27,4 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Shader retro i efekty stanu | (do dodania) | planowane, priorytet 5 |
 | Obóz i zapis gry | (do dodania) | planowane, priorytet 6 |
 | Assety graficzne (modele, materiały, Blender) | [assety.md](assety.md) | greybox + modele z Blendera |
+| Strefa CAD: dodatek Blendera w stylu Fusion 360 (parametry, historia, relacje złożeniowe) | [blender-cad.md](blender-cad.md) | MVP |

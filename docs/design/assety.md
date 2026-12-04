@@ -20,6 +20,7 @@ Reszta jest składana w kodzie edytora z sześcianów i walców: broń i jej cz�
 - **Scena:** jedna, `TestGym.unity`, generowana (`TestGymBuilder`).
 
 ## Zasady
+- Modelowanie ręczne w stylu CAD: dodatek Strefa CAD (`tools/blender`, [blender-cad.md](blender-cad.md)).
 - Modele sprzętu i postaci robimy sami, skryptami Blendera w `ArtSource/Tools`: wymiary, pivot i dopasowanie do `BaseBody` są powtarzalne, a model odtwarza się jednym przebiegiem.
 - Konwencja oporządzenia na plecach (z `make_backpacks.py`): współrzędne w układzie kości Chest (Unity: x prawo, y góra, z przód), pivot = Chest, sloty materiałów 0 tkanina / 1 taśmy / 2 okucia, szelki jako osobny obiekt `<nazwa>_Harness`.
 - Ubrania i kamizelki: FBX z pełnym szkieletem `BaseBody` i jedną siatką z wagami z ciała, w `Art/Characters/Wearables`. Narzędzia: pivot = chwyt w dłoni, narzędzie wzdłuż +Z.
