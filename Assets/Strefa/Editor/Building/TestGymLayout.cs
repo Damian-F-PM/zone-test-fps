@@ -70,6 +70,11 @@ namespace Strefa.Editor.Building
         public static readonly Vector3 HealRoomOrigin = new Vector3(36f, 0f, 50f);
         public const float HealCorridorLength = 20f;
 
+        // Pokój testowy obrazu retro: sala 8 × 32 m wzdłuż +Z, obok pokoju leczenia.
+        public static readonly Vector3 RetroRoomOrigin = new Vector3(50f, 0f, 48f);
+        public const float RetroRoomLength = 32f;
+        public const float RetroRoomWidth = 8f;
+
         public const float FloorSize = 120f;
     }
 }
