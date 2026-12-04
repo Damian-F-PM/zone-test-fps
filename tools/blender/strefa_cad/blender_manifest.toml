@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+
+id = "strefa_cad"
+version = "0.1.0"
+name = "Strefa CAD"
+tagline = "Wstazka jak w Fusion 360: parametry, historia, relacje zlozeniowe"
+maintainer = "Strefa"
+type = "add-on"
+blender_version_min = "4.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Modeling", "3D View"]
+
+[permissions]
+files = "Eksport FBX do wybranego folderu"
