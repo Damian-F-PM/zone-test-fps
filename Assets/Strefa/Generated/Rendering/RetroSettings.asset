@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6644d2a5351415fa8591260224d53b7, type: 3}
+  m_Name: RetroSettings
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Rendering.RetroSettings
+  BaseHeight: 360
+  Levels: 6
+  Dither: 1
+  BloodLossFrom: 0.1
+  BlockAtDeath: 8
+  BloodCurve: 1.6
+  PainFrom: 0.15
+  JitterAtFullPain: 0.5
+  PainkillerSmooth: 0.75
+  PainkillerResolution: 1.5

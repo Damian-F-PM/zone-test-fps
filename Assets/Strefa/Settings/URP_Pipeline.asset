@@ -18,6 +18,7 @@ MonoBehaviour:
   m_RendererData: {fileID: 0}
   m_RendererDataList:
   - {fileID: 11400000, guid: 904cc4de5187c0d4baaf7db8000bdbec, type: 2}
+  - {fileID: 11400000, guid: 2d0f678f0a81a9743a616b9adc0c79d4, type: 2}
   m_DefaultRendererIndex: 0
   m_RequireDepthTexture: 0
   m_RequireOpaqueTexture: 0
