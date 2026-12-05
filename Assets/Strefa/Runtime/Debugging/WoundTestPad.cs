@@ -26,6 +26,10 @@ namespace Strefa.Debugging
         public bool ClearFirst;
         [Tooltip("Dodatkowe rany zadawane razem z pierwszą.")]
         public List<Hit> More = new List<Hit>();
+        [Tooltip("Ustaw krew (0..1) bez ran; ujemne = nie zmieniaj (test obrazu przy utracie krwi).")]
+        public float SetBlood = -1f;
+        [Tooltip("Podaj leki przeciwbólowe (70% na 10 min).")]
+        public bool Painkillers;
         [Min(0.1f)] public float Radius = 0.5f;
 
         private PlayerWounds _player;
@@ -45,6 +49,9 @@ namespace Strefa.Debugging
                     if (ClearFirst) _player.Status?.Clear();
                     if (!string.IsNullOrEmpty(WoundId)) _player.Inflict(WoundId, Part);
                     foreach (var h in More) _player.Inflict(h.Id, h.Part);
+                    var status = _player.Status;
+                    if (status != null && SetBlood >= 0f) { status.Value = SetBlood; _player.Show($"Krew: {SetBlood:P0} (test obrazu)."); }
+                    if (status != null && Painkillers) { status.TakePainkiller(0.7f, 600f); _player.Show("Leki przeciwbólowe (test)."); }
                 }
             }
             _inside = inside;

@@ -27,4 +27,4 @@ Stan: pierwsza wersja. Leczenie ratujące życie przedmiotami z kieszeni (banda�
 ## Dalej
 - Zdejmowanie opaski (w obozie; za długo założona uszkadza kończynę), zakażenie od brudnego opatrunku, zszywanie i odpoczynek w obozie.
 - Leczenie przerywane ruchem albo wymagające kucnięcia; wybór rany przez gracza (oględziny + wskazanie), gdy ran jest kilka.
-- Oględziny jako patrzenie na własne ręce i nogi w świecie zamiast panelu; efekty obrazu z kanałów `Pain` i `BloodLoss`.
+- Oględziny jako patrzenie na własne ręce i nogi w świecie zamiast panelu. Efekty obrazu: [obraz-retro.md](obraz-retro.md) (leki wygładzają obraz).
