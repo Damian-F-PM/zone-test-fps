@@ -30,6 +30,10 @@ namespace Strefa.Debugging
         public float SetBlood = -1f;
         [Tooltip("Podaj leki przeciwbólowe (70% na 10 min).")]
         public bool Painkillers;
+        [Tooltip("Ustaw godzinę gry (0..24); ujemne = nie zmieniaj (test obozu).")]
+        public float SetHour = -1f;
+        [Tooltip("Zabrudź broń gracza (+60%, test czyszczenia w obozie).")]
+        public bool DirtyWeapon;
         [Min(0.1f)] public float Radius = 0.5f;
 
         private PlayerWounds _player;
@@ -52,6 +56,12 @@ namespace Strefa.Debugging
                     var status = _player.Status;
                     if (status != null && SetBlood >= 0f) { status.Value = SetBlood; _player.Show($"Krew: {SetBlood:P0} (test obrazu)."); }
                     if (status != null && Painkillers) { status.TakePainkiller(0.7f, 600f); _player.Show("Leki przeciwbólowe (test)."); }
+                    if (DirtyWeapon)
+                    {
+                        var weapon = _player.GetComponentInChildren<Strefa.Weapons.ModularWeapon>(true);
+                        if (weapon != null) weapon.AddCondition(0.6f, 0f);
+                    }
+                    if (SetHour >= 0f) { Strefa.World.GameClock.Current.SetHour(SetHour); _player.Show($"Godzina: {Strefa.World.GameClock.Current} (test)."); }
                 }
             }
             _inside = inside;

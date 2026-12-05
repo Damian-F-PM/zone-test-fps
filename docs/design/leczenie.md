@@ -25,6 +25,6 @@ Stan: pierwsza wersja. Leczenie ratujące życie przedmiotami z kieszeni (banda�
 `HealRoom` (x ≈ 31–39, z ≈ 48–73; `TestGymLayout.HealRoomOrigin`, za pokojem ran): czerwone pole „Zasadzka” leczy wszystko i zadaje krwotok w lewej nodze, złamanie prawej i ranę ciętą lewej ręki. Szafka medyczna (F) daje bandaż, gazę, opaskę, szynę i leki. Zadanie: opatrz się i dojdź korytarzem (20 m) do wyjścia. Zielone pole leczy wszystko.
 
 ## Dalej
-- Zdejmowanie opaski (w obozie; za długo założona uszkadza kończynę), zakażenie od brudnego opatrunku, zszywanie i odpoczynek w obozie.
+- Za długo założona opaska uszkadza kończynę, zakażenie od brudnego opatrunku. Zdjęcie opaski, porządne opatrzenie i sen: [oboz.md](oboz.md).
 - Leczenie przerywane ruchem albo wymagające kucnięcia; wybór rany przez gracza (oględziny + wskazanie), gdy ran jest kilka.
 - Oględziny jako patrzenie na własne ręce i nogi w świecie zamiast panelu. Efekty obrazu: [obraz-retro.md](obraz-retro.md) (leki wygładzają obraz).

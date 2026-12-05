@@ -25,6 +25,6 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
 | Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | pierwsza wersja |
 | Obraz retro (niska rozdzielczość, paleta z ditheringiem) i stan postaci na pikselach (krew, ból, leki; F1) | [obraz-retro.md](obraz-retro.md) | pierwsza wersja |
-| Obóz i zapis gry | (do dodania) | planowane, priorytet 6 |
+| Obóz (ognisko, namiot, wejście; czynności nocy, sen, zapis z noclegu) | [oboz.md](oboz.md) | pierwsza wersja |
 | Assety graficzne (modele, materiały, Blender) | [assety.md](assety.md) | greybox + modele z Blendera |
 | Strefa CAD: dodatek Blendera w stylu Fusion 360 (parametry, historia, relacje złożeniowe) | [blender-cad.md](blender-cad.md) | MVP |

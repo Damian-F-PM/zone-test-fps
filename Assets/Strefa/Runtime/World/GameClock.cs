@@ -37,6 +37,17 @@ namespace Strefa.World
             SecondOfDay = s;
         }
 
+        /// <summary>Przesuwa zegar o czas gry (sen, czynności w obozie), bez mnożnika.</summary>
+        public void AdvanceGame(float gameSeconds)
+        {
+            float s = SecondOfDay + Mathf.Max(0f, gameSeconds);
+            while (s >= SecondsPerDay) { s -= SecondsPerDay; Day++; }
+            SecondOfDay = s;
+        }
+
+        /// <summary>Ustawia dzień i sekundę doby (wczytanie zapisu).</summary>
+        public void Set(int day, float secondOfDay) { Day = Mathf.Max(0, day); SecondOfDay = Mathf.Repeat(secondOfDay, SecondsPerDay); }
+
         public override string ToString() => $"{Hour:00}:{Minute:00}";
 
         private static GameClock _current;
