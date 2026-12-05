@@ -42,7 +42,7 @@ namespace Strefa.Vitals
 
         public static List<PlayerStatus> DefaultStatuses() => new List<PlayerStatus>
         {
-            new WoundsStatus(), new HeartRateStatus(), new BreathHoldStatus(), new LongFatigueStatus(), new ArmFatigueStatus(),
+            new WoundsStatus(), new HeartRateStatus(), new BreathHoldStatus(), new LongFatigueStatus(), new ArmFatigueStatus(), new SleepDebtStatus(),
         };
 
         public void Configure(PlayerInputReader reader, PlayerMotor playerMotor, WeaponHandler handler, Equipment gear)

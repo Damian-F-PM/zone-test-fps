@@ -149,6 +149,8 @@ namespace Strefa.Editor.Building
             wounds.Configure(vitals);
             // Oględziny (I): opis ran słowami zamiast paska życia.
             player.AddComponent<WoundInspectionView>().Configure(input, wounds);
+            // Obóz (namiot, ognisko, wejście: F); ustawienia przypina generator sceny.
+            player.AddComponent<Strefa.World.CampInteraction>().Configure(input, camGo.transform, pockets, vitals, wounds, motor, null);
             player.AddComponent<Strefa.World.FootstepNoise>().Configure(motor, vitals);
 
             // Drzwi: F (wytrych, łom z lewej dłoni), K kopniak.

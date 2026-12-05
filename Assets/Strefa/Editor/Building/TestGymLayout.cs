@@ -75,6 +75,9 @@ namespace Strefa.Editor.Building
         public const float RetroRoomLength = 32f;
         public const float RetroRoomWidth = 8f;
 
+        // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
+        public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
+
         public const float FloorSize = 120f;
     }
 }

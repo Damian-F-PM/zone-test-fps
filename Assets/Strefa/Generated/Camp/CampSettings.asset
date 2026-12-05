@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88b0602ed96b42c39fbd083f84c64830, type: 3}
+  m_Name: CampSettings
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.World.CampSettings
+  DuskHour: 22
+  DawnHour: 5
+  FullSleepHours: 6
+  TreatedPainScale: 0.7
+  Activities:
+  - Id: treat
+    Label: "Oczy\u015B\u0107 i opatrz rany"
+    Spot: 1
+    Kind: 0
+    Hours: 1.5
+  - Id: tourniquet_off
+    Label: "Zdejmij opask\u0119, opatrz ran\u0119"
+    Spot: 1
+    Kind: 1
+    Hours: 0.5
+  - Id: weapon
+    Label: "Wyczy\u015B\u0107 bro\u0144"
+    Spot: 1
+    Kind: 2
+    Hours: 1.5
+  - Id: sleep
+    Label: "\u015Apij do \u015Bwitu"
+    Spot: 0
+    Kind: 3
+    Hours: 0
+  - Id: load
+    Label: Wczytaj ostatni nocleg (test)
+    Spot: 2
+    Kind: 4
+    Hours: 0

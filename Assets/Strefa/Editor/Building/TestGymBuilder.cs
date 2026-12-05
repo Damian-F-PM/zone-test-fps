@@ -444,6 +444,82 @@ namespace Strefa.Editor.Building
             // Obraz retro na kamerze gracza (osobny renderer URP z pełnoekranowym shaderem, F1 włącza / wyłącza).
             Strefa.Editor.Rendering.RetroSetup.Attach(player.GetComponentInChildren<Camera>(true), player.GetComponent<Strefa.Vitals.PlayerVitals>());
             BuildRetroRoom();
+            player.GetComponent<Strefa.World.CampInteraction>().Settings = Strefa.Editor.Camp.CampSettingsBuilder.Generate();
+            BuildCamp();
+        }
+
+        /// <summary>
+        /// Obóz testowy z zadaniem: przetrwaj noc. Pole „Ranny przybysz” zadaje ranę postrzałową z opaską na nodze, ranę ciętą
+        /// i brud w broni, i ustawia 22:00; „Późne przybycie” to samo o 01:00. Do świtu (05:00) zdecyduj: opatrzyć rany, zdjąć
+        /// opaskę, wyczyścić broń, a resztę przespać (6 h to pełny odpoczynek). Sen zapisuje grę, śmierć wraca do noclegu.
+        /// </summary>
+        private static void BuildCamp()
+        {
+            var root = new GameObject("Camp").transform;
+            root.position = L.CampOrigin;
+            var tentMat = MaterialLibrary.GetOrCreate("Greybox_Tent", new Color(0.30f, 0.36f, 0.24f));
+            var fireMat = MaterialLibrary.GetOrCreate("Greybox_Fire", new Color(0.95f, 0.45f, 0.12f));
+            var wood = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            var padMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
+            var healMat = MaterialLibrary.GetOrCreate("Greybox_HealPad", new Color(0.25f, 0.70f, 0.35f));
+
+            CreateLabel(root, "ZADANIE: przetrwaj noc (zmrok 22:00, świt 05:00). Wejdź na czerwone pole, potem przy ognisku i namiocie F:\n" +
+                "opatrz rany, zdejmij opaskę, wyczyść broń, a resztę nocy prześpij (6 h = wypoczęty). Sen zapisuje grę, śmierć wraca do noclegu.",
+                new Vector3(0f, 3.0f, -4.5f));
+
+            // Ognisko na środku, namiot za nim, wejście (dwa paliki) od strony gracza.
+            var fire = GreyboxFactory.Box("Fire", root, new Vector3(0f, 0.15f, 0f), new Vector3(0.8f, 0.3f, 0.8f), fireMat);
+            Spot(fire, Strefa.World.CampSpotKind.Fire, "Ognisko");
+            var light = new GameObject("FireLight").AddComponent<Light>();
+            light.transform.SetParent(fire.transform, false);
+            light.transform.localPosition = new Vector3(0f, 0.8f, 0f);
+            light.type = LightType.Point;
+            light.color = new Color(1f, 0.6f, 0.3f);
+            light.range = 8f;
+            light.intensity = 3f;
+            GreyboxFactory.Box("Log_W", root, new Vector3(-1.4f, 0.2f, 0f), new Vector3(0.3f, 0.4f, 1.4f), wood);
+            GreyboxFactory.Box("Log_E", root, new Vector3(1.4f, 0.2f, 0f), new Vector3(0.3f, 0.4f, 1.4f), wood);
+
+            var tent = GreyboxFactory.Box("Tent", root, new Vector3(0f, 0.6f, 3.2f), new Vector3(2.2f, 1.2f, 2.4f), tentMat);
+            Spot(tent, Strefa.World.CampSpotKind.Tent, "Namiot");
+            CreateLabel(root, "Namiot", new Vector3(0f, 1.6f, 1.9f));
+
+            var entrance = GreyboxFactory.Box("Entrance_Post_W", root, new Vector3(-1f, 0.7f, -3f), new Vector3(0.15f, 1.4f, 0.15f), wood);
+            Spot(entrance, Strefa.World.CampSpotKind.Entrance, "Wejście do obozu");
+            var post = GreyboxFactory.Box("Entrance_Post_E", root, new Vector3(1f, 0.7f, -3f), new Vector3(0.15f, 1.4f, 0.15f), wood);
+            Spot(post, Strefa.World.CampSpotKind.Entrance, "Wejście do obozu");
+            CreateLabel(root, "Wejście", new Vector3(0f, 1.6f, -3f));
+
+            var pads = new (string label, float hour, bool heal, Vector3 at)[]
+            {
+                ("Ranny przybysz\n(22:00)", 22f, false, new Vector3(-3f, 0.01f, -5.5f)),
+                ("Późne przybycie\n(01:00)", 1f, false, new Vector3(0f, 0.01f, -5.5f)),
+                ("Wylecz\nwszystko", -1f, true, new Vector3(3f, 0.01f, -5.5f)),
+            };
+            foreach (var p in pads)
+            {
+                var go = GreyboxFactory.VisualBox("CampPad", root, p.at, new Vector3(1.2f, 0.02f, 1.2f), Quaternion.identity, p.heal ? healMat : padMat);
+                var pad = go.AddComponent<WoundTestPad>();
+                pad.HealAll = p.heal;
+                if (!p.heal)
+                {
+                    pad.ClearFirst = true;
+                    pad.WoundId = "gunshot";
+                    pad.Part = Strefa.Vitals.BodyPart.LeftLeg;
+                    pad.More.Add(new WoundTestPad.Hit("tourniquet", Strefa.Vitals.BodyPart.LeftLeg));
+                    pad.More.Add(new WoundTestPad.Hit("laceration", Strefa.Vitals.BodyPart.RightArm));
+                    pad.SetHour = p.hour;
+                    pad.DirtyWeapon = true;
+                }
+                CreateLabel(root, p.label, p.at + new Vector3(0f, 0.8f, 0f));
+            }
+        }
+
+        private static void Spot(GameObject go, Strefa.World.CampSpotKind kind, string label)
+        {
+            var spot = go.AddComponent<Strefa.World.CampSpot>();
+            spot.Kind = kind;
+            spot.Label = label;
         }
 
         /// <summary>

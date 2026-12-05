@@ -19,6 +19,7 @@ namespace Strefa.Vitals
         [Range(0f, 1f)] public float EffectScale = 1f;
         [Tooltip("Mnożnik bólu tej rany (szyna zmniejsza).")]
         [Range(0f, 1f)] public float PainScale = 1f;
+        [Tooltip("Oczyszczona i porządnie opatrzona w obozie.")] public bool Cleaned;
 
         public Wound() { }
         public Wound(WoundDefinition definition, BodyPart part) { Definition = definition; Part = part; }
@@ -129,6 +130,21 @@ namespace Strefa.Vitals
             var w = new Wound(definition, part);
             wounds.Add(w);
             return w;
+        }
+
+        /// <summary>Zdejmuje „ranę” (np. opaskę uciskową) z listy.</summary>
+        public bool Remove(Wound wound) => wounds.Remove(wound);
+
+        /// <summary>Dodaje gotową ranę (wczytanie zapisu).</summary>
+        public void Add(Wound wound) { if (wound != null && wound.Definition != null) wounds.Add(wound); }
+
+        public float PainkillerRelief => painkillerRelief;
+
+        /// <summary>Ustawia leki wprost (wczytanie zapisu).</summary>
+        public void SetPainkillers(float relief, float seconds)
+        {
+            painkillerRelief = Mathf.Clamp01(relief);
+            painkillerSeconds = Mathf.Max(0f, seconds);
         }
 
         /// <summary>Pełne wyleczenie (test, później: powrót do stanu sprzed rajdu).</summary>
