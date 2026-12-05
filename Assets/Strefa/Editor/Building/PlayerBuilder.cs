@@ -153,6 +153,13 @@ namespace Strefa.Editor.Building
             player.AddComponent<Strefa.World.CampInteraction>().Configure(input, camGo.transform, pockets, vitals, wounds, motor, null);
             player.AddComponent<Strefa.World.FootstepNoise>().Configure(motor, vitals);
 
+            // Ruch: obrys postaci ze sprzętem (przeciskanie, czołganie), plecak pchany przed sobą, przeskoki i wspinanie, upadki.
+            var backpackHandling = player.GetComponent<BackpackHandling>();
+            var envelope = player.AddComponent<GearEnvelope>();
+            envelope.Configure(motor, equipment);
+            player.AddComponent<PackDrag>().Configure(input, motor, equipment, envelope, backpackHandling, handler, pockets);
+            player.AddComponent<TraversalController>().Configure(input, motor, look, equipment, vitals, handler, pockets, backpackHandling);
+
             // Drzwi: F (wytrych, łom z lewej dłoni), K kopniak.
             player.AddComponent<Strefa.World.DoorInteraction>().Configure(input, camGo.transform, pockets, motor, vitals);
             var rope = player.AddComponent<Strefa.World.RopeInteraction>();

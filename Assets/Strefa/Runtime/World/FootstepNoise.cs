@@ -54,7 +54,7 @@ namespace Strefa.World
             _distance -= Settings.StepLength;
             float scale = vitals != null ? vitals.Get(WoundChannels.FootstepNoiseScale) : 1f;
             float rattle = vitals != null ? vitals.Get(AttachmentHazards.RattleChannel) : 1f;
-            float r = FootstepMath.Radius(motor.Speed, motor.Crouched, motor.Settings.WalkSpeed, motor.Settings.SprintSpeed, Settings, scale * rattle);
+            float r = FootstepMath.Radius(motor.Speed, motor.Low, motor.Settings.WalkSpeed, motor.Settings.SprintSpeed, Settings, scale * rattle);
             if (r > 0.05f) NoiseBus.Emit(p, r, scale > 1.05f ? "kroki (kuleje)" : rattle > 1.01f ? "kroki (brzęk przypiętych rzeczy)" : "kroki");
         }
     }

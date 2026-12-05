@@ -37,7 +37,7 @@ namespace Strefa.Player
         private void Update()
         {
             int axis = input != null ? input.LeanAxis : 0;
-            float target = LeanModel.Target(axis, motor != null && motor.Running, motor != null && motor.ExternalControl);
+            float target = LeanModel.Target(axis, motor != null && (motor.Running || motor.Prone), motor != null && motor.ExternalControl);
 
             Vector3 eye = solver != null && solver.HasUnleanedEye ? solver.UnleanedEye : transform.position + Vector3.up * 1.6f;
             float yaw = look != null ? look.State.AimYaw : transform.eulerAngles.y;

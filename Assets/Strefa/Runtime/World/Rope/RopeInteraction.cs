@@ -57,6 +57,8 @@ namespace Strefa.World
         private PlayerWounds _wounds;
 
         public bool OnRope => _phase == Phase.OnRope;
+        /// <summary>Lina obsługuje upadek (zjazd albo spadanie po puszczeniu): obrażenia od upadku liczy ona, nie ruch postaci.</summary>
+        public bool HandlesFall => _phase == Phase.OnRope || _phase == Phase.Falling;
         public RopeModel Rope => _rope;
 
         public void Configure(PlayerInputReader reader, Transform eyePoint, PocketInteraction pocketInteraction, PlayerMotor playerMotor,
