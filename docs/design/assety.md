@@ -15,7 +15,7 @@ Wszystko naraz: `ArtSource/Tools/build_placeholders.sh <python_z_bpy>`.
 Reszta jest składana w kodzie edytora z sześcianów i walców: broń i jej części, przedmioty na ziemi (poza łomem), narzędzia w dłoni (do podpięcia łomu po scaleniu gałęzi narzędzi), drzwi, pokoje testowe, manekiny i szkielet gracza. Ubrania bez modelu wracają do powłoki z kształtu ciała (`ClothingShell`).
 
 - **Materiały:** tylko generowane `Greybox_*` w jednolitych kolorach, bez tekstur.
-- **Shadery:** materiały na URP Lit; jedyny własny shader to pełnoekranowy `Strefa/RetroScreen` (obraz retro, [obraz-retro.md](obraz-retro.md)).
+- **Shadery:** brak własnych, wszystko na URP Lit. Shader retro jest w kolejce modułu FPP.
 - **Dźwięki, prefaby:** brak. Gracza, broń i przedmioty buduje kod edytora.
 - **Scena:** jedna, `TestGym.unity`, generowana (`TestGymBuilder`).
 

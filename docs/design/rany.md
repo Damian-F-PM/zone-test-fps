@@ -25,5 +25,5 @@ Stan: pierwsza wersja (model, wpływ na inne mechaniki, pokój testowy). Leczeni
 `WoundRoom` (x ≈ 34–48, z ≈ 33–42; `TestGymLayout.WoundRoomOrigin`): korytarz ze szkłem (8 m) do pokoiku ze skrzynką; marszem szybko, ale z ryzykiem skaleczenia i głośno, w kucaniu wolno i cicho, albo dookoła tylnym wejściem. Obok rząd czerwonych pól z ranami i zielone „wylecz wszystko”.
 
 ## Dalej
-- Efekty obrazu z kanałów `Pain` i `BloodLoss`: zrobione, [obraz-retro.md](obraz-retro.md).
+- Efekty obrazu z kanałów `Pain` i `BloodLoss` (shader retro).
 - Trafienia z broni przeciwników, kamizelka zamieniająca postrzał w stłuczenie, zakażenie, wychłodzenie.

@@ -510,9 +510,6 @@ namespace Strefa.Editor.Building
             player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
             BuildArmory(catalog);
             BuildHealRoom(catalog);
-            // Obraz retro na kamerze gracza (osobny renderer URP z pełnoekranowym shaderem, F1 włącza / wyłącza).
-            Strefa.Editor.Rendering.RetroSetup.Attach(player.GetComponentInChildren<Camera>(true), player.GetComponent<Strefa.Vitals.PlayerVitals>());
-            BuildRetroRoom();
             player.GetComponent<Strefa.World.CampInteraction>().Settings = Strefa.Editor.Camp.CampSettingsBuilder.Generate();
             BuildCamp();
         }
@@ -589,70 +586,6 @@ namespace Strefa.Editor.Building
             var spot = go.AddComponent<Strefa.World.CampSpot>();
             spot.Kind = kind;
             spot.Label = label;
-        }
-
-        /// <summary>
-        /// Pokój testowy obrazu retro z zadaniem: odczytaj cyfry z tablic na 10, 20 i 30 m przy pełnej krwi i przy jej
-        /// utracie (pola ustawiają krew), z bólem (złamanie) i po lekach. Pasy kolorów na ścianach pokazują paletę i dithering.
-        /// </summary>
-        private static void BuildRetroRoom()
-        {
-            var root = new GameObject("RetroRoom").transform;
-            root.position = L.RetroRoomOrigin;
-            var padMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
-            var healMat = MaterialLibrary.GetOrCreate("Greybox_HealPad", new Color(0.25f, 0.70f, 0.35f));
-            var board = MaterialLibrary.GetOrCreate("Greybox_Board", new Color(0.12f, 0.12f, 0.12f));
-            float len = L.RetroRoomLength, w = L.RetroRoomWidth, h = 3f, t = L.WallThickness;
-
-            CreateLabel(root, "ZADANIE: odczytaj cyfry z tablic (10, 20, 30 m) przy każdym stanie. Czerwone pola: krew 85 / 70 / 60%, ból (złamanie),\n" +
-                "fioletowe: leki. Zielone leczy. F1: obraz retro wł. / wył. Szczegóły w F3 („Obraz”).", new Vector3(0f, 2.8f, -1.5f));
-            GreyboxFactory.Box("Wall_W", root, new Vector3(-w / 2f - t / 2f, h / 2f, len / 2f), new Vector3(t, h, len), _wall);
-            GreyboxFactory.Box("Wall_E", root, new Vector3(w / 2f + t / 2f, h / 2f, len / 2f), new Vector3(t, h, len), _wall);
-            GreyboxFactory.Box("Wall_End", root, new Vector3(0f, h / 2f, len + t / 2f), new Vector3(w, h, t), _wall);
-
-            // Tablice z cyframi na 10, 20 i 30 m (różne, żeby nie zgadywać).
-            var digits = new[] { "4 7 1", "9 2 6", "3 8 5" };
-            for (int i = 0; i < digits.Length; i++)
-            {
-                float z = 10f * (i + 1);
-                float x = (i % 2 == 0 ? -1f : 1f) * (w / 2f - 1.2f);
-                GreyboxFactory.Box($"Board_{z:0}m", root, new Vector3(x, 1.6f, z + 0.1f), new Vector3(1.6f, 1.0f, 0.1f), board);
-                CreateLabel(root, digits[i], new Vector3(x, 1.6f, z));
-                CreateLabel(root, $"{z:0} m", new Vector3(x, 0.9f, z));
-            }
-
-            // Pasy kolorów wzdłuż ścian: gradienty szarości i barw (paleta, dithering, pikseloza krawędzi).
-            for (int i = 0; i < 8; i++)
-            {
-                float v = i / 7f;
-                var gray = MaterialLibrary.GetOrCreate($"Greybox_Gray{i}", new Color(v, v, v));
-                var hue = MaterialLibrary.GetOrCreate($"Greybox_Hue{i}", Color.HSVToRGB(i / 8f, 0.6f, 0.75f));
-                GreyboxFactory.Box($"GrayBand_{i}", root, new Vector3(-w / 2f + 0.05f, 1.2f, 2f + i * 1.5f), new Vector3(0.1f, 1.6f, 1.5f), gray);
-                GreyboxFactory.Box($"HueBand_{i}", root, new Vector3(w / 2f - 0.05f, 1.2f, 2f + i * 1.5f), new Vector3(0.1f, 1.6f, 1.5f), hue);
-            }
-
-            var pillMat = MaterialLibrary.GetOrCreate("Greybox_PillPad", new Color(0.55f, 0.35f, 0.75f));
-            var pads = new (string label, float blood, string wound, bool pills, bool heal, Material mat)[]
-            {
-                ("Krew\n85%", 0.85f, null, false, false, padMat),
-                ("Krew\n70%", 0.70f, null, false, false, padMat),
-                ("Krew\n60%", 0.60f, null, false, false, padMat),
-                ("Ból\n(złamanie)", -1f, "fracture", false, false, padMat),
-                ("Leki", -1f, null, true, false, pillMat),
-                ("Wylecz\nwszystko", -1f, null, false, true, healMat),
-            };
-            for (int i = 0; i < pads.Length; i++)
-            {
-                var center = new Vector3(-w / 2f + 0.8f + i * 1.3f, 0.01f, 0.5f);
-                var go = GreyboxFactory.VisualBox($"RetroPad_{i}", root, center, new Vector3(1f, 0.02f, 1f), Quaternion.identity, pads[i].mat);
-                var p = go.AddComponent<WoundTestPad>();
-                p.HealAll = pads[i].heal;
-                p.SetBlood = pads[i].blood;
-                p.Painkillers = pads[i].pills;
-                p.WoundId = pads[i].wound;
-                p.Part = Strefa.Vitals.BodyPart.LeftArm;
-                CreateLabel(root, pads[i].label, center + new Vector3(0f, 0.8f, 0f));
-            }
         }
 
         /// <summary>
