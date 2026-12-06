@@ -72,6 +72,11 @@ MonoBehaviour:
   Model: {fileID: 737182979666002233, guid: 5cb245e740a977d45842699f5c7b2516, type: 3}
   MolleGrids: []
   AttachPoints: []
+  Bulk:
+    Back: 0
+    Front: 0
+    Side: 0
+    Top: 0
   IntegratedPockets:
   - Id: hip_left
     DisplayName: "Kiesze\u0144 biodrowa lewa"

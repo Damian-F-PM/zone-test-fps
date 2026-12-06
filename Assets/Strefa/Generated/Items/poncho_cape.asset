@@ -66,6 +66,11 @@ MonoBehaviour:
   Model: {fileID: 0}
   MolleGrids: []
   AttachPoints: []
+  Bulk:
+    Back: 0
+    Front: 0
+    Side: 0
+    Top: 0
   IntegratedPockets: []
   Category: Okrycie
   Drapes:

@@ -57,6 +57,11 @@ MonoBehaviour:
     AttachNoise: 0.03
     AttachDropChance: 0.35
     Entries: []
+  Bulk:
+    Back: 0
+    Front: 0.1
+    Side: 0
+    Top: 0
   FixedPockets:
   - Id: mag_1
     DisplayName: "\u0141adownica 1"

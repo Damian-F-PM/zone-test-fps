@@ -116,6 +116,11 @@ MonoBehaviour:
     AttachNoise: 0.01
     AttachDropChance: 0.06
     Entries: []
+  Bulk:
+    Back: 0.06
+    Front: 0.12
+    Side: 0.03
+    Top: 0
   FixedPockets: []
   MountSlots: []
   references:
