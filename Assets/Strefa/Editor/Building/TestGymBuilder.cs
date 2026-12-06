@@ -76,6 +76,7 @@ namespace Strefa.Editor.Building
             var doors = BuildDoorRoom(Group(level, "DoorRoom", L.DoorRoomOrigin));
             BuildRopeRoom(Group(level, "RopeRoom", L.RopeRoomOrigin));
             BuildWoundRoom(Group(level, "WoundRoom", L.WoundRoomOrigin));
+            BuildObstacleCourse(Group(level, "ObstacleCourse", L.ObstacleCourseOrigin));
             foreach (var t in level.GetComponentsInChildren<Transform>())
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
             // Skrzydła drzwi się obracają, więc nie mogą być statyczne.
@@ -403,6 +404,74 @@ namespace Strefa.Editor.Building
                 p.HealAll = heal;
                 CreateLabel(g, pads[i].label, center + new Vector3(0f, 0.8f, 0f));
             }
+        }
+
+        /// <summary>
+        /// Tor przeszkód z zadaniem: przejdź na koniec z plecakiem. Murek i barierka (przeskok), skrzynia i mur (wejście, podciągnięcie),
+        /// płot 2 m (górą; duży plecak trzeba przerzucić), ściana z przepustem 0,55 m (tylko leżąc, plecak pchany przed sobą)
+        /// i dziurą 0,8 m (mały plecak przejdzie na leżąco, duży nie), na końcu uskoki 2 m i 3,2 m (twarde lądowanie).
+        /// Decyzja gracza: jaką drogą i z czym przejść — zdjąć plecak, przerzucić, zostawić czy obejść.
+        /// </summary>
+        private static void BuildObstacleCourse(Transform g)
+        {
+            var concrete = MaterialLibrary.GetOrCreate("Greybox_Concrete", new Color(0.52f, 0.52f, 0.50f));
+            var fence = MaterialLibrary.GetOrCreate("Greybox_Fence", new Color(0.45f, 0.48f, 0.42f));
+            var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.50f, 0.40f, 0.26f));
+            var padMat = MaterialLibrary.GetOrCreate("Greybox_Pad", new Color(0.25f, 0.55f, 0.85f));
+            CreateLabel(g, "ZADANIE: przejdź tor do końca razem z plecakiem (F9 zmienia plecak; ALICE i Bundeswehra to duże).\n" +
+                "Spacja: skok / przeskok / wspięcie. C kucanie, Z leżenie. Leżąc albo przy za ciasnym przejściu B: plecak przed sobą, G: zostaw.",
+                new Vector3(5f, 2.6f, -1.5f));
+
+            // 1–2. Przeskoki: murek 0,6 m i barierka 1 m.
+            GreyboxFactory.Box("LowWall_0.6m", g, new Vector3(5f, 0.3f, 3f), new Vector3(10f, 0.6f, 0.25f), concrete);
+            CreateLabel(g, "Murek 0,6 m: spacja (przeskok)", new Vector3(5f, 1.3f, 2.6f));
+            GreyboxFactory.Box("Rail_1.0m", g, new Vector3(5f, 0.5f, 7f), new Vector3(10f, 1.0f, 0.1f), fence);
+            CreateLabel(g, "Barierka 1 m: przeskok z bronią w rękach", new Vector3(5f, 1.6f, 6.7f));
+
+            // 3. Skrzynia 1 m (wejście) i mur 1,9 m (podciągnięcie, broń na pas).
+            GreyboxFactory.Box("Crate_1.0m", g, new Vector3(2.5f, 0.5f, 11.75f), new Vector3(5f, 1.0f, 1.5f), crate);
+            CreateLabel(g, "Skrzynia 1 m: wejście", new Vector3(2.5f, 1.6f, 10.9f));
+            GreyboxFactory.Box("Wall_1.9m", g, new Vector3(7.5f, 0.95f, 12f), new Vector3(5f, 1.9f, 2f), concrete);
+            CreateLabel(g, "Mur 1,9 m: podciągnięcie (nie z dużym plecakiem)", new Vector3(7.5f, 2.3f, 10.9f));
+
+            // 4. Płot przez całą szerokość toru.
+            GreyboxFactory.Box("Fence_2m", g, new Vector3(5f, L.FenceHeight / 2f, 17f), new Vector3(14f, L.FenceHeight, 0.08f), fence);
+            CreateLabel(g, "Płot 2 m: spacja (przejście górą). Duży plecak albo za ciężko: B przerzuca plecak", new Vector3(5f, 2.4f, 16.8f));
+
+            // 5. Ściana 2,4 m (za wysoka na wspinanie) z przepustem i dziurą.
+            const float wallZ = 22f, wallH = 2.4f, wallT = 0.2f;
+            float ch = L.CulvertHeight, hh = L.FenceHoleHeight;
+            GreyboxFactory.Box("Wall_Left", g, new Vector3(-0.6f, wallH / 2f, wallZ), new Vector3(2.8f, wallH, wallT), concrete);
+            GreyboxFactory.Box("Wall_Middle", g, new Vector3(4.35f, wallH / 2f, wallZ), new Vector3(4.3f, wallH, wallT), concrete);
+            GreyboxFactory.Box("Wall_Right", g, new Vector3(9.7f, wallH / 2f, wallZ), new Vector3(4.6f, wallH, wallT), concrete);
+            // Przepust: światło 1,0 × 0,55 m, 3 m długości.
+            GreyboxFactory.Box("Culvert_Above", g, new Vector3(1.5f, (ch + 0.2f + wallH) / 2f, wallZ), new Vector3(1.4f, wallH - ch - 0.2f, wallT), concrete);
+            GreyboxFactory.Box("Culvert_Roof", g, new Vector3(1.5f, ch + 0.1f, wallZ), new Vector3(1.4f, 0.2f, 3f), concrete);
+            GreyboxFactory.Box("Culvert_SideL", g, new Vector3(0.9f, ch / 2f, wallZ), new Vector3(0.2f, ch, 3f), concrete);
+            GreyboxFactory.Box("Culvert_SideR", g, new Vector3(2.1f, ch / 2f, wallZ), new Vector3(0.2f, ch, 3f), concrete);
+            CreateLabel(g, "Przepust 0,55 m: tylko leżąc i bez plecaka na plecach", new Vector3(1.5f, 1.5f, wallZ - 1.6f));
+            // Dziura w ścianie: 0,9 × 0,8 m.
+            GreyboxFactory.Box("Hole_Above", g, new Vector3(6.95f, (hh + wallH) / 2f, wallZ), new Vector3(0.9f, wallH - hh, wallT), concrete);
+            CreateLabel(g, "Dziura 0,8 m: mały plecak przejdzie na leżąco, duży nie", new Vector3(6.95f, 1.5f, wallZ - 0.2f));
+
+            // 6. Uskoki: 2 m (podciągnięcie, zeskok) i 3,2 m (pole na górę, zeskok to twarde lądowanie).
+            GreyboxFactory.Box("Ledge_2m", g, new Vector3(2.5f, 1.0f, 29f), new Vector3(5f, 2.0f, 3f), concrete);
+            CreateLabel(g, "Uskok 2 m: wejdź i zeskocz (z obciążeniem boli)", new Vector3(2.5f, 2.5f, 27.4f));
+            GreyboxFactory.Box("Ledge_3.2m", g, new Vector3(7.5f, L.DropHeight / 2f, 29f), new Vector3(5f, L.DropHeight, 3f), concrete);
+            var top = new GameObject("DropTop").transform;
+            top.SetParent(g, false);
+            top.localPosition = new Vector3(7.5f, L.DropHeight + 0.05f, 29.5f);
+            Pad(g, "Pad_DropTop", new Vector3(8.5f, 0.01f, 26.3f), top, padMat, $"na górę ({L.DropHeight:0.0} m), zeskok to rana nogi");
+
+            // Dojście: pole przy starcie gracza i powrót z końca toru.
+            var start = new GameObject("CourseStart").transform;
+            start.SetParent(g, false);
+            start.localPosition = new Vector3(5f, 0.05f, -3f);
+            Pad(g, "Pad_FromSpawn", L.ObstacleCoursePad - L.ObstacleCourseOrigin + new Vector3(0f, 0.01f, 0f), start, padMat, "tor przeszkód (ruch)");
+            var back = new GameObject("SpawnReturn").transform;
+            back.SetParent(g, false);
+            back.localPosition = new Vector3(-3f, 0.05f, -1f) - L.ObstacleCourseOrigin;
+            Pad(g, "Pad_Return", new Vector3(5f, 0.01f, 35f), back, padMat, "powrót na start");
         }
 
         private static void Anchor(Transform st, string label, Strefa.World.AnchorGrade grade, Vector3 center, Vector3 size, Material material,

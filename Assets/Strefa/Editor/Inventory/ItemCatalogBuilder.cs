@@ -401,6 +401,16 @@ namespace Strefa.Editor.Inventory
             zipperfox.AttachPoints.Add(Point(PocketSpec.BottleHolder("bottle_left", "Kieszeń na butelkę (lewa)", BodyZone.Back, new Vector3(-0.175f, -0.05f, -0.28f), Vector3.left)));
             zipperfox.AttachPoints.Add(Point(PocketSpec.BottleHolder("bottle_right", "Kieszeń na butelkę (prawa)", BodyZone.Back, new Vector3(0.175f, -0.05f, -0.28f), Vector3.right)));
 
+            // Obrys na ciele (GearEnvelope): o ile element wystaje poza sylwetkę. Plecaki z odległości ścianek od pleców w modelach,
+            // ALICE ze stelażem wystaje ponad barki (niski strop na stojąco), Bundeswehra klapą trochę mniej.
+            rig.Bulk = new GearBulk(0f, 0.10f);
+            carrier.Bulk = new GearBulk(0.06f, 0.12f, 0.03f);
+            pack.Bulk = new GearBulk(0.22f, 0f);
+            assault.Bulk = new GearBulk(0.24f, 0f);
+            zipperfox.Bulk = new GearBulk(0.29f, 0f, 0.04f, 0.05f);
+            c.Get<BackpackDefinition>("backpack_bundeswehr").Bulk = new GearBulk(0.30f, 0f, 0.06f, 0.2f);
+            c.Get<BackpackDefinition>("backpack_alice_large").Bulk = new GearBulk(0.36f, 0f, 0.10f, 0.35f);
+
             // Zestaw startowy sceny testowej
             c.Loadout = Make<LoadoutDefinition>("loadout_test");
             c.Loadout.Entries = new List<LoadoutDefinition.Entry>

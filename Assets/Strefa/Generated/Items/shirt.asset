@@ -60,6 +60,11 @@ MonoBehaviour:
   Model: {fileID: 700026773908350018, guid: cc770856df429e444ae24e58b80472c7, type: 3}
   MolleGrids: []
   AttachPoints: []
+  Bulk:
+    Back: 0
+    Front: 0
+    Side: 0
+    Top: 0
   IntegratedPockets:
   - Id: chest
     DisplayName: "Kiesze\u0144 na piersi"

@@ -60,6 +60,11 @@ MonoBehaviour:
   Model: {fileID: 5721463923188342759, guid: b314254eae7df1a4c9cd3ca9a54942f1, type: 3}
   MolleGrids: []
   AttachPoints: []
+  Bulk:
+    Back: 0
+    Front: 0
+    Side: 0
+    Top: 0
   IntegratedPockets:
   - Id: belly_left
     DisplayName: "Kiesze\u0144 lewa"

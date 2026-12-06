@@ -62,7 +62,11 @@ namespace Strefa.Vitals
             Model.Tick(context, dt);
             if (motor != null && Get<HeartRateStatus>() is { } heart)
                 motor.TacticalSprintAllowed = heart.Value < (motor.TacticalSprint ? tacticalSprintMaxBpm : tacticalSprintMaxBpm - 15f);
-            if (motor != null) motor.ConditionSpeedScale = Mathf.Clamp(Get(WoundChannels.MoveSpeedScale), 0.15f, 1f);
+            if (motor != null)
+            {
+                motor.ConditionSpeedScale = Mathf.Clamp(Get(WoundChannels.MoveSpeedScale), 0.15f, 1f);
+                motor.LoadRatio = context.LoadRatio;
+            }
             ShowDebug(context);
         }
 
@@ -78,7 +82,7 @@ namespace Strefa.Vitals
                 c.Speed = motor.Speed;
                 c.WalkSpeed = motor.Settings.WalkSpeed;
                 c.SprintSpeed = motor.Settings.SprintSpeed;
-                c.Crouched = motor.Crouched;
+                c.Crouched = motor.Low;
                 c.TacticalSprint = motor.TacticalSprint;
             }
             if (weapon != null && weapon.Weapon != null)

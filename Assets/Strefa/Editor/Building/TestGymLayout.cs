@@ -78,6 +78,14 @@ namespace Strefa.Editor.Building
         // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
         public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
 
+        // Tor przeszkód (ruch): pas 10 m wzdłuż +Z, na lewo za strzelnicą; pole przeniesienia przy starcie gracza.
+        public static readonly Vector3 ObstacleCourseOrigin = new Vector3(-48f, 0f, -24f);
+        public static readonly Vector3 ObstacleCoursePad = new Vector3(-9f, 0f, -2f);
+        public const float CulvertHeight = 0.55f;
+        public const float FenceHoleHeight = 0.8f;
+        public const float FenceHeight = 2.0f;
+        public const float DropHeight = 3.2f;
+
         public const float FloorSize = 120f;
     }
 }

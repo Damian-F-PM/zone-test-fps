@@ -18,6 +18,8 @@ namespace Strefa.Inventory
         public List<MolleGridSpec> MolleGrids = new List<MolleGridSpec>();
         [Tooltip("Punkty zewnętrzne: karabińczyki i troki (PocketSpec z Mount = Carabiner / Strap). Na plecaku z dostępem RequiresRemoval (linia 3).")]
         public List<PocketSpec> AttachPoints = new List<PocketSpec>();
+        [Tooltip("Obrys na ciele: o ile element wystaje poza sylwetkę (m). Liczy się przy przeciskaniu i czołganiu (GearEnvelope).")]
+        public GearBulk Bulk;
 
         /// <summary>Kieszenie, które element ma od razu (wszyte lub komory). Sloty montażowe osobno.</summary>
         public abstract IEnumerable<PocketSpec> BuiltInPockets();

@@ -150,7 +150,7 @@ namespace Strefa.World
         private void Kick(DoorModel model)
         {
             if (_kickTimer > 0f) return;
-            if (motor != null && motor.Crouched) { Show("Z kucnięcia nie kopniesz."); return; }
+            if (motor != null && motor.Low) { Show(motor.Prone ? "Leżąc nie kopniesz." : "Z kucnięcia nie kopniesz."); return; }
             float legs = vitals != null ? vitals.Get(WoundChannels.KickPowerScale) : 1f;
             if (legs < 0.2f) { Show("Z tą nogą nie kopniesz."); return; }
             _kickTimer = KickCooldown;

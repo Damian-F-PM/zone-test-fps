@@ -5,7 +5,7 @@ namespace Strefa.Player
 {
     /// <summary>
     /// Akcje wejścia zdefiniowane w kodzie. WSAD ruch, mysz obrót, lewy Alt freelook (przytrzymany),
-    /// lewy Shift bieg (dwa razy: sprint taktyczny), C kucanie (przełącznik), kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
+    /// lewy Shift bieg (dwa razy: sprint taktyczny), C kucanie (przełącznik), Z leżenie (przełącznik), spacja skok / przeskok / wspięcie, kółko myszy pozycja broni, PPM celowanie (przytrzymane), LPM strzał, R przeładowanie,
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
     /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, F interakcja (przytrzymane: wytrych, łom, lina), K kopniak, Q / E (przytrzymane) wychylenie w lewo / w prawo, spacja odbicie od ściany na linie, Tab (przytrzymany) przedramię przed oczy.
     /// Przy otwartym menu ekwipunku (<see cref="SetMenu"/>: pierścień, schemat H, koło linii 1) wejście idzie do menu (<see cref="ControlScheme"/>):
@@ -17,7 +17,7 @@ namespace Strefa.Player
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm, _inspect;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm, _inspect, _prone;
         private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
@@ -30,6 +30,8 @@ namespace Strefa.Player
         public float DoubleTapWindow = 0.3f;
         private float _lastSprintPress = -10f;
         public bool CrouchToggledThisFrame { get; private set; }
+        /// <summary>Z: położenie się / wstanie z leżenia na kucanie.</summary>
+        public bool ProneToggledThisFrame { get; private set; }
         /// <summary>+1 kółko w górę (podnieś broń), -1 w dół (opuść), 0 brak.</summary>
         public int StanceSteps { get; private set; }
         public bool Aim { get; private set; }
@@ -118,6 +120,7 @@ namespace Strefa.Player
             _freelook = new InputAction("Freelook", InputActionType.Button, "<Keyboard>/leftAlt");
             _sprint = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
             _crouch = new InputAction("Crouch", InputActionType.Button, "<Keyboard>/c");
+            _prone = new InputAction("Prone", InputActionType.Button, "<Keyboard>/z");
             _lockCursor = new InputAction("LockCursor", InputActionType.Button, "<Mouse>/leftButton");
             _unlockCursor = new InputAction("UnlockCursor", InputActionType.Button, "<Keyboard>/escape");
             _stance = new InputAction("Stance", InputActionType.Value, "<Mouse>/scroll/y");
@@ -146,7 +149,7 @@ namespace Strefa.Player
 
         private InputAction[] All()
         {
-            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm, _inspect };
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm, _inspect, _prone };
             list.AddRange(_digits);
             return list.ToArray();
         }
@@ -207,7 +210,8 @@ namespace Strefa.Player
                 SprintDoubleTappedThisFrame = now - _lastSprintPress <= DoubleTapWindow;
                 _lastSprintPress = SprintDoubleTappedThisFrame ? -10f : now;
             }
-            CrouchToggledThisFrame = _crouch.WasPressedThisFrame();
+            CrouchToggledThisFrame = !_uiCursor && _crouch.WasPressedThisFrame();
+            ProneToggledThisFrame = !_uiCursor && _prone.WasPressedThisFrame();
             float scroll = _stance.ReadValue<float>();
             ScrollSteps = scroll > 0.01f ? 1 : scroll < -0.01f ? -1 : 0;
             StanceSteps = HandsBusy ? 0 : ScrollSteps;

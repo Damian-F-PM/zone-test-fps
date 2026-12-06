@@ -24,7 +24,10 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Linie ekwipunku: linia 1 (kieszenie ubrania) nie ma cyfr – cała jest pod V (koło 2D); cyfry 1–9, 0 to zawsze ładownice linii 2 (kamizelka, rig). W trybie kieszeni numer widać przy ładownicach blisko środka ekranu (krąg 30% wysokości) i przy krawędzi dla tych poza kadrem; cyfra działa i tak. Lewy Alt (freelook) przełącza, którą linię wskazuje się wzrokiem. Plecak (linia 3) bez zmian | V, cyfra, lewy Alt |
 | Bieg | lewy Shift; dwa razy Shift: sprint taktyczny (broń w górze, szybciej, kończy się przy wysokim tętnie) |
 | Wstrzymanie oddechu | lewy Shift w celowaniu na stojąco (3–8 s, krócej przy wysokim tętnie) |
-| Kucanie | C (przełącznik) |
+| Kucanie | C (przełącznik; z leżenia: kucanie) |
+| Leżenie, czołganie | Z (przełącznik; z leżenia: kucanie) |
+| Skok / przeskok / wejście / przejście górą przez płot | spacja (z leżenia: kucanie, z kucania: wstanie) |
+| Plecak pchany przed sobą (leżąc albo przy za ciasnym przejściu); przerzucenie plecaka przez płot | B (G zostawia plecak) |
 | Wychylenie w lewo / w prawo (w staniu i kucaniu, nie w biegu; przy ścianie krótsze). Przy otwartym menu Q / E obracają pierścień zamiast wychylać | Q / E (przytrzymane) |
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
 | Kieszenie: spójrz w dół (broń schodzi do low ready), cyfra przy ładownicy (linia 2) bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach otwiera się pierścień wyboru; spojrzenie na kieszeń/ładownicę/komorę plecaka + F zawsze otwiera pierścień; PPM lub spojrzenie w górę zamyka tryb. Ręka wg zegara: przód i lewa strona lewą, od 1:30 do 6 prawą (puszcza chwyt). Magazynek z ładownicy: przeładowanie taktyczne (nowy w dłoni, wypięcie starego, wpięcie nowego, stary do tej ładownicy) | 1–9, 0 |

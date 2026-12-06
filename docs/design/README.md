@@ -22,6 +22,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Karabińczyki, troki i kieszenie na butelkę (przypinanie na zewnątrz, mocowania plecaków, biwak, hałas, odpadanie) | [karabinczyki.md](karabinczyki.md) | pierwsza wersja |
 | Lustro przy szafie (przebieranie, opisy kieszeni) | [lustro.md](lustro.md) | pierwsza wersja |
 | Rany, krew, ból, hałas kroków | [rany.md](rany.md) | pierwsza wersja |
+| Ruch: inercja z obciążeniem, skok, leżenie, przeskoki i wspinanie, obrys postaci ze sprzętem (przeciskanie, plecak przed sobą), upadki | [ruch.md](ruch.md) | pierwsza wersja |
 | Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
 | Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | pierwsza wersja |
 | Obraz retro (niska rozdzielczość, paleta z ditheringiem) i stan postaci na pikselach (krew, ból, leki; F1) | [obraz-retro.md](obraz-retro.md) | pierwsza wersja |

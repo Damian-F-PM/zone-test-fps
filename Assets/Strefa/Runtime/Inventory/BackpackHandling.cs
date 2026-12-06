@@ -111,6 +111,11 @@ namespace Strefa.Inventory
 
         public void SetLook(LookController lookController) => look = lookController;
 
+        private readonly MenuLocks _suspended = new MenuLocks();
+        /// <summary>Klawisz B obsługuje inny system (plecak pchany w leżeniu, przerzucenie przez płot), póki trzyma blokadę.</summary>
+        public void Suspend(object owner, bool on) => _suspended.Set(owner, on);
+        public bool Suspended => _suspended.Any;
+
         public void Configure(PlayerInputReader reader, Equipment playerEquipment, PocketInteraction pocketInteraction, ReloadController reloadController,
             WeaponHandler weaponHandler, PlayerMotor playerMotor)
         {
@@ -184,7 +189,7 @@ namespace Strefa.Inventory
             // Zdjęcie plecaka z pleców wymaga wolnych rąk.
             bool holding = pockets != null && pockets.Held != null;
             bool handsFree = pockets == null || !pockets.Busy;
-            bool idle = _state != BackpackState.Moving && handsFree && (reload == null || !reload.IsReloading);
+            bool idle = !Suspended && _state != BackpackState.Moving && handsFree && (reload == null || !reload.IsReloading);
 
             if (idle)
             {
@@ -203,7 +208,7 @@ namespace Strefa.Inventory
                 else if (_state == BackpackState.InHands && input.DropPressedThisFrame && !holding) StartCoroutine(PutDown());
                 else if (_state == BackpackState.OnGround && input.Move.sqrMagnitude > 0.25f && _world != null) StartCoroutine(PutOnFromGround(_world));
             }
-            else if (input.BackpackPressedThisFrame) _status = "ręce zajęte";
+            else if (input.BackpackPressedThisFrame && !Suspended) _status = "ręce zajęte";
 
             if (_state == BackpackState.OnGround && _world == null) { EndGround(); StartCoroutine(SlingWeapon(false)); } // np. podniesiony klawiszem testowym
             if (_state == BackpackState.InHands && _world == null) { StopInspect(); End(BackpackState.None); }

@@ -26,15 +26,15 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.04
   Components:
-  - rid: 508706774368387075
-  - rid: 508706774368387076
+  - rid: 508706785797865475
+  - rid: 508706785797865476
   references:
     version: 2
     RefIds:
-    - rid: 508706774368387075
+    - rid: 508706785797865475
       type: {class: WearOnForearmAction, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data: 
-    - rid: 508706774368387076
+    - rid: 508706785797865476
       type: {class: WristDevice, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Kind: 1

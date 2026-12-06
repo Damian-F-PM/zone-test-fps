@@ -20,6 +20,10 @@ namespace Strefa.Body
         [SerializeField] private Transform cameraTransform;
         [SerializeField] private BodyLimits limits = new BodyLimits();
         [SerializeField] private float cameraSmoothTime = 0.02f;
+        [Tooltip("W leżeniu tułów unosi się na łokciach o tyle stopni (głowa i oczy nad ziemią).")]
+        [SerializeField] private float proneArch = 32f;
+        [Tooltip("W leżeniu tułów przejmuje tylko tyle pochylenia celowania (reszta to szyja i głowa).")]
+        [SerializeField] private float pronePitchShare = 0.3f;
 
         [Header("Punkty")]
         [SerializeField] private Transform eyePoint;
@@ -55,6 +59,7 @@ namespace Strefa.Body
         private bool _cameraInitialized;
         private Camera _camera;
         private float _hipFov = 75f;
+        private PlayerMotor _motor;
 
         public BodyLimits Limits => limits;
 
@@ -100,6 +105,7 @@ namespace Strefa.Body
             rightFingers.CaptureRest();
             leftFingers.CaptureRest();
             _camera = cameraTransform != null ? cameraTransform.GetComponent<Camera>() : null;
+            _motor = GetComponent<PlayerMotor>();
             if (_camera != null) _hipFov = _camera.fieldOfView;
         }
 
@@ -125,7 +131,11 @@ namespace Strefa.Body
             Quaternion body = state.BodyRotation;
 
             // 1) Tułów, 2) szyja i głowa: reszta do kierunku wzroku.
-            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * TorsoPitchScale, limits);
+            // Leżenie: szkielet leży twarzą w dół (BodyRigController); tułów unosi się na łokciach i słabiej idzie za pochyleniem celowania.
+            float prone = _motor != null ? Mathf.SmoothStep(0f, 1f, _motor.ProneAmount) : 0f;
+            float pitchScale = TorsoPitchScale * Mathf.Lerp(1f, pronePitchShare, prone);
+            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * pitchScale, limits);
+            if (prone > 0f) torso = Quaternion.Euler(-proneArch * prone, 0f, 0f) * torso;
             Quaternion cameraRotation = state.CameraRotation;
             ApplySpineAndNeck(body, torso, cameraRotation);
             Vector3 eyeUnleaned = eyePoint != null ? eyePoint.position : transform.position;

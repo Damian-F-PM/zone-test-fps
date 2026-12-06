@@ -110,6 +110,11 @@ MonoBehaviour:
     AttachNoise: 0.01
     AttachDropChance: 0.06
     Entries: []
+  Bulk:
+    Back: 0.36
+    Front: 0
+    Side: 0.1
+    Top: 0.35
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"
