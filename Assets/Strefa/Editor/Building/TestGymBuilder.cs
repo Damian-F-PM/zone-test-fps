@@ -408,8 +408,8 @@ namespace Strefa.Editor.Building
 
         /// <summary>
         /// Tor przeszkód z zadaniem: przejdź na koniec z plecakiem. Murek i barierka (przeskok), skrzynia i mur (wejście, podciągnięcie),
-        /// płot 2 m (górą; duży plecak trzeba przerzucić), ściana z przepustem 0,55 m (tylko leżąc, plecak pchany przed sobą)
-        /// i dziurą 0,8 m (mały plecak przejdzie na leżąco, duży nie), na końcu uskoki 2 m i 3,2 m (twarde lądowanie).
+        /// płot 2 m (górą; duży plecak trzeba przerzucić, B przy płocie), ściana z przepustem 0,55 m i dziurą 0,8 m (tylko leżąc;
+        /// zahaczanie sprzętem na razie wyłączone, <see cref="Strefa.Player.EnvelopeSettings.GearCatches"/>), na końcu uskoki 2 m i 3,2 m (twarde lądowanie).
         /// Decyzja gracza: jaką drogą i z czym przejść — zdjąć plecak, przerzucić, zostawić czy obejść.
         /// </summary>
         private static void BuildObstacleCourse(Transform g)
@@ -419,7 +419,7 @@ namespace Strefa.Editor.Building
             var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.50f, 0.40f, 0.26f));
             var padMat = MaterialLibrary.GetOrCreate("Greybox_Pad", new Color(0.25f, 0.55f, 0.85f));
             CreateLabel(g, "ZADANIE: przejdź tor do końca razem z plecakiem (F9 zmienia plecak; ALICE i Bundeswehra to duże).\n" +
-                "Spacja: skok / przeskok / wspięcie. C kucanie, Z leżenie. Leżąc albo przy za ciasnym przejściu B: plecak przed sobą, G: zostaw.",
+                "Spacja: skok / przeskok / wspięcie. C kucanie, Z leżenie. B przy płocie: przerzuć plecak. Leżąc B: plecak przed sobą, G: zostaw.",
                 new Vector3(5f, 2.6f, -1.5f));
 
             // 1–2. Przeskoki: murek 0,6 m i barierka 1 m.
@@ -436,7 +436,7 @@ namespace Strefa.Editor.Building
 
             // 4. Płot przez całą szerokość toru.
             GreyboxFactory.Box("Fence_2m", g, new Vector3(5f, L.FenceHeight / 2f, 17f), new Vector3(14f, L.FenceHeight, 0.08f), fence);
-            CreateLabel(g, "Płot 2 m: spacja (przejście górą). Duży plecak albo za ciężko: B przerzuca plecak", new Vector3(5f, 2.4f, 16.8f));
+            CreateLabel(g, "Płot 2 m: spacja (przejście górą). B: przerzuć plecak (duży plecak albo za ciężko: trzeba)", new Vector3(5f, 2.4f, 16.8f));
 
             // 5. Ściana 2,4 m (za wysoka na wspinanie) z przepustem i dziurą.
             const float wallZ = 22f, wallH = 2.4f, wallT = 0.2f;
@@ -449,10 +449,10 @@ namespace Strefa.Editor.Building
             GreyboxFactory.Box("Culvert_Roof", g, new Vector3(1.5f, ch + 0.1f, wallZ), new Vector3(1.4f, 0.2f, 3f), concrete);
             GreyboxFactory.Box("Culvert_SideL", g, new Vector3(0.9f, ch / 2f, wallZ), new Vector3(0.2f, ch, 3f), concrete);
             GreyboxFactory.Box("Culvert_SideR", g, new Vector3(2.1f, ch / 2f, wallZ), new Vector3(0.2f, ch, 3f), concrete);
-            CreateLabel(g, "Przepust 0,55 m: tylko leżąc i bez plecaka na plecach", new Vector3(1.5f, 1.5f, wallZ - 1.6f));
+            CreateLabel(g, "Przepust 0,55 m: tylko leżąc", new Vector3(1.5f, 1.5f, wallZ - 1.6f));
             // Dziura w ścianie: 0,9 × 0,8 m.
             GreyboxFactory.Box("Hole_Above", g, new Vector3(6.95f, (hh + wallH) / 2f, wallZ), new Vector3(0.9f, wallH - hh, wallT), concrete);
-            CreateLabel(g, "Dziura 0,8 m: mały plecak przejdzie na leżąco, duży nie", new Vector3(6.95f, 1.5f, wallZ - 0.2f));
+            CreateLabel(g, "Dziura 0,8 m: na leżąco", new Vector3(6.95f, 1.5f, wallZ - 0.2f));
 
             // 6. Uskoki: 2 m (podciągnięcie, zeskok) i 3,2 m (pole na górę, zeskok to twarde lądowanie).
             GreyboxFactory.Box("Ledge_2m", g, new Vector3(2.5f, 1.0f, 29f), new Vector3(5f, 2.0f, 3f), concrete);

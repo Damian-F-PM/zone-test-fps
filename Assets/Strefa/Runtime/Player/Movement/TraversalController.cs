@@ -37,6 +37,8 @@ namespace Strefa.Player
         [Tooltip("Jak daleko przed sobą (m) szukać przeszkody.")] public float ProbeDistance = 0.9f;
         [Tooltip("Powyżej tego obciążenia (1 = masa komfortowa) nie da się wspiąć na wysoką przeszkodę.")] public float ClimbLoadLimit = 1.1f;
         [Tooltip("Duży plecak (stelaż) nie przejdzie górą przez płot ani na mur: trzeba go przerzucić albo zdjąć.")] public bool LargePackBlocksClimb = true;
+        [Tooltip("B przed cienką przeszkodą co najmniej tej wysokości (m) przerzuca plecak na drugą stronę (niżej B zdejmuje plecak jak zwykle).")]
+        public float ThrowMinHeight = 0.9f;
 
         [Header("Czasy (s), bez obciążenia")]
         public float VaultTime = 0.55f;
@@ -81,6 +83,10 @@ namespace Strefa.Player
             if (load > s.ClimbLoadLimit || (largePack && s.LargePackBlocksClimb)) return TraversalKind.TooHeavy;
             return thin ? TraversalKind.ClimbOver : TraversalKind.MantleHigh;
         }
+
+        /// <summary>Czy przez przeszkodę przed sobą da się przerzucić plecak (cienka, w zasięgu rąk, nie za niska).</summary>
+        public static bool CanThrowPackOver(ObstacleProbe p, TraversalSettings s) =>
+            p.Found && !p.WallAbove && p.Depth < s.ThinMax && p.Height >= s.ThrowMinHeight && p.Height <= s.ClimbMax;
 
         /// <summary>Czas pokonania przeszkody: bazowy wydłużony przez obciążenie.</summary>
         public static float Duration(TraversalKind kind, float load, TraversalSettings s)
@@ -194,7 +200,9 @@ namespace Strefa.Player
 
             bool throwOffer = _throwTimer > 0f && WornBackpack() != null && !_busy;
             if (backpack != null) backpack.Suspend(this, throwOffer);
-            if (throwOffer && input.BackpackPressedThisFrame) { ThrowPack(); return; }
+            // B przed płotem przerzuca plecak (także bez wcześniejszej spacji). Ten skrypt działa przed BackpackHandling,
+            // więc wstrzymanie zdejmowania plecaka obowiązuje już w tej klatce i rzucony plecak nie wraca od razu na plecy.
+            if (input.BackpackPressedThisFrame && (throwOffer || TryAimThrow())) { ThrowPack(); return; }
 
             if (_busy || !input.JumpPressedThisFrame) return;
             if (motor.ExternalControl || motor.MovementLocked || input.MenuOpen || input.UiCursor) return;
@@ -375,10 +383,25 @@ namespace Strefa.Player
         private Vector3 ThrowPoint(ObstacleProbe p) =>
             transform.position + Forward() * (p.Distance + p.Depth + 0.6f) + Vector3.up * (p.Height + 0.4f);
 
+        /// <summary>B przy płocie bez wcześniejszej spacji: jest cienka przeszkoda przed sobą, więc cel rzutu po drugiej stronie.</summary>
+        private bool TryAimThrow()
+        {
+            if (_busy || WornBackpack() == null || !motor.Grounded || motor.Prone || motor.ExternalControl || input.MenuOpen || input.UiCursor) return false;
+            if (_drag != null && _drag.Dragging) return false;
+            if (backpack != null && backpack.State != BackpackState.None) return false;
+            var probe = Probe();
+            if (!ObstacleMath.CanThrowPackOver(probe, settings)) return false;
+            _throwTarget = ThrowPoint(probe);
+            _throwHeight = probe.Height;
+            return true;
+        }
+
         private void ThrowPack()
         {
             _throwTimer = 0f;
-            if (backpack != null) backpack.Suspend(this, false);
+            // Wstrzymanie BackpackHandling zostaje do następnej klatki: inaczej to samo wciśnięcie B podniosłoby
+            // rzucony plecak z powrotem (leży w zasięgu rąk) i założyło go na plecy.
+            if (backpack != null) backpack.Suspend(this, true);
             var pack = WornBackpack();
             if (pack == null || (pockets != null && pockets.Busy)) return;
             if (!equipment.TakeOff(pack)) return;

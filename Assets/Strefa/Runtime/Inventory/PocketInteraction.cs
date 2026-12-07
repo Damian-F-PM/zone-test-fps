@@ -44,9 +44,9 @@ namespace Strefa.Inventory
 
         [Header("Tryb kieszeni")]
         [Tooltip("Pochylenie kamery w dół (stopnie), od którego włącza się tryb kieszeni.")]
-        [SerializeField] private float enterPitch = 35f;
+        [SerializeField] private float enterPitch = 45f;
         [Tooltip("Pochylenie, poniżej którego tryb się wyłącza (histereza).")]
-        [SerializeField] private float exitPitch = 28f;
+        [SerializeField] private float exitPitch = 38f;
         [SerializeField] private int fontSize = 13;
         [Tooltip("Przesunięcie kamery w trybie kieszeni, w układzie ciała (x w prawo, y w górę, z do przodu). " +
                  "Podniesienie oka trzyma kamerę z dala od kamizelki (bez przycinania brył).")]
