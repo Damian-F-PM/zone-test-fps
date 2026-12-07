@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Rzuty referencyjne: instalacja przycisku</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; color: #222; }
+  h1 { font-size: 24px; }
+  .przycisk { display: inline-block; padding: 10px 18px; background: #2d6a4f; color: #fff; border-radius: 6px;
+    text-decoration: none; font-weight: bold; cursor: grab; }
+  code { background: #eee; padding: 1px 5px; border-radius: 3px; }
+  li { margin: 6px 0; }
+  .uwaga { color: #666; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Rzuty referencyjne broni z tarkovbot.eu</h1>
+
+<h2>1. Przycisk w pasku zakładek (raz)</h2>
+<ol>
+  <li>Włącz pasek zakładek: <code>Ctrl+Shift+B</code>.</li>
+  <li>Przeciągnij ten zielony przycisk myszą na pasek zakładek:
+    <p><a class="przycisk" href="{{ZAKLADKA}}" onclick="alert('Nie klikaj tutaj: przeciągnij przycisk na pasek zakładek, a klikaj go na stronie tarkovbot.eu/weapon-builder.'); return false;">Rzuty 90°</a></p>
+  </li>
+</ol>
+
+<h2>2. Rzuty broni</h2>
+<ol>
+  <li>Otwórz <a href="https://tarkovbot.eu/weapon-builder">tarkovbot.eu/weapon-builder</a>, wybierz broń i części (np. <b>Load Default Preset</b>).</li>
+  <li>Kliknij zakładkę <b>Rzuty 90°</b>. Po chwili przeglądarka pobierze <code>&lt;nazwa broni&gt;_rzuty.zip</code>.</li>
+</ol>
+<p>W ZIP-ie:</p>
+<ul>
+  <li><code>…_arkusz.png</code>: wszystkie rzuty obok siebie na szarym tle, z wymiarami i podziałką,</li>
+  <li><code>…_arkusz_bez_tla.png</code>: ten sam arkusz z przezroczystym tłem,</li>
+  <li><code>widoki/*.png</code>: każdy rzut osobno (przezroczyste tło), dla Blendera.</li>
+</ul>
+<p class="uwaga">Wszystkie rzuty mają tę samą skalę i są prostokątne (bez perspektywy), jak rzuty w rysunku z Fusiona.
+Model kręci się tylko w Twojej przeglądarce; nic nie jest nigdzie wysyłane.</p>
+
+<h2>3. Pusty plik Blendera z rzutnią</h2>
+<ol>
+  <li>Przeciągnij pobrany ZIP na <code>zrob_rzutnie.bat</code> (w tym samym folderze co ta strona).</li>
+  <li>Obok ZIP-a powstanie folder z rozpakowanymi rzutami i plik <code>&lt;nazwa&gt;_rzutnia.blend</code>; Blender otworzy go sam.</li>
+</ol>
+<p>W Blenderze rzuty działają jak płótna (Canvas) w Fusionie: każdy siedzi w swojej płaszczyźnie, w skali 1:1, za modelem, i nie da się go przypadkiem zaznaczyć.
+Widać je tylko w widoku z danej strony:</p>
+<ul>
+  <li><code>Numpad 3</code>: lewy bok broni (lufa w lewo), <code>Ctrl+Numpad 3</code>: prawy bok,</li>
+  <li><code>Numpad 1</code>: przód (wylot lufy), <code>Ctrl+Numpad 1</code>: tył (kolba),</li>
+  <li><code>Numpad 7</code>: góra, <code>Ctrl+Numpad 7</code>: spód.</li>
+</ul>
+<p class="uwaga">Bez klawiatury numerycznej: kliknij oś na gizmo w prawym górnym rogu widoku 3D (jak ViewCube w Fusionie).
+Lufa leży wzdłuż osi −Y, góra broni to +Z, jednostki w mm. Ramka „Obrys broni” to wymiary całości.
+Przezroczystość rzutu: kliknij go w Outlinerze (kolekcja „Rzuty referencyjne”), potem Properties → Object Data (ikona obrazka) → Opacity.</p>
+</body>
+</html>

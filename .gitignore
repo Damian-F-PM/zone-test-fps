@@ -29,3 +29,6 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Wyniki build.py narzędzi (zip dodatku, folder rzutów)
+tools/*/dist/
