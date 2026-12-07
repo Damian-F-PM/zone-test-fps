@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Strefa.Debugging
 {
     /// <summary>
-    /// Gracz przy stanowisku zbrojowni testowej: patrzysz na stanowisko, F otwiera menu kołowe (ikony wg kategorii, nazwa
+    /// Gracz przy stanowisku zbrojowni testowej: podchodzisz do stanowiska (strefa, bez celowania), F otwiera menu kołowe (ikony wg kategorii, nazwa
     /// podświetlonej pozycji w środku). Kierunek ruchu myszy wybiera, LPM albo E zatwierdza, PPM albo Esc zamyka.
     /// Menu blokuje cyfry kieszeni (<see cref="PocketInteraction.ExternalBusy"/>), a mysz nie obraca kamery.
     /// </summary>
@@ -21,8 +21,8 @@ namespace Strefa.Debugging
         [SerializeField] private Equipment equipment;
         [SerializeField] private BackpackHandling backpack;
         [SerializeField] private ModularWeapon weapon;
-        [Tooltip("Zasięg wzroku do stanowiska (m).")]
-        public float Reach = 2.5f;
+        [Tooltip("Strefa stanowiska: odległość w poziomie od bryły stanowiska (m), w której F je otwiera.")]
+        public float ZoneRadius = 1.3f;
 
         private readonly struct Option
         {
@@ -91,18 +91,33 @@ namespace Strefa.Debugging
             if (_focus != null && input.InteractPressedThisFrame && (pockets == null || !pockets.ExternalBusy)) OpenMenu(_focus);
         }
 
+        private readonly List<float> _distances = new List<float>(), _facing = new List<float>();
+
+        /// <summary>Stanowisko, w którego strefie stoi gracz (najbliższe; przy kilku to, w które jest zwrócony).</summary>
         private ArmoryStation FindStation()
         {
-            var hits = Physics.RaycastAll(eye.position, eye.forward, Reach, ~0, QueryTriggerInteraction.Ignore);
-            ArmoryStation best = null;
-            float bestDistance = float.MaxValue;
-            foreach (var h in hits)
+            var stations = ArmoryStation.All;
+            _distances.Clear(); _facing.Clear();
+            Vector3 body = transform.position + Vector3.up;
+            Vector3 look = eye.forward; look.y = 0f;
+            look = look.sqrMagnitude > 1e-6f ? look.normalized : transform.forward;
+            foreach (var s in stations)
             {
-                if (h.collider.transform.IsChildOf(transform) || h.distance >= bestDistance) continue;
-                bestDistance = h.distance;
-                best = h.collider.GetComponentInParent<ArmoryStation>();
+                float d = float.MaxValue;
+                Vector3 nearest = s.transform.position;
+                foreach (var c in s.GetComponentsInChildren<Collider>())
+                {
+                    if (!c.enabled || c.isTrigger) continue;
+                    var p = c is MeshCollider m && !m.convex ? c.bounds.ClosestPoint(body) : c.ClosestPoint(body);
+                    var flat = p - body; flat.y = 0f;
+                    if (flat.magnitude < d) { d = flat.magnitude; nearest = c.bounds.center; }
+                }
+                var to = nearest - body; to.y = 0f;
+                _distances.Add(d);
+                _facing.Add(to.sqrMagnitude > 1e-6f ? Vector3.Dot(look, to.normalized) : 1f);
             }
-            return best;
+            int i = StationZone.Pick(_distances, _facing, ZoneRadius);
+            return i >= 0 ? stations[i] : null;
         }
 
         private void OpenMenu(ArmoryStation station)

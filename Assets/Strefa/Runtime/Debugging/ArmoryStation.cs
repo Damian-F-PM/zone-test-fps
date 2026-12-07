@@ -9,10 +9,17 @@ namespace Strefa.Debugging
     /// <summary>
     /// Stanowisko zbrojowni testowej (placeholder do szybkiego debugowania): szafa z ubraniami, stojak z bronią,
     /// skrzynia ze sprzętem (zestawy oporządzenia i plecaki) albo skrzynka z narzędziami i przedmiotami.
-    /// Gracz patrzy na stanowisko i F otwiera listę (<see cref="ArmoryInteraction"/>). Zdjęte rzeczy wracają do stanowiska.
+    /// Gracz podchodzi do stanowiska (strefa wokół bryły) i F otwiera listę (<see cref="ArmoryInteraction"/>). Zdjęte rzeczy wracają do stanowiska.
     /// </summary>
     public sealed class ArmoryStation : MonoBehaviour
     {
+        private static readonly List<ArmoryStation> AllStations = new List<ArmoryStation>();
+        /// <summary>Włączone stanowiska w scenie.</summary>
+        public static IReadOnlyList<ArmoryStation> All => AllStations;
+
+        private void OnEnable() { if (!AllStations.Contains(this)) AllStations.Add(this); }
+        private void OnDisable() => AllStations.Remove(this);
+
         public string Label = "Stanowisko";
         public ArmoryStationKind Kind = ArmoryStationKind.Wardrobe;
         [Tooltip("Szafa: ubrania do założenia. Stół MOLLE: kamizelki i plecaki z MOLLE do ułożenia.")]
@@ -43,5 +50,27 @@ namespace Strefa.Debugging
         }
 
         public bool Holds(WearableDefinition def) => def != null && _stash.ContainsKey(def);
+    }
+
+    /// <summary>Wybór stanowiska strefą (logika bez MonoBehaviour): wygrywa najbliższe w zasięgu, przy podobnej odległości to, w które gracz jest zwrócony.</summary>
+    public static class StationZone
+    {
+        /// <summary>
+        /// Indeks wybranego stanowiska albo −1. <paramref name="distances"/>: odległość w poziomie od gracza do bryły stanowiska (m),
+        /// <paramref name="facing"/>: iloczyn skalarny kierunku patrzenia i kierunku do stanowiska (−1..1, w poziomie).
+        /// Stanowisko za plecami (facing poniżej <paramref name="minFacing"/>) nie wchodzi w grę.
+        /// </summary>
+        public static int Pick(IReadOnlyList<float> distances, IReadOnlyList<float> facing, float radius, float facingWeight = 0.6f, float minFacing = -0.2f)
+        {
+            int best = -1;
+            float bestScore = float.MaxValue;
+            for (int i = 0; i < distances.Count; i++)
+            {
+                if (distances[i] > radius || facing[i] < minFacing) continue;
+                float score = distances[i] + (1f - facing[i]) * facingWeight;
+                if (score < bestScore) { bestScore = score; best = i; }
+            }
+            return best;
+        }
     }
 }

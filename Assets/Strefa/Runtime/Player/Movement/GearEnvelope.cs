@@ -19,6 +19,9 @@ namespace Strefa.Player
         public float CrouchShoulders = 1.0f;
         [Tooltip("Odstęp spodu obrysu od ziemi na stojąco i w kucaniu (stopnie schodów, krawężniki pokonują nogi).")]
         public float StandClearance = 0.35f;
+        [Tooltip("Sprzęt na sobie (plecak, kamizelka) poszerza obrys i może zahaczać w ciasnych przejściach. " +
+                 "Na razie wyłączone (decyzja z testów 2026-12-07): obrys to samo ciało w postawie. Do powrotu przy projektowaniu map.")]
+        public bool GearCatches = false;
 
         [Header("Leżenie")]
         [Tooltip("Grubość leżącego ciała bez sprzętu.")] public float ProneThickness = 0.28f;
@@ -134,6 +137,7 @@ namespace Strefa.Player
             _pack = null;
             if (equipment == null) { _bulk = _bulkWithoutPack = default; return; }
             foreach (var item in equipment.Items) if (item.Definition is BackpackDefinition) { _pack = item; break; }
+            if (!settings.GearCatches) { _bulk = _bulkWithoutPack = default; return; }
             _bulk = EnvelopeMath.BulkOf(equipment.Items);
             _bulkWithoutPack = EnvelopeMath.BulkOf(equipment.Items, _pack);
         }
@@ -214,7 +218,7 @@ namespace Strefa.Player
         }
 
         /// <summary>Obrys z dodatkowym elementem (np. plecak, który postać chce założyć).</summary>
-        public GearBulk BulkWith(WearableDefinition extra) => extra != null ? GearBulk.Combine(_bulk, extra.Bulk) : _bulk;
+        public GearBulk BulkWith(WearableDefinition extra) => extra != null && settings.GearCatches ? GearBulk.Combine(_bulk, extra.Bulk) : _bulk;
 
         private bool Fits(Vector3 feet, EnvelopeBox body, bool hasPackBox, EnvelopeBox packBox) =>
             Free(feet, body) && (!hasPackBox || Free(feet, packBox));

@@ -214,5 +214,29 @@ namespace Strefa.Tests
             Assert.AreEqual(hipsProne.y, head.y, 1e-3f, "leży płasko");
             Assert.Less((rot * Vector3.forward).y, -0.99f, "twarzą w dół");
         }
+
+        // --- Przerzucanie plecaka i zahaczanie sprzętem (uwagi z testów 2026-12-07) ---
+
+        [Test]
+        public void ThrowPack_OnlyOverThinObstacleInReach()
+        {
+            var fence = new ObstacleProbe { Found = true, Height = 2.0f, Depth = 0.08f, Distance = 0.5f };
+            Assert.IsTrue(ObstacleMath.CanThrowPackOver(fence, _t), "płot 2 m");
+            var rail = fence; rail.Height = 1.0f;
+            Assert.IsTrue(ObstacleMath.CanThrowPackOver(rail, _t), "barierka 1 m");
+            var curb = fence; curb.Height = 0.6f;
+            Assert.IsFalse(ObstacleMath.CanThrowPackOver(curb, _t), "murek: B zdejmuje plecak jak zwykle");
+            var wall = fence; wall.Depth = 2f; wall.Height = 1.9f;
+            Assert.IsFalse(ObstacleMath.CanThrowPackOver(wall, _t), "gruby mur");
+            var tooHigh = fence; tooHigh.WallAbove = true;
+            Assert.IsFalse(ObstacleMath.CanThrowPackOver(tooHigh, _t), "ściana ponad zasięgiem");
+            Assert.IsFalse(ObstacleMath.CanThrowPackOver(default, _t), "nic przed sobą");
+        }
+
+        [Test]
+        public void GearCatches_OffByDefault()
+        {
+            Assert.IsFalse(new EnvelopeSettings().GearCatches, "zahaczanie sprzętem wyłączone do czasu projektowania map");
+        }
     }
 }
