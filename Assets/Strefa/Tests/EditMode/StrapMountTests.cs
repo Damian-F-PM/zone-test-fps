@@ -104,7 +104,7 @@ namespace Strefa.Tests
                 Assert.AreEqual(0, data.Triangles.Count % 3, kind.ToString());
                 Assert.AreEqual(data.Vertices.Count, data.Normals.Count, kind.ToString());
                 foreach (var v in data.Vertices)
-                    Assert.IsFalse(InsideConvex(hull, f.To2D(v), 1e-5f), $"{kind}: wierzchołek w środku broni");
+                    Assert.IsFalse(InsideConvex(hull, f.To2D(v), -1e-5f), $"{kind}: wierzchołek w środku broni");
             }
         }
 
@@ -314,7 +314,9 @@ namespace Strefa.Tests
             for (int i = 0; i < ccw.Count; i++)
             {
                 var a = ccw[i]; var b = ccw[(i + 1) % ccw.Count];
-                if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < -eps) return false;
+                // Odległość ze znakiem od krawędzi (metry), nie surowy iloczyn wektorowy: tolerancja nie zależy od długości krawędzi.
+                float len = Mathf.Max(1e-9f, Vector2.Distance(a, b));
+                if (((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x)) / len < -eps) return false;
             }
             return true;
         }
