@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -55,6 +56,14 @@ namespace Strefa.Editor.Building
             K.BuildArmory(catalog, K.ArmoryOrigin, K.ArmoryParts.Weapons | K.ArmoryParts.Kit | K.ArmoryParts.Supplies, Supplies);
             GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
             K.AddTuningPanel(player, group, startOpen: true);
+
+            // Stół strzelecki (ława przed startem): po pobraniu broni wykłada pasujące magazynki.
+            var tableTop = K.Group(level, "BenchTop", new Vector3(0f, 0.9f, 1.2f));
+            var table = tableTop.gameObject.AddComponent<Strefa.Debugging.RangeMagazineTable>();
+            table.Configure(player.GetComponentInChildren<Strefa.Weapons.ModularWeapon>(true),
+                catalog.Items.OfType<Strefa.Inventory.MagazineDefinition>(), tableTop,
+                MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white));
+            K.Label(level, "Stół: magazynki do broni w rękach (zmiana broni wykłada nowe)", new Vector3(0f, 1.35f, 1.55f), 0.05f);
 
             K.SaveScene(scene, ScenePath);
             Debug.Log($"[Strefa] Zbudowano strzelnicę: {ScenePath}");
