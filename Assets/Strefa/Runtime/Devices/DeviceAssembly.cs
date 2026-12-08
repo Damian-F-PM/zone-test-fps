@@ -120,7 +120,30 @@ namespace Strefa.Devices
             if (slot == null) { reason = $"{parentDef.DisplayName} nie ma slotu {slotId}"; return false; }
             if (InSlot(parent, slotId) != null) { reason = $"slot {slot.DisplayName} jest zajęty"; return false; }
             if (Contains(part)) { reason = "ta część już jest w urządzeniu"; return false; }
-            return slot.Fits(partDef, out reason);
+            if (!slot.Fits(partDef, out reason)) return false;
+            return !UniqueConflict(partDef, null, out reason);
+        }
+
+        /// <summary>
+        /// Czy w urządzeniu jest już część tego samego <see cref="PartDefinition.UniqueKind"/> (poza poddrzewem
+        /// <paramref name="except"/>, np. częścią, którą nowa właśnie zastąpi).
+        /// </summary>
+        public bool UniqueConflict(PartDefinition def, ItemInstance except, out string reason)
+        {
+            reason = null;
+            if (def == null || string.IsNullOrEmpty(def.UniqueKind)) return false;
+            var layout = Layout();
+            string skip = null;
+            if (except != null)
+                foreach (var p in layout) if (p.Item == except) { skip = p.Path; break; }
+            foreach (var p in layout)
+            {
+                if (skip != null && (p.Path == skip || p.Path.StartsWith(skip + PathSeparator))) continue;
+                if (p.Definition.UniqueKind != def.UniqueKind) continue;
+                reason = $"w urządzeniu jest już: {p.Definition.DisplayName} (tylko jeden naraz)";
+                return true;
+            }
+            return false;
         }
 
         public bool TryInstall(ItemInstance parent, string slotId, ItemInstance part, out string reason)
@@ -281,13 +304,19 @@ namespace Strefa.Devices
             return TryGetAnchor(Layout(), id, out position, out rotation);
         }
 
-        public static bool TryGetAnchor(List<PlacedPart> layout, string id, out Vector3 position, out Quaternion rotation)
+        public static bool TryGetAnchor(List<PlacedPart> layout, string id, out Vector3 position, out Quaternion rotation) =>
+            TryGetAnchor(layout, id, null, out position, out rotation);
+
+        /// <summary>Jak wyżej, ale tylko z części, które przepuszcza <paramref name="accept"/> (np. chwyt w zasięgu ręki).</summary>
+        public static bool TryGetAnchor(List<PlacedPart> layout, string id, System.Func<PlacedPart, bool> accept,
+            out Vector3 position, out Quaternion rotation)
         {
             position = default; rotation = Quaternion.identity;
             int bestDepth = -1;
             foreach (var p in layout)
             {
                 if (p.Depth < bestDepth || !p.Definition.TryGetAnchor(id, out var a)) continue;
+                if (accept != null && !accept(p)) continue;
                 bestDepth = p.Depth;
                 position = p.TransformPoint(a.Position);
                 rotation = p.Rotation * a.Rotation;

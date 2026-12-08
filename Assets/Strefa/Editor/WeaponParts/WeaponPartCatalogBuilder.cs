@@ -252,6 +252,7 @@ namespace Strefa.Editor.WeaponParts
             var foregrip = Part(c, "foregrip_vertical", "Chwyt przedni pionowy", "Chwyt przedni", Picatinny, 1, 2, 0.09f, ForegripPart);
             Stats(c, foregrip, ergonomics: 4f, recoil: 0.93f);
             foregrip.RailFootprint = 0.03f;
+            foregrip.UniqueKind = "foregrip";
             foregrip.Models.Add(new PartModel(GeneratedMesh("foregrip_vertical", ForegripMesh())));
             // Dłoń obejmuje chwyt w połowie wysokości (oś +Y chwytu = od szyny na zewnątrz).
             foregrip.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(0.03f, 0.05f, 0.015f)));
@@ -324,7 +325,7 @@ namespace Strefa.Editor.WeaponParts
             { "ak74_muzzle", "Hamulec z AK-74: inny gwint (5,45), na AR-15 nie wejdzie." },
             { "rail_clamp_50", "Krótki odcinek szyny: na łoże albo lufę, w dowolnym miejscu i pod kątem; przykręcony, na obejmach, trytytkach albo taśmie." },
             { "rail_clamp_100", "Długi odcinek szyny: zmieści chwyt i dodatek albo przesunie się dalej." },
-            { "foregrip_vertical", "Pionowy chwyt: lewa dłoń trzyma go zamiast łoża, mniejszy odrzut." },
+            { "foregrip_vertical", "Pionowy chwyt: lewa dłoń trzyma go zamiast łoża (szyna od dołu do lewego boku, w zasięgu ręki), mniejszy odrzut. Tylko jeden w broni." },
             { "light_rail", "Latarka na szynę (L włącza, ręka sięga do włącznika z tyłu)." },
             { "laser_visible", "Czerwona kropka tam, gdzie celuje laser (J włącza)." },
             { "laser_ir", "Laser podczerwieni: kropkę i wiązkę widać tylko w podglądzie IR (N), J włącza." },

@@ -16,7 +16,9 @@ Stan: druga wersja (szyny ustawiane dowolnie, lasery, kolimator, luneta). Stół
 - Zderzenia: dwie szyny na jednym odcinku zachodzące na siebie wzdłuż muszą być co najmniej 2 godziny (60°) od siebie (`RailZone.Collide`, `DeviceAssembly.CanPlace`). Nowa szyna staje w pierwszym wolnym miejscu (spód, boki, skosy, od tyłu odcinka).
 - Mocowania (`FastenerKind`): śruby (łby na szyjce szyny, bez opasek; nie w lufę), obejmy śrubowe, trytytki, stalowe trytytki, opaski ślimakowe, taśma. Opaski i obejmy rysuje `WeaponVisuals` po przekroju siatek łoża / lufy i szyny: `MeshSoup` tnie trójkąty płaszczyzną (krawędzie przecięte na początku, w środku i na końcu paska), więc długie ścianki bez wierzchołków w miejscu opaski też się liczą. Ta sama technika poprawiła opaski latarki na łożu (`WeaponStrapMounts`).
 - U rusznikarza przy wybranej szynie pojawia się zegar obok broni (widok od kolby): przekrój łoża, godziny do kliknięcia (szare: zakazane, czerwone: zderzenie), suwak wzdłuż i przyciski mocowania. W punktach widać zajęte szyny i jedno wolne miejsce „+ dodaj szynę”.
-- Dodatki na szynę: chwyt przedni pionowy (lewa dłoń przechodzi na chwyt, mniejszy odrzut) i latarka na szynę (`RailLights`: wiązka z punktu `LightEmitter`, włącznik `LightSwitch`, L jak latarka na opaskach).
+- Dodatki na szynę przestawia się co ząbek (10 mm): W / S albo linijka ząbków przy broni (klik w pole).
+- Chwyt przedni: lewa dłoń przechodzi na niego tylko, gdy jego szyna jest na godzinie 6–9 (od spodu do lewego boku) i chwyt jest najwyżej 12 cm przed / 10 cm za miejscem dłoni na łożu (`WeaponGrips`); w innym miejscu postać go ignoruje i trzyma łoże. W broni może być tylko jeden chwyt (`PartDefinition.UniqueKind`, `DeviceAssembly.UniqueConflict`); drugi jest na liście u rusznikarza jako niepasujący.
+- Dodatki na szynę: chwyt przedni pionowy (mniejszy odrzut) i latarka na szynę (`RailLights`: wiązka z punktu `LightEmitter`, włącznik `LightSwitch`, L jak latarka na opaskach).
 - Lasery na szynę (`laser_visible`, `laser_ir`, `LaserComponent`): wiązka z punktu `LaserEmitter`, kropka tam, gdzie trafia promień. J włącza; laser IR widać tylko w podglądzie IR (N, zielony obraz).
 - Szyna górna M4 (Picatinny, 14 cm): rączka z przeziernikiem (jak dawniej), kolimator albo luneta, przesuwane po ząbkach. Kolimator (`ReflexSightComponent`): otwarty tubus, kropka na osi oka (`Reticle` i `SightEye` na tej samej wysokości), więc cel widać przez tubus. Luneta 4× (`ScopeComponent`): obraz w obrazie. Kamera przy obiektywie renderuje do tekstury na krążku okularu tylko w celowaniu; kąt kamery `2·atan(tan(atan(r/d))/powiększenie)` z odległości oka od okularu, więc powiększone jest tylko to, co w okularze, a główna kamera się nie zmienia (`WeaponOptics`, `WeaponOpticsBuilder`).
 - Modele szyn, chwytu, latarki, laserów, kolimatora i lunety są generowane w kodzie (`MeshData`, assety w `Generated/WeaponParts/Meshes`).
@@ -31,6 +33,7 @@ Stan: druga wersja (szyny ustawiane dowolnie, lasery, kolimator, luneta). Stół
 ## Otwarte kwestie
 - Panel w IMGUI: w trybie batch go nie widać, sprawdzony testami logiki; wygląd i czytelność podpisów do oceny w grze.
 - Latarka na opaskach i szyna na łożu mogą zająć to samo miejsce (nic tego nie sprawdza).
+- Chwyt pomijany przez dłoń nadal daje swoje parametry (ergonomia, odrzut).
 - Mocowanie szyny jest na razie tylko wyglądem (taśma trzyma tak samo jak śruby); masa i niezawodność bez zmian.
 - Materiały optyki z `Shader.Find` (URP Unlit, Sprites/Default): w edytorze działają, w buildzie shadery trzeba dołączyć.
 - Kamera lunety widzi też własną broń (np. muszkę na dole obrazu); bez osobnej warstwy.
