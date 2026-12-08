@@ -120,6 +120,10 @@ namespace Strefa.Weapons
             rig.Caliber = preset.Caliber ?? "";
             rig.CaliberName = preset.CaliberName ?? "";
             rig.MagazineCapacity = preset.MagazineCapacity;
+            rig.FireModes = new List<FireMode>(preset.FireModes ?? new List<FireMode>());
+            rig.CyclicRate = preset.CyclicRate;
+            rig.BurstLength = preset.BurstLength;
+            rig.RefreshFireModes();
             if (rig.Magazine == null || preset.MagazineCapacity <= 0) return;
             var filter = rig.Magazine.GetComponent<MeshFilter>();
             var renderer = rig.Magazine.GetComponent<MeshRenderer>();

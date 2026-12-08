@@ -18,7 +18,8 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Chodzenie | W, S, A, D |
 | Low ready / przed siebie / high ready | kółko myszy (w górę podnosi, w dół opuszcza) |
 | Celowanie przez przyrządy (ADS) | prawy przycisk myszy (przytrzymany; z low/high ready najpierw wyprowadza broń przed siebie) |
-| Strzał (ogień pojedynczy) | lewy przycisk myszy, gdy kursor jest zablokowany |
+| Strzał: pojedynczy (kliknięcie), seria (kliknięcie, cała seria), ciągły (trzymany LPM). Szybkostrzelność z konfiguracji broni; broń powtarzalna i pompka strzelają w tempie przeładowania | lewy przycisk myszy, gdy kursor jest zablokowany |
+| Tryb ognia: następna pozycja przełącznika (tryby z konfiguracji, np. AK pojedynczy / ciągły, M16A2 pojedynczy / seria 3, PKM tylko ciągły); pozycja zostaje przy broni | X |
 | Przeładowanie (w otwartym menu R cofa / zamyka zamiast przeładowania) | R: najpełniejszy magazynek z ładownic pod ręką (plecak się nie liczy). Częściowy wraca do ładownicy, pusty spada na ziemię jako przedmiot. Każdy magazynek pamięta swoje naboje (F3: Magazynki) |
 | Freelook | lewy Alt (przytrzymany) |
 | Linie ekwipunku: linia 1 (kieszenie ubrania) nie ma cyfr – cała jest pod V (koło 2D); cyfry 1–9, 0 to zawsze ładownice linii 2 (kamizelka, rig). W trybie kieszeni numer widać przy ładownicach blisko środka ekranu (krąg 30% wysokości) i przy krawędzi dla tych poza kadrem; cyfra działa i tak. Lewy Alt (freelook) przełącza, którą linię wskazuje się wzrokiem. Plecak (linia 3) bez zmian | V, cyfra, lewy Alt |
@@ -32,12 +33,12 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Zablokuj / zwolnij kursor | LPM (pierwsze kliknięcie nie strzela) / Escape |
 | Kieszenie: spójrz w dół, od 45° (broń schodzi do low ready; wraca poniżej 38°), cyfra przy ładownicy (linia 2) bierze przedmiot / wykonuje akcję / chowa trzymany przedmiot; przy kilku przedmiotach otwiera się pierścień wyboru; spojrzenie na kieszeń/ładownicę/komorę plecaka + F zawsze otwiera pierścień; PPM lub spojrzenie w górę zamyka tryb. Ręka wg zegara: przód i lewa strona lewą, od 1:30 do 6 prawą (puszcza chwyt). Magazynek z ładownicy: przeładowanie taktyczne (nowy w dłoni, wypięcie starego, wpięcie nowego, stary do tej ładownicy) | 1–9, 0 |
 | Plecak: zdejmij (broń na pas, plecak lewym bokiem do przodu; do 8 kg zostaje w rękach, cięższy: kucasz i kładziesz go przed sobą) / załóż (z rąk, z ziemi; przy ciężkim także ruch). Przedmiot w dłoni (np. lina wyjęta z plecaka) nie blokuje zakładania; zdjęcie z pleców wymaga wolnych rąk | B |
-| Szybki dostęp: broń ↔ wybrane narzędzie (ostatnie wzięte do ręki; bez wyboru pierwsze narzędzie w kieszeniach na ciele). Drugie X chowa narzędzie do jego kieszeni i bierze broń z pasa | X |
+| Szybki dostęp: broń ↔ wybrane narzędzie (ostatnie wzięte do ręki; bez wyboru pierwsze narzędzie w kieszeniach na ciele). Drugie Y chowa narzędzie do jego kieszeni i bierze broń z pasa | Y |
 | Odłóż plecak z rąk na ziemię (gdy nic nie trzymasz) | G |
 | Przedmiot na ziemi: spójrz w dół na niego, cyfry 1, 2… to komory plecaka albo „weź” dla luźnego przedmiotu (np. zrzucony magazynek) | 1–9, 0 |
 | Upuść przedmiot z dłoni. Narzędzie (wytrych, łom, lina) w dłoni: broń sama idzie na pas i wraca po schowaniu albo upuszczeniu narzędzia | G |
 | Drzwi: otwórz / zamknij (patrząc na drzwi) | F |
-| Drzwi zamknięte na klucz: najpierw weź wytrych albo łom do ręki (X albo cyfrą z kieszeni), potem praca przy zamku przy przytrzymanym F (dłoń z narzędziem idzie do zamka). Wytrych cicho i wolno (puszczenie zeruje postęp), łom głośno i zostawia ślad | F (przytrzymane) |
+| Drzwi zamknięte na klucz: najpierw weź wytrych albo łom do ręki (Y albo cyfrą z kieszeni), potem praca przy zamku przy przytrzymanym F (dłoń z narzędziem idzie do zamka). Wytrych cicho i wolno (puszczenie zeruje postęp), łom głośno i zostawia ślad | F (przytrzymane) |
 | Kopniak w drzwi (na stojąco, bardzo głośno; przeniesiony z F, bo F to teraz interakcja) | K |
 | Lina: zawiąż na punkcie kotwicznym (lina w dłoni, wyjmij z plecaka; wystarczy patrzeć w pobliże punktu) / szarpnij, żeby sprawdzić punkt / zwiń | F (przytrzymane) / F / F (przytrzymane) |
 | Lina po zawiązaniu zostaje w rękach: przy krawędzi zjazd; puść linę (zostaje zawiązana) | F / G |

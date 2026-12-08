@@ -35,3 +35,6 @@ MonoBehaviour:
   CaliberName: .45 ACP
   MagazineCapacity: 7
   MagazineMesh: {fileID: -2432090755550338912, guid: 0d8e14175ba871e4a884c160c02dd060, type: 3}
+  FireModes: 00000000i
+  CyclicRate: 450
+  BurstLength: 3
