@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Strefa.Devices;
 using UnityEngine;
@@ -15,6 +16,27 @@ namespace Strefa.Weapons
         [Header("Podzespoły")]
         [Tooltip("Konfiguracje broni z podzespołów; pierwsza jest domyślna, F4 w grze przełącza. Pusto = broń bez podzespołów.")]
         public List<DevicePreset> Builds = new List<DevicePreset>();
+
+        [Serializable]
+        public sealed class HandlingOverride
+        {
+            [Tooltip("Nazwa konfiguracji (DevicePreset.DisplayName).")]
+            public string Build;
+            [Tooltip("Własne strojenie tej broni (kopia definicji); puste = wspólne.")]
+            public WeaponDefinition Handling;
+        }
+
+        [Tooltip("Osobne strojenie (odrzut, kołysanie, ADS, chwyty) dla wybranych konfiguracji; reszta używa tej definicji. Ustawia strzelnica do strojenia.")]
+        public List<HandlingOverride> HandlingOverrides = new List<HandlingOverride>();
+
+        /// <summary>Definicja do użycia dla konfiguracji o tej nazwie: osobne strojenie albo ta.</summary>
+        public WeaponDefinition HandlingFor(string build)
+        {
+            if (!string.IsNullOrEmpty(build))
+                foreach (var o in HandlingOverrides)
+                    if (o != null && o.Handling != null && o.Build == build) return o.Handling;
+            return this;
+        }
 
         [Header("Masa (zmęczenie rąk; broń z podzespołów liczy ją z części)")]
         [Tooltip("Masa broni bez dodatków (kg).")]
@@ -59,11 +81,39 @@ namespace Strefa.Weapons
         [Tooltip("Najkrótszy odstęp między strzałami (s). Ogień pojedynczy: jeden strzał na kliknięcie.")]
         public float FireInterval = 0.1f;
 
-        [Header("Odrzut")]
-        public float RecoilPitch = 2.5f;
-        public float RecoilBack = 0.025f;
-        public float RecoilYawJitter = 0.6f;
-        public float RecoilRecoverTime = 0.09f;
+        [Header("Odrzut: wymuszenie i układ z regulatorami PID")]
+        public RecoilForcing Forcing = new RecoilForcing();
+        [Tooltip("Ramię podrzutu (m): oś lufy nad punktem podparcia (kolba, przy pistolecie nadgarstek) razem z dźwignią strzelca. Jedna definicja dla całego arsenału, więc wartość pośrednia: 0,12 daje pistoletowi ok. 1°, strzelbie ok. 5°.")]
+        public float BoreHeight = 0.12f;
+        [Tooltip("Losowy moment w bok względem momentu podrzutu.")]
+        public float YawTorqueRatio = 0.25f;
+        [Tooltip("Promień bezwładności broni względem dołka (m): I = masa × promień².")]
+        public float GyrationRadius = 0.32f;
+        [Tooltip("Strzelec trzyma broń: tył (N/m, N·s/m), podrzut i bok (N·m/rad, N·m·s/rad). Tłumienie Kd dobrane tak, żeby zmęczony chwyt (wzmocnienia ×0,5) wracał bez wahań w ok. 0,45 s; Ki = 0, bo po strzale nie ma stałej siły, a całka dawała przeregulowanie.")]
+        public PidGains LinearPid = new PidGains(3000f, 0f, 200f, 0.02f);
+        public PidGains PitchPid = new PidGains(80f, 0f, 12f, 0.02f);
+        public PidGains YawPid = new PidGains(67f, 0f, 10f, 0.02f);
+
+        [Header("Chwyt wypoczęty (lewa dłoń daleko na łożu, pochylenie do przodu)")]
+        [Tooltip("O ile najwyżej lewa dłoń sięga dalej po łożu niż punkt chwytu (m); skraca się do zasięgu ręki. Na chwycie przednim i pistolecie bez zmian.")]
+        public float RestedHandReach = 0.10f;
+        [Tooltip("Pochylenie tułowia do przodu z bronią przed sobą (stopnie).")]
+        public float RestedLean = 7f;
+        public float RestedSwayScale = 0.75f;
+        [Tooltip("Mnożnik wzmocnień PID (pewniejszy chwyt: mniejszy podrzut, szybszy powrót).")]
+        public float RestedGripGain = 1.3f;
+        public float RestedAdsSpeedScale = 1.1f;
+
+        [Header("Chwyt zmęczony (lewa dłoń przy gnieździe magazynka, wyprostowany)")]
+        [Tooltip("Lewa dłoń przed gniazdem magazynka: przesunięcie względem punktu MagazineGrip (środek magazynka) w układzie broni (m).")]
+        public Vector3 TiredHandOffset = new Vector3(0f, 0f, 0.035f);
+        [Tooltip("Bez gniazda pod bronią (strzelba z magazynkiem rurowym, dubeltówka, skrzynka z boku): jaką część drogi od chwytu na łożu do chwytu pistoletowego cofa się dłoń.")]
+        [Range(0f, 1f)] public float TiredHandBack = 0.35f;
+        [Tooltip("Kolba trochę nad dołkiem i broń bliżej ciała (m, układ celowania).")]
+        public Vector3 TiredStockOffset = new Vector3(0.005f, 0.025f, -0.03f);
+        public float TiredSwayScale = 1.15f;
+        public float TiredGripGain = 0.8f;
+        public float TiredAdsSpeedScale = 1f;
 
         [Header("Przeładowanie (R)")]
         public int MagazineCapacity = 30;

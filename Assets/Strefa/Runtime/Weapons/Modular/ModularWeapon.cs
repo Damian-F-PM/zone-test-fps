@@ -82,9 +82,35 @@ namespace Strefa.Weapons
             foreach (var e in _errors) Debug.LogWarning($"[Strefa] {e}");
             if (built == null) return false;
             ApplyAmmo(presets[presetIndex]);
+            ApplyHandling(presets[presetIndex]);
             SetAssembly(built.Root);
             return true;
         }
+
+        private WeaponDefinition _baseDefinition;
+
+        /// <summary>Wspólna definicja broni (bez osobnego strojenia konfiguracji).</summary>
+        public WeaponDefinition BaseDefinition
+        {
+            get
+            {
+                if (rig == null) rig = GetComponent<WeaponRig>();
+                if (_baseDefinition == null && rig != null) _baseDefinition = rig.Definition;
+                return _baseDefinition;
+            }
+        }
+
+        /// <summary>Osobne strojenie konfiguracji (odrzut, kołysanie, chwyty), jeśli je ma; inaczej wspólne.</summary>
+        public void ApplyHandling(DevicePreset preset)
+        {
+            var baseDef = BaseDefinition;
+            if (rig == null || baseDef == null) return;
+            rig.Definition = baseDef.HandlingFor(preset != null ? preset.DisplayName : null);
+        }
+
+        /// <summary>Bieżąca konfiguracja (null = własna).</summary>
+        public DevicePreset CurrentPreset => !_custom && presetIndex >= 0 && presetIndex < presets.Count ? presets[presetIndex] : null;
+        public int PresetIndex => presetIndex;
 
         /// <summary>Kaliber, pojemność i wygląd magazynka z konfiguracji (przeładowanie dopasowuje amunicję, gdy się zmieniły).</summary>
         private void ApplyAmmo(DevicePreset preset)
@@ -217,8 +243,13 @@ namespace Strefa.Weapons
             {
                 rig.LeftGrip.localPosition = grip + offset;
                 rig.LeftGrip.localRotation = gripRot;
+                rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout);
             }
             Place(layout, offset, WeaponAnchors.MagazineGrip, rig.MagazineGrip);
+            // Gniazdo magazynka: punkt chwytu z części i magazynek z siatką (broń bez magazynka nie zostawia starego punktu).
+            var magRenderer = rig.Magazine != null ? rig.Magazine.GetComponent<MeshRenderer>() : null;
+            rig.HasMagazineWell = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.MagazineGrip, out _, out _)
+                                  && magRenderer != null && magRenderer.enabled;
             Place(layout, offset, WeaponAnchors.MagazineOut, rig.MagazineOut);
             Place(layout, offset, WeaponAnchors.BoltCatch, rig.BoltCatch);
             // Magazynek tylko, gdy siedzi w broni (w trakcie przeładowania jest w dłoni).

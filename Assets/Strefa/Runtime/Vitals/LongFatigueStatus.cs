@@ -28,7 +28,14 @@ namespace Strefa.Vitals
         [Tooltip("Od jakiego zmęczenia zaczyna się psuć pozycja.")]
         public float PostureFrom = 0.15f;
 
+        [Header("Chwyt broni")]
+        [Tooltip("Przejście z chwytu wypoczętego (lewa dłoń daleko na łożu, pochylenie) do zmęczonego (dłoń przy gnieździe magazynka, wyprostowany): od..do zmęczenia.")]
+        public Vector2 TiredGripRange = new Vector2(0.6f, 0.8f);
+
         [SerializeField, Range(0f, 1f)] private float value;
+
+        /// <summary>0 = chwyt wypoczęty, 1 = zmęczony; płynnie w <see cref="TiredGripRange"/>.</summary>
+        public float GripFatigue(float fatigue) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(TiredGripRange.x, TiredGripRange.y, fatigue));
 
         public override string DisplayName => "Zmęczenie długie";
         public override float Value { get => value; set => this.value = Mathf.Clamp01(value); }
@@ -51,6 +58,7 @@ namespace Strefa.Vitals
         {
             totals.Add(VitalChannels.Drift, Drift * value);
             totals.Add(VitalChannels.Tremor, Tremor * value);
+            totals.Add(VitalChannels.GripFatigue, GripFatigue(value));
             totals.Add(VitalChannels.PostureError, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(PostureFrom, 1f, value)));
             totals.Add(VitalChannels.AdsSpeedScale, 1f - Slowdown * value);
             totals.Add(VitalChannels.RecoilRecoveryScale, 1f - Slowdown * value);

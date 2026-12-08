@@ -52,6 +52,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4ffdb261948396e4194001cfc5a9c0f9, type: 2}
   - {fileID: 11400000, guid: 744f4a4d92c40ed45961502d201fceb9, type: 2}
   - {fileID: 11400000, guid: ba5b6ce34626d374994d7259387689b2, type: 2}
+  HandlingOverrides: []
   Mass: 3.4
   CenterOfMass: 0.4
   ForwardPose:
@@ -79,9 +80,43 @@ MonoBehaviour:
   ZeroDistance: 50
   MaxRange: 300
   FireInterval: 0.1
-  RecoilPitch: 2.5
-  RecoilBack: 0.025
-  RecoilYawJitter: 0.6
-  RecoilRecoverTime: 0.09
+  Forcing:
+    BulletMass: 4
+    MuzzleVelocity: 920
+    PowderMass: 1.6
+    GasVelocityFactor: 1.75
+    PrimaryDuration: 0.004
+    SecondaryShare: 0.35
+    SecondaryDelay: 0.025
+    SecondaryDuration: 0.02
+  BoreHeight: 0.12
+  YawTorqueRatio: 0.25
+  GyrationRadius: 0.32
+  LinearPid:
+    Kp: 3000
+    Ki: 0
+    Kd: 200
+    IntegralLimit: 0.02
+  PitchPid:
+    Kp: 80
+    Ki: 0
+    Kd: 12
+    IntegralLimit: 0.02
+  YawPid:
+    Kp: 67
+    Ki: 0
+    Kd: 10
+    IntegralLimit: 0.02
+  RestedHandReach: 0.1
+  RestedLean: 7
+  RestedSwayScale: 0.75
+  RestedGripGain: 1.3
+  RestedAdsSpeedScale: 1.1
+  TiredHandOffset: {x: 0, y: 0, z: 0.035}
+  TiredHandBack: 0.35
+  TiredStockOffset: {x: 0.005, y: 0.025, z: -0.03}
+  TiredSwayScale: 1.15
+  TiredGripGain: 0.8
+  TiredAdsSpeedScale: 1
   MagazineCapacity: 30
   ReloadTimeScale: 1

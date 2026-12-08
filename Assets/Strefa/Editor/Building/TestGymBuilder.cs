@@ -833,7 +833,7 @@ namespace Strefa.Editor.Building
 
         /// <summary>Asset z danymi karabinu. Istniejący zostaje (żeby nie tracić strojenia z Inspectora), konfiguracje części,
         /// nazwa i długość są odświeżane. Dawny asset karabinka z klocków jest przenoszony pod nową nazwę.</summary>
-        private static WeaponDefinition GetOrCreateCarbineDefinition()
+        internal static WeaponDefinition GetOrCreateCarbineDefinition()
         {
             if (AssetDatabase.LoadAssetAtPath<WeaponDefinition>(OldCarbineDefinitionPath) != null
                 && AssetDatabase.LoadAssetAtPath<WeaponDefinition>(CarbineDefinitionPath) == null)
@@ -856,7 +856,7 @@ namespace Strefa.Editor.Building
         public const string AvatarPath = "Assets/Strefa/Generated/Avatars/Mannequin_Avatar.asset";
 
         /// <summary>Avatar Humanoid manekina zapisany jako asset (żeby scena trzymała referencję).</summary>
-        private static Avatar GetOrCreateAvatar()
+        internal static Avatar GetOrCreateAvatar()
         {
             var avatar = AssetDatabase.LoadAssetAtPath<Avatar>(AvatarPath);
             if (avatar != null) return avatar;

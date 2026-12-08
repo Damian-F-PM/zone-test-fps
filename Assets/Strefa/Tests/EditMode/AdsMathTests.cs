@@ -78,12 +78,13 @@ namespace Strefa.Tests
         public void Recoil_KicksUpAndBack_ThenReturns()
         {
             var r = new WeaponRecoil();
-            r.Kick(2.5f, 0.025f, 0f);
-            Assert.Less(r.Angles.x, 0f);
-            Assert.Less(r.Offset.z, 0f);
-            for (int i = 0; i < 60; i++) r.Step(1f / 60f, 0.09f);
-            Assert.Less(Mathf.Abs(r.Angles.x), 0.05f);
-            Assert.Less(r.Offset.magnitude, 0.001f);
+            r.Fire(new RecoilForcing(), 6.4f, 0f);
+            r.Step(0.03f);
+            Assert.Less(r.Angles.x, -0.5f, "Lufa w górę");
+            Assert.Less(r.Offset.z, -0.005f, "Broń do tyłu");
+            for (int i = 0; i < 90; i++) r.Step(1f / 60f);
+            Assert.Less(Mathf.Abs(r.Angles.x), 0.1f);
+            Assert.Less(r.Offset.magnitude, 0.002f);
         }
 
         [Test]
