@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -4
   Components:
-  - rid: 508706846654595387
+  - rid: 508706850132459835
   Connector: Connector.Rail.Picatinny
   Description: "Luneta 4\xD7: w celowaniu powi\u0119ksza tylko to, co wida\u0107 w okularze."
   RailFootprint: 0.12
@@ -53,7 +53,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706846654595387
+    - rid: 508706850132459835
       type: {class: ScopeComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         Magnification: 4

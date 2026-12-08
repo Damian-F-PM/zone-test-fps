@@ -7,7 +7,8 @@ namespace Strefa.Editor.Building
 {
     /// <summary>
     /// Manekin z klocków na pełnym szkielecie Unity Humanoid: 4 kręgi, szyja, głowa, obojczyki, ręce, nogi
-    /// i palce po 3 człony (52 kości). T-poza, przód = +Z. Nazwy kości = nazwy HumanBodyBones.
+    /// i palce po 3 człony (52 kości) plus kości skrętu ramion (<see cref="ArmTwist"/>, poza Humanoid). T-poza, przód = +Z.
+    /// Nazwy kości = nazwy HumanBodyBones.
     /// Dowolny inny model humanoidalny można podmienić, bo kod korzysta tylko z mapowania Humanoid.
     /// </summary>
     public static class MannequinBuilder
@@ -51,7 +52,34 @@ namespace Strefa.Editor.Building
                         new Vector3(def.Thickness, length, def.Thickness * DepthScale(def.Bone)), rotation, material);
                 }
             }
+
+            // Kości skrętu (ArmTwist): dzieci kształtu ramienia i przedramienia, w stawie, bez obrotu (oś Y = oś odcinka).
+            foreach (var twist in ArmTwist.Bones)
+            {
+                var shape = created[twist.Bone].Find(SkeletonLayout.ShapeName(twist.Bone));
+                var t = new GameObject(twist.Name).transform;
+                t.SetParent(shape, false);
+            }
             return root;
+        }
+
+        /// <summary>Komponent skrętu ramion skonfigurowany na kościach szkieletu <paramref name="root"/>.</summary>
+        public static ArmTwist AddArmTwist(GameObject root)
+        {
+            int n = ArmTwist.Bones.Count;
+            var twists = new Transform[n];
+            var drivers = new Transform[n];
+            var references = new Transform[n];
+            for (int i = 0; i < n; i++)
+            {
+                var def = ArmTwist.Bones[i];
+                twists[i] = FindDeep(root.transform, def.Name);
+                drivers[i] = FindBone(root, def.Driver);
+                references[i] = FindBone(root, def.Reference);
+            }
+            var component = root.AddComponent<ArmTwist>();
+            component.Configure(twists, drivers, references);
+            return component;
         }
 
         /// <summary>Kości do <see cref="BodyShape"/>: stawy i dzieci kształtu w kolejności <see cref="Bones"/>.</summary>

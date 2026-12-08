@@ -190,7 +190,7 @@ def export_rigid(ob, path):
 
 
 def export_skinned(arm, meshes, path):
-    """FBX skórowany (jak BaseBody.fbx z fit_basebody.py): szkielet + siatki z grupami wag o nazwach HumanBodyBones."""
+    """FBX skórowany (jak BaseBody.fbx z fit_mpfb_body.py): szkielet + siatki z grupami wag o nazwach HumanBodyBones."""
     bpy.ops.object.select_all(action='DESELECT')
     arm.select_set(True)
     for m in meshes:
