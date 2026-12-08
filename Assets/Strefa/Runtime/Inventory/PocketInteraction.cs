@@ -132,6 +132,7 @@ namespace Strefa.Inventory
         private readonly Quaternion[] _goalRot = new Quaternion[2];
         private Hand _hand, _heldHand;
         private ItemInstance _held;
+        private Pocket _heldFrom; // kieszeń, z której wzięto trzymany przedmiot (tam wraca pod V)
         private GameObject _heldVisual;
         private string _lastMessage = "";
         private GUIStyle _iconStyle;
@@ -323,7 +324,8 @@ namespace Strefa.Inventory
             if (!_busy) SetLine(InventoryLines.LineFor(input.Freelook)); // sięganie w trakcie kończy się na swojej linii
             if (!busy && input.ForearmHeld && !_forearmPhase && !_forearmPending && !BackpackOpen && !reloading) { StartForearm(); busy = _busy || ExternalBusy; }
             if (!busy && input.QuickAccessPressedThisFrame) OnQuickAccess();
-            if (!busy && input.LineRingPressedThisFrame) { OpenLineWheel(); if (_wheelOpen) { SetSchematic(false); return; } }
+            if (!busy && _held != null && input.LineRingPressedThisFrame) ReturnHeld();
+            else if (!busy && input.LineRingPressedThisFrame) { OpenLineWheel(); if (_wheelOpen) { SetSchematic(false); return; } }
             // H przytrzymane: schemat ciała; cyfra sięga do ładownicy linii 2 jak w trybie kieszeni.
             SetSchematic(input.SchematicHeld && !busy && !BackpackOpen);
             if (_schematicOpen) RefreshSchematic();
@@ -454,6 +456,7 @@ namespace Strefa.Inventory
             if (_held == null) return null;
             var item = _held;
             _held = null;
+            _heldFrom = null;
             HideHeld();
             _toolPose = null;
             if (!(keepSling && _toolSlung)) ReleaseHands();
@@ -468,6 +471,7 @@ namespace Strefa.Inventory
         {
             if (item == null || _held != null || _busy || BackpackOpen) return false;
             _held = item;
+            _heldFrom = null;
             _heldHand = Hand.Right;
             _toolPose = null;
             if (ToolRules.IsTool(item)) _quick.Remember(item, null);
@@ -483,6 +487,24 @@ namespace Strefa.Inventory
             if (_held == null && _toolSlung && !_busy) UnslingNow();
         }
 
+        /// <summary>
+        /// V z przedmiotem w ręce: wraca do kieszeni, z której go wzięto (a gdy tam nie wejdzie albo jej nie ma pod ręką,
+        /// do pierwszej kieszeni na ciele z miejscem). Bez miejsca zostaje w ręce z komunikatem.
+        /// </summary>
+        private void ReturnHeld()
+        {
+            if (_held == null || BackpackInHands) { if (BackpackInHands) _lastMessage = "Ręce zajęte plecakiem"; return; }
+            var origin = _heldFrom != null && AnchorOf(_heldFrom) != null ? _heldFrom : null;
+            var fallback = new List<Pocket>(_line1Pockets);
+            fallback.AddRange(BodyPockets());
+            var target = HandReturn.Target(origin, fallback, _held);
+            if (target == null || AnchorOf(target) == null) { _lastMessage = $"{_held.Definition.DisplayName}: brak miejsca w kieszeniach, upuść (G)"; return; }
+            StartCoroutine(StoreRoutine(target));
+        }
+
+        /// <summary>Kieszeń, z której wzięto trzymany przedmiot (null: nie z kieszeni); do testów.</summary>
+        public Pocket HeldFrom => _heldFrom;
+
         private void DropHeld()
         {
             var hand = _heldHand == Hand.Right ? rightHand : leftHand;
@@ -491,6 +513,7 @@ namespace Strefa.Inventory
             _lastMessage = $"Upuszczono: {_held.Definition.DisplayName}";
             if (_quick.Tool == _held) _quick.Forget();
             _held = null;
+            _heldFrom = null;
             HideHeld();
             ReleaseHands();
         }
@@ -585,7 +608,7 @@ namespace Strefa.Inventory
         private void OpenLineWheel()
         {
             if (BackpackOpen) { _lastMessage = "najpierw odłóż albo załóż plecak"; return; }
-            if (_held != null) { _lastMessage = "ręka zajęta – schowaj albo upuść (G)"; return; }
+            if (_held != null) { _lastMessage = "ręka zajęta – V chowa przedmiot, G upuszcza"; return; }
             _wheelSlots.Clear();
             _wheelSlots.AddRange(CombinedPockets.Items(_line1Pockets));
             if (_wheelSlots.Count == 0) { _lastMessage = "linia 1: pusto"; return; }
@@ -746,11 +769,12 @@ namespace Strefa.Inventory
                     var taken = PocketPose(anchor);
                     pocket.Remove(item);
                     _held = item;
+                    _heldFrom = pocket;
                     _heldHand = _hand;
                     _toolPose = null;
                     if (tool) _quick.Remember(item, equipment.AnchorOf(pocket) != null ? pocket : null);
                     ShowHeld(item, _hand);
-                    _lastMessage = $"Wzięto ({(_hand == Hand.Right ? "prawa" : "lewa")}): {item.Definition.DisplayName}{(tool ? "  (X: z powrotem broń)" : "")}";
+                    _lastMessage = $"Wzięto ({(_hand == Hand.Right ? "prawa" : "lewa")}): {item.Definition.DisplayName}{(tool ? "  (X: z powrotem broń)" : "  (V: z powrotem do kieszeni)")}";
                     yield return Move(() => taken, () => HeldRestPose(_hand), moveTime);
                     ClearGoal();
                     break;
@@ -793,6 +817,7 @@ namespace Strefa.Inventory
                 _lastMessage = $"Schowano: {_held.Definition.DisplayName} → {pocket.Spec.DisplayName}";
                 if (ToolRules.IsTool(_held) && equipment.AnchorOf(pocket) != null) _quick.Remember(_held, pocket);
                 _held = null;
+                _heldFrom = null;
                 HideHeld();
                 if (_toolSlung)
                 {
@@ -1347,7 +1372,7 @@ namespace Strefa.Inventory
 
             if (_held != null)
             {
-                string hint = _modeActive ? "wybierz kieszeń, żeby schować" : "spójrz w dół, żeby schować";
+                string hint = _modeActive ? "V: z powrotem do kieszeni, albo wybierz kieszeń" : "V: z powrotem do kieszeni, G: upuść";
                 var c = new GUIContent($"W ręce: {_held}  ({hint})");
                 Vector2 size = _iconStyle.CalcSize(c);
                 GUI.Box(new Rect(16, Screen.height - size.y - 16, size.x, size.y), c, _iconStyle);
