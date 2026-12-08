@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Przebudowa wszystkich placeholderów z Blendera (plecaki, ubrania i kamizelki, narzędzia) i ich podglądów.
+# Przebudowa wszystkich placeholderów z Blendera (ciało, plecaki, ubrania i kamizelki, narzędzia) i ich podglądów.
 # Użycie:  ArtSource/Tools/build_placeholders.sh [python_z_bpy]
 #   python_z_bpy: interpreter z modułem bpy (domyślnie: python3), np. venv z `pip install bpy` (Python 3.11).
 #   Z Blenderem zamiast modułu: BLENDER=/ścieżka/blender ArtSource/Tools/build_placeholders.sh
@@ -16,6 +16,11 @@ run() {  # run <skrypt> <argumenty...>
   if [ -n "${BLENDER:-}" ]; then "$BLENDER" -b --factory-startup -P "$TOOLS/$1" -- "${@:2}"
   else "$PY" -I "$TOOLS/$1" "${@:2}"; fi
 }
+
+# Ciało gracza z MPFB (MakeHuman, CC0) na szkielecie manekina: BaseBody.fbx i BaseBody_Fitted.blend.
+run fit_mpfb_body.py "$ROOT/ArtSource/Characters/MPFB_Body.blend" "$TMP/body"
+cp "$TMP/body/BaseBody.fbx" "$ROOT/Assets/Strefa/Art/Characters/BaseBody/BaseBody.fbx"
+cp "$TMP/body/BaseBody_Fitted.blend" "$BODY"
 
 # Ubrania i kamizelki (skórowane na szkielecie BaseBody).
 run make_wearables.py "$BODY" "$ROOT/Assets/Strefa/Art/Characters/Wearables" "$ROOT/ArtSource/Characters"

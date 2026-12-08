@@ -1,11 +1,11 @@
 # Assety graficzne
 
-## Stan (main, 2026-12-08)
+## Stan (2026-12-09)
 Większość gry to greybox. Modele z Blendera (placeholdery PSX, szczegóły: [modele-placeholdery.md](modele-placeholdery.md)):
 
 | Model | Plik w Unity | Źródło | Jak powstał |
 | --- | --- | --- | --- |
-| Ciało gracza | `Assets/Strefa/Art/Characters/BaseBody/BaseBody.fbx` | `ArtSource/Characters/LowPolyBaseBody.blend` (z `ps1Model.zip` Damiana) | `ArtSource/Tools/fit_basebody.py` dopasowuje siatkę do szkieletu manekina; wynik `BaseBody_Fitted.blend` |
+| Ciało gracza (placeholder z MPFB 2, mężczyzna 1,85 m, CC0; ciało ok. 18 tys. trójkątów, głowa ok. 9 tys.) | `Assets/Strefa/Art/Characters/BaseBody/BaseBody.fbx` | `ArtSource/Characters/MPFB_Body.blend` (postać z MPFB, rig „game_engine”) | `ArtSource/Tools/fit_mpfb_body.py`: T-poza na szkielecie manekina, wagi MPFB na nazwy HumanBodyBones, kości skrętu ramion; wynik `BaseBody_Fitted.blend` |
 | 4 plecaki (Alice Large, Bundeswehr, Assault Pack, Zipperfox 40) | `Assets/Strefa/Art/Gear/Backpacks/Backpack_*.fbx` | `ArtSource/Gear/Backpacks.blend` | skrypt `ArtSource/Tools/make_backpacks.py`, podgląd `preview_gear.py` |
 | Ubrania (koszula, kurtka, spodnie bojówki, ogrodniczki), plate carrier, chest rig | `Assets/Strefa/Art/Characters/Wearables/*.fbx` (skórowane na szkielecie `BaseBody`) | `ArtSource/Characters/Wearables.blend` | `make_wearables.py`, podgląd z pozami `preview_wearables.py`; w grze prefaby `Generated/Wearables` (`WearableModelBinder`) |
 | AR-15 z części (M16A2, M16A1, M4A1: 27 siatek) | `Assets/Strefa/Art/Weapons/AR15/*.obj` | rzuty broni → Kreator assetów FreeCAD (`C:\claude\freecad_toolbox`) | `ArtSource/Tools/ar15_parts.py` przenosi eksport do układów części ([bron-modulowa.md](bron-modulowa.md)); import bez konwersji osi (Unity odwraca tylko X) |
@@ -24,6 +24,7 @@ Reszta jest składana w kodzie edytora z sześcianów i walców: przedmioty na z
 
 ## Zasady
 - Modelowanie ręczne w stylu CAD: dodatek Strefa CAD (`tools/blender`, [blender-cad.md](blender-cad.md)).
+- Styl (2026-12-08): pośredni między PSX a realizmem. Postać dobrej jakości, gładko skórowana (stawy bez segmentów PSX), retro robi dopiero shader pikselujący obraz. Ciało i ubrania z bazy MPFB 2 (MakeHuman dla Blendera, CC0), ubrania średniej gęstości modelowane na ciele, wagi z ciała, prosta tekstura + AO.
 - Modele sprzętu i postaci robimy sami, skryptami Blendera w `ArtSource/Tools`: wymiary, pivot i dopasowanie do `BaseBody` są powtarzalne, a model odtwarza się jednym przebiegiem.
 - Konwencja oporządzenia na plecach (z `make_backpacks.py`): współrzędne w układzie kości Chest (Unity: x prawo, y góra, z przód), pivot = Chest, sloty materiałów 0 tkanina / 1 taśmy / 2 okucia, szelki jako osobny obiekt `<nazwa>_Harness`.
 - Ubrania i kamizelki: FBX z pełnym szkieletem `BaseBody` i jedną siatką z wagami z ciała, w `Art/Characters/Wearables`. Narzędzia: pivot = chwyt w dłoni, narzędzie wzdłuż +Z.

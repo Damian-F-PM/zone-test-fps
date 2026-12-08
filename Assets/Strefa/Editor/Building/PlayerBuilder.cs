@@ -123,6 +123,9 @@ namespace Strefa.Editor.Building
                 Bone(HumanBodyBones.LeftUpperLeg), Bone(HumanBodyBones.LeftLowerLeg), Bone(HumanBodyBones.LeftFoot),
                 Bone(HumanBodyBones.RightUpperLeg), Bone(HumanBodyBones.RightLowerLeg), Bone(HumanBodyBones.RightFoot));
 
+            // Skręt ramion po solverach (siatka przedramienia idzie za skrętem dłoni).
+            MannequinBuilder.AddArmTwist(player);
+
             var solver = player.AddComponent<FirstPersonBodySolver>();
             solver.ConfigurePoints(look, handler, camGo.transform, eye, pocket, rightHint, leftHint, leftRest);
             solver.ConfigureBones(

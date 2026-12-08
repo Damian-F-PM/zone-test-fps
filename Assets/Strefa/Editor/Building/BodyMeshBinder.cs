@@ -136,7 +136,7 @@ namespace Strefa.Editor.Building
                 }
             if (!forced.HasValue && meanError > MaxMeanError)
                 Debug.LogError($"[Strefa] {source.name}: mesh nie pasuje do szkieletu manekina (średnio {meanError * 100f:0.0} cm od kości). " +
-                               "Sprawdź eksport z Blendera (ArtSource/Tools/fit_basebody.py).");
+                               "Sprawdź eksport z Blendera (ArtSource/Tools/fit_mpfb_body.py).");
 
             for (int v = 0; v < pos.Length; v++)
             {
