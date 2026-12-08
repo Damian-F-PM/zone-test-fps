@@ -237,6 +237,7 @@ namespace Strefa.Debugging
             var offset = ModularWeapon.ButtOffset(layout);
             var built = WeaponVisuals.Build(_display, layout, offset, _material, weapon != null ? weapon.AccentMaterial : _material);
             WeaponStrapMounts.Build(_display, _display.Find(WeaponVisuals.PartsRootName), layout, offset, _material);
+            WeaponOpticsBuilder.Build(_display, layout, offset);
             var bounds = new Bounds();
             bool any = false;
             foreach (var kv in built)

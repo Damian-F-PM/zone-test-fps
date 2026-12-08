@@ -47,6 +47,9 @@ namespace Strefa.Weapons
         private readonly List<string> _errors = new List<string>();
         private List<MountedLight> _lights = new List<MountedLight>();
 
+        /// <summary>Lasery, kolimatory i lunety (po ostatniej przebudowie).</summary>
+        public WeaponOpticsSet Optics { get; private set; }
+
         /// <summary>Latarki przypięte opaskami (po ostatniej przebudowie).</summary>
         public IReadOnlyList<MountedLight> Lights => _lights;
 
@@ -104,6 +107,7 @@ namespace Strefa.Weapons
             PlacePoints(layout, offset);
             _lights = WeaponStrapMounts.Build(transform, transform.Find(PartsRootName), layout, offset, bodyMaterial);
             _lights.AddRange(RailLights.Build(transform, layout, offset));
+            Optics = WeaponOpticsBuilder.Build(transform, layout, offset);
             ApplyStats(assembly.Stats(), layout, offset);
             Changed?.Invoke();
         }

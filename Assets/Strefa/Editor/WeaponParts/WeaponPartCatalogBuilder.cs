@@ -75,6 +75,11 @@ namespace Strefa.Editor.WeaponParts
         public const string LightPart = "WeaponPart.Light";
         public const string RailPart = "WeaponPart.Rail";
         public const string ForegripPart = "WeaponPart.Foregrip";
+        public const string LaserPart = "WeaponPart.Laser";
+        /// <summary>Wierzch szyny na płaskiej komorze M4 (y) i jej zakres (z), z modelu.</summary>
+        public const float UpperRailTop = 0.0603f, UpperRailStart = -0.04f, UpperRailLength = 0.14f;
+        /// <summary>Oś optyczna kolimatora i lunety nad wierzchem szyny.</summary>
+        public const float RedDotAxis = 0.03f, ScopeAxis = 0.038f;
         public const string MeshFolder = Folder + "/Meshes";
         /// <summary>Wysokość wierzchu szyny Picatinny (placeholder) nad jej podstawą.</summary>
         public const float RailTop = 0.0095f;
@@ -133,7 +138,7 @@ namespace Strefa.Editor.WeaponParts
                 BoltMount, FiringPinMount, SpringMount, ClampMount, Picatinny, RailPart, ForegripPart,
                 "WeaponPart.Lower", "WeaponPart.Upper", "WeaponPart.Stock", "WeaponPart.BufferTube", "WeaponPart.Grip",
                 "WeaponPart.Barrel", "WeaponPart.GasBlock", "WeaponPart.Handguard", "WeaponPart.ChargingHandle",
-                Sight, MuzzleDevice, LightPart, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
+                Sight, MuzzleDevice, LightPart, LaserPart, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
             };
 
             Quaternion palmRightFingersDown = Quaternion.LookRotation(Vector3.forward, Vector3.left);
@@ -162,12 +167,35 @@ namespace Strefa.Editor.WeaponParts
             upperA1.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f)));
             var upperM4 = Upper(c, "ar_upper_m4a1", "Komora zamkowa M4A1 (płaska)", 0.55f, ergonomics: 16f);
             upperM4.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.075f, -0.24f)));
-            upperM4.Slots.Add(new PartSlotSpec("top", "Szyna górna (celownik)", CarryHandleMount).Only(Sight));
+            // Płaska komora: szyna Picatinny na wierzchu (rączka z przeziernikiem albo kolimator / luneta, przesuwane po ząbkach).
+            upperM4.Slots.Add(new PartSlotSpec("top", "Szyna górna (celownik)", Picatinny).Only(Sight)
+                .At(0f, UpperRailTop, UpperRailStart).Rail(UpperRailLength));
 
-            var carryHandle = Part(c, "ar_carry_handle", "Rączka transportowa z przeziernikiem", "Rączka", CarryHandleMount, 2, 1, 0.17f, Sight);
+            var carryHandle = Part(c, "ar_carry_handle", "Rączka transportowa z przeziernikiem", "Rączka", Picatinny, 2, 1, 0.17f, Sight);
             Stats(c, carryHandle, ergonomics: -1f);
-            Models(carryHandle, "ar_carry_handle");
-            carryHandle.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f)));
+            // Model w układzie komory; początek rączki = początek szyny (cała długość szyny).
+            var onRail = new Vector3(0f, -UpperRailTop, -UpperRailStart);
+            carryHandle.Models.Add(new PartModel(LoadMesh("ar_carry_handle"), onRail));
+            carryHandle.RailFootprint = UpperRailLength;
+            carryHandle.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f) + onRail));
+
+            var redDot = Part(c, "sight_reddot", "Kolimator (placeholder)", "Kolimator", Picatinny, 1, 1, 0.20f, Sight);
+            Stats(c, redDot, ergonomics: -1f);
+            redDot.RailFootprint = 0.05f;
+            redDot.Models.Add(new PartModel(GeneratedMesh("sight_reddot", RedDotMesh())));
+            redDot.Components.Add(new ReflexSightComponent { DotSize = 0.0014f });
+            redDot.Anchors.Add(new PartAnchor(OpticsAnchors.Reticle, new Vector3(0f, RedDotAxis, 0.044f)));
+            redDot.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, RedDotAxis, -0.20f)));
+
+            var scope = Part(c, "sight_scope_4x", "Luneta 4× (placeholder)", "Luneta", Picatinny, 3, 1, 0.55f, Sight);
+            Stats(c, scope, ergonomics: -4f);
+            scope.RailFootprint = 0.12f;
+            scope.Models.Add(new PartModel(GeneratedMesh("sight_scope_4x", ScopeMesh())));
+            scope.Components.Add(new ScopeComponent { Magnification = 4f, EyepieceRadius = 0.016f });
+            scope.Anchors.Add(new PartAnchor(OpticsAnchors.ScopeEyepiece, new Vector3(0f, ScopeAxis, ScopeEyepieceZ - 0.0005f)));
+            scope.Anchors.Add(new PartAnchor(OpticsAnchors.ScopeObjective, new Vector3(0f, ScopeAxis, ScopeObjectiveZ + 0.002f)));
+            // Odległość oka od okularu (ok. 7,5 cm).
+            scope.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, ScopeAxis, ScopeEyepieceZ - 0.075f)));
 
             var chargeEarly = Part(c, "ar_charge_early", "Rączka zamka (wczesna)", "Rączka zamka", ChargingHandleMount, 2, 1, 0.05f, "WeaponPart.ChargingHandle");
             Models(chargeEarly, "ar_charge_early");
@@ -235,6 +263,9 @@ namespace Strefa.Editor.WeaponParts
             railLight.Anchors.Add(new PartAnchor(RailLights.Emitter, new Vector3(0f, RailLightAxis, RailLightTail + 0.136f)));
             railLight.Anchors.Add(new PartAnchor(RailLights.Switch, new Vector3(0f, RailLightAxis, RailLightTail - 0.004f)));
 
+            Laser(c, "laser_visible", "Laser widzialny (placeholder)", infrared: false, new Color(1f, 0.08f, 0.04f));
+            Laser(c, "laser_ir", "Laser podczerwieni IR (placeholder)", infrared: true, new Color(0.75f, 1f, 0.75f));
+
             // ---------- Dodatki przypinane opaskami (stół z opaskami) ----------
             var light = Part(c, "light_tac90", "Latarka taktyczna (lata 90.)", "Latarka", "", 1, 1, 0.12f, LightPart);
             light.Components.Add(FlashlightComponent.Tactical90s());
@@ -295,6 +326,10 @@ namespace Strefa.Editor.WeaponParts
             { "rail_clamp_100", "Długi odcinek szyny: zmieści chwyt i dodatek albo przesunie się dalej." },
             { "foregrip_vertical", "Pionowy chwyt: lewa dłoń trzyma go zamiast łoża, mniejszy odrzut." },
             { "light_rail", "Latarka na szynę (L włącza, ręka sięga do włącznika z tyłu)." },
+            { "laser_visible", "Czerwona kropka tam, gdzie celuje laser (J włącza)." },
+            { "laser_ir", "Laser podczerwieni: kropkę i wiązkę widać tylko w podglądzie IR (N), J włącza." },
+            { "sight_reddot", "Kolimator na szynę górną: kropka na osi, cel widać przez otwarty tubus." },
+            { "sight_scope_4x", "Luneta 4×: w celowaniu powiększa tylko to, co widać w okularze." },
         };
 
         private static void Describe(WeaponPartCatalog c)
@@ -381,6 +416,56 @@ namespace Strefa.Editor.WeaponParts
         }
 
         public const float RailLightAxis = 0.0245f, RailLightTail = -0.05f;
+        public const float ScopeEyepieceZ = -0.09f, ScopeObjectiveZ = 0.17f;
+
+        private static void Laser(WeaponPartCatalog c, string id, string name, bool infrared, Color color)
+        {
+            var l = Part(c, id, name, infrared ? "Laser IR" : "Laser", Picatinny, 1, 1, 0.08f, LaserPart);
+            Stats(c, l, ergonomics: -1f);
+            l.RailFootprint = 0.03f;
+            l.Components.Add(new LaserComponent { Infrared = infrared, Color = color });
+            l.Models.Add(new PartModel(GeneratedMesh(id, LaserMesh(infrared))));
+            l.Anchors.Add(new PartAnchor(OpticsAnchors.LaserEmitter, new Vector3(0f, 0.013f, 0.034f)));
+        }
+
+        /// <summary>Laser: zatrzask i prostopadłościenna obudowa z soczewką z przodu (IR z dwiema soczewkami).</summary>
+        public static MeshData LaserMesh(bool infrared)
+        {
+            var d = new MeshData();
+            d.Box(new Vector3(0f, 0.004f, 0.015f), Vector3.right * 0.011f, Vector3.up * 0.004f, Vector3.forward * 0.015f);
+            d.Box(new Vector3(0f, 0.0135f, 0.016f), Vector3.right * 0.009f, Vector3.up * 0.0055f, Vector3.forward * 0.017f);
+            d.Box(new Vector3(infrared ? -0.004f : 0f, 0.013f, 0.0335f), Vector3.right * 0.0028f, Vector3.up * 0.0028f, Vector3.forward * 0.0008f);
+            if (infrared) d.Box(new Vector3(0.004f, 0.013f, 0.0335f), Vector3.right * 0.0028f, Vector3.up * 0.0028f, Vector3.forward * 0.0008f);
+            return d;
+        }
+
+        /// <summary>Kolimator: zatrzask, podstawa i otwarty tubus na osi <see cref="RedDotAxis"/> (przez tubus widać cel).</summary>
+        public static MeshData RedDotMesh()
+        {
+            var d = new MeshData();
+            d.Box(new Vector3(0f, 0.004f, 0.025f), Vector3.right * 0.011f, Vector3.up * 0.004f, Vector3.forward * 0.025f);
+            d.Box(new Vector3(0f, 0.0105f, 0.025f), Vector3.right * 0.007f, Vector3.up * 0.0035f, Vector3.forward * 0.014f);
+            Append(d, StrapMeshBuilder.OpenTube(0.004f, 0.046f, 0.0165f, 0.0145f), Matrix4x4.Translate(new Vector3(0f, RedDotAxis, 0f)));
+            return d;
+        }
+
+        /// <summary>Luneta: obejmy na szynie, tubus z szerszym okularem i obiektywem (zaślepione: obraz na okularze z kamery).</summary>
+        public static MeshData ScopeMesh()
+        {
+            var d = new MeshData();
+            foreach (float z in new[] { 0.025f, 0.095f })
+            {
+                d.Box(new Vector3(0f, 0.004f, z), Vector3.right * 0.011f, Vector3.up * 0.004f, Vector3.forward * 0.009f);
+                d.Box(new Vector3(0f, ScopeAxis * 0.5f + 0.004f, z), Vector3.right * 0.006f, Vector3.up * (ScopeAxis * 0.5f - 0.004f), Vector3.forward * 0.007f);
+            }
+            var body = StrapMeshBuilder.Lathe(new List<Vector2>
+            {
+                new Vector2(ScopeEyepieceZ, 0.019f), new Vector2(-0.05f, 0.019f), new Vector2(-0.035f, 0.0127f), new Vector2(0.10f, 0.0127f),
+                new Vector2(0.125f, 0.021f), new Vector2(ScopeObjectiveZ, 0.021f),
+            }, 20);
+            Append(d, body, Matrix4x4.Translate(new Vector3(0f, ScopeAxis, 0f)));
+            return d;
+        }
 
         /// <summary>Latarka na szynę: zatrzask i korpus latarki wzdłuż +Z (oś 2,5 cm nad szyną).</summary>
         public static MeshData RailLightMesh(List<Vector2> profile)
