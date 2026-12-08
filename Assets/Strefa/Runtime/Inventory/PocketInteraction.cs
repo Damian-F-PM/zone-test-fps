@@ -774,7 +774,7 @@ namespace Strefa.Inventory
                     _toolPose = null;
                     if (tool) _quick.Remember(item, equipment.AnchorOf(pocket) != null ? pocket : null);
                     ShowHeld(item, _hand);
-                    _lastMessage = $"Wzięto ({(_hand == Hand.Right ? "prawa" : "lewa")}): {item.Definition.DisplayName}{(tool ? "  (X: z powrotem broń)" : "  (V: z powrotem do kieszeni)")}";
+                    _lastMessage = $"Wzięto ({(_hand == Hand.Right ? "prawa" : "lewa")}): {item.Definition.DisplayName}{(tool ? "  (Y: z powrotem broń)" : "  (V: z powrotem do kieszeni)")}";
                     yield return Move(() => taken, () => HeldRestPose(_hand), moveTime);
                     ClearGoal();
                     break;
@@ -977,7 +977,7 @@ namespace Strefa.Inventory
             handler.SetAnchorTargets(1f, 1f);
         }
 
-        // --- Szybki dostęp (X): broń ↔ wybrane narzędzie ---
+        // --- Szybki dostęp (Y): broń ↔ wybrane narzędzie ---
 
         private List<Pocket> BodyPockets()
         {

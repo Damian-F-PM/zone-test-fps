@@ -55,6 +55,30 @@ namespace Strefa.Weapons
         /// <summary>Pojemność magazynka: z konfiguracji, a bez niej z definicji.</summary>
         public int EffectiveMagazineCapacity => MagazineCapacity > 0 ? MagazineCapacity : Definition != null ? Definition.MagazineCapacity : 30;
 
+        [Tooltip("Tryby ognia konfiguracji w kolejności przełącznika (X); puste = tylko pojedynczy.")]
+        public System.Collections.Generic.List<FireMode> FireModes = new System.Collections.Generic.List<FireMode>();
+        [Tooltip("Szybkostrzelność konfiguracji (strz./min); przy broni powtarzalnej i pompce to tempo przeładowania. 0 = odstęp z definicji.")]
+        public float CyclicRate;
+        [Tooltip("Strzały w serii (tryb seria).")]
+        public int BurstLength = 3;
+
+        /// <summary>Odstęp strzałów (s): z szybkostrzelności konfiguracji, a bez niej z definicji.</summary>
+        public float EffectiveFireInterval => CyclicRate > 0f ? 60f / CyclicRate : Definition != null ? Definition.FireInterval : 0.1f;
+
+        /// <summary>Pozycja przełącznika tej broni (zostaje przy broni).</summary>
+        public FireSelector Selector
+        {
+            get
+            {
+                if (_selector == null) { _selector = new FireSelector(); _selector.SetModes(FireModes, BurstLength); }
+                return _selector;
+            }
+        }
+        private FireSelector _selector;
+
+        /// <summary>Po zmianie konfiguracji: tryby z <see cref="FireModes"/>; bieżący zostaje, jeśli nowa konfiguracja go ma.</summary>
+        public void RefreshFireModes() => Selector.SetModes(FireModes, BurstLength);
+
         [SerializeField, HideInInspector] private float baseMuzzleZ = -1f;
         private bool _applied;
 

@@ -208,7 +208,7 @@ namespace Strefa.Weapons
             UpdateRecoilPlant(def);
             _recoil.Step(dt);
 
-            DebugOverlay.SetLine("Broń", $"{def.DisplayName}, {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");
+            DebugOverlay.SetLine("Broń", $"{def.DisplayName}, ogień {Weapon.Selector.CurrentName} (X), {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");
             DebugOverlay.SetLine("Lufa", $"długość {weapon.Length:0.00} m{(weapon.SuppressorAttached ? " z tłumikiem" : "")}, wnikanie {_penetration * 100f:0} cm, cofnięcie {_retract * 100f:0} cm");
             DebugOverlay.SetLine("Kolba w dołku / lewa dłoń", $"{ShoulderWeight:0.00} / {LeftHandWeight:0.00}, prawa {RightHandWeight:0.00}, pas {SlingWeight:0.00}");
             DebugOverlay.SetLine("Chwyt", $"{(GripFatigue < 0.5f ? "wypoczęty, dłoń daleko na łożu" : "zmęczony, dłoń przy gnieździe")} ({GripFatigue:0.00}), pochylenie {ShootingLean:0.0}°");

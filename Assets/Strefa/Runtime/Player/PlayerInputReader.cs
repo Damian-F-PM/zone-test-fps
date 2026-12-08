@@ -17,7 +17,7 @@ namespace Strefa.Player
     [DefaultExecutionOrder(-100)]
     public sealed class PlayerInputReader : MonoBehaviour
     {
-        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm, _inspect, _prone;
+        private InputAction _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm, _inspect, _prone, _fireMode;
         private readonly InputAction[] _digits = new InputAction[10];
 
         public Vector2 Move { get; private set; }
@@ -40,6 +40,10 @@ namespace Strefa.Player
         public bool AimPressedThisFrame { get; private set; }
         /// <summary>LPM wciśnięty w tej klatce przy zablokowanym kursorze.</summary>
         public bool FirePressedThisFrame { get; private set; }
+        /// <summary>LPM trzymany (ogień ciągły i seria).</summary>
+        public bool FireHeld { get; private set; }
+        /// <summary>X: przełącznik rodzaju ognia.</summary>
+        public bool FireModePressedThisFrame { get; private set; }
         public bool ReloadPressedThisFrame { get; private set; }
         public bool BackpackPressedThisFrame { get; private set; }
         public bool DropPressedThisFrame { get; private set; }
@@ -49,7 +53,7 @@ namespace Strefa.Player
         public bool InteractHeld { get; private set; }
         /// <summary>Kopniak (K).</summary>
         public bool KickPressedThisFrame { get; private set; }
-        /// <summary>Szybki dostęp (X): broń ↔ wybrane narzędzie.</summary>
+        /// <summary>Szybki dostęp (Y): broń ↔ wybrane narzędzie.</summary>
         public bool QuickAccessPressedThisFrame { get; private set; }
         /// <summary>Esc w tej klatce (zamyka menu kołowe; zwalnia też kursor).</summary>
         public bool CancelPressedThisFrame { get; private set; }
@@ -135,7 +139,8 @@ namespace Strefa.Player
             _ringNext = new InputAction("RingNext", InputActionType.Button, "<Keyboard>/e");
             _kick = new InputAction("Kick", InputActionType.Button, "<Keyboard>/k");
             _jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
-            _quick = new InputAction("QuickAccess", InputActionType.Button, "<Keyboard>/x");
+            _quick = new InputAction("QuickAccess", InputActionType.Button, "<Keyboard>/y");
+            _fireMode = new InputAction("FireMode", InputActionType.Button, "<Keyboard>/x");
             _ringPrev = new InputAction("RingPrev", InputActionType.Button, "<Keyboard>/q");
             _lineRing = new InputAction("LineRing", InputActionType.Button, "<Keyboard>/v");
             _schematic = new InputAction("Schematic", InputActionType.Button, "<Keyboard>/h");
@@ -151,7 +156,7 @@ namespace Strefa.Player
 
         private InputAction[] All()
         {
-            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm, _inspect, _prone };
+            var list = new System.Collections.Generic.List<InputAction> { _move, _look, _freelook, _sprint, _crouch, _lockCursor, _unlockCursor, _stance, _aim, _fire, _reload, _backpack, _drop, _interact, _ringNext, _kick, _jump, _quick, _ringPrev, _lineRing, _schematic, _forearm, _inspect, _prone, _fireMode };
             list.AddRange(_digits);
             return list.ToArray();
         }
@@ -170,6 +175,8 @@ namespace Strefa.Player
             LeftClickPressedThisFrame = wasLocked && CursorLocked && _fire.WasPressedThisFrame();
             RightClickPressedThisFrame = CursorLocked && _aim.WasPressedThisFrame();
             FirePressedThisFrame = !HandsBusy && LeftClickPressedThisFrame;
+            FireHeld = !HandsBusy && wasLocked && CursorLocked && _fire.IsPressed();
+            FireModePressedThisFrame = !HandsBusy && !_uiCursor && CursorLocked && _fireMode.WasPressedThisFrame();
             Aim = !HandsBusy && CursorLocked && _aim.IsPressed();
             AimPressedThisFrame = !HandsBusy && RightClickPressedThisFrame;
             BackpackPressedThisFrame = _backpack.WasPressedThisFrame();

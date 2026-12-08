@@ -100,6 +100,40 @@ namespace Strefa.Editor.WeaponParts
             return _cached;
         }
 
+        /// <summary>Tryby ognia (kolejność przełącznika) i szybkostrzelność broni arsenału.</summary>
+        public readonly struct FireSpec
+        {
+            public readonly float Rate;
+            public readonly FireMode[] Modes;
+            public FireSpec(float rate, params FireMode[] modes) { Rate = rate; Modes = modes; }
+        }
+
+        private const FireMode S = FireMode.Semi, A = FireMode.Auto;
+
+        /// <summary>
+        /// Szybkostrzelność (strz./min) i tryby. Broń powtarzalna, pompka, dźwignia: tempo przeładowania zamiast szybkostrzelności
+        /// (na razie bez animacji przeładowania), dubeltówka: odstęp między lufami. Cywilne Saiga i Vepr tylko pojedynczy.
+        /// </summary>
+        public static readonly Dictionary<string, FireSpec> Fire = new Dictionary<string, FireSpec>
+        {
+            { "mts255", new FireSpec(150f, S) }, { "mp43", new FireSpec(300f, S) }, { "mp43_sawn", new FireSpec(300f, S) },
+            { "mosin", new FireSpec(40f, S) }, { "marlin", new FireSpec(55f, S) },
+            { "r870", new FireSpec(70f, S) }, { "m590", new FireSpec(70f, S) }, { "ks23", new FireSpec(50f, S) },
+            { "m3", new FireSpec(300f, S) }, { "saiga12", new FireSpec(300f, S) }, { "vepr", new FireSpec(300f, S) },
+            { "svds", new FireSpec(250f, S) },
+            { "m1911", new FireSpec(450f, S) }, { "glock17", new FireSpec(450f, S) }, { "usp45", new FireSpec(450f, S) },
+            { "tt33", new FireSpec(450f, S) }, { "pm", new FireSpec(450f, S) }, { "fiveseven", new FireSpec(450f, S) },
+            { "ak74", new FireSpec(650f, S, A) }, { "aks74u", new FireSpec(700f, S, A) }, { "akm", new FireSpec(600f, S, A) },
+            { "m14", new FireSpec(725f, S, A) }, { "aug", new FireSpec(680f, S, A) }, { "g36", new FireSpec(750f, S, A) },
+            { "vss", new FireSpec(800f, S, A) }, { "asval", new FireSpec(900f, S, A) },
+            { "p90", new FireSpec(900f, S, A) }, { "mp7", new FireSpec(950f, S, A) }, { "mp5", new FireSpec(800f, S, A) },
+            { "mp5k", new FireSpec(900f, S, A) }, { "ppsh", new FireSpec(1000f, S, A) },
+            { "rpd", new FireSpec(700f, A) }, { "m60", new FireSpec(600f, A) }, { "pkm", new FireSpec(650f, A) },
+        };
+
+        /// <summary>Tryby i szybkostrzelność broni; broni spoza tabeli: tylko pojedynczy, odstęp z definicji.</summary>
+        public static FireSpec FireFor(string key) => key != null && Fire.TryGetValue(key, out var f) ? f : new FireSpec(0f, S);
+
         public static Mesh LoadMesh(string key, string id)
         {
             foreach (var o in AssetDatabase.LoadAllAssetsAtPath($"{ArtFolder}/{key}/{id}.obj"))
@@ -152,6 +186,8 @@ namespace Strefa.Editor.WeaponParts
                     set.Add(p.slot, d);
                 }
                 set.Ammo(w.caliber, w.caliberName, w.capacity, w.HasMagazine ? LoadMesh(w.key, w.magazine.mesh) : null);
+                var fire = FireFor(w.key);
+                set.Fire(fire.Rate, fire.Modes);
                 c.Presets.Add(set);
             }
         }
