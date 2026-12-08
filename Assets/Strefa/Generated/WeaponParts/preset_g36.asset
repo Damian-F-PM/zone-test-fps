@@ -35,3 +35,6 @@ MonoBehaviour:
   CaliberName: "5,56\xD745"
   MagazineCapacity: 30
   MagazineMesh: {fileID: -2432090755550338912, guid: 118f8e426f5958a40b476b63f4b4fd01, type: 3}
+  FireModes: 0000000002000000i
+  CyclicRate: 750
+  BurstLength: 3

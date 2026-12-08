@@ -23,3 +23,6 @@ MonoBehaviour:
   CaliberName: "7,62\xD725 TT"
   MagazineCapacity: 8
   MagazineMesh: {fileID: -2432090755550338912, guid: 96f4ce41da21b4a47a47fa472ed5d45e, type: 3}
+  FireModes: 00000000i
+  CyclicRate: 450
+  BurstLength: 3

@@ -95,7 +95,12 @@ namespace Strefa.Debugging
                 f.SecondaryShare = Slider("Część wtórna (zamek w bufor)", f.SecondaryShare, 0f, 0.9f);
                 f.SecondaryDelay = Slider("Opóźnienie wtórnego (s)", f.SecondaryDelay, 0f, 0.08f, "0.000");
                 f.SecondaryDuration = Slider("Czas wtórnego (s)", f.SecondaryDuration, 0.002f, 0.08f, "0.000");
-                def.FireInterval = Slider("Odstęp strzałów (s)", def.FireInterval, 0.04f, 0.5f, "0.000");
+                var rig = handler.Weapon;
+                GUILayout.Label($"Tryby ognia (X): {string.Join(", ", System.Linq.Enumerable.Select(rig.Selector.Modes, m => FireSelector.DisplayName(m, rig.Selector.BurstLength)))}; teraz {rig.Selector.CurrentName}");
+                if (rig.CyclicRate > 0f)
+                    rig.CyclicRate = Slider("Szybkostrzelność (strz./min, z konfiguracji; do próby, nie zapisuje się)", rig.CyclicRate, 20f, 1200f, "0");
+                else
+                    def.FireInterval = Slider("Odstęp strzałów (s)", def.FireInterval, 0.04f, 0.5f, "0.000");
             });
             Section("Odrzut: broń i regulatory PID", () =>
             {

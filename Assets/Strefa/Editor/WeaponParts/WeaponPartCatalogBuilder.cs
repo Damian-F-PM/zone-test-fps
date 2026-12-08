@@ -287,16 +287,19 @@ namespace Strefa.Editor.WeaponParts
             c.Presets.Add(Rifle("preset_m16a2", "M16A2", upperA2, chargeEarly)
                 .Add("grip", gripA2).Add("buffer", tubeRifle).Add("buffer/spring", spring).Add("buffer/stock", stockA2)
                 .Add("upper/barrel", barrel508).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgA2)
-                .Add("upper/barrel/muzzle", muzzleA2).Ammo(Caliber556, "5,56×45", 30, LoadMesh("ar_mag_30")));
+                .Add("upper/barrel/muzzle", muzzleA2).Ammo(Caliber556, "5,56×45", 30, LoadMesh("ar_mag_30"))
+                .Fire(800f, FireMode.Semi, FireMode.Burst));
             c.Presets.Add(Rifle("preset_m4a1", "M4A1", upperM4, chargeM4)
                 .Add("upper/top", carryHandle)
                 .Add("grip", gripA2).Add("buffer", tubeCarbine).Add("buffer/spring", spring).Add("buffer/stock", stockM4)
                 .Add("upper/barrel", barrel370).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgM4)
-                .Add("upper/barrel/muzzle", muzzleA2).Ammo(Caliber556, "5,56×45", 30, LoadMesh("ar_mag_30")));
+                .Add("upper/barrel/muzzle", muzzleA2).Ammo(Caliber556, "5,56×45", 30, LoadMesh("ar_mag_30"))
+                .Fire(800f, FireMode.Semi, FireMode.Auto));
             c.Presets.Add(Rifle("preset_m16a1", "M16A1", upperA1, chargeEarly)
                 .Add("grip", gripA1).Add("buffer", tubeRifle).Add("buffer/spring", spring).Add("buffer/stock", stockA1)
                 .Add("upper/barrel", barrel508).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgA1)
-                .Add("upper/barrel/muzzle", muzzleA1).Ammo(Caliber556, "5,56×45", 20, LoadMesh("ar_mag_20")));
+                .Add("upper/barrel/muzzle", muzzleA1).Ammo(Caliber556, "5,56×45", 20, LoadMesh("ar_mag_20"))
+                .Fire(750f, FireMode.Semi, FireMode.Auto));
 
             // ---------- Arsenał: pozostałe bronie z rzutów (po jednej konfiguracji) ----------
             WeaponArsenalCatalog.AddTo(c, (id, name, shortName, connector, w, h, mass, tags) => Part(c, id, name, shortName, connector, w, h, mass, tags), Preset);

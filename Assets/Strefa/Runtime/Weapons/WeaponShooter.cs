@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Strefa.Weapons
 {
     /// <summary>
-    /// Strzał LPM: promień z wylotu lufy (lufa przystrzelana na WeaponDefinition.ZeroDistance), ślad trafienia,
+    /// Strzał LPM według trybu ognia (X przełącza: pojedynczy, seria, ciągły; tryby i szybkostrzelność z konfiguracji broni): promień z wylotu lufy (lufa przystrzelana na WeaponDefinition.ZeroDistance), ślad trafienia,
     /// zapis trafienia w tarczy, odrzut i błysk. Działa po FirstPersonBodySolver, więc lufa jest już na miejscu.
     /// </summary>
     [DefaultExecutionOrder(110)]
@@ -24,7 +24,8 @@ namespace Strefa.Weapons
         private float _nextShotTime;
         private Light _flash;
         private float _flashUntil;
-        private bool _pendingShot;
+        private readonly TriggerLogic _trigger = new TriggerLogic();
+        private bool _pressed, _held, _switchMode;
         private MaterialPropertyBlock _markBlock;
 
         private readonly ShotEvent _shot = new ShotEvent();
@@ -56,52 +57,71 @@ namespace Strefa.Weapons
 
         private void Update()
         {
-            if (input != null && input.FirePressedThisFrame) _pendingShot = true;
+            if (input == null) return;
+            if (input.FirePressedThisFrame) _pressed = true;
+            _held = input.FireHeld;
+            if (input.FireModePressedThisFrame) _switchMode = true;
         }
+
+        /// <summary>Spust bieżącej broni (do testów i HUD).</summary>
+        public TriggerLogic Trigger => _trigger;
 
         private void LateUpdate()
         {
             if (_flash != null && _flash.enabled && Time.time >= _flashUntil) _flash.enabled = false;
-            if (!_pendingShot) return;
-            _pendingShot = false;
+            bool pressed = _pressed, held = _held, switchMode = _switchMode;
+            _pressed = false; _switchMode = false;
 
             var rig = handler != null ? handler.Weapon : null;
-            if (rig == null || rig.Definition == null || rig.Muzzle == null) return;
-            if (!handler.CanFire) { DebugOverlay.SetLine("Strzał", "zablokowany (broń nie jest przed siebie)"); return; }
+            if (rig == null || rig.Definition == null || rig.Muzzle == null) { _trigger.Interrupt(); return; }
+            var selector = rig.Selector;
+            if (switchMode)
+            {
+                if (selector.Cycle()) _trigger.Interrupt();
+                DebugOverlay.SetLine("Tryb ognia", selector.CanSwitch ? selector.CurrentName : $"{selector.CurrentName} (broń ma jeden tryb)");
+            }
+            _trigger.Tick(selector.Current, selector.BurstLength, pressed, held);
+            if (!_trigger.Wants) return;
+
+            if (!handler.CanFire) { _trigger.Interrupt(); DebugOverlay.SetLine("Strzał", "zablokowany (broń nie jest przed siebie)"); return; }
             var modular = rig.GetComponent<ModularWeapon>();
             if (modular != null && !modular.IsComplete)
             {
+                _trigger.Interrupt();
                 DebugOverlay.SetLine("Strzał", $"broń niekompletna (brak: {string.Join(", ", modular.Assembly.MissingRequired())})");
                 return;
             }
             if (Time.time < _nextShotTime) return;
-            _nextShotTime = Time.time + rig.Definition.FireInterval;
+            _nextShotTime = Time.time + rig.EffectiveFireInterval;
             var ammo = handler.Ammo;
 
             if (ActiveMalfunction != MalfunctionType.None)
             {
+                _trigger.Interrupt();
                 DebugOverlay.SetLine("Strzał", $"zacięcie: {MalfunctionCatalog.DisplayName(ActiveMalfunction)}");
                 return;
             }
             if (!ammo.Chambered)
             {
+                _trigger.Interrupt();
                 Dry?.Invoke();
                 DebugOverlay.SetLine("Strzał", "klik: pusta komora, przeładuj (R)");
                 return;
             }
+            _trigger.OnShot();
 
             _shot.ShotNumber = ShotsFired + 1;
             _shot.Ammo = ammo;
             _shot.Reset(MalfunctionStage.BeforeFire);
             BeforeFire?.Invoke(_shot);
-            if (_shot.Blocked) { SetMalfunction(_shot); return; }
+            if (_shot.Blocked) { _trigger.Interrupt(); SetMalfunction(_shot); return; }
 
             ammo.FireChambered();
             Fire(rig);
 
             _shot.Reset(MalfunctionStage.AfterFire);
             Fired?.Invoke(_shot);
-            if (_shot.Blocked) SetMalfunction(_shot);
+            if (_shot.Blocked) { _trigger.Interrupt(); SetMalfunction(_shot); }
             else ammo.Feed();
         }
 

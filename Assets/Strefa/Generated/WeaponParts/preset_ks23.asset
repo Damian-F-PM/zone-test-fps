@@ -25,3 +25,6 @@ MonoBehaviour:
   CaliberName: "23\xD775 mm R"
   MagazineCapacity: 3
   MagazineMesh: {fileID: -2432090755550338912, guid: 3438c970f66250b48b742045c031674a, type: 3}
+  FireModes: 00000000i
+  CyclicRate: 50
+  BurstLength: 3

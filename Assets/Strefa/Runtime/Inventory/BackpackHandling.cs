@@ -199,7 +199,7 @@ namespace Strefa.Inventory
                     else if (_state == BackpackState.OnGround && _world != null) StartCoroutine(PutOnFromGround(_world));
                     else if (WornBackpack() is ItemInstance worn)
                     {
-                        if (holding) _status = $"ręce zajęte: {pockets.Held.Definition.DisplayName} (schowaj cyfrą albo X)";
+                        if (holding) _status = $"ręce zajęte: {pockets.Held.Definition.DisplayName} (schowaj cyfrą albo Y)";
                         else StartCoroutine(TakeOff(worn));
                     }
                     else if (NearestBackpack() is WorldItem lying) StartCoroutine(PutOnFromGround(lying));

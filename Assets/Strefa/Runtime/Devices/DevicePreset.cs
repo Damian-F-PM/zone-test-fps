@@ -37,6 +37,21 @@ namespace Strefa.Devices
         [Tooltip("Siatka magazynka w broni (początek = środek górnej ściany); null = bez widocznego magazynka.")]
         public Mesh MagazineMesh;
 
+        [Header("Ogień (broń)")]
+        [Tooltip("Tryby ognia w kolejności przełącznika (X); puste = tylko pojedynczy.")]
+        public List<Strefa.Weapons.FireMode> FireModes = new List<Strefa.Weapons.FireMode>();
+        [Tooltip("Szybkostrzelność (strz./min); broń powtarzalna i pompka: tempo przeładowania. 0 = z definicji broni.")]
+        public float CyclicRate;
+        [Tooltip("Strzały w serii (tryb seria).")]
+        public int BurstLength = 3;
+
+        public DevicePreset Fire(float cyclicRate, params Strefa.Weapons.FireMode[] modes)
+        {
+            CyclicRate = cyclicRate;
+            FireModes = new List<Strefa.Weapons.FireMode>(modes ?? new Strefa.Weapons.FireMode[0]);
+            return this;
+        }
+
         public DevicePreset Ammo(string caliber, string caliberName, int capacity, Mesh magazine)
         {
             Caliber = caliber; CaliberName = caliberName; MagazineCapacity = capacity; MagazineMesh = magazine;
