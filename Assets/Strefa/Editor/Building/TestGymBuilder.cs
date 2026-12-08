@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using K = Strefa.Editor.Building.TestSceneKit;
 using L = Strefa.Editor.Building.TestGymLayout;
 
 namespace Strefa.Editor.Building
@@ -43,30 +44,50 @@ namespace Strefa.Editor.Building
         public static Scene Build()
         {
             string fingerprint = BuildFingerprint.ComputeFromDisk("Assets/Strefa");
-            if (File.Exists(ScenePath) && File.Exists(FingerprintPath) && File.ReadAllText(FingerprintPath).Trim() == fingerprint)
+            if (AllScenePaths.All(File.Exists) && File.Exists(FingerprintPath) && File.ReadAllText(FingerprintPath).Trim() == fingerprint)
             {
-                Debug.Log("[Strefa] Scena testowa aktualna (kod i modele bez zmian), nic nie przebudowano. Wymuszenie: Strefa → Zbuduj scenę testową od nowa.");
+                Debug.Log("[Strefa] Sceny testowe aktualne (kod i modele bez zmian), nic nie przebudowano. Wymuszenie: Strefa → Zbuduj scenę testową od nowa.");
                 return Application.isBatchMode ? default : EditorSceneManager.OpenScene(ScenePath);
             }
             return BuildForced();
         }
 
-        /// <summary>Buduje scenę od zera zawsze (nowe identyfikatory w scenie i zasobach).</summary>
+        /// <summary>
+        /// Buduje od zera zawsze wszystkie sceny testowe (nowe identyfikatory w scenach i zasobach): TestGym (wszystko naraz),
+        /// Strzelnicę (<see cref="WeaponRangeBuilder"/>) i Tor przeszkód (<see cref="ObstacleCourseSceneBuilder"/>).
+        /// Wszystkie składają się z tych samych klocków (<see cref="TestSceneKit"/>), więc budują się razem i nie rozjeżdżają.
+        /// </summary>
         public static Scene BuildForced()
         {
-            ProjectSetup.EnsureRenderPipeline();
-            _wall = MaterialLibrary.GetOrCreate("Greybox_Wall", new Color(0.62f, 0.62f, 0.62f));
-            _floor = MaterialLibrary.GetOrCreate("Greybox_Floor", new Color(0.38f, 0.38f, 0.40f));
-            _accent = MaterialLibrary.GetOrCreate("Greybox_Accent", new Color(0.85f, 0.75f, 0.35f));
-            _target = MaterialLibrary.GetOrCreate("Greybox_Target", new Color(0.80f, 0.22f, 0.18f));
-            _mannequin = MaterialLibrary.GetOrCreate("Greybox_Mannequin", new Color(0.90f, 0.50f, 0.20f));
+            BuildGym();
+            WeaponRangeBuilder.Build();
+            ObstacleCourseSceneBuilder.Build();
+            // Odcisk liczony po budowie: import modeli w trakcie mógł poprawić ich ustawienia.
+            File.WriteAllText(FingerprintPath, BuildFingerprint.ComputeFromDisk("Assets/Strefa") + "\n");
+            AssetDatabase.ImportAsset(FingerprintPath);
+            return EditorSceneManager.OpenScene(ScenePath);
+        }
 
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        /// <summary>Wszystkie sceny testowe na dysku (brak którejkolwiek wymusza przebudowę).</summary>
+        public static readonly string[] AllScenePaths = { ScenePath, WeaponRangeBuilder.ScenePath, ObstacleCourseSceneBuilder.ScenePath };
 
-            CreateLighting();
+        /// <summary>Sama scena TestGym: wszystkie pokoje testowe, zbrojownia, rusznikarz, strzelnica z panelem strojenia (F1, schowany).</summary>
+        private static Scene BuildGym()
+        {
+            var scene = K.NewScene();
+            _wall = K.Wall;
+            _floor = K.Floor;
+            _accent = K.Accent;
+            _target = K.Target;
+            _mannequin = K.Mannequin;
+
             var level = new GameObject("Level").transform;
             GreyboxFactory.Box("Floor", level, new Vector3(0f, -0.1f, 30f), new Vector3(L.FloorSize, 0.2f, L.FloorSize), _floor);
-            BuildRange(Group(level, "Range", Vector3.zero));
+            // Tor strzelecki wychodzi poza podłogę (tarcze do 50 m, kulochwyt), dokładka do końca toru.
+            float rangeEnd = L.RangeTargetDistances.Max() + 6.5f, floorEnd = 30f + L.FloorSize / 2f;
+            if (rangeEnd > floorEnd)
+                GreyboxFactory.Box("Floor_RangeExtension", level, new Vector3(0f, -0.1f, (floorEnd + rangeEnd) / 2f), new Vector3(10.4f, 0.2f, rangeEnd - floorEnd), _floor);
+            var rangeGroup = K.BuildRangeLane(Group(level, "Range", Vector3.zero), L.RangeTargetDistances, L.RangeGroupDistance);
             BuildCorridors(Group(level, "Corridors", L.CorridorsOrigin));
             BuildDoors(Group(level, "Doors", L.DoorsOrigin));
             BuildWindows(Group(level, "Windows", L.WindowsOrigin));
@@ -76,82 +97,21 @@ namespace Strefa.Editor.Building
             var doors = BuildDoorRoom(Group(level, "DoorRoom", L.DoorRoomOrigin));
             BuildRopeRoom(Group(level, "RopeRoom", L.RopeRoomOrigin));
             BuildWoundRoom(Group(level, "WoundRoom", L.WoundRoomOrigin));
-            BuildObstacleCourse(Group(level, "ObstacleCourse", L.ObstacleCourseOrigin));
-            foreach (var t in level.GetComponentsInChildren<Transform>())
-                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
+            K.BuildObstacleCourse(Group(level, "ObstacleCourse", L.ObstacleCourseOrigin), L.ObstacleCoursePad, new Vector3(-3f, 0.05f, -1f));
             // Skrzydła drzwi się obracają, więc nie mogą być statyczne.
-            foreach (var d in doors)
-                foreach (var t in d.GetComponentsInChildren<Transform>())
-                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+            K.MarkStatic(level, doors);
 
-            CreatePlayer();
-            new GameObject("DebugOverlay").AddComponent<DebugOverlay>();
+            var player = CreatePlayer();
+            K.AddTuningPanel(player, rangeGroup, startOpen: false);
 
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            AddToBuildSettings(ScenePath);
-            AssetDatabase.SaveAssets();
-            // Odcisk liczony po budowie: import modeli w trakcie mógł poprawić ich ustawienia.
-            File.WriteAllText(FingerprintPath, BuildFingerprint.ComputeFromDisk("Assets/Strefa") + "\n");
-            AssetDatabase.ImportAsset(FingerprintPath);
+            K.SaveScene(scene, ScenePath, first: true);
             Debug.Log($"[Strefa] Zbudowano scenę testową: {ScenePath}");
             return scene;
         }
 
-        private static Transform Group(Transform parent, string name, Vector3 position)
-        {
-            var t = new GameObject(name).transform;
-            t.SetParent(parent, false);
-            t.localPosition = position;
-            return t;
-        }
+        private static Transform Group(Transform parent, string name, Vector3 position) => K.Group(parent, name, position);
 
-        private static void CreateLighting()
-        {
-            var sun = new GameObject("Sun").AddComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.intensity = 1.2f;
-            sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.45f, 0.47f, 0.50f);
-        }
-
-        private static void BuildRange(Transform g)
-        {
-            float length = L.RangeTargetDistances.Max() + 5f;
-            GreyboxFactory.Box("LaneWall_L", g, new Vector3(-L.RangeLaneHalfWidth, 0.5f, length / 2f), new Vector3(L.WallThickness, 1f, length), _wall);
-            GreyboxFactory.Box("LaneWall_R", g, new Vector3(L.RangeLaneHalfWidth, 0.5f, length / 2f), new Vector3(L.WallThickness, 1f, length), _wall);
-            GreyboxFactory.Box("Backstop", g, new Vector3(0f, 2f, length), new Vector3(L.RangeLaneHalfWidth * 2f, 4f, 0.5f), _wall);
-
-            for (int i = 0; i < L.RangeTargetDistances.Length; i++)
-            {
-                float d = L.RangeTargetDistances[i];
-                float x = -3f + i * 1.5f;
-                var target = Group(g, $"Target_{d:0}m", new Vector3(x, 0f, d));
-                GreyboxFactory.Box("Post", target, new Vector3(0f, 0.35f, 0f), new Vector3(0.05f, 0.7f, 0.05f), _wall);
-                var plate = GreyboxFactory.Box("Plate", target, new Vector3(0f, 1.2f, 0f), new Vector3(0.5f, 1.0f, 0.05f), _target);
-                // Punkt celowania 8 × 8 cm na przedniej ściance płyty.
-                GreyboxFactory.VisualBox("AimPoint", target, new Vector3(0f, 1.2f, -0.0255f), new Vector3(0.08f, 0.08f, 0.001f), Quaternion.identity, _wall);
-                var rangeTarget = target.gameObject.AddComponent<RangeTarget>();
-                rangeTarget.Label = $"{d:0} m";
-                rangeTarget.Plate = plate.GetComponent<Renderer>();
-                CreateLabel(target, $"{d:0} m", new Vector3(0f, 2.0f, 0f));
-            }
-        }
-
-        private static void CreateLabel(Transform parent, string text, Vector3 localPosition)
-        {
-            var go = new GameObject("Label");
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = localPosition;
-            var mesh = go.AddComponent<TextMesh>();
-            mesh.text = text;
-            mesh.anchor = TextAnchor.MiddleCenter;
-            mesh.characterSize = 0.1f;
-            mesh.fontSize = 48;
-            mesh.color = Color.white;
-        }
+        private static void CreateLabel(Transform parent, string text, Vector3 localPosition) => K.Label(parent, text, localPosition);
 
         private static void BuildCorridors(Transform g)
         {
@@ -406,74 +366,6 @@ namespace Strefa.Editor.Building
             }
         }
 
-        /// <summary>
-        /// Tor przeszkód z zadaniem: przejdź na koniec z plecakiem. Murek i barierka (przeskok), skrzynia i mur (wejście, podciągnięcie),
-        /// płot 2 m (górą; duży plecak trzeba przerzucić, B przy płocie), ściana z przepustem 0,55 m i dziurą 0,8 m (tylko leżąc;
-        /// zahaczanie sprzętem na razie wyłączone, <see cref="Strefa.Player.EnvelopeSettings.GearCatches"/>), na końcu uskoki 2 m i 3,2 m (twarde lądowanie).
-        /// Decyzja gracza: jaką drogą i z czym przejść — zdjąć plecak, przerzucić, zostawić czy obejść.
-        /// </summary>
-        private static void BuildObstacleCourse(Transform g)
-        {
-            var concrete = MaterialLibrary.GetOrCreate("Greybox_Concrete", new Color(0.52f, 0.52f, 0.50f));
-            var fence = MaterialLibrary.GetOrCreate("Greybox_Fence", new Color(0.45f, 0.48f, 0.42f));
-            var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.50f, 0.40f, 0.26f));
-            var padMat = MaterialLibrary.GetOrCreate("Greybox_Pad", new Color(0.25f, 0.55f, 0.85f));
-            CreateLabel(g, "ZADANIE: przejdź tor do końca razem z plecakiem (F9 zmienia plecak; ALICE i Bundeswehra to duże).\n" +
-                "Spacja: skok / przeskok / wspięcie. C kucanie, Z leżenie. B przy płocie: przerzuć plecak. Leżąc B: plecak przed sobą, G: zostaw.",
-                new Vector3(5f, 2.6f, -1.5f));
-
-            // 1–2. Przeskoki: murek 0,6 m i barierka 1 m.
-            GreyboxFactory.Box("LowWall_0.6m", g, new Vector3(5f, 0.3f, 3f), new Vector3(10f, 0.6f, 0.25f), concrete);
-            CreateLabel(g, "Murek 0,6 m: spacja (przeskok)", new Vector3(5f, 1.3f, 2.6f));
-            GreyboxFactory.Box("Rail_1.0m", g, new Vector3(5f, 0.5f, 7f), new Vector3(10f, 1.0f, 0.1f), fence);
-            CreateLabel(g, "Barierka 1 m: przeskok z bronią w rękach", new Vector3(5f, 1.6f, 6.7f));
-
-            // 3. Skrzynia 1 m (wejście) i mur 1,9 m (podciągnięcie, broń na pas).
-            GreyboxFactory.Box("Crate_1.0m", g, new Vector3(2.5f, 0.5f, 11.75f), new Vector3(5f, 1.0f, 1.5f), crate);
-            CreateLabel(g, "Skrzynia 1 m: wejście", new Vector3(2.5f, 1.6f, 10.9f));
-            GreyboxFactory.Box("Wall_1.9m", g, new Vector3(7.5f, 0.95f, 12f), new Vector3(5f, 1.9f, 2f), concrete);
-            CreateLabel(g, "Mur 1,9 m: podciągnięcie (nie z dużym plecakiem)", new Vector3(7.5f, 2.3f, 10.9f));
-
-            // 4. Płot przez całą szerokość toru.
-            GreyboxFactory.Box("Fence_2m", g, new Vector3(5f, L.FenceHeight / 2f, 17f), new Vector3(14f, L.FenceHeight, 0.08f), fence);
-            CreateLabel(g, "Płot 2 m: spacja (przejście górą). B: przerzuć plecak (duży plecak albo za ciężko: trzeba)", new Vector3(5f, 2.4f, 16.8f));
-
-            // 5. Ściana 2,4 m (za wysoka na wspinanie) z przepustem i dziurą.
-            const float wallZ = 22f, wallH = 2.4f, wallT = 0.2f;
-            float ch = L.CulvertHeight, hh = L.FenceHoleHeight;
-            GreyboxFactory.Box("Wall_Left", g, new Vector3(-0.6f, wallH / 2f, wallZ), new Vector3(2.8f, wallH, wallT), concrete);
-            GreyboxFactory.Box("Wall_Middle", g, new Vector3(4.35f, wallH / 2f, wallZ), new Vector3(4.3f, wallH, wallT), concrete);
-            GreyboxFactory.Box("Wall_Right", g, new Vector3(9.7f, wallH / 2f, wallZ), new Vector3(4.6f, wallH, wallT), concrete);
-            // Przepust: światło 1,0 × 0,55 m, 3 m długości.
-            GreyboxFactory.Box("Culvert_Above", g, new Vector3(1.5f, (ch + 0.2f + wallH) / 2f, wallZ), new Vector3(1.4f, wallH - ch - 0.2f, wallT), concrete);
-            GreyboxFactory.Box("Culvert_Roof", g, new Vector3(1.5f, ch + 0.1f, wallZ), new Vector3(1.4f, 0.2f, 3f), concrete);
-            GreyboxFactory.Box("Culvert_SideL", g, new Vector3(0.9f, ch / 2f, wallZ), new Vector3(0.2f, ch, 3f), concrete);
-            GreyboxFactory.Box("Culvert_SideR", g, new Vector3(2.1f, ch / 2f, wallZ), new Vector3(0.2f, ch, 3f), concrete);
-            CreateLabel(g, "Przepust 0,55 m: tylko leżąc", new Vector3(1.5f, 1.5f, wallZ - 1.6f));
-            // Dziura w ścianie: 0,9 × 0,8 m.
-            GreyboxFactory.Box("Hole_Above", g, new Vector3(6.95f, (hh + wallH) / 2f, wallZ), new Vector3(0.9f, wallH - hh, wallT), concrete);
-            CreateLabel(g, "Dziura 0,8 m: na leżąco", new Vector3(6.95f, 1.5f, wallZ - 0.2f));
-
-            // 6. Uskoki: 2 m (podciągnięcie, zeskok) i 3,2 m (pole na górę, zeskok to twarde lądowanie).
-            GreyboxFactory.Box("Ledge_2m", g, new Vector3(2.5f, 1.0f, 29f), new Vector3(5f, 2.0f, 3f), concrete);
-            CreateLabel(g, "Uskok 2 m: wejdź i zeskocz (z obciążeniem boli)", new Vector3(2.5f, 2.5f, 27.4f));
-            GreyboxFactory.Box("Ledge_3.2m", g, new Vector3(7.5f, L.DropHeight / 2f, 29f), new Vector3(5f, L.DropHeight, 3f), concrete);
-            var top = new GameObject("DropTop").transform;
-            top.SetParent(g, false);
-            top.localPosition = new Vector3(7.5f, L.DropHeight + 0.05f, 29.5f);
-            Pad(g, "Pad_DropTop", new Vector3(8.5f, 0.01f, 26.3f), top, padMat, $"na górę ({L.DropHeight:0.0} m), zeskok to rana nogi");
-
-            // Dojście: pole przy starcie gracza i powrót z końca toru.
-            var start = new GameObject("CourseStart").transform;
-            start.SetParent(g, false);
-            start.localPosition = new Vector3(5f, 0.05f, -3f);
-            Pad(g, "Pad_FromSpawn", L.ObstacleCoursePad - L.ObstacleCourseOrigin + new Vector3(0f, 0.01f, 0f), start, padMat, "tor przeszkód (ruch)");
-            var back = new GameObject("SpawnReturn").transform;
-            back.SetParent(g, false);
-            back.localPosition = new Vector3(-3f, 0.05f, -1f) - L.ObstacleCourseOrigin;
-            Pad(g, "Pad_Return", new Vector3(5f, 0.01f, 35f), back, padMat, "powrót na start");
-        }
-
         private static void Anchor(Transform st, string label, Strefa.World.AnchorGrade grade, Vector3 center, Vector3 size, Material material,
             float edgeX, float edgeY, Material ropeMat)
         {
@@ -489,33 +381,19 @@ namespace Strefa.Editor.Building
             anchor.RopeMaterial = ropeMat;
         }
 
-        private static void Pad(Transform st, string name, Vector3 center, Transform target, Material material, string label)
-        {
-            var pad = GreyboxFactory.VisualBox(name, st, center, new Vector3(1.0f, 0.02f, 1.0f), Quaternion.identity, material);
-            var tp = pad.AddComponent<Strefa.Debugging.TestTeleportPad>();
-            tp.Target = target;
-            tp.Radius = 0.5f;
-            CreateLabel(pad.transform.parent, label, center + new Vector3(0f, 0.6f, 0f));
-        }
+        private static void Pad(Transform st, string name, Vector3 center, Transform target, Material material, string label) =>
+            K.Pad(st, name, center, target, material, label);
 
-        private static void CreatePlayer()
+        private static GameObject CreatePlayer()
         {
-            var weaponMat = MaterialLibrary.GetOrCreate("Greybox_Weapon", new Color(0.18f, 0.18f, 0.20f));
-            var sightsMat = MaterialLibrary.GetOrCreate("Greybox_Sights", new Color(0.95f, 0.85f, 0.20f));
-            var gearMat = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
             var catalog = Strefa.Editor.Inventory.ItemCatalogBuilder.Generate();
-            var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat, GetOrCreateAvatar(), catalog, gearMat,
-                bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true,
-                proportions: PlayerBuilder.GetOrCreateProportionsPreset());
-            PlayerBuilder.AssignHandPosePresets(player);
-            player.transform.position = Vector3.zero;
-            player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
-            BuildArmory(catalog);
+            var player = K.CreatePlayer(GetOrCreateCarbineDefinition(), catalog);
+            K.BuildArmory(catalog, ArmoryOrigin, K.ArmoryParts.All);
             GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
             BuildDarkRoom();
             BuildHealRoom(catalog);
-            player.GetComponent<Strefa.World.CampInteraction>().Settings = Strefa.Editor.Camp.CampSettingsBuilder.Generate();
             BuildCamp();
+            return player;
         }
 
         /// <summary>
@@ -638,109 +516,7 @@ namespace Strefa.Editor.Building
             CreateLabel(root, "WYJŚCIE", new Vector3(0f, 2.3f, z0 + len));
         }
 
-        public static readonly Vector3 ArmoryOrigin = new Vector3(0f, 0f, -4f);
-
-        /// <summary>
-        /// Zbrojownia testowa za punktem startu (obróć się): szafa z ubraniami, stojak z bronią, skrzynia ze sprzętem
-        /// (zestawy oporządzenia i plecaki) i skrzynka z narzędziami i przedmiotami. Spojrzenie na stanowisko + F: pierścień wyboru.
-        /// </summary>
-        private static void BuildArmory(Strefa.Editor.Inventory.ItemCatalog catalog)
-        {
-            var root = new GameObject("Armory").transform;
-            root.position = ArmoryOrigin;
-            root.rotation = Quaternion.Euler(0f, 180f, 0f); // front (−Z lokalnie) w stronę punktu startu
-            var wood = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
-            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
-            // Stanowiska na wysokości wzroku (skrzynie na stołach): patrzenie stromo w dół włącza tryb kieszeni.
-            GreyboxFactory.Box("Armory_KitTable", root, new Vector3(1.5f, 0.25f, 0f), new Vector3(1.5f, 0.5f, 0.8f), wood);
-            GreyboxFactory.Box("Armory_SupplyTable", root, new Vector3(4.5f, 0.35f, 0f), new Vector3(1.1f, 0.7f, 0.7f), wood);
-            CreateLabel(root, "ZBROJOWNIA (test): spójrz na stanowisko, F – pierścień (E / Q obrót, F wybór, R wstecz)", new Vector3(0f, 2.7f, 0f));
-
-            T Def<T>(string id) where T : ItemDefinition => catalog.Get<T>(id);
-            // Zestaw z przedmiotami przypiętymi na zewnątrz: pary „id punktu”, „id przedmiotu”.
-            ArmoryKit WithAttached(ArmoryKit kit, params string[] pointAndItem)
-            {
-                for (int i = 0; i + 1 < pointAndItem.Length; i += 2)
-                    kit.Entry.Attached.Add(new LoadoutDefinition.Attach { PointId = pointAndItem[i], Item = Def<ItemDefinition>(pointAndItem[i + 1]) });
-                return kit;
-            }
-
-            var wardrobe = Station(root, "Szafa", ArmoryStationKind.Wardrobe, new Vector3(-4.5f, 1.0f, 0f), new Vector3(1.2f, 2.0f, 0.6f), wood,
-                "Szafa\nubrania (załóż / zdejmij), lustro");
-            foreach (var item in catalog.Items)
-                if (item is ClothingDefinition clothing) wardrobe.Clothing.Add(clothing);
-
-            // Lustro obok szafy: F – widok w lustrze (przebieranie, opisy kieszeni). Tafla +Z do gracza (front zbrojowni = −Z lokalnie).
-            var mirrorStation = Station(root, "Lustro", ArmoryStationKind.Mirror, new Vector3(-6.2f, 1.05f, 0f), new Vector3(0.8f, 1.8f, 0.06f), wood,
-                "Lustro\nprzebierz się, zobacz kieszenie");
-            var glassMat = MaterialLibrary.GetOrCreate("Greybox_MirrorGlass", new Color(0.62f, 0.70f, 0.74f));
-            var glass = GreyboxFactory.Box("Armory_MirrorGlass", root, new Vector3(-6.2f, 1.05f, -0.035f), new Vector3(0.7f, 1.6f, 0.01f), glassMat);
-            Object.DestroyImmediate(glass.GetComponent<Collider>());
-            var surface = new GameObject("Armory_MirrorSurface").transform;
-            surface.SetParent(root, false);
-            surface.localPosition = new Vector3(-6.2f, 1.05f, -0.04f);
-            surface.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            var mirror = mirrorStation.gameObject.AddComponent<ArmoryMirror>();
-            mirror.Surface = surface;
-            mirror.Wardrobe = wardrobe;
-            mirror.Tags = catalog.Tags;
-            foreach (var item in catalog.Items)
-                if (!(item is WearableDefinition) && !(item is PouchDefinition)) mirror.Catalog.Add(item);
-
-            Station(root, "Broń", ArmoryStationKind.Weapons, new Vector3(-1.5f, 0.9f, 0f), new Vector3(1.4f, 1.8f, 0.3f), metal,
-                "Stojak z bronią\nkonfiguracje (jak F4)");
-
-            var kit = Station(root, "Skrzynia ze sprzętem", ArmoryStationKind.Kit, new Vector3(1.5f, 0.95f, 0f), new Vector3(1.4f, 0.9f, 0.7f), metal,
-                "Skrzynia ze sprzętem\noporządzenie i plecaki");
-            var mag = Def<ItemDefinition>("mag_stanag30");
-            var loadoutCarrier = catalog.Loadout.Entries.Find(e => e.Wearable != null && e.Wearable.Id == "plate_carrier");
-            if (loadoutCarrier != null) kit.Kits.Add(new ArmoryKit { Name = "Plate carrier: 3 ładownice M4, granat, bandaż", Entry = Copy(loadoutCarrier) });
-            kit.Kits.Add(Kit("Chest rig: 3 magazynki", Def<WearableDefinition>("chest_rig"), mag, mag, mag));
-            var loadoutPack = catalog.Loadout.Entries.Find(e => e.Wearable is BackpackDefinition);
-            if (loadoutPack != null) kit.Kits.Add(new ArmoryKit { Name = $"{loadoutPack.Wearable.DisplayName}: zestaw startowy (ciężki)", Entry = Copy(loadoutPack) });
-            kit.Kits.Add(WithAttached(Kit("Assault pack: woda, 2 magazynki; butelka, termos, kubek, karimata", Def<WearableDefinition>("backpack_assault"), Def<ItemDefinition>("water_bottle"), mag, mag),
-                "bottle_left", "water_bottle", "bottle_right", "thermos", "carabiner", "mug", "strap", "sleeping_pad"));
-            kit.Kits.Add(WithAttached(Kit("Zipperfox 40 l: konserwy, woda; biwak na zewnątrz", Def<WearableDefinition>("backpack_zipperfox40"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("food_can"), Def<ItemDefinition>("water_bottle")),
-                "bottle_left", "thermos", "bottle_right", "water_bottle", "carabiner", "mug", "carabiner_right", "gloves_work", "strap", "sleeping_bag", "top_strap", "sleeping_pad"));
-            kit.Kits.Add(WithAttached(Kit("Plecak Bundeswehry: lina 15 m, worek, pokrowiec; siekierka, karimata, śpiwór, kubek", Def<WearableDefinition>("backpack_bundeswehr"), Def<ItemDefinition>("rope_15"),
-                Def<ItemDefinition>("organizer_clothes"), Def<ItemDefinition>("organizer_cover")),
-                "tool_strap", "hatchet", "strap", "sleeping_pad", "lid_strap", "sleeping_bag", "carabiner", "mug"));
-            kit.Kits.Add(WithAttached(Kit("ALICE: skrzynka amunicji, lina 30 m; karimata, śpiwór, kubek", Def<WearableDefinition>("backpack_alice_large"), Def<ItemDefinition>("ammo_can"), Def<ItemDefinition>("rope_30")),
-                "strap", "sleeping_pad", "lid_strap", "sleeping_bag", "carabiner", "mug", "carabiner_right", "gloves_work"));
-
-            var supplies = Station(root, "Skrzynka z narzędziami i przedmiotami", ArmoryStationKind.Supplies, new Vector3(4.5f, 1.0f, 0f), new Vector3(1.0f, 0.6f, 0.6f), wood,
-                "Skrzynka\nnarzędzia, leki, dokumenty, przetrwanie");
-            foreach (var id in new[] { "lockpick_set", "crowbar_short", "rope_15", "rope_30", "gloves_work",
-                         "bandage", "gauze", "tourniquet", "painkillers", "antiseptic",
-                         "documents", "passport", "map_local", "notes",
-                         "lighter", "matches", "knife_folding", "water_bottle", "food_can",
-                         "thermos", "mug", "hatchet", "sleeping_pad", "sleeping_bag",
-                         "wrist_watch", "wrist_compass",
-                         "mag_stanag30", "grenade_frag",
-                         "organizer_pouch", "organizer_medkit", "organizer_clothes", "organizer_cover" })
-            {
-                var d = Def<ItemDefinition>(id);
-                if (d != null) supplies.Items.Add(d);
-            }
-            // Magazynki do wszystkich broni ze stojaka (kaliber i pojemność jak w konfiguracji).
-            foreach (var item in catalog.Items)
-                if (item is MagazineDefinition && !supplies.Items.Contains(item)) supplies.Items.Add(item);
-
-            // Stół MOLLE (obok skrzynki z przedmiotami): wybór kamizelki albo plecaka z MOLLE i układanie ładownic.
-            var desk = GreyboxFactory.Box("Armory_MolleTable", root, new Vector3(7.5f, 0.45f, 0f), new Vector3(1.6f, 0.9f, 0.9f), wood);
-            var molle = Station(root, "Stół MOLLE", ArmoryStationKind.MolleTable, new Vector3(7.5f, 1.45f, 0.38f), new Vector3(1.3f, 1.0f, 0.08f), metal,
-                "Stół MOLLE\nładownice, karabińczyki, troki");
-            molle.Desk = desk.transform;
-            foreach (var item in catalog.Items)
-            {
-                if (item is WearableDefinition w && ((w.MolleGrids != null && w.MolleGrids.Count > 0) || Attachments.HasPoints(w))) molle.Clothing.Add(w);
-                if (item is PouchDefinition) molle.Items.Add(item);
-            }
-            // Przedmioty do przypięcia na karabińczyk albo troki (paleta pod ładownicami).
-            foreach (var item in catalog.Items)
-                if (!(item is PouchDefinition) && !(item is WearableDefinition) && (item.Tags.Has("Attach.Carabiner") || item.Tags.Has("Attach.Strap")))
-                    molle.Items.Add(item);
-        }
+        public static readonly Vector3 ArmoryOrigin = K.ArmoryOrigin;
 
         /// <summary>
         /// Ciemna piwnica z zadaniem: trafić trzy tarcze w ciemności. Przed wejściem stół z opaskami: latarka na łożu na trytytki,
@@ -754,8 +530,6 @@ namespace Strefa.Editor.Building
             root.position = L.DarkRoomOrigin;
             float w = L.DarkRoomWidth, d = L.DarkRoomDepth, h = L.WallHeight, t = L.WallThickness, door = L.DarkRoomDoorWidth;
             var concrete = MaterialLibrary.GetOrCreate("Greybox_Concrete", new Color(0.52f, 0.52f, 0.50f));
-            var wood = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
-            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
 
             // Ściany, strop i ścianka z wejściem (od -Z, środek x = 0).
             GreyboxFactory.Box("Wall_W", root, new Vector3(-w / 2f, h / 2f, d / 2f), new Vector3(t, h, d), concrete);
@@ -782,15 +556,7 @@ namespace Strefa.Editor.Building
             DarkTarget(root, "Tarcza 3", new Vector3(0.5f, 0f, 11.7f), 0f);
 
             // Stół z opaskami przed wejściem.
-            GreyboxFactory.Box("StrapBench_Table", root, new Vector3(-2.2f, 0.45f, -2.2f), new Vector3(1.4f, 0.9f, 0.7f), wood);
-            var bench = GreyboxFactory.Box("Armory_StrapBench", root, new Vector3(-2.2f, 1.2f, -2.2f), new Vector3(1.0f, 0.6f, 0.5f), metal);
-            var station = bench.AddComponent<ArmoryStation>();
-            station.Label = "Stół z opaskami";
-            station.Kind = ArmoryStationKind.StrapBench;
-            var light = AssetDatabase.LoadAssetAtPath<Strefa.Devices.PartDefinition>($"{Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Folder}/light_tac90.asset");
-            if (light != null) station.Items.Add(light);
-            else Debug.LogWarning("[Strefa] Brak latarki light_tac90 (wygeneruj części broni)");
-            CreateLabel(root, "Stół z opaskami\nlatarka na łoże: trytytki, stalowe, ślimakowe, taśma", new Vector3(-2.2f, 1.9f, -2.5f));
+            K.BuildStrapBench(root, new Vector3(-2.2f, 0f, -2.2f));
             CreateLabel(root, "CIEMNA PIWNICA. ZADANIE: trafić 3 tarcze w ciemności.\n" +
                 "Przy stole (F) przypnij latarkę do łoża i wybierz włącznik: z tyłu latarki (ręka puszcza łoże, wolniej) albo pad żelowy przy dłoni (szybko).\n" +
                 "L włącza i gasi latarkę. Światło widać z daleka, więc gaś je między tarczami.", new Vector3(0f, 3.4f, -0.3f));
@@ -809,26 +575,8 @@ namespace Strefa.Editor.Building
             rangeTarget.Plate = plate.GetComponent<Renderer>();
         }
 
-        private static ArmoryStation Station(Transform root, string label, ArmoryStationKind kind, Vector3 center, Vector3 size, Material material, string sign)
-        {
-            var go = GreyboxFactory.Box($"Armory_{kind}", root, center, size, material);
-            var station = go.AddComponent<ArmoryStation>();
-            station.Label = label;
-            station.Kind = kind;
-            CreateLabel(root, sign, new Vector3(center.x, center.y + size.y * 0.5f + 0.35f, -size.z * 0.5f - 0.05f));
-            return station;
-        }
-
-        private static ArmoryKit Kit(string name, WearableDefinition wearable, params ItemDefinition[] contents) =>
-            new ArmoryKit { Name = name, Entry = new LoadoutDefinition.Entry { Wearable = wearable, Contents = new List<ItemDefinition>(contents) } };
-
-        private static LoadoutDefinition.Entry Copy(LoadoutDefinition.Entry e) => new LoadoutDefinition.Entry
-        {
-            Wearable = e.Wearable,
-            Mounts = e.Mounts.ConvertAll(m => new LoadoutDefinition.Mount { SlotId = m.SlotId, Pouch = m.Pouch }),
-            Contents = new List<ItemDefinition>(e.Contents),
-            Attached = e.Attached.ConvertAll(a => new LoadoutDefinition.Attach { PointId = a.PointId, Item = a.Item }),
-        };
+        private static ArmoryStation Station(Transform root, string label, ArmoryStationKind kind, Vector3 center, Vector3 size, Material material, string sign) =>
+            K.Station(root, label, kind, center, size, material, sign);
 
         public const string CarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Rifle_AR15.asset";
         private const string OldCarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Carbine_Greybox.asset";
@@ -870,12 +618,5 @@ namespace Strefa.Editor.Building
             return avatar;
         }
 
-        private static void AddToBuildSettings(string path)
-        {
-            var scenes = EditorBuildSettings.scenes.ToList();
-            if (scenes.Any(s => s.path == path)) return;
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
-        }
     }
 }
