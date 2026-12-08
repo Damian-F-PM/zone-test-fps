@@ -2,7 +2,7 @@
 
 Demo technologiczne modułu FPS (greybox) dla gry o Strefie. Unity 6.6, URP, Input System, Animation Rigging.
 
-Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). Ustalenia projektowe gry: Claude Doc „Strefa: dokument gry” (https://claude.ai/artifact/B4wdCetmJAVkPvnR6ViQLR).
+Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). Ustalenia projektowe gry: Claude Doc „Strefa: game design document” (https://claude.ai/artifact/G7f29LJU8sjr4Anvv7mDwr).
 
 ## Pierwsze uruchomienie
 
