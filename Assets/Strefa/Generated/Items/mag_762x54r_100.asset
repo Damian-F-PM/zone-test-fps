@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1944234402bc62048b2ffa0bb968c652, type: 3}
+  m_Name: mag_762x54r_100
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.MagazineDefinition
+  Id: mag_762x54r_100
+  DisplayName: "Magazynek 7,62\xD754R, 100 nab."
+  ShortName: "7,62\xD754R \xD7100"
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Magazine.Box.762x54R
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 1.5799999
+  Components:
+  - rid: 508706841937838096
+  Capacity: 100
+  DefaultAmmo: Ammo.762x54R.Std
+  references:
+    version: 2
+    RefIds:
+    - rid: 508706841937838096
+      type: {class: DurabilityComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
+      data:
+        Initial: 1

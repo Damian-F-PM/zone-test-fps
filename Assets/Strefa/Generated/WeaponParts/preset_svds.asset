@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_svds
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: SWDS
+  Root: {fileID: 11400000, guid: f72bd670b72c8f949a532abe5c6dfe0b, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 86f8c283dcb5a9e4f9f0d39df6d7c52d, type: 2}
+  - Path: gas_block
+    Part: {fileID: 11400000, guid: 1d739ab8f8772a04dac140b2875cafcf, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: 6a1d9452ae5d76f4ab13dc463af40830, type: 2}
+  - Path: front_sight
+    Part: {fileID: 11400000, guid: 6e2a04f2dc95a26408abf30576964915, type: 2}
+  - Path: mount
+    Part: {fileID: 11400000, guid: 7bb99e84054462c43820530764479c40, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: 30fcab4fb109d114db8d5f2ebe174048, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: 607d9e78a843aad439427d1e85fb55c0, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: 35ba85341a5fb494a9907f92e5e908b9, type: 2}
+  - Path: receiver
+    Part: {fileID: 11400000, guid: 56ba4c66f841c8442871c959f6cd7d5f, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 452de17c209a8d043b7e4754e49561b8, type: 2}
+  Caliber: Ammo.762x54R
+  CaliberName: "7,62\xD754R"
+  MagazineCapacity: 10
+  MagazineMesh: {fileID: -2432090755550338912, guid: 5a49e63d52f909348b3936637e4b337e, type: 3}

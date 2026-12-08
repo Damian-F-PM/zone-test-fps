@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_saiga12
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: Saiga-12K
+  Root: {fileID: 11400000, guid: 11c137598fa6a1b4c9bc534550124461, type: 2}
+  Parts:
+  - Path: handguard
+    Part: {fileID: 11400000, guid: 1c6ab2b79c46292468677b6caee3a31d, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: fad26b6440c8cf04ba1b0d2f35060757, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: d0da13c6bc29a7349af6439ac908e388, type: 2}
+  - Path: receiver
+    Part: {fileID: 11400000, guid: 5ce117982f322084282f5b4a93cd1810, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: 19ff5c43455767e45a14c54bb1b8ee21, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: e5f5f1b24f183e24ebd1aef640cb6fb6, type: 2}
+  Caliber: Ammo.12ga
+  CaliberName: "12/70 (\u015Brut)"
+  MagazineCapacity: 5
+  MagazineMesh: {fileID: -2432090755550338912, guid: 5b895baa06581e446b08e6b7f632f9a6, type: 3}

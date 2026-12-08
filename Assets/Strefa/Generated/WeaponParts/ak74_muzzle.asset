@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: ak74_muzzle
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
   Id: ak74_muzzle
-  DisplayName: Hamulec wylotowy AK-74
-  ShortName: Hamulec wylotowy AK-74
+  DisplayName: "Urz\u0105dzenie wylotowe (AK-74)"
+  ShortName: "Urz\u0105dzenie wylotowe"
   Size: {x: 1, y: 1}
   MaxStack: 1
   Tags:
@@ -23,22 +23,15 @@ MonoBehaviour:
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
-      Value: 0.08
-    - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
-      Value: -1
-    - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
-      Value: 0.8
+      Value: 0.055
   Components: []
-  Connector: Connector.Thread.545
+  Connector: Connector.ak74.muzzle
   Description: 'Hamulec z AK-74: inny gwint (5,45), na AR-15 nie wejdzie.'
   RailFootprint: 0
   Slots: []
-  Anchors:
-  - Id: Muzzle
-    Position: {x: 0, y: 0, z: 0.0812}
-    Euler: {x: 0, y: 0, z: 0}
+  Anchors: []
   Models:
-  - Mesh: {fileID: -2432090755550338912, guid: 8ac0731448c54b4b9c26515ec9ab2656, type: 3}
+  - Mesh: {fileID: -2432090755550338912, guid: 484715164fdd95f4a819158fec5b6539, type: 3}
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0

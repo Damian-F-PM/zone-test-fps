@@ -39,3 +39,7 @@ MonoBehaviour:
     Part: {fileID: 11400000, guid: 5fb9f955752cab04b986fe68af173f84, type: 2}
   - Path: upper/barrel/muzzle
     Part: {fileID: 11400000, guid: 15db38deb9f227f4c8e59bc74549cd00, type: 2}
+  Caliber: Ammo.556x45
+  CaliberName: "5,56\xD745"
+  MagazineCapacity: 20
+  MagazineMesh: {fileID: -2432090755550338912, guid: 386535eddcf8459a89f70fc814a28249, type: 3}

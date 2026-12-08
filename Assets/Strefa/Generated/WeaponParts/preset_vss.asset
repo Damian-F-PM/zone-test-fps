@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_vss
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: VSS Wintoriez
+  Root: {fileID: 11400000, guid: 45869ad528046af42a61611c1bfc0059, type: 2}
+  Parts:
+  - Path: handguard
+    Part: {fileID: 11400000, guid: 058d05f86386feb44929edc35f732cf1, type: 2}
+  - Path: silencer
+    Part: {fileID: 11400000, guid: 34b0c6270353b4e4b878219684bd1617, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: 62aa5ac30be34224bb0109ac7582a810, type: 2}
+  - Path: receiver
+    Part: {fileID: 11400000, guid: 354c6e04e2a145a42b6c5218034e0182, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 45c2281312a73ee4a9aced84908f8234, type: 2}
+  Caliber: Ammo.9x39
+  CaliberName: "9\xD739"
+  MagazineCapacity: 10
+  MagazineMesh: {fileID: -2432090755550338912, guid: 2c10334da745bee47a9aa59ff7258419, type: 3}

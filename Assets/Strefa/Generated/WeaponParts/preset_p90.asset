@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_p90
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: FN P90
+  Root: {fileID: 11400000, guid: b2e9f9a73a5a72047b2e04be5dfe615e, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: dd814270c64ea324094603976bbd13ed, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: 8e97c740710a1be49bbbcb3e523aeb25, type: 2}
+  - Path: receiver
+    Part: {fileID: 11400000, guid: e7021d09866e750499b62d088ef50628, type: 2}
+  - Path: scope
+    Part: {fileID: 11400000, guid: 90bbaa6d490ba3942857638d6d0e04f9, type: 2}
+  - Path: mount
+    Part: {fileID: 11400000, guid: df8ab6b7db6182340b2200e69d9f244d, type: 2}
+  - Path: mount_2
+    Part: {fileID: 11400000, guid: 24a77ac3c37ad5a46b44469cccea5149, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: fbdb2ba26ef3a97479a7ac1d81f28207, type: 2}
+  - Path: stock_2
+    Part: {fileID: 11400000, guid: c317a9e8d98f67a4b82aeb020104174e, type: 2}
+  - Path: charge
+    Part: {fileID: 11400000, guid: b2a24f8452d577d47a7b8f8ceef82144, type: 2}
+  Caliber: Ammo.57x28
+  CaliberName: "5,7\xD728"
+  MagazineCapacity: 50
+  MagazineMesh: {fileID: -2432090755550338912, guid: d75a915bd02e5ec4ca22e04c54779e46, type: 3}

@@ -1,0 +1,186 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: marlin_body
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: marlin_body
+  DisplayName: Szkielet (Marlin MXLR)
+  ShortName: Szkielet
+  Size: {x: 3, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Frame
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.468
+  Components: []
+  Connector: 
+  Description: Marlin MXLR, kaliber .308 Marlin Express. Pasuje tylko do tej broni.
+  RailFootprint: 0
+  Slots:
+  - Id: barrel
+    DisplayName: Lufa
+    Connector: Connector.marlin.barrel
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: handguard
+    DisplayName: "\u0141o\u017Ce"
+    Connector: Connector.marlin.handguard
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: front_sight
+    DisplayName: Muszka
+    Connector: Connector.marlin.front_sight
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: rear_sight
+    DisplayName: Celownik
+    Connector: Connector.marlin.rear_sight
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: charge
+    DisplayName: "R\u0105czka zamka"
+    Connector: Connector.marlin.charge
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: stock
+    DisplayName: Kolba
+    Connector: Connector.marlin.stock
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: hammer
+    DisplayName: Kurek
+    Connector: Connector.marlin.hammer
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: tactical
+    DisplayName: Dodatek
+    Connector: Connector.marlin.tactical
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: trigger
+    DisplayName: Spust
+    Connector: Connector.marlin.trigger
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: Butt
+    Position: {x: 0, y: 0, z: -0.3673}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: Muzzle
+    Position: {x: 0, y: 0.033, z: 0.7116}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: SightEye
+    Position: {x: 0, y: 0.0515, z: -0.2373}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: RightGrip
+    Position: {x: 0.03, y: 0.0044, z: -0.0551}
+    Euler: {x: 0, y: 0, z: -90}
+  - Id: LeftGrip
+    Position: {x: -0.0487, y: -0.0362, z: 0.1531}
+    Euler: {x: 0, y: 0, z: 180}
+  - Id: Magazine
+    Position: {x: 0, y: 0.0268, z: 0.2941}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: MagazineGrip
+    Position: {x: -0.035, y: -0.0382, z: 0.2941}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: MagazineOut
+    Position: {x: -0.035, y: -0.1982, z: 0.2941}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: BoltCatch
+    Position: {x: -0.03, y: 0.03, z: 0.2441}
+    Euler: {x: 270, y: 90, z: 0}
+  Models:
+  - Mesh: {fileID: -2432090755550338912, guid: c0a89dd38d0ff5844a6182c3afe762c8, type: 3}
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  StrapZones: []
+  RailZones: []
+  references:
+    version: 2
+    RefIds: []

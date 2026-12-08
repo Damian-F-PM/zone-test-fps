@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: usp45_body
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: usp45_body
+  DisplayName: Szkielet (HK USP .45)
+  ShortName: Szkielet
+  Size: {x: 3, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Frame
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.49
+  Components: []
+  Connector: 
+  Description: HK USP .45, kaliber .45 ACP. Pasuje tylko do tej broni.
+  RailFootprint: 0
+  Slots:
+  - Id: barrel
+    DisplayName: Lufa
+    Connector: Connector.usp45.barrel
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: catch
+    DisplayName: Zatrzask
+    Connector: Connector.usp45.catch
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: hammer
+    DisplayName: Kurek
+    Connector: Connector.usp45.hammer
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: receiver
+    DisplayName: Komora zamkowa
+    Connector: Connector.usp45.receiver
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: front_sight
+    DisplayName: Muszka
+    Connector: Connector.usp45.front_sight
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: rear_sight
+    DisplayName: Celownik
+    Connector: Connector.usp45.rear_sight
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: trigger
+    DisplayName: Spust
+    Connector: Connector.usp45.trigger
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: Butt
+    Position: {x: 0, y: 0, z: -0.1095}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: Muzzle
+    Position: {x: 0, y: 0.033, z: 0.1023}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: SightEye
+    Position: {x: 0, y: 0.0515, z: -0.476}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: RightGrip
+    Position: {x: 0.03, y: 0.0316, z: -0.0452}
+    Euler: {x: 0, y: 0, z: -90}
+  - Id: LeftGrip
+    Position: {x: -0.05, y: 0.0016, z: -0.0352}
+    Euler: {x: 0, y: 0, z: 180}
+  - Id: Magazine
+    Position: {x: -0, y: 0.0341, z: -0.054}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: MagazineGrip
+    Position: {x: -0.035, y: -0.0309, z: -0.054}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: MagazineOut
+    Position: {x: -0.035, y: -0.1909, z: -0.054}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: BoltCatch
+    Position: {x: -0.03, y: 0.03, z: -0.104}
+    Euler: {x: 270, y: 90, z: 0}
+  Models:
+  - Mesh: {fileID: -2432090755550338912, guid: f69158eadfc65404ab5cca559f5e3c53, type: 3}
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  StrapZones: []
+  RailZones: []
+  references:
+    version: 2
+    RefIds: []

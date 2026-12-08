@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_mp5
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: HK MP5
+  Root: {fileID: 11400000, guid: 9bdf1d4ef2f760c4d92413a6ac4d57de, type: 2}
+  Parts:
+  - Path: charge
+    Part: {fileID: 11400000, guid: 4e13e8ff5db2cd442b3c9f146389f246, type: 2}
+  - Path: receiver
+    Part: {fileID: 11400000, guid: dae0460e86b960d41a25bca3e1c82978, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: 91f02e7ab98538b4eb42d7a5578add9a, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: d16b298e9371d474484b85e7f4a84ddf, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: 36d4c403023cab043bbd4a540afb7789, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: d09bbf19db3413b42863488051a0a624, type: 2}
+  Caliber: Ammo.9x19
+  CaliberName: "9\xD719"
+  MagazineCapacity: 30
+  MagazineMesh: {fileID: -2432090755550338912, guid: 9be227956182cc048b929577829e308e, type: 3}

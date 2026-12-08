@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: mp5k_body
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: mp5k_body
+  DisplayName: Szkielet (HK MP5K)
+  ShortName: Szkielet
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Frame
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.769
+  Components: []
+  Connector: 
+  Description: "HK MP5K, kaliber 9\xD719. Pasuje tylko do tej broni."
+  RailFootprint: 0
+  Slots:
+  - Id: charge
+    DisplayName: "R\u0105czka zamka"
+    Connector: Connector.mp5k.charge
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: receiver
+    DisplayName: Komora zamkowa
+    Connector: Connector.mp5k.receiver
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: handguard
+    DisplayName: "\u0141o\u017Ce"
+    Connector: Connector.mp5k.handguard
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: rear_sight
+    DisplayName: Celownik
+    Connector: Connector.mp5k.rear_sight
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: stock
+    DisplayName: Kolba
+    Connector: Connector.mp5k.stock
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: Butt
+    Position: {x: 0, y: 0, z: -0.0936}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: Muzzle
+    Position: {x: 0, y: 0.033, z: 0.1802}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: SightEye
+    Position: {x: 0, y: 0.0656, z: -0.4645}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: RightGrip
+    Position: {x: 0.03, y: -0.025, z: -0.045}
+    Euler: {x: 0, y: 0, z: -90}
+  - Id: LeftGrip
+    Position: {x: -0.03, y: -0.03, z: 0.143}
+    Euler: {x: 0, y: 0, z: 180}
+  - Id: Magazine
+    Position: {x: -0.0002, y: 0.0141, z: 0.0743}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: MagazineGrip
+    Position: {x: -0.0352, y: -0.0509, z: 0.0743}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: MagazineOut
+    Position: {x: -0.0352, y: -0.2109, z: 0.0743}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: BoltCatch
+    Position: {x: -0.03, y: 0.03, z: 0.0243}
+    Euler: {x: 270, y: 90, z: 0}
+  Models:
+  - Mesh: {fileID: -2432090755550338912, guid: 3b40f9ae0ee2bfa4594ba7e9eb71d7b8, type: 3}
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  StrapZones: []
+  RailZones: []
+  references:
+    version: 2
+    RefIds: []

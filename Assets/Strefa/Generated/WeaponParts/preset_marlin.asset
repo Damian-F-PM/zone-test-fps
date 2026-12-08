@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_marlin
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: Marlin MXLR
+  Root: {fileID: 11400000, guid: 36245033f63dccb44a897700236c2948, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 921e9240a9e3c2448b82d6973b78f18e, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: 1e54972d888da1e4d9209b9447c290ba, type: 2}
+  - Path: front_sight
+    Part: {fileID: 11400000, guid: 996faeb86481ca948a3ecf79d4760532, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: ef97180edffaa7042935ad1e3f211707, type: 2}
+  - Path: charge
+    Part: {fileID: 11400000, guid: 94d097aa93bee774ca4bb367c51277d0, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: b6c2359d07caabc499ee572a509a23bc, type: 2}
+  - Path: hammer
+    Part: {fileID: 11400000, guid: f717c87b4c1382f4f9949833122427f7, type: 2}
+  - Path: tactical
+    Part: {fileID: 11400000, guid: e391dbefb6fcd474cbe57f3939b7d274, type: 2}
+  - Path: trigger
+    Part: {fileID: 11400000, guid: e8d8a4e116c4cfa4f89baddbbe614b53, type: 2}
+  Caliber: Ammo.308ME
+  CaliberName: .308 Marlin Express
+  MagazineCapacity: 5
+  MagazineMesh: {fileID: -2432090755550338912, guid: 49d5d25a33c74db44976203a41967ecd, type: 3}

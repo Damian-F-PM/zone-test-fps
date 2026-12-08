@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: rpd_body
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: rpd_body
+  DisplayName: Szkielet (RPD)
+  ShortName: Szkielet
+  Size: {x: 5, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Frame
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 2.362
+  Components: []
+  Connector: 
+  Description: "RPD, kaliber 7,62\xD739. Pasuje tylko do tej broni."
+  RailFootprint: 0
+  Slots:
+  - Id: barrel
+    DisplayName: Lufa
+    Connector: Connector.rpd.barrel
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: bipod
+    DisplayName: "Dw\xF3jn\xF3g"
+    Connector: Connector.rpd.bipod
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: muzzle
+    DisplayName: "Urz\u0105dzenie wylotowe"
+    Connector: Connector.rpd.muzzle
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: handguard
+    DisplayName: "\u0141o\u017Ce"
+    Connector: Connector.rpd.handguard
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: rear_sight
+    DisplayName: Celownik
+    Connector: Connector.rpd.rear_sight
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: stock
+    DisplayName: Kolba
+    Connector: Connector.rpd.stock
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: grip
+    DisplayName: Chwyt
+    Connector: Connector.rpd.grip
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: Butt
+    Position: {x: 0, y: 0, z: -0.4645}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: Muzzle
+    Position: {x: 0, y: 0.033, z: 0.5774}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: SightEye
+    Position: {x: 0, y: 0.0697, z: -0.3345}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: RightGrip
+    Position: {x: 0.03, y: -0.0196, z: -0.19}
+    Euler: {x: 0, y: 0, z: -90}
+  - Id: LeftGrip
+    Position: {x: -0.0466, y: -0.0548, z: 0.1113}
+    Euler: {x: 0, y: 0, z: 180}
+  - Id: Magazine
+    Position: {x: -0.3477, y: 0.0605, z: 0.0124}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: MagazineGrip
+    Position: {x: -0.3827, y: -0.0045, z: 0.0124}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: MagazineOut
+    Position: {x: -0.3827, y: -0.1645, z: 0.0124}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: BoltCatch
+    Position: {x: -0.03, y: 0.03, z: -0.0376}
+    Euler: {x: 270, y: 90, z: 0}
+  Models:
+  - Mesh: {fileID: -2432090755550338912, guid: 9945c50320cb3be47aeee88c46ed3c88, type: 3}
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  StrapZones: []
+  RailZones: []
+  references:
+    version: 2
+    RefIds: []

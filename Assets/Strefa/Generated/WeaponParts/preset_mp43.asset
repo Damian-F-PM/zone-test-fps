@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_mp43
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: "MP-43-1C (dubelt\xF3wka)"
+  Root: {fileID: 11400000, guid: 117cb47fc95583e4ca3b25098d422285, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 433863d637c4a7b4c88e71cfb67edc77, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 0c7855e9742024a429fe1564074460a0, type: 2}
+  Caliber: Ammo.12ga
+  CaliberName: "12/70 (\u015Brut)"
+  MagazineCapacity: 2
+  MagazineMesh: {fileID: 0}

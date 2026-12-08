@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_m60
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: M60E4
+  Root: {fileID: 11400000, guid: 64648538aee33544ba3f19a169977532, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: face441e15720a249ab43998e5d39725, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: 70389053859353b4d8c5ebdf681a941f, type: 2}
+  - Path: front_sight
+    Part: {fileID: 11400000, guid: 3b750ae6f879f7c44aa6f3d15c0a12b2, type: 2}
+  - Path: bipod
+    Part: {fileID: 11400000, guid: c199dfc71102d48448899ebed4d47b62, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: bdf10c7b85c81de48be6a41d221e927c, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: 7904f1ae8546f354b89217462d5a524c, type: 2}
+  - Path: grip_2
+    Part: {fileID: 11400000, guid: 2872d25cb3aff6d4d8802f33ba3e8a31, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: 00d26bda23050ce4ca57956f5651833d, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 1cf28789b32766044b0a061f7106abc0, type: 2}
+  Caliber: Ammo.762x51
+  CaliberName: "7,62\xD751"
+  MagazineCapacity: 100
+  MagazineMesh: {fileID: -2432090755550338912, guid: 15530296497f916419f85b31eee10be0, type: 3}

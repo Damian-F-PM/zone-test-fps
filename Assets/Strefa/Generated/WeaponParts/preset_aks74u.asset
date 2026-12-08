@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_aks74u
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: AKS-74U
+  Root: {fileID: 11400000, guid: 0170caaf0c7b0c44194feb4e06662ed8, type: 2}
+  Parts:
+  - Path: gas_block
+    Part: {fileID: 11400000, guid: 92a5e3feacaaf914bbb33501c8ffeffc, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: b4127744d5202d94aa9e2ae9e48d7aae, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: 563caea52a5e2b84ab76f31ec52b2a2a, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: aa6d5a7373211e847a7df7b3b801d0db, type: 2}
+  - Path: receiver
+    Part: {fileID: 11400000, guid: 011a44ce80115a7499dd2760ae78e9a1, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 53c30f06401fc944298bd7d83e1c0e30, type: 2}
+  Caliber: Ammo.545x39
+  CaliberName: "5,45\xD739"
+  MagazineCapacity: 30
+  MagazineMesh: {fileID: -2432090755550338912, guid: 549b611f45ab19148a30b5c776470f1a, type: 3}

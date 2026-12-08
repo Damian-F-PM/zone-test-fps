@@ -54,6 +54,40 @@ MonoBehaviour:
   - Clothing.Head
   - Clothing.Face
   - Clothing.Overcoat
+  - Magazine.Shotgun.12ga
+  - Ammo.12ga.Std
+  - Magazine.Rifle.762x54R
+  - Ammo.762x54R.Std
+  - Magazine.Rifle.545x39
+  - Ammo.545x39.Std
+  - Magazine.Rifle.762x39
+  - Ammo.762x39.Std
+  - Magazine.Pistol.45ACP
+  - Ammo.45ACP.Std
+  - Magazine.Pistol.9x19
+  - Ammo.9x19.Std
+  - Magazine.Rifle.57x28
+  - Ammo.57x28.Std
+  - Magazine.Rifle.46x30
+  - Ammo.46x30.Std
+  - Magazine.Rifle.9x19
+  - Magazine.Box.762x39
+  - Magazine.Box.762x51
+  - Ammo.762x51.Std
+  - Magazine.Rifle.762x51
+  - Magazine.Rifle.9x39
+  - Ammo.9x39.Std
+  - Magazine.Shotgun.23x75
+  - Ammo.23x75.Std
+  - Magazine.Rifle.762x25
+  - Ammo.762x25.Std
+  - Magazine.Pistol.762x25
+  - Magazine.Pistol.9x18
+  - Ammo.9x18.Std
+  - Magazine.Box.762x54R
+  - Magazine.Pistol.57x28
+  - Magazine.Rifle.308ME
+  - Ammo.308ME.Std
   Labels:
   - Tag: Magazine
     Label: magazynek
