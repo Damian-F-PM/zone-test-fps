@@ -81,14 +81,18 @@ namespace Strefa.Weapons
         [Tooltip("Najkrótszy odstęp między strzałami (s). Ogień pojedynczy: jeden strzał na kliknięcie.")]
         public float FireInterval = 0.1f;
 
-        [Header("Odrzut")]
-        public float RecoilPitch = 2.5f;
-        public float RecoilBack = 0.025f;
-        public float RecoilYawJitter = 0.6f;
-        public float RecoilRecoverTime = 0.09f;
-
-        [Tooltip("Narastanie impulsu odrzutu (s): 0 = natychmiastowe kopnięcie, więcej = łagodniejszy, rozciągnięty impuls.")]
-        public float RecoilRiseTime = 0.015f;
+        [Header("Odrzut: wymuszenie i układ z regulatorami PID")]
+        public RecoilForcing Forcing = new RecoilForcing();
+        [Tooltip("Oś lufy nad punktem podparcia kolby (m): im wyżej, tym mocniej lufa idzie w górę (kolba prosta ok. 0,04, opadająca ok. 0,07).")]
+        public float BoreHeight = 0.05f;
+        [Tooltip("Losowy moment w bok względem momentu podrzutu.")]
+        public float YawTorqueRatio = 0.25f;
+        [Tooltip("Promień bezwładności broni względem dołka (m): I = masa × promień².")]
+        public float GyrationRadius = 0.36f;
+        [Tooltip("Strzelec trzyma broń: tył (N/m, N·s/m), podrzut i bok (N·m/rad, N·m·s/rad).")]
+        public PidGains LinearPid = new PidGains(3000f, 0f, 110f, 0.02f);
+        public PidGains PitchPid = new PidGains(60f, 40f, 4f, 0.02f);
+        public PidGains YawPid = new PidGains(50f, 30f, 3.5f, 0.02f);
 
         [Header("Chwyt wypoczęty (lewa dłoń daleko na łożu, pochylenie do przodu)")]
         [Tooltip("O ile lewa dłoń sięga dalej po łożu niż punkt chwytu (m). Na chwycie przednim bez zmian.")]
@@ -96,9 +100,8 @@ namespace Strefa.Weapons
         [Tooltip("Pochylenie tułowia do przodu z bronią przed sobą (stopnie).")]
         public float RestedLean = 7f;
         public float RestedSwayScale = 0.75f;
-        public float RestedRecoilScale = 0.8f;
-        [Tooltip("Narastanie impulsu odrzutu (s) w chwycie wypoczętym: łagodniejszy impuls.")]
-        public float RestedRecoilRiseTime = 0.035f;
+        [Tooltip("Mnożnik wzmocnień PID (pewniejszy chwyt: mniejszy podrzut, szybszy powrót).")]
+        public float RestedGripGain = 1.3f;
         public float RestedAdsSpeedScale = 1.1f;
 
         [Header("Chwyt zmęczony (lewa dłoń przy gnieździe magazynka, wyprostowany)")]
@@ -108,7 +111,7 @@ namespace Strefa.Weapons
         [Tooltip("Kolba trochę nad dołkiem i broń bliżej ciała (m, układ celowania).")]
         public Vector3 TiredStockOffset = new Vector3(0.005f, 0.025f, -0.03f);
         public float TiredSwayScale = 1.15f;
-        public float TiredRecoilScale = 1.15f;
+        public float TiredGripGain = 0.8f;
         public float TiredAdsSpeedScale = 1f;
 
         [Header("Przeładowanie (R)")]

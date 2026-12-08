@@ -49,28 +49,13 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void Recoil_SoftImpulse_BuildsUpOverTime()
-        {
-            var hard = new WeaponRecoil();
-            var soft = new WeaponRecoil();
-            hard.Kick(2.5f, 0.025f, 0f);
-            soft.Kick(2.5f, 0.025f, 0f, 0.035f);
-            Assert.AreEqual(0f, soft.Angles.x, 1e-5f, "Miękki impuls jeszcze nie oddany");
-            hard.Step(1f / 60f, 0.09f);
-            soft.Step(1f / 60f, 0.09f);
-            Assert.Less(Mathf.Abs(soft.Angles.x), Mathf.Abs(hard.Angles.x), "Łagodniejszy szczyt na początku");
-            for (int i = 0; i < 90; i++) soft.Step(1f / 60f, 0.09f);
-            Assert.Less(Mathf.Abs(soft.Angles.x), 0.05f, "Wraca do zera");
-        }
-
-        [Test]
         public void Handler_RestedGrip_ScalesBetweenValues()
         {
             var go = new GameObject("handler");
             try
             {
                 var h = go.AddComponent<WeaponHandler>();
-                Assert.AreEqual(0.8f, h.GripScale(0.8f, 1.15f), 1e-5f, "Domyślnie wypoczęty");
+                Assert.AreEqual(1.3f, h.GripScale(1.3f, 0.8f), 1e-5f, "Domyślnie wypoczęty");
             }
             finally { Object.DestroyImmediate(go); }
         }

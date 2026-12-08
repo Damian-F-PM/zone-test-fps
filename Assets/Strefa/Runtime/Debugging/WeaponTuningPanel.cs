@@ -83,14 +83,29 @@ namespace Strefa.Debugging
             DrawVitals();
             DrawSpread();
 
-            Section("Odrzut", () =>
+            Section("Odrzut: wymuszenie (strzał)", () =>
             {
-                def.RecoilPitch = Slider("W górę (°)", def.RecoilPitch, 0f, 8f);
-                def.RecoilBack = Slider("Do tyłu (m)", def.RecoilBack, 0f, 0.08f, "0.000");
-                def.RecoilYawJitter = Slider("W bok losowo (°)", def.RecoilYawJitter, 0f, 3f);
-                def.RecoilRiseTime = Slider("Narastanie impulsu (s)", def.RecoilRiseTime, 0f, 0.1f, "0.000");
-                def.RecoilRecoverTime = Slider("Powrót (s)", def.RecoilRecoverTime, 0.02f, 0.4f, "0.000");
+                var f = def.Forcing;
+                GUILayout.Label($"Pęd strzału: {handler.ShotMomentum:0.00} N·s (kaliber {(handler.Weapon.CaliberName.Length > 0 ? handler.Weapon.CaliberName : "z definicji")}, części ×{handler.Weapon.RecoilScale:0.00})");
+                f.BulletMass = Slider("Pocisk (g), gdy kaliber spoza tabeli", f.BulletMass, 1f, 35f);
+                f.MuzzleVelocity = Slider("Prędkość wylotowa (m/s)", f.MuzzleVelocity, 200f, 1100f, "0");
+                f.PowderMass = Slider("Proch (g)", f.PowderMass, 0.1f, 4f);
+                f.GasVelocityFactor = Slider("Prędkość gazów (× pocisku)", f.GasVelocityFactor, 1f, 2.2f);
+                f.PrimaryDuration = Slider("Impuls główny (s)", f.PrimaryDuration, 0.001f, 0.03f, "0.000");
+                f.SecondaryShare = Slider("Część wtórna (zamek w bufor)", f.SecondaryShare, 0f, 0.9f);
+                f.SecondaryDelay = Slider("Opóźnienie wtórnego (s)", f.SecondaryDelay, 0f, 0.08f, "0.000");
+                f.SecondaryDuration = Slider("Czas wtórnego (s)", f.SecondaryDuration, 0.002f, 0.08f, "0.000");
                 def.FireInterval = Slider("Odstęp strzałów (s)", def.FireInterval, 0.04f, 0.5f, "0.000");
+            });
+            Section("Odrzut: broń i regulatory PID", () =>
+            {
+                def.BoreHeight = Slider("Oś lufy nad kolbą (m)", def.BoreHeight, 0f, 0.12f, "0.000");
+                def.GyrationRadius = Slider("Promień bezwładności (m)", def.GyrationRadius, 0.1f, 0.6f, "0.00");
+                def.YawTorqueRatio = Slider("Moment w bok (×)", def.YawTorqueRatio, 0f, 1f);
+                Pid("Tył", def.LinearPid, 6000f, 100f, 300f);
+                Pid("Podrzut", def.PitchPid, 200f, 150f, 15f);
+                Pid("Bok", def.YawPid, 200f, 150f, 15f);
+                DrawResponse();
             });
             Section("Celowanie", () =>
             {
@@ -109,8 +124,7 @@ namespace Strefa.Debugging
                 def.RestedHandReach = Slider("Dłoń dalej po łożu (m)", def.RestedHandReach, 0f, 0.15f, "0.000");
                 def.RestedLean = Slider("Pochylenie (°)", def.RestedLean, 0f, 15f);
                 def.RestedSwayScale = Slider("Kołysanie (×)", def.RestedSwayScale, 0.3f, 1.5f);
-                def.RestedRecoilScale = Slider("Odrzut (×)", def.RestedRecoilScale, 0.3f, 1.5f);
-                def.RestedRecoilRiseTime = Slider("Narastanie impulsu (s)", def.RestedRecoilRiseTime, 0f, 0.1f, "0.000");
+                def.RestedGripGain = Slider("Wzmocnienie PID (×)", def.RestedGripGain, 0.3f, 2f);
                 def.RestedAdsSpeedScale = Slider("ADS (×)", def.RestedAdsSpeedScale, 0.5f, 1.5f);
             });
             Section("Chwyt zmęczony", () =>
@@ -121,7 +135,7 @@ namespace Strefa.Debugging
                 def.TiredStockOffset.y = Slider("Kolba nad dołkiem (m)", def.TiredStockOffset.y, -0.05f, 0.06f, "0.000");
                 def.TiredStockOffset.z = Slider("Broń bliżej ciała (m)", def.TiredStockOffset.z, -0.1f, 0.02f, "0.000");
                 def.TiredSwayScale = Slider("Kołysanie (×)", def.TiredSwayScale, 0.5f, 2f);
-                def.TiredRecoilScale = Slider("Odrzut (×)", def.TiredRecoilScale, 0.5f, 2f);
+                def.TiredGripGain = Slider("Wzmocnienie PID (×)", def.TiredGripGain, 0.3f, 2f);
                 def.TiredAdsSpeedScale = Slider("ADS (×)", def.TiredAdsSpeedScale, 0.5f, 1.5f);
             });
             Section("Masa (bez części modułowych)", () =>
@@ -131,6 +145,48 @@ namespace Strefa.Debugging
                 if (handler.Weapon != null) GUILayout.Label($"Bieżąca broń: {handler.Weapon.Mass:0.00} kg, moment {handler.Weapon.HoldMoment:0.00} kg·m");
             });
             End();
+        }
+
+        private static void Pid(string axis, PidGains g, float kpMax, float kiMax, float kdMax)
+        {
+            g.Kp = Slider($"{axis}: Kp", g.Kp, 0f, kpMax, "0.0");
+            g.Ki = Slider($"{axis}: Ki", g.Ki, 0f, kiMax, "0.0");
+            g.Kd = Slider($"{axis}: Kd", g.Kd, 0f, kdMax, "0.00");
+        }
+
+        // Odpowiedź na ostatni strzał: podrzut lufy (°) przez 0,6 s.
+        private const int ResponseSamples = 120;
+        private readonly float[] _response = new float[ResponseSamples];
+        private float _responseShot = -1f;
+
+        private void LateUpdate()
+        {
+            if (handler == null) return;
+            float since = Time.time - handler.LastShotTime;
+            if (since < 0f || since > 0.6f) return;
+            if (!Mathf.Approximately(_responseShot, handler.LastShotTime)) { System.Array.Clear(_response, 0, _response.Length); _responseShot = handler.LastShotTime; }
+            int i = Mathf.Clamp((int)(since / 0.6f * ResponseSamples), 0, ResponseSamples - 1);
+            _response[i] = -handler.Recoil.Angles.x;
+        }
+
+        private void DrawResponse()
+        {
+            float peak = 0.5f;
+            foreach (var v in _response) peak = Mathf.Max(peak, Mathf.Abs(v));
+            GUILayout.Label($"Podrzut po ostatnim strzale (0–0,6 s), szczyt {peak:0.00}°");
+            Rect r = GUILayoutUtility.GetRect(360f, 80f, GUILayout.ExpandWidth(false));
+            GUI.Box(r, GUIContent.none);
+            float zero = r.y + r.height * 0.75f;
+            GUI.DrawTexture(new Rect(r.x, zero, r.width, 1f), Texture2D.whiteTexture);
+            float w = r.width / ResponseSamples;
+            var old = GUI.color;
+            GUI.color = new Color(1f, 0.8f, 0.2f);
+            for (int i = 0; i < ResponseSamples; i++)
+            {
+                float y = zero - _response[i] / peak * r.height * 0.7f;
+                GUI.DrawTexture(new Rect(r.x + i * w, Mathf.Min(y, zero), Mathf.Max(1f, w), Mathf.Max(1f, Mathf.Abs(zero - y))), Texture2D.whiteTexture);
+            }
+            GUI.color = old;
         }
 
         private void End()

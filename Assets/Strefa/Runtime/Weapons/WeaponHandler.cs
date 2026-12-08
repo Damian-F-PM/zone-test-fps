@@ -38,7 +38,7 @@ namespace Strefa.Weapons
         private float _retract;
         private ReadyStance? _forced;
         private float _penetration;
-        private WeaponRecoil _recoil;
+        private readonly WeaponRecoil _recoil = new WeaponRecoil();
 
         /// <summary>Pozycja wybrana przez gracza (kółko myszy).</summary>
         public ReadyStance Stance => stance;
@@ -138,9 +138,35 @@ namespace Strefa.Weapons
         {
             if (weapon == null || weapon.Definition == null) return;
             var def = weapon.Definition;
-            float k = weapon.RecoilScale * GripScale(def.RestedRecoilScale, def.TiredRecoilScale);
-            _recoil.Kick(def.RecoilPitch * k, def.RecoilBack * k, Random.Range(-def.RecoilYawJitter, def.RecoilYawJitter) * k,
-                GripScale(def.RestedRecoilRiseTime, def.RecoilRiseTime));
+            _recoil.Fire(def.Forcing, ShotMomentum, Random.Range(-1f, 1f));
+            LastShotTime = Time.time;
+        }
+
+        /// <summary>Pęd odrzutu strzału (N·s): amunicja z kalibru broni (albo z definicji), razy mnożnik części (hamulec, tłumik, kolba).</summary>
+        public float ShotMomentum
+        {
+            get
+            {
+                if (weapon == null || weapon.Definition == null) return 0f;
+                var f = weapon.Definition.Forcing;
+                if (!AmmoRecoilTable.TryMomentum(weapon.Caliber, f.GasVelocityFactor, out float p))
+                    p = RecoilForcing.Momentum(f.BulletMass, f.MuzzleVelocity, f.PowderMass, f.GasVelocityFactor);
+                return p * weapon.RecoilScale;
+            }
+        }
+
+        public float LastShotTime { get; private set; } = -10f;
+
+        /// <summary>Parametry obiektu odrzutu z broni, chwytu i zmęczenia (co klatkę).</summary>
+        private void UpdateRecoilPlant(WeaponDefinition def)
+        {
+            var p = _recoil.Plant;
+            p.Mass = Mathf.Max(0.3f, weapon.Mass);
+            p.Inertia = p.Mass * def.GyrationRadius * def.GyrationRadius;
+            p.BoreHeight = def.BoreHeight;
+            p.YawTorqueRatio = def.YawTorqueRatio;
+            p.LinearPid = def.LinearPid; p.PitchPid = def.PitchPid; p.YawPid = def.YawPid;
+            p.Gain = GripScale(def.RestedGripGain, def.TiredGripGain) * _recoilRecoveryScale;
         }
 
         private void Update()
@@ -179,7 +205,8 @@ namespace Strefa.Weapons
                           && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
             AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale
                 * GripScale(def.RestedAdsSpeedScale, def.TiredAdsSpeedScale) * dt);
-            _recoil.Step(dt, def.RecoilRecoverTime / _recoilRecoveryScale);
+            UpdateRecoilPlant(def);
+            _recoil.Step(dt);
 
             DebugOverlay.SetLine("Broń", $"{def.DisplayName}, {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");
             DebugOverlay.SetLine("Lufa", $"długość {weapon.Length:0.00} m{(weapon.SuppressorAttached ? " z tłumikiem" : "")}, wnikanie {_penetration * 100f:0} cm, cofnięcie {_retract * 100f:0} cm");
