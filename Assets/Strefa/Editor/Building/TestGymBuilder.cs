@@ -505,7 +505,8 @@ namespace Strefa.Editor.Building
             var gearMat = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
             var catalog = Strefa.Editor.Inventory.ItemCatalogBuilder.Generate();
             var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat, GetOrCreateAvatar(), catalog, gearMat,
-                bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true);
+                bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true,
+                proportions: PlayerBuilder.GetOrCreateProportionsPreset());
             player.transform.position = Vector3.zero;
             player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
             BuildArmory(catalog);

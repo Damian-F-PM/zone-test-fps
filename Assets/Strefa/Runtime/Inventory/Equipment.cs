@@ -397,7 +397,9 @@ namespace Strefa.Inventory
                     if (b != null && !_humanByTransform.ContainsKey(b)) _humanByTransform[b] = (HumanBodyBones)i;
                 }
             }
-            return _humanByTransform.TryGetValue(t, out var h) ? h : (HumanBodyBones?)null;
+            if (_humanByTransform.TryGetValue(t, out var h)) return h;
+            // Siatki są skórowane na dzieci kształtu kości (Strefa.Body.SkeletonLayout): liczy się kość-rodzic.
+            return t.name.EndsWith(Strefa.Body.SkeletonLayout.ShapeSuffix) ? HumanOf(t.parent) : null;
         }
 
         private SkinnedMeshRenderer Shell(SkinnedMeshRenderer body, WearableDefinition def, WearLayer layer, HashSet<BodyZone> zones, Color color)

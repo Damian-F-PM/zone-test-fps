@@ -161,6 +161,8 @@ namespace Strefa.Editor.Building
                 mesh.SetTriangles(tris, s);
             }
             mesh.boneWeights = weights;
+            // Skórowanie na dzieci kształtu (BodyShape rozciąga je według wymiarów postaci); dopasowanie wyżej liczone na stawach.
+            for (int i = 0; i < bones.Length; i++) bones[i] = MannequinBuilder.SkinBone(root.transform, bones[i].name) ?? bones[i];
             var newBindposes = new Matrix4x4[bones.Length];
             for (int i = 0; i < bones.Length; i++) newBindposes[i] = bones[i].worldToLocalMatrix * root.transform.localToWorldMatrix;
             mesh.bindposes = newBindposes;

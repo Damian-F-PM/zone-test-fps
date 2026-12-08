@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689c4764a6af4b2baba3b91838667316, type: 3}
+  m_Name: BodyProportions_Player
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Body.BodyProportionsPreset
+  Proportions:
+    TorsoLength: 0.55
+    ChestWidth: 0.34
+    TorsoDepth: 0.221
+    HipWidth: 0.2
+    ShoulderWidth: 0.32
+    NeckLength: 0.1
+    HeadHeight: 0.22
+    UpperArmLength: 0.3
+    ForearmLength: 0.28
+    ArmGirth: 1
+    HandSize: 1
+    ThighLength: 0.45
+    ShinLength: 0.42
+    LegGirth: 1
+    FootSize: 1

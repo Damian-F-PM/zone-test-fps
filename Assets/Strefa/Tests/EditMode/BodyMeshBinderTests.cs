@@ -61,7 +61,7 @@ namespace Strefa.Tests
                 var result = BodyMeshBinder.Attach(root, _model, null, saveAssets: false);
                 var body = result.Renderers.Find(r => !r.name.EndsWith(BodyMeshBinder.HeadSuffix));
                 var mesh = body.sharedMesh;
-                int left = System.Array.FindIndex(body.bones, b => b.name == nameof(HumanBodyBones.LeftHand));
+                int left = System.Array.FindIndex(body.bones, b => b.name == nameof(HumanBodyBones.LeftHand) + Strefa.Body.SkeletonLayout.ShapeSuffix);
                 Assert.GreaterOrEqual(left, 0);
                 Vector3 sum = Vector3.zero; int n = 0;
                 var weights = mesh.boneWeights;

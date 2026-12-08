@@ -37,12 +37,18 @@ namespace Strefa.Editor.Building
 
         public static GameObject Build(Material material, WeaponDefinition weaponDefinition = null, Material weaponMaterial = null,
             Material sightsMaterial = null, Avatar avatar = null, ItemCatalog catalog = null, Material gearMaterial = null,
-            GameObject bodyModel = null, bool saveBodyMeshes = false)
+            GameObject bodyModel = null, bool saveBodyMeshes = false, BodyProportionsPreset proportions = null)
         {
             // Z modelem ciała: szkielet manekina bez klocków, mesh przepięty na jego kości w T-pozie.
             var player = MannequinBuilder.Build("Player", material, boxes: bodyModel == null);
             var root = player.transform;
             var body = bodyModel != null ? BodyMeshBinder.Attach(player, bodyModel, material, saveBodyMeshes) : null;
+            // Wymiary postaci: siatki związane w T-pozie 1:1, dopiero teraz szkielet i kształty dostają wymiary z presetu.
+            var (joints, shapes) = MannequinBuilder.ShapeBones(player);
+            var shape = player.AddComponent<BodyShape>();
+            shape.Configure(joints, shapes, proportions);
+            float sizeRatio = shape.Proportions.Stature / BodyProportions.Default.Stature;
+            float hipRatio = shape.Pose.Joint(HumanBodyBones.Hips).y / SkeletonLayout.Bones[0].LocalPosition.y;
             var animator = player.AddComponent<Animator>();
             animator.avatar = avatar != null ? avatar : MannequinBuilder.BuildAvatar(player);
             animator.applyRootMotion = false;
@@ -54,9 +60,9 @@ namespace Strefa.Editor.Building
             Bone(HumanBodyBones.RightShoulder).localRotation = Quaternion.Euler(0f, -RightShoulderForward, 0f);
 
             var controller = player.AddComponent<CharacterController>();
-            controller.height = 1.8f;
+            controller.height = 1.8f * sizeRatio;
             controller.radius = 0.3f;
-            controller.center = new Vector3(0f, 0.9f, 0f);
+            controller.center = new Vector3(0f, 0.9f * sizeRatio, 0f);
             controller.stepOffset = 0.3f;
             controller.slopeLimit = 45f;
 
@@ -81,7 +87,7 @@ namespace Strefa.Editor.Building
             var pocket = Point(ShoulderPocketName, upperChest, ShoulderPocketOffset);
             var rightHint = Point("RightElbowHint", upperChest, new Vector3(0.45f, -0.35f, -0.10f));
             var leftHint = Point("LeftElbowHint", upperChest, new Vector3(-0.35f, -0.40f, 0.20f));
-            var leftRest = Point(LeftHandRestName, root, new Vector3(-0.22f, 0.95f, 0.08f), Quaternion.Euler(0f, 0f, 90f));
+            var leftRest = Point(LeftHandRestName, root, new Vector3(-0.22f, 0.95f * hipRatio, 0.08f), Quaternion.Euler(0f, 0f, 90f));
 
             var holder = new GameObject(WeaponHolderName).transform;
             holder.SetParent(root, false);
@@ -170,6 +176,23 @@ namespace Strefa.Editor.Building
             player.AddComponent<Strefa.Debugging.GunsmithBench>().Configure(input, camGo.transform, pockets, equipment, player.GetComponentInChildren<ModularWeapon>(true));
             player.AddComponent<Strefa.Debugging.MirrorView>().Configure(input, pockets, equipment, motor, handler);
             return player;
+        }
+
+        public const string ProportionsPresetPath = "Assets/Strefa/Settings/Body/BodyProportions_Player.asset";
+
+        /// <summary>
+        /// Wymiary gracza jako asset poza Generated: zmiany Damiana w inspektorze przeżywają przebudowę sceny.
+        /// Tworzony z wartościami domyślnymi (manekin 1:1), gdy go brak.
+        /// </summary>
+        public static BodyProportionsPreset GetOrCreateProportionsPreset()
+        {
+            var preset = UnityEditor.AssetDatabase.LoadAssetAtPath<BodyProportionsPreset>(ProportionsPresetPath);
+            if (preset != null) return preset;
+            System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(ProportionsPresetPath));
+            preset = ScriptableObject.CreateInstance<BodyProportionsPreset>();
+            UnityEditor.AssetDatabase.CreateAsset(preset, ProportionsPresetPath);
+            UnityEditor.AssetDatabase.SaveAssets();
+            return preset;
         }
 
         /// <summary>
