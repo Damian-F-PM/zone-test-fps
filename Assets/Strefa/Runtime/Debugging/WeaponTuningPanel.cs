@@ -12,7 +12,7 @@ namespace Strefa.Debugging
     /// Strzelnica do strojenia broni: wybór konfiguracji, suwaki odrzutu, kołysania, celowania i obu chwytów (wypoczęty / zmęczony),
     /// statusy gracza do sprawdzenia różnicy i rozrzut ostatniej serii na tarczy. Zmiany działają od razu na definicji broni;
     /// „Zapisz” utrwala je w assecie (w edytorze), „Cofnij” wraca do ostatnio zapisanych. „Osobne strojenie” robi kopię definicji
-    /// tylko dla tej broni (<see cref="WeaponDefinition.HandlingOverrides"/>). F4 pokazuje i chowa panel; Esc zwalnia kursor.
+    /// tylko dla tej broni (<see cref="WeaponDefinition.HandlingOverrides"/>). F1 pokazuje i chowa panel; Esc zwalnia kursor.
     /// </summary>
     public sealed class WeaponTuningPanel : MonoBehaviour
     {
@@ -22,7 +22,7 @@ namespace Strefa.Debugging
         [Tooltip("Tarcza, której rozrzut pokazuje panel.")]
         [SerializeField] private RangeTarget target;
         [SerializeField] private bool open;
-        [SerializeField] private Key toggleKey = Key.F4;
+        [SerializeField] private Key toggleKey = Key.F1;
 
         private Rect _rect = new Rect(12f, 12f, 420f, 0f);
         private Vector2 _scroll;
@@ -75,7 +75,7 @@ namespace Strefa.Debugging
             PlayerInputReader.UiCapturesMouse = _rect.Contains(mouse) && Cursor.lockState != CursorLockMode.Locked;
             GUILayout.BeginArea(_rect, GUI.skin.box);
             _scroll = GUILayout.BeginScrollView(_scroll);
-            GUILayout.Label("<b>Strzelnica: strojenie broni</b>  (F4 chowa, Esc zwalnia kursor)", Rich());
+            GUILayout.Label("<b>Strzelnica: strojenie broni</b>  (F1 chowa, Esc zwalnia kursor)", Rich());
             DrawWeaponPicker();
             var def = Def;
             if (def == null) { GUILayout.Label("Brak broni."); End(); return; }
