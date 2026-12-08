@@ -29,3 +29,6 @@ MonoBehaviour:
   CaliberName: "12/70 (\u015Brut)"
   MagazineCapacity: 8
   MagazineMesh: {fileID: -2432090755550338912, guid: f37eee69bf521bf48b364b76508cf272, type: 3}
+  FireModes: 00000000i
+  CyclicRate: 70
+  BurstLength: 3

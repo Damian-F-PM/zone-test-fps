@@ -29,3 +29,6 @@ MonoBehaviour:
   CaliberName: "9\xD719"
   MagazineCapacity: 20
   MagazineMesh: {fileID: -2432090755550338912, guid: 0fe851d6228bfc74d9fd6fae3711a8e0, type: 3}
+  FireModes: 0000000002000000i
+  CyclicRate: 900
+  BurstLength: 3

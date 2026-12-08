@@ -39,3 +39,6 @@ MonoBehaviour:
   CaliberName: "7,62\xD754R"
   MagazineCapacity: 10
   MagazineMesh: {fileID: -2432090755550338912, guid: 5a49e63d52f909348b3936637e4b337e, type: 3}
+  FireModes: 00000000i
+  CyclicRate: 250
+  BurstLength: 3
