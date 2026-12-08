@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_mp7
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: HK MP7A1
+  Root: {fileID: 11400000, guid: 371fee1f14ae80d4aba18e2d84a5fe8d, type: 2}
+  Parts:
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: b76dceb4225b9994381508c76e0af674, type: 2}
+  - Path: front_sight
+    Part: {fileID: 11400000, guid: cd51c710566253f4d8ab021674c33bbf, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: 705129d6b6f6db342a0a8c2f813272bc, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 2e0b92a6e7a60f049b41fc22d18f564c, type: 2}
+  Caliber: Ammo.46x30
+  CaliberName: "4,6\xD730"
+  MagazineCapacity: 20
+  MagazineMesh: {fileID: -2432090755550338912, guid: 1299f94f4b2d3a7408c75d5499ce1cad, type: 3}

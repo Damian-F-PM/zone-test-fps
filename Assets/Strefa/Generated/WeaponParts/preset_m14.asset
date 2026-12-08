@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_m14
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: M14 (M1A)
+  Root: {fileID: 11400000, guid: c5d536ff7ce4e5c43ad10de5ccf2cc9a, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: d8fbc2e71f721b24883e9398f0f7cba6, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: c95e63507f89ebb4aac938912997ec7c, type: 2}
+  - Path: front_sight
+    Part: {fileID: 11400000, guid: c9a50df2e4b440d448700c278453245d, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: a607a96d14b6c6644a4c678afac37eed, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: f552cf98d8516d14ca0af4dcaa9f62bd, type: 2}
+  - Path: mount
+    Part: {fileID: 11400000, guid: 01a5210d876a3da4fbc17a287cc93a86, type: 2}
+  Caliber: Ammo.762x51
+  CaliberName: "7,62\xD751"
+  MagazineCapacity: 20
+  MagazineMesh: {fileID: -2432090755550338912, guid: 2502b067954137e41805e2cb3cc45e18, type: 3}

@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: mp43_sawn_body
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: mp43_sawn_body
+  DisplayName: Szkielet (MP-43 (obrzyn))
+  ShortName: Szkielet
+  Size: {x: 4, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Frame
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 1.192
+  Components: []
+  Connector: 
+  Description: "MP-43 (obrzyn), kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni."
+  RailFootprint: 0
+  Slots:
+  - Id: barrel
+    DisplayName: Lufa
+    Connector: Connector.mp43_sawn.barrel
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: Butt
+    Position: {x: 0, y: 0, z: -0.1513}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: Muzzle
+    Position: {x: 0, y: 0.033, z: 0.3883}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: SightEye
+    Position: {x: 0, y: 0.0474, z: -0.5513}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: RightGrip
+    Position: {x: 0.03, y: -0.02, z: -0.13}
+    Euler: {x: 0, y: 0, z: -90}
+  - Id: LeftGrip
+    Position: {x: -0.05, y: 0, z: 0.05}
+    Euler: {x: 0, y: 0, z: 180}
+  Models:
+  - Mesh: {fileID: -2432090755550338912, guid: d61105b15ff5a4548b5752714c02a1ae, type: 3}
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  StrapZones: []
+  RailZones: []
+  references:
+    version: 2
+    RefIds: []

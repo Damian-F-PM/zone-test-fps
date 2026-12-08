@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_m590
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: Mossberg 590A1
+  Root: {fileID: 11400000, guid: 1695b45d2dc5c924caf11341a86800c8, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 1486e7e56ea573c47bfb49b95786b34d, type: 2}
+  - Path: front_sight
+    Part: {fileID: 11400000, guid: 88a04408fd4d1c544a745f521baf3ee9, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: b23d279117c13fa4c83b99d16d4ac86d, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: 0e4819459a9c6c547983456f5c983bfc, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: dcc60934837cbf5429d6f2c96bae164c, type: 2}
+  Caliber: Ammo.12ga
+  CaliberName: "12/70 (\u015Brut)"
+  MagazineCapacity: 8
+  MagazineMesh: {fileID: -2432090755550338912, guid: f37eee69bf521bf48b364b76508cf272, type: 3}

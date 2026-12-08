@@ -9,6 +9,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Ekwipunek: opis całości (jest / planowane) i recenzja | [ekwipunek-opis-systemu.md](ekwipunek-opis-systemu.md), [ekwipunek-recenzja.md](ekwipunek-recenzja.md) | opis na 2026-12-03 |
 | Modele placeholderów z Blendera (plecaki, ubrania, kamizelki, łom) | [modele-placeholdery.md](modele-placeholdery.md) | pierwsza wersja |
 | Broń z podzespołów, brud i zużycie | [bron-modulowa.md](bron-modulowa.md) | rdzeń, AR-15 z części |
+| Arsenał: 34 bronie z rzutów (modele z Kreatora FreeCAD), kaliber i pojemność magazynka | [arsenal.md](arsenal.md) | modele i amunicja, reszta statystyk później |
 | Rusznikarz: wymiana części z podglądem, szyny ustawiane na łożu i lufie, lasery, kolimator, luneta | [rusznikarz.md](rusznikarz.md) | druga wersja |
 | Montaż na opaski: latarka na łożu (trytytki, stalowe, ślimakowe, taśma), włącznik z tyłu albo pad żelowy, ciemna piwnica | [montaze-opaski.md](montaze-opaski.md) | pierwszy etap |
 | Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_fiveseven
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: FN Five-seveN
+  Root: {fileID: 11400000, guid: d361f9c7714b87e4c9cdf048bb51dfe0, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 6182206586b71db41ab14e8dc987aaf8, type: 2}
+  - Path: receiver
+    Part: {fileID: 11400000, guid: df133dfdf1a195e44a77ecd19c405dcd, type: 2}
+  - Path: front_sight
+    Part: {fileID: 11400000, guid: fd359cc945c0329418cc904228c40009, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: 8fd1667d88b04f747abc6025e0d3a696, type: 2}
+  Caliber: Ammo.57x28
+  CaliberName: "5,7\xD728"
+  MagazineCapacity: 20
+  MagazineMesh: {fileID: -2432090755550338912, guid: d2cf800386dc8c9429b2ca2aa0d4cfea, type: 3}

@@ -12,12 +12,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e0c4545731134cc4c968eacf61a7acb2, type: 3}
   m_Name: Rifle_AR15
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Weapons.WeaponDefinition
-  DisplayName: "Karabin AR-15 (M16 z cz\u0119\u015Bci)"
+  DisplayName: "Bro\u0144 z cz\u0119\u015Bci (AR-15 i arsena\u0142, F4 prze\u0142\u0105cza)"
   Length: 1.007
   Builds:
   - {fileID: 11400000, guid: f0b1629f10b9f6f428a8e0d9c8cee581, type: 2}
   - {fileID: 11400000, guid: 92a1d70384b4930449467cab95d58d27, type: 2}
   - {fileID: 11400000, guid: b0032801c872d5b4db15735ddc1f4190, type: 2}
+  - {fileID: 11400000, guid: e0bb435316d29314dbe418ccb82b9f30, type: 2}
+  - {fileID: 11400000, guid: 8483a6fefc81d8a4ca2fe4a22aff03c8, type: 2}
+  - {fileID: 11400000, guid: 1c29b200f5ea7614aa82230970af32f1, type: 2}
+  - {fileID: 11400000, guid: ca6304b5d97b1ce42a66dd066e7179f7, type: 2}
+  - {fileID: 11400000, guid: d70b194b8c37bc24fb630d05036bdf73, type: 2}
+  - {fileID: 11400000, guid: cd7b5fa32caca4440a410356c9a12023, type: 2}
+  - {fileID: 11400000, guid: 43b6635a150090444b792d7f36e1009c, type: 2}
+  - {fileID: 11400000, guid: d2a62a5d4594bdf42ac11b6aaacad725, type: 2}
+  - {fileID: 11400000, guid: f3fbd94fe275fd54787fe425967f332e, type: 2}
+  - {fileID: 11400000, guid: cfce1262782b86b47b53bd68c6d67fa2, type: 2}
+  - {fileID: 11400000, guid: 6fd48069f18b60f4180a9b9d8d8cbee8, type: 2}
+  - {fileID: 11400000, guid: 0ee7d1116930ace47881a7e72797dbfd, type: 2}
+  - {fileID: 11400000, guid: 1975a5c70e753e748b562506eb8f8ec5, type: 2}
+  - {fileID: 11400000, guid: 943cf3a86a126d741a8a6b366dfbebde, type: 2}
+  - {fileID: 11400000, guid: b683fad3cb7c77c46b48257d19eea687, type: 2}
+  - {fileID: 11400000, guid: f019a5a5bd1f4a0439c9f3b04aee6ad8, type: 2}
+  - {fileID: 11400000, guid: ffdfc74ceb11f374dbefc574a4276e0d, type: 2}
+  - {fileID: 11400000, guid: 13e7fce84429a4d4db5e76adf7fb1695, type: 2}
+  - {fileID: 11400000, guid: e16270d15eb02c94e8eb685895bd9fa9, type: 2}
+  - {fileID: 11400000, guid: 1d6cee05a9bf72e4b8f9614bdab9fec9, type: 2}
+  - {fileID: 11400000, guid: 9c1d59d5258c7f74cb2c3969d8e8ca75, type: 2}
+  - {fileID: 11400000, guid: 48c5e8a9ffa2d8145aa88aeb8e8ad792, type: 2}
+  - {fileID: 11400000, guid: 4bb2ca93d6758034fb3b60393f9c4e82, type: 2}
+  - {fileID: 11400000, guid: 7efe3d2e55384b043a3257eca5f13983, type: 2}
+  - {fileID: 11400000, guid: 958920e64aeabdf4ca4e5e8a3d96d770, type: 2}
+  - {fileID: 11400000, guid: e281c9c87b8562f41a95bb3dad64106d, type: 2}
+  - {fileID: 11400000, guid: 71a93e943c45bd845a9340f2ddf500d6, type: 2}
+  - {fileID: 11400000, guid: d7b2c3ffa93217d43a808106901d889c, type: 2}
+  - {fileID: 11400000, guid: b19e85f7bda342d40ab1ca3678078494, type: 2}
+  - {fileID: 11400000, guid: 23c3df29204332848bb90957000cda47, type: 2}
+  - {fileID: 11400000, guid: f8d3a463afda5134ea74f3314f60c0bf, type: 2}
+  - {fileID: 11400000, guid: 4ffdb261948396e4194001cfc5a9c0f9, type: 2}
+  - {fileID: 11400000, guid: 744f4a4d92c40ed45961502d201fceb9, type: 2}
+  - {fileID: 11400000, guid: ba5b6ce34626d374994d7259387689b2, type: 2}
   Mass: 3.4
   CenterOfMass: 0.4
   ForwardPose:

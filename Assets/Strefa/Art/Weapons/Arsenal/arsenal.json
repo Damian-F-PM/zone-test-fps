@@ -1,0 +1,6848 @@
+{
+ "weapons": [
+  {
+   "key": "mts255",
+   "name": "MTs-255-12",
+   "folder": "01_rewolwer_MTs-255-12",
+   "kind": "karabin",
+   "mass": 3.9,
+   "caliber": "Ammo.12ga",
+   "caliberName": "12/70 (śrut)",
+   "capacity": 5,
+   "length": 1.0534,
+   "offset": [
+    -0.0017,
+    -0.0165,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "mts255_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.657,
+     "min": [
+      -0.0302,
+      -0.0787,
+      -0.1035
+     ],
+     "max": [
+      0.0269,
+      0.0456,
+      0.1047
+     ],
+     "tris": 1200,
+     "source": "01_baza"
+    },
+    {
+     "id": "mts255_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.287,
+     "min": [
+      -0.0108,
+      0.0063,
+      0.0475
+     ],
+     "max": [
+      0.0108,
+      0.0492,
+      0.669
+     ],
+     "tris": 1262,
+     "source": "02_barrel_mc255_755mm_12g"
+    },
+    {
+     "id": "mts255_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.007,
+     "min": [
+      -0.0092,
+      0.0184,
+      0.6139
+     ],
+     "max": [
+      0.0093,
+      0.0369,
+      0.669
+     ],
+     "tris": 1422,
+     "source": "03_muzzle_mc255_ckib_choke_12g"
+    },
+    {
+     "id": "mts255_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 1.025,
+     "min": [
+      -0.0292,
+      -0.0215,
+      0.0479
+     ],
+     "max": [
+      0.0303,
+      0.0336,
+      0.3186
+     ],
+     "tris": 460,
+     "source": "04_handguard_mc255_ckib_255_std_wood"
+    },
+    {
+     "id": "mts255_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.925,
+     "min": [
+      -0.0214,
+      -0.1509,
+      -0.3844
+     ],
+     "max": [
+      0.0194,
+      0.0021,
+      -0.0809
+     ],
+     "tris": 988,
+     "source": "05_stock_mc255_ckib_255_std_wood"
+    }
+   ],
+   "magazine": {
+    "mesh": "mts255_mag",
+    "anchor": [
+     0.0002,
+     0.039,
+     0.0065
+    ],
+    "min": [
+     -0.0302,
+     -0.0606,
+     -0.0411
+    ],
+    "max": [
+     0.0302,
+     0.0,
+     0.0411
+    ],
+    "source": "06_mag_mc255_ckib_mc255_cylinder_std_12g_5"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.3844
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.669
+    ],
+    "eye": [
+     0.0,
+     0.0472,
+     -0.2544
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.1344
+    ],
+    "leftGrip": [
+     -0.0542,
+     -0.0495,
+     0.1832
+    ],
+    "magazineGrip": [
+     -0.0348,
+     -0.026,
+     0.0065
+    ],
+    "magazineOut": [
+     -0.0348,
+     -0.186,
+     0.0065
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0435
+    ]
+   }
+  },
+  {
+   "key": "mp43",
+   "name": "MP-43-1C (dubeltówka)",
+   "folder": "02_dubeltowka_MP-43-1C",
+   "kind": "karabin",
+   "mass": 3.3,
+   "caliber": "Ammo.12ga",
+   "caliberName": "12/70 (śrut)",
+   "capacity": 2,
+   "length": 1.1587,
+   "offset": [
+    -0.0,
+    -0.0423,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "mp43_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.995,
+     "min": [
+      -0.0285,
+      -0.1311,
+      -0.2503
+     ],
+     "max": [
+      0.0285,
+      0.0467,
+      0.2503
+     ],
+     "tris": 748,
+     "source": "01_baza"
+    },
+    {
+     "id": "mp43_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 1.18,
+     "min": [
+      -0.0284,
+      -0.0055,
+      0.1783
+     ],
+     "max": [
+      0.0284,
+      0.0484,
+      0.9035
+     ],
+     "tris": 516,
+     "source": "02_barrel_mr43e-1c_725mm"
+    },
+    {
+     "id": "mp43_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.125,
+     "min": [
+      -0.0212,
+      -0.1345,
+      -0.2552
+     ],
+     "max": [
+      0.0213,
+      -0.0064,
+      -0.2318
+     ],
+     "tris": 184,
+     "source": "03_stock_mr43_izhmeh_mr43_buttpad"
+    }
+   ],
+   "magazine": null,
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.2552
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.9035
+    ],
+    "eye": [
+     0.0,
+     0.0464,
+     -0.2803
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.0052
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.027,
+     0.2948
+    ],
+    "magazineGrip": [],
+    "magazineOut": [],
+    "boltCatch": []
+   }
+  },
+  {
+   "key": "mp43_sawn",
+   "name": "MP-43 (obrzyn)",
+   "folder": "03_obrzyn_MP-43",
+   "kind": "pistolet",
+   "mass": 2.2,
+   "caliber": "Ammo.12ga",
+   "caliberName": "12/70 (śrut)",
+   "capacity": 2,
+   "length": 0.5396,
+   "offset": [
+    0.0,
+    -0.0207,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "mp43_sawn_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.192,
+     "min": [
+      -0.0285,
+      -0.0908,
+      -0.1513
+     ],
+     "max": [
+      0.0286,
+      0.0494,
+      0.1514
+     ],
+     "tris": 972,
+     "source": "01_baza"
+    },
+    {
+     "id": "mp43_sawn_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 1.008,
+     "min": [
+      -0.0285,
+      -0.0028,
+      0.0789
+     ],
+     "max": [
+      0.0286,
+      0.0492,
+      0.3883
+     ],
+     "tris": 644,
+     "source": "02_barrel_mr43_sawed_off_310mm_12g"
+    }
+   ],
+   "magazine": null,
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.1513
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.3883
+    ],
+    "eye": [
+     0.0,
+     0.0474,
+     -0.5513
+    ],
+    "rightGrip": [
+     0.03,
+     -0.02,
+     -0.13
+    ],
+    "leftGrip": [
+     -0.05,
+     0.0,
+     0.05
+    ],
+    "magazineGrip": [],
+    "magazineOut": [],
+    "boltCatch": []
+   }
+  },
+  {
+   "key": "mosin",
+   "name": "Mosin wz. 1891/30",
+   "folder": "04_mosin",
+   "kind": "karabin",
+   "mass": 4.0,
+   "caliber": "Ammo.762x54R",
+   "caliberName": "7,62×54R",
+   "capacity": 5,
+   "length": 1.2463,
+   "offset": [
+    0.0213,
+    0.0008,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "mosin_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.358,
+     "min": [
+      -0.0168,
+      -0.0469,
+      -0.1129
+     ],
+     "max": [
+      0.0595,
+      0.0489,
+      0.1132
+     ],
+     "tris": 996,
+     "source": "01_baza"
+    },
+    {
+     "id": "mosin_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.354,
+     "min": [
+      -0.0149,
+      0.0179,
+      0.0892
+     ],
+     "max": [
+      0.0149,
+      0.0568,
+      0.8197
+     ],
+     "tris": 5274,
+     "source": "02_barrel_mosin_izhmash_mosin_std_730mm"
+    },
+    {
+     "id": "mosin_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.002,
+     "min": [
+      -0.0083,
+      0.0428,
+      0.7855
+     ],
+     "max": [
+      0.0084,
+      0.0643,
+      0.7955
+     ],
+     "tris": 316,
+     "source": "03_sight_front_mosin_izhmash_mosin_std"
+    },
+    {
+     "id": "mosin_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.015,
+     "min": [
+      -0.0171,
+      0.048,
+      0.1664
+     ],
+     "max": [
+      0.0157,
+      0.0582,
+      0.2521
+     ],
+     "tris": 292,
+     "source": "04_sight_rear_mosin_izhmash_mosin_std"
+    },
+    {
+     "id": "mosin_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 3.272,
+     "min": [
+      -0.0219,
+      -0.1262,
+      -0.4266
+     ],
+     "max": [
+      0.0219,
+      0.0479,
+      0.7919
+     ],
+     "tris": 900,
+     "source": "06_stock_mosin_izhmash_mosin_infantry_wood"
+    }
+   ],
+   "magazine": {
+    "mesh": "mosin_mag",
+    "anchor": [
+     0.0002,
+     0.0213,
+     0.0083
+    ],
+    "min": [
+     -0.0086,
+     -0.0778,
+     -0.1071
+    ],
+    "max": [
+     0.0086,
+     0.0,
+     0.1071
+    ],
+    "source": "05_mag_mosin_izhmash_mosin_std_762x54_4"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.4266
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.8197
+    ],
+    "eye": [
+     0.0,
+     0.0542,
+     -0.2966
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.1766
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.027,
+     0.1234
+    ],
+    "magazineGrip": [
+     -0.0348,
+     -0.0437,
+     0.0083
+    ],
+    "magazineOut": [
+     -0.0348,
+     -0.2037,
+     0.0083
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0417
+    ]
+   }
+  },
+  {
+   "key": "ak74",
+   "name": "AK-74",
+   "folder": "05_ak-74",
+   "kind": "karabin",
+   "mass": 3.1,
+   "caliber": "Ammo.545x39",
+   "caliberName": "5,45×39",
+   "capacity": 30,
+   "length": 0.939,
+   "offset": [
+    0.0108,
+    0.0218,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "ak74_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.267,
+     "min": [
+      -0.0259,
+      -0.0406,
+      -0.3399
+     ],
+     "max": [
+      0.0468,
+      0.0854,
+      0.3406
+     ],
+     "tris": 3804,
+     "source": "01_baza"
+    },
+    {
+     "id": "ak74_gas_block",
+     "slot": "gas_block",
+     "kind": "gas_block",
+     "label": "Blok gazowy",
+     "mass": 0.067,
+     "min": [
+      -0.0174,
+      0.042,
+      -0.0111
+     ],
+     "max": [
+      0.0173,
+      0.0759,
+      0.1712
+     ],
+     "tris": 900,
+     "source": "02_gas_block_ak_izhmash_ak74_std"
+    },
+    {
+     "id": "ak74_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.351,
+     "min": [
+      -0.0227,
+      -0.0014,
+      -0.0546
+     ],
+     "max": [
+      0.0227,
+      0.0762,
+      0.1127
+     ],
+     "tris": 880,
+     "source": "03_handguard_ak_izhmash_ak74_std_wood"
+    },
+    {
+     "id": "ak74_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.055,
+     "min": [
+      -0.014,
+      0.0188,
+      0.3167
+     ],
+     "max": [
+      0.014,
+      0.0468,
+      0.3979
+     ],
+     "tris": 6754,
+     "source": "05_muzzle_ak74_izhmash_std_545x39"
+    },
+    {
+     "id": "ak74_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.163,
+     "min": [
+      -0.013,
+      -0.1076,
+      -0.3062
+     ],
+     "max": [
+      0.0134,
+      -0.001,
+      -0.2343
+     ],
+     "tris": 508,
+     "source": "06_pistolgrip_ak_izhmash_aks74u_std"
+    },
+    {
+     "id": "ak74_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.308,
+     "min": [
+      -0.0201,
+      0.0349,
+      -0.3024
+     ],
+     "max": [
+      0.0211,
+      0.0701,
+      -0.0678
+     ],
+     "tris": 440,
+     "source": "07_reciever_ak74_izhmash_ak74_std"
+    },
+    {
+     "id": "ak74_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.007,
+     "min": [
+      -0.0159,
+      0.0728,
+      -0.0787
+     ],
+     "max": [
+      0.0153,
+      0.083,
+      -0.0205
+     ],
+     "tris": 428,
+     "source": "08_sight_rear_ak_izhmash_ak74_std"
+    },
+    {
+     "id": "ak74_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.882,
+     "min": [
+      -0.0223,
+      -0.063,
+      -0.5411
+     ],
+     "max": [
+      0.0176,
+      0.0382,
+      -0.2699
+     ],
+     "tris": 900,
+     "source": "09_stock_ak74_izhmash_ak74_std_wood"
+    }
+   ],
+   "magazine": {
+    "mesh": "ak74_mag",
+    "anchor": [
+     -0.0002,
+     0.0277,
+     -0.1048
+    ],
+    "min": [
+     -0.0157,
+     -0.2055,
+     -0.0643
+    ],
+    "max": [
+     0.0157,
+     0.0,
+     0.0643
+    ],
+    "source": "04_mag_ak74_izhmash_6L20_545x39_30"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.5411
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.3979
+    ],
+    "eye": [
+     0.0,
+     0.079,
+     -0.4111
+    ],
+    "rightGrip": [
+     0.03,
+     -0.006,
+     -0.2802
+    ],
+    "leftGrip": [
+     -0.0477,
+     -0.0294,
+     -0.0146
+    ],
+    "magazineGrip": [
+     -0.0352,
+     -0.0373,
+     -0.1048
+    ],
+    "magazineOut": [
+     -0.0352,
+     -0.1973,
+     -0.1048
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.1548
+    ]
+   }
+  },
+  {
+   "key": "aks74u",
+   "name": "AKS-74U",
+   "folder": "06_aks-74u",
+   "kind": "karabin",
+   "mass": 2.5,
+   "caliber": "Ammo.545x39",
+   "caliberName": "5,45×39",
+   "capacity": 30,
+   "length": 0.7241,
+   "offset": [
+    0.0082,
+    0.024,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "aks74u_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.149,
+     "min": [
+      -0.0247,
+      -0.0411,
+      -0.2142
+     ],
+     "max": [
+      0.0409,
+      0.0895,
+      0.2142
+     ],
+     "tris": 2476,
+     "source": "01_baza"
+    },
+    {
+     "id": "aks74u_gas_block",
+     "slot": "gas_block",
+     "kind": "gas_block",
+     "label": "Blok gazowy",
+     "mass": 0.051,
+     "min": [
+      -0.0164,
+      0.0455,
+      0.0524
+     ],
+     "max": [
+      0.0164,
+      0.0745,
+      0.1668
+     ],
+     "tris": 648,
+     "source": "02_gas_block_aksu_izhmash_aksu_std"
+    },
+    {
+     "id": "aks74u_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.347,
+     "min": [
+      -0.0243,
+      -0.0007,
+      0.0373
+     ],
+     "max": [
+      0.0243,
+      0.0752,
+      0.1623
+     ],
+     "tris": 1044,
+     "source": "03_handguard_aks74u_izhmash_aks74u_std_wood"
+    },
+    {
+     "id": "aks74u_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.069,
+     "min": [
+      -0.0139,
+      0.0189,
+      0.1878
+     ],
+     "max": [
+      0.0139,
+      0.0471,
+      0.2764
+     ],
+     "tris": 9386,
+     "source": "05_muzzle_aks74u_izhmash_std_545x39"
+    },
+    {
+     "id": "aks74u_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.186,
+     "min": [
+      -0.0132,
+      -0.1074,
+      -0.2152
+     ],
+     "max": [
+      0.0132,
+      -0.0009,
+      -0.1429
+     ],
+     "tris": 476,
+     "source": "06_pistolgrip_ak_izhmash_aks74u_std"
+    },
+    {
+     "id": "aks74u_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.38,
+     "min": [
+      -0.02,
+      0.035,
+      -0.2123
+     ],
+     "max": [
+      0.0211,
+      0.0901,
+      0.0325
+     ],
+     "tris": 876,
+     "source": "07_reciever_aks74u_izhmash_aks74u_std"
+    },
+    {
+     "id": "aks74u_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.318,
+     "min": [
+      -0.02,
+      -0.0708,
+      -0.4477
+     ],
+     "max": [
+      0.0178,
+      0.037,
+      -0.2008
+     ],
+     "tris": 1092,
+     "source": "08_stock_aks74u_izhmash_aks74u_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "aks74u_mag",
+    "anchor": [
+     -0.0001,
+     0.0276,
+     -0.0121
+    ],
+    "min": [
+     -0.0157,
+     -0.2055,
+     -0.0643
+    ],
+    "max": [
+     0.0157,
+     0.0,
+     0.0643
+    ],
+    "source": "04_mag_ak74_izhmash_6L20_545x39_30"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.4477
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.2764
+    ],
+    "eye": [
+     0.0,
+     0.0881,
+     -0.3177
+    ],
+    "rightGrip": [
+     0.03,
+     -0.0059,
+     -0.1892
+    ],
+    "leftGrip": [
+     -0.0493,
+     -0.0287,
+     0.0748
+    ],
+    "magazineGrip": [
+     -0.0351,
+     -0.0374,
+     -0.0121
+    ],
+    "magazineOut": [
+     -0.0351,
+     -0.1974,
+     -0.0121
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0621
+    ]
+   }
+  },
+  {
+   "key": "akm",
+   "name": "AKM",
+   "folder": "07_akm",
+   "kind": "karabin",
+   "mass": 3.1,
+   "caliber": "Ammo.762x39",
+   "caliberName": "7,62×39",
+   "capacity": 30,
+   "length": 0.8901,
+   "offset": [
+    0.0099,
+    0.0244,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "akm_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.28,
+     "min": [
+      -0.0255,
+      -0.0386,
+      -0.3369
+     ],
+     "max": [
+      0.0451,
+      0.0881,
+      0.3369
+     ],
+     "tris": 4020,
+     "source": "01_baza"
+    },
+    {
+     "id": "akm_gas_block",
+     "slot": "gas_block",
+     "kind": "gas_block",
+     "label": "Blok gazowy",
+     "mass": 0.064,
+     "min": [
+      -0.0167,
+      0.0447,
+      -0.0076
+     ],
+     "max": [
+      0.018,
+      0.0781,
+      0.1747
+     ],
+     "tris": 684,
+     "source": "02_gas_block_ak_izhmash_akm_std"
+    },
+    {
+     "id": "akm_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.358,
+     "min": [
+      -0.0224,
+      -0.0004,
+      -0.0506
+     ],
+     "max": [
+      0.0238,
+      0.079,
+      0.1159
+     ],
+     "tris": 1048,
+     "source": "03_handguard_ak_izhmash_akm_std_wood"
+    },
+    {
+     "id": "akm_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.006,
+     "min": [
+      -0.0084,
+      0.0255,
+      0.3218
+     ],
+     "max": [
+      0.0097,
+      0.0435,
+      0.3532
+     ],
+     "tris": 2026,
+     "source": "05_muzzle_ak_izhmash_akm_std_762x39"
+    },
+    {
+     "id": "akm_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.166,
+     "min": [
+      -0.0126,
+      -0.1065,
+      -0.303
+     ],
+     "max": [
+      0.0138,
+      0.0001,
+      -0.2311
+     ],
+     "tris": 504,
+     "source": "06_pistolgrip_ak_izhmash_akm_bakelit"
+    },
+    {
+     "id": "akm_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.317,
+     "min": [
+      -0.0195,
+      0.0367,
+      -0.2989
+     ],
+     "max": [
+      0.0217,
+      0.0719,
+      -0.0644
+     ],
+     "tris": 432,
+     "source": "07_reciever_ak_izhmash_akm_std"
+    },
+    {
+     "id": "akm_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.007,
+     "min": [
+      -0.0153,
+      0.075,
+      -0.0751
+     ],
+     "max": [
+      0.0158,
+      0.0853,
+      -0.017
+     ],
+     "tris": 372,
+     "source": "08_sight_rear_ak_izhmash_akm_std"
+    },
+    {
+     "id": "akm_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.902,
+     "min": [
+      -0.0217,
+      -0.0604,
+      -0.5369
+     ],
+     "max": [
+      0.0182,
+      0.0408,
+      -0.2657
+     ],
+     "tris": 696,
+     "source": "09_stock_ak_izhmash_akm_std_wood"
+    }
+   ],
+   "magazine": {
+    "mesh": "akm_mag",
+    "anchor": [
+     0.0007,
+     0.0289,
+     -0.0866
+    ],
+    "min": [
+     -0.0153,
+     -0.1995,
+     -0.0764
+    ],
+    "max": [
+     0.0153,
+     0.0,
+     0.0764
+    ],
+    "source": "04_mag_ak_izhmash_ak_std_55_762x39_30"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.5369
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.3532
+    ],
+    "eye": [
+     0.0,
+     0.0813,
+     -0.4069
+    ],
+    "rightGrip": [
+     0.03,
+     -0.0049,
+     -0.277
+    ],
+    "leftGrip": [
+     -0.0474,
+     -0.0284,
+     -0.0106
+    ],
+    "magazineGrip": [
+     -0.0343,
+     -0.0361,
+     -0.0866
+    ],
+    "magazineOut": [
+     -0.0343,
+     -0.1961,
+     -0.0866
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.1366
+    ]
+   }
+  },
+  {
+   "key": "m1911",
+   "name": "M1911A1",
+   "folder": "11_m1911a1",
+   "kind": "pistolet",
+   "mass": 1.1,
+   "caliber": "Ammo.45ACP",
+   "caliberName": ".45 ACP",
+   "capacity": 7,
+   "length": 0.2217,
+   "offset": [
+    -0.0015,
+    -0.0226,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "m1911_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.512,
+     "min": [
+      -0.0172,
+      -0.0819,
+      -0.102
+     ],
+     "max": [
+      0.0143,
+      0.0368,
+      0.1022
+     ],
+     "tris": 2628,
+     "source": "01_baza"
+    },
+    {
+     "id": "m1911_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.066,
+     "min": [
+      -0.0088,
+      0.0124,
+      -0.0106
+     ],
+     "max": [
+      0.0088,
+      0.049,
+      0.1174
+     ],
+     "tris": 878,
+     "source": "02_barrel_m1911a1_127mm_1143x23"
+    },
+    {
+     "id": "m1911_hammer",
+     "slot": "hammer",
+     "kind": "hammer",
+     "label": "Kurek",
+     "mass": 0.01,
+     "min": [
+      -0.0058,
+      0.0123,
+      -0.1043
+     ],
+     "max": [
+      0.0058,
+      0.0313,
+      -0.0635
+     ],
+     "tris": 592,
+     "source": "03_hammer_m1911_colt_m1911a1_std"
+    },
+    {
+     "id": "m1911_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.151,
+     "min": [
+      -0.0173,
+      -0.0794,
+      -0.0909
+     ],
+     "max": [
+      0.0174,
+      0.0199,
+      -0.0268
+     ],
+     "tris": 676,
+     "source": "05_pistolgrip_m1911_colt_m1911a1_std"
+    },
+    {
+     "id": "m1911_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.35,
+     "min": [
+      -0.0116,
+      0.0135,
+      -0.0765
+     ],
+     "max": [
+      0.0116,
+      0.0517,
+      0.1161
+     ],
+     "tris": 1064,
+     "source": "06_reciever_m1911_colt_m1911a1_std"
+    },
+    {
+     "id": "m1911_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.0,
+     "min": [
+      -0.001,
+      0.0467,
+      0.1018
+     ],
+     "max": [
+      0.001,
+      0.0526,
+      0.1123
+     ],
+     "tris": 80,
+     "source": "07_sight_front_m1911_colt_m1911a1_std"
+    },
+    {
+     "id": "m1911_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.002,
+     "min": [
+      -0.0081,
+      0.049,
+      -0.0616
+     ],
+     "max": [
+      0.0081,
+      0.0553,
+      -0.0532
+     ],
+     "tris": 188,
+     "source": "08_sight_rear_m1911_colt_m1911a1_std"
+    },
+    {
+     "id": "m1911_trigger",
+     "slot": "trigger",
+     "kind": "trigger",
+     "label": "Spust",
+     "mass": 0.004,
+     "min": [
+      -0.0029,
+      -0.0141,
+      -0.0183
+     ],
+     "max": [
+      0.0029,
+      0.0091,
+      -0.0045
+     ],
+     "tris": 168,
+     "source": "09_trigger_m1911_colt_m1911a1_std"
+    },
+    {
+     "id": "m1911_catch",
+     "slot": "catch",
+     "kind": "catch",
+     "label": "Zatrzask",
+     "mass": 0.005,
+     "min": [
+      -0.0145,
+      0.0148,
+      -0.026
+     ],
+     "max": [
+      0.0123,
+      0.0266,
+      0.0089
+     ],
+     "tris": 332,
+     "source": "10_catch_m1911_colt_m1911a1_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "m1911_mag",
+    "anchor": [
+     0.0,
+     0.0364,
+     -0.0523
+    ],
+    "min": [
+     -0.0069,
+     -0.1191,
+     -0.0335
+    ],
+    "max": [
+     0.0069,
+     0.0,
+     0.0335
+    ],
+    "source": "04_mag_m1911_colt_m1911a1_std_1143x23_7"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.1043
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.1174
+    ],
+    "eye": [
+     0.0,
+     0.0513,
+     -0.4616
+    ],
+    "rightGrip": [
+     0.03,
+     0.0149,
+     -0.0649
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.0151,
+     -0.0549
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0286,
+     -0.0523
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.1886,
+     -0.0523
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.1023
+    ]
+   }
+  },
+  {
+   "key": "glock17",
+   "name": "Glock 17",
+   "folder": "12_glock17",
+   "kind": "pistolet",
+   "mass": 0.63,
+   "caliber": "Ammo.9x19",
+   "caliberName": "9×19",
+   "capacity": 17,
+   "length": 0.2037,
+   "offset": [
+    0.0,
+    -0.0217,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "glock17_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.439,
+     "min": [
+      -0.0155,
+      -0.0766,
+      -0.1012
+     ],
+     "max": [
+      0.0155,
+      0.0331,
+      0.1012
+     ],
+     "tris": 1496,
+     "source": "01_baza"
+    },
+    {
+     "id": "glock17_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.031,
+     "min": [
+      -0.008,
+      0.0234,
+      -0.0116
+     ],
+     "max": [
+      0.0081,
+      0.0478,
+      0.1025
+     ],
+     "tris": 1044,
+     "source": "02_barrel_glock_glock_114mm_9x19_std"
+    },
+    {
+     "id": "glock17_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.16,
+     "min": [
+      -0.0124,
+      0.017,
+      -0.0829
+     ],
+     "max": [
+      0.0124,
+      0.0483,
+      0.1001
+     ],
+     "tris": 628,
+     "source": "04_reciever_glock_glock_17_std"
+    },
+    {
+     "id": "glock17_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.0,
+     "min": [
+      -0.0019,
+      0.0464,
+      0.0904
+     ],
+     "max": [
+      0.0018,
+      0.0521,
+      0.0974
+     ],
+     "tris": 192,
+     "source": "05_sight_front_glock_glock_std"
+    },
+    {
+     "id": "glock17_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.001,
+     "min": [
+      -0.0106,
+      0.0467,
+      -0.0748
+     ],
+     "max": [
+      0.0106,
+      0.0522,
+      -0.0678
+     ],
+     "tris": 80,
+     "source": "06_sight_rear_glock_glock_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "glock17_mag",
+    "anchor": [
+     -0.0,
+     0.0306,
+     -0.0519
+    ],
+    "min": [
+     -0.0124,
+     -0.1134,
+     -0.0373
+    ],
+    "max": [
+     0.0124,
+     0.0,
+     0.0373
+    ],
+    "source": "03_mag_glock_glock_std_9x19_17"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.1012
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.1025
+    ],
+    "eye": [
+     0.0,
+     0.0482,
+     -0.4748
+    ],
+    "rightGrip": [
+     0.03,
+     0.0256,
+     -0.0842
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.0044,
+     -0.0742
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0344,
+     -0.0519
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.1944,
+     -0.0519
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.1019
+    ]
+   }
+  },
+  {
+   "key": "usp45",
+   "name": "HK USP .45",
+   "folder": "13_usp45_zamiast_mk23",
+   "kind": "pistolet",
+   "mass": 0.75,
+   "caliber": "Ammo.45ACP",
+   "caliberName": ".45 ACP",
+   "capacity": 12,
+   "length": 0.2118,
+   "offset": [
+    -0.0033,
+    -0.0256,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "usp45_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.49,
+     "min": [
+      -0.0222,
+      -0.0875,
+      -0.1008
+     ],
+     "max": [
+      0.0157,
+      0.0363,
+      0.1008
+     ],
+     "tris": 1752,
+     "source": "01_baza"
+    },
+    {
+     "id": "usp45_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.027,
+     "min": [
+      -0.0084,
+      0.0259,
+      -0.0097
+     ],
+     "max": [
+      0.0084,
+      0.0497,
+      0.1023
+     ],
+     "tris": 1336,
+     "source": "02_barrel_hk_usp_112mm_1143x23_std"
+    },
+    {
+     "id": "usp45_catch",
+     "slot": "catch",
+     "kind": "catch",
+     "label": "Zatrzask",
+     "mass": 0.005,
+     "min": [
+      -0.0191,
+      0.01,
+      -0.0385
+     ],
+     "max": [
+      0.0133,
+      0.0226,
+      0.015
+     ],
+     "tris": 372,
+     "source": "03_catch_usp_hk_usp_std"
+    },
+    {
+     "id": "usp45_hammer",
+     "slot": "hammer",
+     "kind": "hammer",
+     "label": "Kurek",
+     "mass": 0.006,
+     "min": [
+      -0.0044,
+      0.006,
+      -0.1095
+     ],
+     "max": [
+      0.0044,
+      0.0304,
+      -0.0687
+     ],
+     "tris": 504,
+     "source": "04_hammer_usp_hk_usp_std"
+    },
+    {
+     "id": "usp45_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.215,
+     "min": [
+      -0.0144,
+      0.0147,
+      -0.092
+     ],
+     "max": [
+      0.0144,
+      0.0511,
+      0.1023
+     ],
+     "tris": 776,
+     "source": "06_reciever_usp_hk_usp_std"
+    },
+    {
+     "id": "usp45_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.001,
+     "min": [
+      -0.0073,
+      0.0486,
+      0.0852
+     ],
+     "max": [
+      0.0073,
+      0.0555,
+      0.0961
+     ],
+     "tris": 92,
+     "source": "07_sight_front_usp_hk_usp_std_front_sight"
+    },
+    {
+     "id": "usp45_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.002,
+     "min": [
+      -0.0094,
+      0.047,
+      -0.076
+     ],
+     "max": [
+      0.0094,
+      0.0555,
+      -0.0649
+     ],
+     "tris": 60,
+     "source": "08_sight_rear_usp_hk_std_rear_sight"
+    },
+    {
+     "id": "usp45_trigger",
+     "slot": "trigger",
+     "kind": "trigger",
+     "label": "Spust",
+     "mass": 0.003,
+     "min": [
+      -0.0098,
+      -0.0179,
+      -0.0152
+     ],
+     "max": [
+      0.0098,
+      0.0266,
+      0.0028
+     ],
+     "tris": 688,
+     "source": "09_trigger_usp_hk_usp_std_trigger"
+    }
+   ],
+   "magazine": {
+    "mesh": "usp45_mag",
+    "anchor": [
+     -0.0,
+     0.0341,
+     -0.054
+    ],
+    "min": [
+     -0.0151,
+     -0.1216,
+     -0.035
+    ],
+    "max": [
+     0.0151,
+     0.0,
+     0.035
+    ],
+    "source": "05_mag_usp_hk_usp_1143x23_12"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.1095
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.1023
+    ],
+    "eye": [
+     0.0,
+     0.0515,
+     -0.476
+    ],
+    "rightGrip": [
+     0.03,
+     0.0316,
+     -0.0452
+    ],
+    "leftGrip": [
+     -0.05,
+     0.0016,
+     -0.0352
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0309,
+     -0.054
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.1909,
+     -0.054
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.104
+    ]
+   }
+  },
+  {
+   "key": "p90",
+   "name": "FN P90",
+   "folder": "14_p90",
+   "kind": "bullpup",
+   "mass": 2.6,
+   "caliber": "Ammo.57x28",
+   "caliberName": "5,7×28",
+   "capacity": 50,
+   "length": 0.5084,
+   "offset": [
+    -0.0,
+    0.0019,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "p90_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.466,
+     "min": [
+      -0.0226,
+      -0.0391,
+      -0.2077
+     ],
+     "max": [
+      0.0225,
+      0.0427,
+      0.2078
+     ],
+     "tris": 2088,
+     "source": "01_baza"
+    },
+    {
+     "id": "p90_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.029,
+     "min": [
+      -0.0089,
+      0.0241,
+      -0.0163
+     ],
+     "max": [
+      0.0089,
+      0.0416,
+      0.2522
+     ],
+     "tris": 2042,
+     "source": "02_barrel_p90_264mm_57x28"
+    },
+    {
+     "id": "p90_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.011,
+     "min": [
+      -0.0103,
+      0.0227,
+      0.2273
+     ],
+     "max": [
+      0.0103,
+      0.0433,
+      0.2942
+     ],
+     "tris": 4454,
+     "source": "03_muzzle_p90_fn_p90_std_57x28"
+    },
+    {
+     "id": "p90_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.409,
+     "min": [
+      -0.0295,
+      0.0087,
+      -0.0074
+     ],
+     "max": [
+      0.0295,
+      0.1137,
+      0.2494
+     ],
+     "tris": 1276,
+     "source": "05_reciever_p90_fn_p90_std"
+    },
+    {
+     "id": "p90_scope",
+     "slot": "scope",
+     "kind": "scope",
+     "label": "Celownik optyczny",
+     "mass": 0.082,
+     "min": [
+      -0.0176,
+      0.0873,
+      0.104
+     ],
+     "max": [
+      0.0107,
+      0.1377,
+      0.236
+     ],
+     "tris": 1672,
+     "source": "06_scope_p90_fn_ring_sight_std"
+    },
+    {
+     "id": "p90_mount",
+     "slot": "mount",
+     "kind": "mount",
+     "label": "Montaż",
+     "mass": 0.014,
+     "min": [
+      -0.0269,
+      0.0849,
+      0.1304
+     ],
+     "max": [
+      -0.0125,
+      0.1061,
+      0.2101
+     ],
+     "tris": 296,
+     "source": "07_mount_p90_fn_receiver_side_rail_std"
+    },
+    {
+     "id": "p90_mount_2",
+     "slot": "mount_2",
+     "kind": "mount",
+     "label": "Montaż 2",
+     "mass": 0.014,
+     "min": [
+      0.0125,
+      0.0849,
+      0.1304
+     ],
+     "max": [
+      0.0269,
+      0.1061,
+      0.2101
+     ],
+     "tris": 332,
+     "source": "08_mount_p90_fn_receiver_side_rail_std"
+    },
+    {
+     "id": "p90_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.503,
+     "min": [
+      -0.0284,
+      -0.0698,
+      -0.2038
+     ],
+     "max": [
+      0.0284,
+      0.0693,
+      0.2499
+     ],
+     "tris": 1536,
+     "source": "09_stock_p90_fn_p90_std"
+    },
+    {
+     "id": "p90_stock_2",
+     "slot": "stock_2",
+     "kind": "stock",
+     "label": "Kolba 2",
+     "mass": 0.065,
+     "min": [
+      -0.0256,
+      -0.0515,
+      -0.2142
+     ],
+     "max": [
+      0.0256,
+      0.0698,
+      -0.1987
+     ],
+     "tris": 480,
+     "source": "10_stock_p90_fn_p90_butt_pad_std"
+    },
+    {
+     "id": "p90_charge",
+     "slot": "charge",
+     "kind": "charge",
+     "label": "Rączka zamka",
+     "mass": 0.007,
+     "min": [
+      -0.0269,
+      0.018,
+      0.1915
+     ],
+     "max": [
+      0.0269,
+      0.0363,
+      0.2181
+     ],
+     "tris": 508,
+     "source": "11_charge_p90_fn_p90_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "p90_mag",
+    "anchor": [
+     0.0,
+     0.0732,
+     0.0715
+    ],
+    "min": [
+     -0.0278,
+     -0.0365,
+     -0.1393
+    ],
+    "max": [
+     0.0278,
+     0.0,
+     0.1393
+    ],
+    "source": "04_mag_p90_fn_p90_std_57x28_50"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.2142
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.2942
+    ],
+    "eye": [
+     0.0,
+     0.1125,
+     -0.0842
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     0.0146
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.027,
+     0.2142
+    ],
+    "magazineGrip": [
+     -0.035,
+     0.0082,
+     0.0715
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.1518,
+     0.0715
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.0215
+    ]
+   }
+  },
+  {
+   "key": "mp7",
+   "name": "HK MP7A1",
+   "folder": "15_mp7a1",
+   "kind": "karabin",
+   "mass": 1.9,
+   "caliber": "Ammo.46x30",
+   "caliberName": "4,6×30",
+   "capacity": 20,
+   "length": 0.64,
+   "offset": [
+    0.0001,
+    -0.0037,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "mp7_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.585,
+     "min": [
+      -0.0253,
+      -0.0901,
+      -0.1794
+     ],
+     "max": [
+      0.0254,
+      0.0828,
+      0.1794
+     ],
+     "tris": 3596,
+     "source": "01_baza"
+    },
+    {
+     "id": "mp7_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.007,
+     "min": [
+      -0.0075,
+      0.0253,
+      0.1595
+     ],
+     "max": [
+      0.0075,
+      0.0406,
+      0.2157
+     ],
+     "tris": 5548,
+     "source": "03_muzzle_mp7_hk_a1_std_46x30"
+    },
+    {
+     "id": "mp7_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.025,
+     "min": [
+      -0.017,
+      0.0756,
+      0.0838
+     ],
+     "max": [
+      0.0149,
+      0.1187,
+      0.1271
+     ],
+     "tris": 1048,
+     "source": "04_sight_front_all_hk_mp7_std"
+    },
+    {
+     "id": "mp7_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.028,
+     "min": [
+      -0.017,
+      0.0755,
+      -0.1484
+     ],
+     "max": [
+      0.0192,
+      0.122,
+      -0.1052
+     ],
+     "tris": 944,
+     "source": "05_sight_rear_all_hk_mp7_std"
+    },
+    {
+     "id": "mp7_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.255,
+     "min": [
+      -0.0289,
+      -0.0521,
+      -0.4243
+     ],
+     "max": [
+      0.0291,
+      0.0735,
+      -0.0216
+     ],
+     "tris": 1328,
+     "source": "06_stock_mp7_hk_a1_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "mp7_mag",
+    "anchor": [
+     0.0,
+     0.0252,
+     -0.0401
+    ],
+    "min": [
+     -0.0141,
+     -0.1121,
+     -0.0255
+    ],
+    "max": [
+     0.0141,
+     0.0,
+     0.0255
+    ],
+    "source": "02_mag_mp7_hk_std_46x30_20"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.4243
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.2157
+    ],
+    "eye": [
+     0.0,
+     0.118,
+     -0.2943
+    ],
+    "rightGrip": [
+     0.03,
+     0.0202,
+     -0.0606
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.027,
+     0.1357
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0398,
+     -0.0401
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.1998,
+     -0.0401
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0901
+    ]
+   }
+  },
+  {
+   "key": "mp5",
+   "name": "HK MP5",
+   "folder": "16_mp5",
+   "kind": "karabin",
+   "mass": 2.5,
+   "caliber": "Ammo.9x19",
+   "caliberName": "9×19",
+   "capacity": 30,
+   "length": 0.583,
+   "offset": [
+    0.0,
+    -0.0257,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "mp5_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.599,
+     "min": [
+      -0.0196,
+      -0.1151,
+      -0.1037
+     ],
+     "max": [
+      0.0197,
+      0.0638,
+      0.1037
+     ],
+     "tris": 1924,
+     "source": "01_baza"
+    },
+    {
+     "id": "mp5_charge",
+     "slot": "charge",
+     "kind": "charge",
+     "label": "Rączka zamka",
+     "mass": 0.036,
+     "min": [
+      -0.0305,
+      0.0483,
+      0.1027
+     ],
+     "max": [
+      0.0083,
+      0.068,
+      0.1994
+     ],
+     "tris": 384,
+     "source": "02_charge_mp5_hk_mp5_std"
+    },
+    {
+     "id": "mp5_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.788,
+     "min": [
+      -0.0203,
+      -0.0255,
+      -0.0983
+     ],
+     "max": [
+      0.0197,
+      0.0895,
+      0.2484
+     ],
+     "tris": 1344,
+     "source": "04_reciever_mp5_hk_std"
+    },
+    {
+     "id": "mp5_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.293,
+     "min": [
+      -0.024,
+      0.0063,
+      0.0848
+     ],
+     "max": [
+      0.0237,
+      0.0507,
+      0.2292
+     ],
+     "tris": 300,
+     "source": "05_handguard_mp5_hk_wide_tropical"
+    },
+    {
+     "id": "mp5_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.008,
+     "min": [
+      -0.0092,
+      0.0239,
+      0.2416
+     ],
+     "max": [
+      0.0092,
+      0.0421,
+      0.2768
+     ],
+     "tris": 2616,
+     "source": "06_muzzle_mp5_hk_lug_adapter_9x19"
+    },
+    {
+     "id": "mp5_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.007,
+     "min": [
+      -0.0083,
+      0.0668,
+      -0.0701
+     ],
+     "max": [
+      0.0084,
+      0.0803,
+      -0.0446
+     ],
+     "tris": 568,
+     "source": "07_sight_rear_mp5_hk_drum"
+    },
+    {
+     "id": "mp5_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.769,
+     "min": [
+      -0.0215,
+      -0.0525,
+      -0.3062
+     ],
+     "max": [
+      0.0217,
+      0.0698,
+      -0.0705
+     ],
+     "tris": 520,
+     "source": "08_stock_mp5_hk_a2_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "mp5_mag",
+    "anchor": [
+     -0.0,
+     0.0247,
+     0.0848
+    ],
+    "min": [
+     -0.0105,
+     -0.1827,
+     -0.0411
+    ],
+    "max": [
+     0.0105,
+     0.0,
+     0.0411
+    ],
+    "source": "03_mag_mp5_hk_std_curved_9x19_30"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.3062
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.2768
+    ],
+    "eye": [
+     0.0,
+     0.0763,
+     -0.1762
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.0562
+    ],
+    "leftGrip": [
+     -0.049,
+     -0.0217,
+     0.1248
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0403,
+     0.0848
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.2003,
+     0.0848
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.0348
+    ]
+   }
+  },
+  {
+   "key": "mp5k",
+   "name": "HK MP5K",
+   "folder": "17_mp5k",
+   "kind": "pistolet",
+   "mass": 2.0,
+   "caliber": "Ammo.9x19",
+   "caliberName": "9×19",
+   "capacity": 20,
+   "length": 0.2738,
+   "offset": [
+    -0.0001,
+    -0.0363,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "mp5k_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.769,
+     "min": [
+      -0.0197,
+      -0.1258,
+      -0.0936
+     ],
+     "max": [
+      0.0195,
+      0.0531,
+      0.0936
+     ],
+     "tris": 2556,
+     "source": "01_baza"
+    },
+    {
+     "id": "mp5k_charge",
+     "slot": "charge",
+     "kind": "charge",
+     "label": "Rączka zamka",
+     "mass": 0.042,
+     "min": [
+      -0.0306,
+      0.0376,
+      0.0825
+     ],
+     "max": [
+      0.0083,
+      0.0573,
+      0.1656
+     ],
+     "tris": 392,
+     "source": "02_charge_mp5k_hk_kurtz_std"
+    },
+    {
+     "id": "mp5k_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.899,
+     "min": [
+      -0.0206,
+      -0.0361,
+      -0.077
+     ],
+     "max": [
+      0.0203,
+      0.0788,
+      0.1802
+     ],
+     "tris": 1904,
+     "source": "04_reciever_mp5k_hk_kurtz_std"
+    },
+    {
+     "id": "mp5k_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.214,
+     "min": [
+      -0.0193,
+      -0.0692,
+      0.1076
+     ],
+     "max": [
+      0.0193,
+      0.0411,
+      0.1788
+     ],
+     "tris": 956,
+     "source": "05_handguard_mp5k_hk_kurtz_grip_std"
+    },
+    {
+     "id": "mp5k_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.01,
+     "min": [
+      -0.0084,
+      0.0561,
+      -0.0645
+     ],
+     "max": [
+      0.0083,
+      0.0696,
+      -0.0389
+     ],
+     "tris": 572,
+     "source": "06_sight_rear_mp5_hk_drum"
+    },
+    {
+     "id": "mp5k_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.067,
+     "min": [
+      -0.0196,
+      -0.0094,
+      -0.0905
+     ],
+     "max": [
+      0.0195,
+      0.0555,
+      -0.0624
+     ],
+     "tris": 984,
+     "source": "07_stock_mp5k_hk_kurtz_end_cap"
+    }
+   ],
+   "magazine": {
+    "mesh": "mp5k_mag",
+    "anchor": [
+     -0.0002,
+     0.0141,
+     0.0743
+    ],
+    "min": [
+     -0.0105,
+     -0.1102,
+     -0.0251
+    ],
+    "max": [
+     0.0105,
+     0.0,
+     0.0251
+    ],
+    "source": "03_mag_mp5_hk_kurtz_std_9x19_20"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.0936
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.1802
+    ],
+    "eye": [
+     0.0,
+     0.0656,
+     -0.4645
+    ],
+    "rightGrip": [
+     0.03,
+     -0.025,
+     -0.045
+    ],
+    "leftGrip": [
+     -0.03,
+     -0.03,
+     0.143
+    ],
+    "magazineGrip": [
+     -0.0352,
+     -0.0509,
+     0.0743
+    ],
+    "magazineOut": [
+     -0.0352,
+     -0.2109,
+     0.0743
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.0243
+    ]
+   }
+  },
+  {
+   "key": "r870",
+   "name": "Remington 870",
+   "folder": "18_pompka_remington870",
+   "kind": "karabin",
+   "mass": 3.4,
+   "caliber": "Ammo.12ga",
+   "caliberName": "12/70 (śrut)",
+   "capacity": 4,
+   "length": 1.0418,
+   "offset": [
+    -0.0002,
+    0.0012,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "r870_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.129,
+     "min": [
+      -0.0179,
+      -0.0463,
+      -0.2667
+     ],
+     "max": [
+      0.0174,
+      0.0486,
+      0.2666
+     ],
+     "tris": 604,
+     "source": "01_baza"
+    },
+    {
+     "id": "r870_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.256,
+     "min": [
+      -0.0162,
+      -0.0188,
+      -0.0917
+     ],
+     "max": [
+      0.0162,
+      0.048,
+      0.4305
+     ],
+     "tris": 6950,
+     "source": "02_barrel_870_fixed_improved_cylinder_508mm"
+    },
+    {
+     "id": "r870_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.32,
+     "min": [
+      -0.0237,
+      -0.0263,
+      0.0698
+     ],
+     "max": [
+      0.0239,
+      0.0214,
+      0.2527
+     ],
+     "tris": 384,
+     "source": "03_handguard_870_remington_12g_speedfeed_short"
+    },
+    {
+     "id": "r870_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.696,
+     "min": [
+      -0.0205,
+      -0.1502,
+      -0.6113
+     ],
+     "max": [
+      0.0184,
+      0.0334,
+      -0.2392
+     ],
+     "tris": 484,
+     "source": "05_stock_870_remington_sps_12g"
+    }
+   ],
+   "magazine": {
+    "mesh": "r870_mag",
+    "anchor": [
+     0.0001,
+     0.015,
+     0.2653
+    ],
+    "min": [
+     -0.0175,
+     -0.035,
+     -0.0083
+    ],
+    "max": [
+     0.0175,
+     0.0,
+     0.0083
+    ],
+    "source": "04_mag_870_remington_magazie_cap_12g_4"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.6113
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.4305
+    ],
+    "eye": [
+     0.0,
+     0.0466,
+     -0.4813
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.3613
+    ],
+    "leftGrip": [
+     -0.0487,
+     -0.0543,
+     0.1613
+    ],
+    "magazineGrip": [
+     -0.0349,
+     -0.05,
+     0.2653
+    ],
+    "magazineOut": [
+     -0.0349,
+     -0.21,
+     0.2653
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.2153
+    ]
+   }
+  },
+  {
+   "key": "m590",
+   "name": "Mossberg 590A1",
+   "folder": "19_pompka_mossberg590a1",
+   "kind": "karabin",
+   "mass": 3.3,
+   "caliber": "Ammo.12ga",
+   "caliberName": "12/70 (śrut)",
+   "capacity": 8,
+   "length": 1.0439,
+   "offset": [
+    0.0,
+    0.0017,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "m590_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.26,
+     "min": [
+      -0.0172,
+      -0.045,
+      -0.3574
+     ],
+     "max": [
+      0.0173,
+      0.0484,
+      0.3575
+     ],
+     "tris": 508,
+     "source": "01_baza"
+    },
+    {
+     "id": "m590_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.264,
+     "min": [
+      -0.0163,
+      -0.0295,
+      -0.1929
+     ],
+     "max": [
+      0.0164,
+      0.0465,
+      0.3742
+     ],
+     "tris": 4906,
+     "source": "02_barrel_590_590a1_std_508mm_12g"
+    },
+    {
+     "id": "m590_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.007,
+     "min": [
+      -0.0049,
+      0.0413,
+      0.3219
+     ],
+     "max": [
+      0.0049,
+      0.06,
+      0.3655
+     ],
+     "tris": 148,
+     "source": "03_sight_front_590_mossberg_ghost_ring_sight_kit"
+    },
+    {
+     "id": "m590_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.247,
+     "min": [
+      -0.0234,
+      -0.0228,
+      -0.0365
+     ],
+     "max": [
+      0.0235,
+      0.0207,
+      0.1662
+     ],
+     "tris": 2264,
+     "source": "04_handguard_590_mossberg_590a1_std"
+    },
+    {
+     "id": "m590_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.025,
+     "min": [
+      -0.0135,
+      0.0465,
+      -0.2858
+     ],
+     "max": [
+      0.0135,
+      0.0728,
+      -0.2039
+     ],
+     "tris": 1220,
+     "source": "06_sight_rear_590_mossberg_ghost_ring_sight_kit"
+    },
+    {
+     "id": "m590_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.497,
+     "min": [
+      -0.021,
+      -0.1439,
+      -0.6697
+     ],
+     "max": [
+      0.0211,
+      0.0308,
+      -0.3396
+     ],
+     "tris": 588,
+     "source": "07_stock_590_mossberg_590a1_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "m590_mag",
+    "anchor": [
+     0.0,
+     0.0156,
+     0.3586
+    ],
+    "min": [
+     -0.015,
+     -0.0299,
+     -0.0123
+    ],
+    "max": [
+     0.015,
+     0.0,
+     0.0122
+    ],
+    "source": "05_mag_590_mossberg_magazie_cap_12g_8"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.6697
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.3742
+    ],
+    "eye": [
+     0.0,
+     0.0688,
+     -0.5397
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.4197
+    ],
+    "leftGrip": [
+     -0.0484,
+     -0.0508,
+     0.0648
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0494,
+     0.3586
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.2094,
+     0.3586
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.3086
+    ]
+   }
+  },
+  {
+   "key": "m3",
+   "name": "Benelli M3 Super 90",
+   "folder": "20_polautomat_benelli_m3",
+   "kind": "karabin",
+   "mass": 3.3,
+   "caliber": "Ammo.12ga",
+   "caliberName": "12/70 (śrut)",
+   "capacity": 5,
+   "length": 1.0332,
+   "offset": [
+    0.0005,
+    0.0049,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "m3_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.168,
+     "min": [
+      -0.0208,
+      -0.0433,
+      -0.2678
+     ],
+     "max": [
+      0.0217,
+      0.053,
+      0.2678
+     ],
+     "tris": 1020,
+     "source": "01_baza"
+    },
+    {
+     "id": "m3_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.238,
+     "min": [
+      -0.0183,
+      -0.0146,
+      -0.1551
+     ],
+     "max": [
+      0.0183,
+      0.065,
+      0.4495
+     ],
+     "tris": 6196,
+     "source": "02_barrel_m3_benelli_500mm_12g"
+    },
+    {
+     "id": "m3_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.439,
+     "min": [
+      -0.0274,
+      -0.051,
+      0.1244
+     ],
+     "max": [
+      0.0275,
+      0.1476,
+      0.1793
+     ],
+     "tris": 948,
+     "source": "03_handguard_m3_benelli_forend_std"
+    },
+    {
+     "id": "m3_mount",
+     "slot": "mount",
+     "kind": "mount",
+     "label": "Montaż",
+     "mass": 0.017,
+     "min": [
+      -0.0106,
+      0.0516,
+      -0.157
+     ],
+     "max": [
+      0.0105,
+      0.0605,
+      -0.0432
+     ],
+     "tris": 800,
+     "source": "05_mount_m3_benelli_sport_top_rail"
+    },
+    {
+     "id": "m3_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.024,
+     "min": [
+      -0.0126,
+      0.0487,
+      -0.2144
+     ],
+     "max": [
+      0.0136,
+      0.0728,
+      -0.1586
+     ],
+     "tris": 440,
+     "source": "06_sight_rear_m3_benelli_ghost_ring_sight"
+    },
+    {
+     "id": "m3_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.008,
+     "min": [
+      -0.0245,
+      -0.1199,
+      -0.5837
+     ],
+     "max": [
+      0.0223,
+      0.0339,
+      -0.2388
+     ],
+     "tris": 716,
+     "source": "07_stock_m3_benelli_5_position_telescoping_stock"
+    },
+    {
+     "id": "m3_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.404,
+     "min": [
+      -0.0189,
+      -0.1192,
+      -0.3191
+     ],
+     "max": [
+      0.0189,
+      0.0441,
+      -0.2324
+     ],
+     "tris": 988,
+     "source": "08_pistolgrip_m3_benelli_telescopic_stock_handle"
+    },
+    {
+     "id": "m3_charge",
+     "slot": "charge",
+     "kind": "charge",
+     "label": "Rączka zamka",
+     "mass": 0.003,
+     "min": [
+      -0.0129,
+      0.0202,
+      -0.0879
+     ],
+     "max": [
+      0.0378,
+      0.0303,
+      -0.0777
+     ],
+     "tris": 692,
+     "source": "09_charge_m3_benelli_charging_handle_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "m3_mag",
+    "anchor": [
+     0.0,
+     0.0213,
+     0.2766
+    ],
+    "min": [
+     -0.0183,
+     -0.0366,
+     -0.0319
+    ],
+    "max": [
+     0.0183,
+     0.0,
+     0.0319
+    ],
+    "source": "04_mag_m3_benelli_magazine_cap_12g_5"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.5837
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.4495
+    ],
+    "eye": [
+     0.0,
+     0.0688,
+     -0.4537
+    ],
+    "rightGrip": [
+     0.03,
+     0.0391,
+     -0.2931
+    ],
+    "leftGrip": [
+     -0.0524,
+     -0.079,
+     0.1409
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0437,
+     0.2766
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.2037,
+     0.2766
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.2266
+    ]
+   }
+  },
+  {
+   "key": "rpd",
+   "name": "RPD",
+   "folder": "21_rpd",
+   "kind": "karabin",
+   "mass": 7.4,
+   "caliber": "Ammo.762x39",
+   "caliberName": "7,62×39",
+   "capacity": 100,
+   "length": 1.0419,
+   "offset": [
+    -0.0043,
+    0.0117,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "rpd_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 2.362,
+     "min": [
+      -0.0428,
+      -0.0505,
+      -0.2081
+     ],
+     "max": [
+      0.0343,
+      0.0741,
+      0.2081
+     ],
+     "tris": 2000,
+     "source": "01_baza"
+    },
+    {
+     "id": "rpd_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.864,
+     "min": [
+      -0.0238,
+      -0.0184,
+      0.0553
+     ],
+     "max": [
+      0.0199,
+      0.0837,
+      0.5774
+     ],
+     "tris": 5778,
+     "source": "02_barrel_rpd_zid_rpd_520mm_762x39"
+    },
+    {
+     "id": "rpd_bipod",
+     "slot": "bipod",
+     "kind": "bipod",
+     "label": "Dwójnóg",
+     "mass": 0.526,
+     "min": [
+      -0.0257,
+      -0.063,
+      0.1959
+     ],
+     "max": [
+      0.0258,
+      0.0366,
+      0.5496
+     ],
+     "tris": 1676,
+     "source": "03_bipod_rpd_zid_rpd_std"
+    },
+    {
+     "id": "rpd_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.005,
+     "min": [
+      -0.0109,
+      0.0143,
+      0.5668
+     ],
+     "max": [
+      0.0109,
+      0.0362,
+      0.5767
+     ],
+     "tris": 1836,
+     "source": "04_muzzle_rpd_zid_thread_protector_762x39"
+    },
+    {
+     "id": "rpd_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.657,
+     "min": [
+      -0.0216,
+      -0.0268,
+      0.0763
+     ],
+     "max": [
+      0.0215,
+      0.0566,
+      0.1931
+     ],
+     "tris": 632,
+     "source": "05_handguard_rpd_zid_std_wood"
+    },
+    {
+     "id": "rpd_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.021,
+     "min": [
+      -0.0207,
+      0.0616,
+      -0.0414
+     ],
+     "max": [
+      0.0162,
+      0.0737,
+      0.025
+     ],
+     "tris": 888,
+     "source": "07_sight_rear_rpd_zid_rpd_std"
+    },
+    {
+     "id": "rpd_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 2.705,
+     "min": [
+      -0.0307,
+      -0.1152,
+      -0.4645
+     ],
+     "max": [
+      0.0198,
+      0.049,
+      -0.0405
+     ],
+     "tris": 1340,
+     "source": "08_stock_rpd_zid_rpd_wood_std"
+    },
+    {
+     "id": "rpd_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.26,
+     "min": [
+      -0.0117,
+      -0.1138,
+      -0.216
+     ],
+     "max": [
+      0.0126,
+      -0.0146,
+      -0.153
+     ],
+     "tris": 592,
+     "source": "09_pistolgrip_rpd_zid_wood_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "rpd_mag",
+    "anchor": [
+     -0.3477,
+     0.0605,
+     0.0124
+    ],
+    "min": [
+     -0.4163,
+     -0.253,
+     -0.0384
+    ],
+    "max": [
+     0.4163,
+     0.0,
+     0.0384
+    ],
+    "source": "06_mag_rpd_zid_rpd_762x39_100"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.4645
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.5774
+    ],
+    "eye": [
+     0.0,
+     0.0697,
+     -0.3345
+    ],
+    "rightGrip": [
+     0.03,
+     -0.0196,
+     -0.19
+    ],
+    "leftGrip": [
+     -0.0466,
+     -0.0548,
+     0.1113
+    ],
+    "magazineGrip": [
+     -0.3827,
+     -0.0045,
+     0.0124
+    ],
+    "magazineOut": [
+     -0.3827,
+     -0.1645,
+     0.0124
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0376
+    ]
+   }
+  },
+  {
+   "key": "m60",
+   "name": "M60E4",
+   "folder": "22_m60e4",
+   "kind": "karabin",
+   "mass": 10.0,
+   "caliber": "Ammo.762x51",
+   "caliberName": "7,62×51",
+   "capacity": 100,
+   "length": 0.958,
+   "offset": [
+    0.0053,
+    0.0158,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "m60_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 5.305,
+     "min": [
+      -0.0506,
+      -0.0639,
+      -0.3421
+     ],
+     "max": [
+      0.0613,
+      0.0955,
+      0.3421
+     ],
+     "tris": 3608,
+     "source": "01_baza"
+    },
+    {
+     "id": "m60_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 1.189,
+     "min": [
+      -0.0879,
+      -0.0211,
+      0.057
+     ],
+     "max": [
+      0.0214,
+      0.0654,
+      0.5304
+     ],
+     "tris": 4218,
+     "source": "02_barrel_m60_usord_e4_short_458mm_762x51"
+    },
+    {
+     "id": "m60_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.043,
+     "min": [
+      -0.012,
+      0.021,
+      0.5015
+     ],
+     "max": [
+      0.012,
+      0.045,
+      0.5588
+     ],
+     "tris": 3340,
+     "source": "03_muzzle_m60_usord_e3_std_762x51"
+    },
+    {
+     "id": "m60_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.033,
+     "min": [
+      -0.0107,
+      0.0222,
+      0.4664
+     ],
+     "max": [
+      0.0107,
+      0.1179,
+      0.5015
+     ],
+     "tris": 484,
+     "source": "04_sight_front_m60_usord_m60e4_std"
+    },
+    {
+     "id": "m60_bipod",
+     "slot": "bipod",
+     "kind": "bipod",
+     "label": "Dwójnóg",
+     "mass": 0.37,
+     "min": [
+      -0.0618,
+      -0.0203,
+      0.0683
+     ],
+     "max": [
+      0.0614,
+      0.0239,
+      0.3481
+     ],
+     "tris": 1772,
+     "source": "05_bipod_m60_usord_m60e4_std"
+    },
+    {
+     "id": "m60_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.852,
+     "min": [
+      -0.0382,
+      -0.0371,
+      0.1058
+     ],
+     "max": [
+      0.0382,
+      0.0514,
+      0.3481
+     ],
+     "tris": 6172,
+     "source": "06_handguard_m60_usord_m60e4_mod1"
+    },
+    {
+     "id": "m60_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.256,
+     "min": [
+      -0.0218,
+      -0.0756,
+      -0.1151
+     ],
+     "max": [
+      0.0218,
+      -0.0068,
+      0.0425
+     ],
+     "tris": 1804,
+     "source": "08_pistolgrip_m60_usord_m60e4_trigger_group"
+    },
+    {
+     "id": "m60_grip_2",
+     "slot": "grip_2",
+     "kind": "grip",
+     "label": "Chwyt 2",
+     "mass": 0.266,
+     "min": [
+      -0.0127,
+      -0.1316,
+      -0.1232
+     ],
+     "max": [
+      0.0127,
+      -0.0292,
+      -0.0462
+     ],
+     "tris": 324,
+     "source": "09_pistolgrip_m60_usord_m60e4_std"
+    },
+    {
+     "id": "m60_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.061,
+     "min": [
+      -0.026,
+      0.0533,
+      0.0454
+     ],
+     "max": [
+      0.0177,
+      0.1409,
+      0.0689
+     ],
+     "tris": 1248,
+     "source": "10_sight_rear_m60_usord_m60_std"
+    },
+    {
+     "id": "m60_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.627,
+     "min": [
+      -0.0274,
+      -0.0796,
+      -0.3992
+     ],
+     "max": [
+      0.0274,
+      0.0732,
+      -0.2269
+     ],
+     "tris": 748,
+     "source": "11_stock_m60_usord_m60e4_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "m60_mag",
+    "anchor": [
+     -0.1051,
+     0.0674,
+     -0.0164
+    ],
+    "min": [
+     -0.071,
+     -0.1959,
+     -0.0455
+    ],
+    "max": [
+     0.071,
+     0.0,
+     0.0455
+    ],
+    "source": "07_mag_m60_capco_m60e3_assault_box_762x51_100"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.3992
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.5588
+    ],
+    "eye": [
+     0.0,
+     0.1369,
+     -0.2692
+    ],
+    "rightGrip": [
+     0.03,
+     -0.0118,
+     -0.0891
+    ],
+    "leftGrip": [
+     -0.0632,
+     -0.0651,
+     0.1458
+    ],
+    "magazineGrip": [
+     -0.1401,
+     0.0024,
+     -0.0164
+    ],
+    "magazineOut": [
+     -0.1401,
+     -0.1576,
+     -0.0164
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0664
+    ]
+   }
+  },
+  {
+   "key": "m14",
+   "name": "M14 (M1A)",
+   "folder": "23_m14_m1a",
+   "kind": "karabin",
+   "mass": 4.1,
+   "caliber": "Ammo.762x51",
+   "caliberName": "7,62×51",
+   "capacity": 20,
+   "length": 1.2292,
+   "offset": [
+    0.0089,
+    -0.0001,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "m14_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.57,
+     "min": [
+      -0.0233,
+      -0.0595,
+      -0.2426
+     ],
+     "max": [
+      0.0412,
+      0.0593,
+      0.2429
+     ],
+     "tris": 1124,
+     "source": "01_baza"
+    },
+    {
+     "id": "m14_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.263,
+     "min": [
+      -0.0144,
+      0.0014,
+      -0.0569
+     ],
+     "max": [
+      0.0145,
+      0.0475,
+      0.5279
+     ],
+     "tris": 5268,
+     "source": "02_barrel_m1a_springfield_armory_6_groove_national_match_558mm"
+    },
+    {
+     "id": "m14_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.032,
+     "min": [
+      -0.0105,
+      0.0115,
+      0.5013
+     ],
+     "max": [
+      0.0105,
+      0.05,
+      0.618
+     ],
+     "tris": 2520,
+     "source": "03_muzzle_m1a_springfield_armory_national_match_flash_suppresso"
+    },
+    {
+     "id": "m14_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.003,
+     "min": [
+      -0.0083,
+      0.0464,
+      0.5138
+     ],
+     "max": [
+      0.0083,
+      0.0694,
+      0.5315
+     ],
+     "tris": 436,
+     "source": "04_sight_front_m1a_springfield_armory_national_match_062_blade"
+    },
+    {
+     "id": "m14_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.023,
+     "min": [
+      -0.0246,
+      0.0408,
+      -0.1973
+     ],
+     "max": [
+      0.0253,
+      0.0688,
+      -0.1526
+     ],
+     "tris": 1048,
+     "source": "06_sight_rear_m14_springfield_armory_enlarged_military_aperture"
+    },
+    {
+     "id": "m14_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 2.978,
+     "min": [
+      -0.0255,
+      -0.1491,
+      -0.6112
+     ],
+     "max": [
+      0.0275,
+      0.0478,
+      0.3054
+     ],
+     "tris": 656,
+     "source": "07_stock_m1a_springfield_armory_socom_16"
+    },
+    {
+     "id": "m14_mount",
+     "slot": "mount",
+     "kind": "mount",
+     "label": "Montaż",
+     "mass": 0.231,
+     "min": [
+      -0.0173,
+      0.0246,
+      -0.0389
+     ],
+     "max": [
+      0.0183,
+      0.0582,
+      0.3026
+     ],
+     "tris": 832,
+     "source": "08_mount_m1a_springfield_armory_socom_16_upper"
+    }
+   ],
+   "magazine": {
+    "mesh": "m14_mag",
+    "anchor": [
+     0.0017,
+     0.0336,
+     -0.0971
+    ],
+    "min": [
+     -0.0127,
+     -0.1446,
+     -0.0379
+    ],
+    "max": [
+     0.0127,
+     0.0,
+     0.0379
+    ],
+    "source": "05_mag_m14_springfield_armory_762x51_20"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.6112
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.618
+    ],
+    "eye": [
+     0.0,
+     0.0648,
+     -0.4812
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.3612
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.027,
+     -0.0612
+    ],
+    "magazineGrip": [
+     -0.0333,
+     -0.0314,
+     -0.0971
+    ],
+    "magazineOut": [
+     -0.0333,
+     -0.1914,
+     -0.0971
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.1471
+    ]
+   }
+  },
+  {
+   "key": "vss",
+   "name": "VSS Wintoriez",
+   "folder": "24_vss",
+   "kind": "karabin",
+   "mass": 2.6,
+   "caliber": "Ammo.9x39",
+   "caliberName": "9×39",
+   "capacity": 10,
+   "length": 0.8942,
+   "offset": [
+    0.0099,
+    0.0047,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "vss_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.717,
+     "min": [
+      -0.019,
+      -0.0466,
+      -0.2026
+     ],
+     "max": [
+      0.039,
+      0.0566,
+      0.2027
+     ],
+     "tris": 2136,
+     "source": "01_baza"
+    },
+    {
+     "id": "vss_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.166,
+     "min": [
+      -0.0216,
+      -0.0141,
+      -0.012
+     ],
+     "max": [
+      0.0222,
+      0.057,
+      0.0833
+     ],
+     "tris": 584,
+     "source": "02_handguard_vss_tochmash_std_blk"
+    },
+    {
+     "id": "vss_silencer",
+     "slot": "silencer",
+     "kind": "silencer",
+     "label": "Tłumik",
+     "mass": 0.546,
+     "min": [
+      -0.0216,
+      0.0027,
+      0.0813
+     ],
+     "max": [
+      0.0223,
+      0.0608,
+      0.4012
+     ],
+     "tris": 2352,
+     "source": "04_silencer_vss_tochmash_std_9x39"
+    },
+    {
+     "id": "vss_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.006,
+     "min": [
+      -0.0161,
+      0.0501,
+      0.0851
+     ],
+     "max": [
+      0.0165,
+      0.0601,
+      0.1458
+     ],
+     "tris": 472,
+     "source": "05_sight_rear_vss_tochmash_vss_std"
+    },
+    {
+     "id": "vss_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.125,
+     "min": [
+      -0.0155,
+      0.0188,
+      -0.2002
+     ],
+     "max": [
+      0.0181,
+      0.0571,
+      -0.012
+     ],
+     "tris": 592,
+     "source": "06_reciever_vss_tochmash_vss_std"
+    },
+    {
+     "id": "vss_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.041,
+     "min": [
+      -0.0203,
+      -0.1027,
+      -0.493
+     ],
+     "max": [
+      0.0154,
+      0.0333,
+      -0.148
+     ],
+     "tris": 904,
+     "source": "07_stock_vss_tochmash_vss_std_wood"
+    }
+   ],
+   "magazine": {
+    "mesh": "vss_mag",
+    "anchor": [
+     0.0003,
+     0.0188,
+     -0.0387
+    ],
+    "min": [
+     -0.0168,
+     -0.109,
+     -0.0426
+    ],
+    "max": [
+     0.0168,
+     0.0,
+     0.0426
+    ],
+    "source": "03_mag_vss_tochmash_6L24_9x39_10"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.493
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.4012
+    ],
+    "eye": [
+     0.0,
+     0.0561,
+     -0.363
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.243
+    ],
+    "leftGrip": [
+     -0.0466,
+     -0.0421,
+     0.0166
+    ],
+    "magazineGrip": [
+     -0.0347,
+     -0.0462,
+     -0.0387
+    ],
+    "magazineOut": [
+     -0.0347,
+     -0.2062,
+     -0.0387
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0887
+    ]
+   }
+  },
+  {
+   "key": "asval",
+   "name": "AS Wał",
+   "folder": "25_as_val",
+   "kind": "karabin",
+   "mass": 2.5,
+   "caliber": "Ammo.9x39",
+   "caliberName": "9×39",
+   "capacity": 20,
+   "length": 0.8833,
+   "offset": [
+    0.0099,
+    0.0048,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "asval_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.914,
+     "min": [
+      -0.0191,
+      -0.0467,
+      -0.2082
+     ],
+     "max": [
+      0.039,
+      0.0567,
+      0.2082
+     ],
+     "tris": 2032,
+     "source": "01_baza"
+    },
+    {
+     "id": "asval_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.201,
+     "min": [
+      -0.0216,
+      -0.0141,
+      -0.0066
+     ],
+     "max": [
+      0.0222,
+      0.057,
+      0.0887
+     ],
+     "tris": 584,
+     "source": "02_handguard_vss_tochmash_std"
+    },
+    {
+     "id": "asval_silencer",
+     "slot": "silencer",
+     "kind": "silencer",
+     "label": "Tłumik",
+     "mass": 0.661,
+     "min": [
+      -0.0216,
+      0.0027,
+      0.0867
+     ],
+     "max": [
+      0.0223,
+      0.0608,
+      0.4067
+     ],
+     "tris": 2352,
+     "source": "04_silencer_val_tochmash_std_9x39"
+    },
+    {
+     "id": "asval_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.007,
+     "min": [
+      -0.0161,
+      0.0501,
+      0.0905
+     ],
+     "max": [
+      0.0165,
+      0.0601,
+      0.1512
+     ],
+     "tris": 472,
+     "source": "05_sight_rear_val_tochmash_val_std"
+    },
+    {
+     "id": "asval_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.227,
+     "min": [
+      -0.0125,
+      -0.1041,
+      -0.2058
+     ],
+     "max": [
+      0.0132,
+      0.008,
+      -0.1408
+     ],
+     "tris": 348,
+     "source": "06_pistolgrip_val_tochmash_val_std"
+    },
+    {
+     "id": "asval_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.151,
+     "min": [
+      -0.0153,
+      0.0188,
+      -0.1947
+     ],
+     "max": [
+      0.0181,
+      0.0571,
+      -0.0066
+     ],
+     "tris": 592,
+     "source": "07_reciever_val_tochmash_val_std"
+    },
+    {
+     "id": "asval_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.34,
+     "min": [
+      -0.0153,
+      -0.0913,
+      -0.4766
+     ],
+     "max": [
+      0.0206,
+      0.0272,
+      -0.1952
+     ],
+     "tris": 1180,
+     "source": "08_stock_val_tochmash_val_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "asval_mag",
+    "anchor": [
+     0.0003,
+     0.0188,
+     -0.0247
+    ],
+    "min": [
+     -0.0168,
+     -0.1601,
+     -0.0509
+    ],
+    "max": [
+     0.0168,
+     0.0,
+     0.0509
+    ],
+    "source": "03_mag_vss_tochmash_6L25_9x39_20"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.4766
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.4067
+    ],
+    "eye": [
+     0.0,
+     0.0561,
+     -0.3466
+    ],
+    "rightGrip": [
+     0.03,
+     0.003,
+     -0.1798
+    ],
+    "leftGrip": [
+     -0.0466,
+     -0.0421,
+     0.022
+    ],
+    "magazineGrip": [
+     -0.0347,
+     -0.0462,
+     -0.0247
+    ],
+    "magazineOut": [
+     -0.0347,
+     -0.2062,
+     -0.0247
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0747
+    ]
+   }
+  },
+  {
+   "key": "aug",
+   "name": "Steyr AUG A1",
+   "folder": "26_aug_a1",
+   "kind": "bullpup",
+   "mass": 3.6,
+   "caliber": "Ammo.556x45",
+   "caliberName": "5,56×45",
+   "capacity": 30,
+   "length": 0.8081,
+   "offset": [
+    -0.0027,
+    -0.0267,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "aug_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 2.564,
+     "min": [
+      -0.0358,
+      -0.1121,
+      -0.2604
+     ],
+     "max": [
+      0.0304,
+      0.0593,
+      0.2604
+     ],
+     "tris": 824,
+     "source": "01_baza"
+    },
+    {
+     "id": "aug_charge",
+     "slot": "charge",
+     "kind": "charge",
+     "label": "Rączka zamka",
+     "mass": 0.022,
+     "min": [
+      -0.0508,
+      0.0152,
+      0.2174
+     ],
+     "max": [
+      -0.0129,
+      0.0599,
+      0.268
+     ],
+     "tris": 644,
+     "source": "02_charge_aug_steyr_a1_handle"
+    },
+    {
+     "id": "aug_scope",
+     "slot": "scope",
+     "kind": "scope",
+     "label": "Celownik optyczny",
+     "mass": 0.643,
+     "min": [
+      -0.0299,
+      -0.0032,
+      -0.0254
+     ],
+     "max": [
+      0.0299,
+      0.1212,
+      0.2741
+     ],
+     "tris": 2348,
+     "source": "04_scope_aug_steyr_stg77_optic_1_5x"
+    },
+    {
+     "id": "aug_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.205,
+     "min": [
+      -0.0259,
+      -0.0002,
+      -0.0084
+     ],
+     "max": [
+      0.0263,
+      0.0499,
+      0.5028
+     ],
+     "tris": 4840,
+     "source": "05_barrel_aug_steyr_a1_508mm_556x45"
+    },
+    {
+     "id": "aug_foregrip",
+     "slot": "foregrip",
+     "kind": "foregrip",
+     "label": "Chwyt przedni",
+     "mass": 0.149,
+     "min": [
+      -0.0264,
+      -0.1114,
+      0.2571
+     ],
+     "max": [
+      0.0263,
+      0.0213,
+      0.2998
+     ],
+     "tris": 616,
+     "source": "06_foregrip_aug_steyr_a1_foregrip"
+    },
+    {
+     "id": "aug_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.017,
+     "min": [
+      -0.0111,
+      0.0219,
+      0.4746
+     ],
+     "max": [
+      0.0111,
+      0.0441,
+      0.5477
+     ],
+     "tris": 5450,
+     "source": "07_muzzle_aug_steyr_a1_closed_flash_hider_556x45"
+    }
+   ],
+   "magazine": {
+    "mesh": "aug_mag",
+    "anchor": [
+     0.0,
+     0.0275,
+     -0.0427
+    ],
+    "min": [
+     -0.0173,
+     -0.1826,
+     -0.0484
+    ],
+    "max": [
+     0.0173,
+     0.0,
+     0.0484
+    ],
+    "source": "03_mag_aug_steyr_std_556x45_30"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.2604
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.5477
+    ],
+    "eye": [
+     0.0,
+     0.1012,
+     -0.1304
+    ],
+    "rightGrip": [
+     0.03,
+     -0.017,
+     0.0657
+    ],
+    "leftGrip": [
+     -0.0464,
+     -0.045,
+     0.2784
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0375,
+     -0.0427
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.1975,
+     -0.0427
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0927
+    ]
+   }
+  },
+  {
+   "key": "g36",
+   "name": "HK G36",
+   "folder": "27_g36",
+   "kind": "karabin",
+   "mass": 3.6,
+   "caliber": "Ammo.556x45",
+   "caliberName": "5,56×45",
+   "capacity": 30,
+   "length": 1.0205,
+   "offset": [
+    0.0022,
+    -0.0127,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "g36_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.558,
+     "min": [
+      -0.0293,
+      -0.1125,
+      -0.1862
+     ],
+     "max": [
+      0.0336,
+      0.087,
+      0.1861
+     ],
+     "tris": 1552,
+     "source": "01_baza"
+    },
+    {
+     "id": "g36_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.225,
+     "min": [
+      -0.0175,
+      0.0156,
+      0.0521
+     ],
+     "max": [
+      0.0175,
+      0.0607,
+      0.5401
+     ],
+     "tris": 7756,
+     "source": "02_barrel_g36_hk_480mm_556x45"
+    },
+    {
+     "id": "g36_gas_block",
+     "slot": "gas_block",
+     "kind": "gas_block",
+     "label": "Blok gazowy",
+     "mass": 0.018,
+     "min": [
+      -0.0108,
+      0.0183,
+      0.3128
+     ],
+     "max": [
+      0.0108,
+      0.0621,
+      0.3639
+     ],
+     "tris": 568,
+     "source": "03_gas_block_g36_hk_std"
+    },
+    {
+     "id": "g36_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.02,
+     "min": [
+      -0.0107,
+      0.0223,
+      0.5192
+     ],
+     "max": [
+      0.0107,
+      0.0437,
+      0.59
+     ],
+     "tris": 3938,
+     "source": "04_muzzle_g36_hk_4_prong_flash_hider_556x45"
+    },
+    {
+     "id": "g36_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.665,
+     "min": [
+      -0.026,
+      0.0018,
+      0.0613
+     ],
+     "max": [
+      0.0261,
+      0.0728,
+      0.3937
+     ],
+     "tris": 1632,
+     "source": "05_handguard_g36_hk_heatshield_a1"
+    },
+    {
+     "id": "g36_mount",
+     "slot": "mount",
+     "kind": "mount",
+     "label": "Montaż",
+     "mass": 0.077,
+     "min": [
+      -0.0217,
+      -0.1047,
+      -0.0735
+     ],
+     "max": [
+      0.0244,
+      -0.0032,
+      -0.021
+     ],
+     "tris": 1132,
+     "source": "07_mount_g36_hk_magwell_std"
+    },
+    {
+     "id": "g36_scope",
+     "slot": "scope",
+     "kind": "scope",
+     "label": "Celownik optyczny",
+     "mass": 0.332,
+     "min": [
+      -0.0205,
+      0.0735,
+      -0.1541
+     ],
+     "max": [
+      0.0199,
+      0.1288,
+      0.1854
+     ],
+     "tris": 708,
+     "source": "08_scope_g36_hensoldt_hkv_carry_handle_3x"
+    },
+    {
+     "id": "g36_sight_mount",
+     "slot": "sight_mount",
+     "kind": "sight_mount",
+     "label": "Podstawa celownika",
+     "mass": 0.19,
+     "min": [
+      -0.0284,
+      0.1115,
+      -0.1409
+     ],
+     "max": [
+      0.0284,
+      0.159,
+      -0.0528
+     ],
+     "tris": 840,
+     "source": "09_scope_base_hensoldt_hkv_red_dot_sight"
+    },
+    {
+     "id": "g36_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.515,
+     "min": [
+      -0.0234,
+      -0.0928,
+      -0.4305
+     ],
+     "max": [
+      0.0267,
+      0.0735,
+      -0.1585
+     ],
+     "tris": 920,
+     "source": "10_stock_g36_hk_buttstock_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "g36_mag",
+    "anchor": [
+     0.0008,
+     0.0279,
+     0.016
+    ],
+    "min": [
+     -0.0195,
+     -0.1843,
+     -0.0466
+    ],
+    "max": [
+     0.0195,
+     0.0,
+     0.0466
+    ],
+    "source": "06_mag_g36_hk_std_556x45_30"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.4305
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.59
+    ],
+    "eye": [
+     0.0,
+     0.1011,
+     -0.3005
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.1805
+    ],
+    "leftGrip": [
+     -0.051,
+     -0.0262,
+     0.1013
+    ],
+    "magazineGrip": [
+     -0.0342,
+     -0.0371,
+     0.016
+    ],
+    "magazineOut": [
+     -0.0342,
+     -0.1971,
+     0.016
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.034
+    ]
+   }
+  },
+  {
+   "key": "saiga12",
+   "name": "Saiga-12K",
+   "folder": "28_saiga-12k",
+   "kind": "karabin",
+   "mass": 3.5,
+   "caliber": "Ammo.12ga",
+   "caliberName": "12/70 (śrut)",
+   "capacity": 5,
+   "length": 0.9158,
+   "offset": [
+    0.0093,
+    0.0215,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "saiga12_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.68,
+     "min": [
+      -0.0257,
+      -0.0352,
+      -0.3352
+     ],
+     "max": [
+      0.0444,
+      0.0781,
+      0.3352
+     ],
+     "tris": 1912,
+     "source": "01_baza"
+    },
+    {
+     "id": "saiga12_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.576,
+     "min": [
+      -0.0231,
+      -0.0056,
+      -0.0798
+     ],
+     "max": [
+      0.0233,
+      0.0626,
+      0.1461
+     ],
+     "tris": 672,
+     "source": "02_handguard_saiga12_izhmash_saiga12k_10_std"
+    },
+    {
+     "id": "saiga12_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.008,
+     "min": [
+      -0.013,
+      0.0199,
+      0.309
+     ],
+     "max": [
+      0.013,
+      0.0461,
+      0.3347
+     ],
+     "tris": 1760,
+     "source": "04_muzzle_saiga12_izhmash_saiga12_std_12g"
+    },
+    {
+     "id": "saiga12_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.178,
+     "min": [
+      -0.0132,
+      -0.1059,
+      -0.333
+     ],
+     "max": [
+      0.0132,
+      0.0007,
+      -0.2611
+     ],
+     "tris": 512,
+     "source": "05_pistolgrip_ak_izhmash_ak74_plastic"
+    },
+    {
+     "id": "saiga12_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.29,
+     "min": [
+      -0.0186,
+      0.037,
+      -0.3334
+     ],
+     "max": [
+      0.02,
+      0.0715,
+      -0.0988
+     ],
+     "tris": 260,
+     "source": "06_reciever_saiga12_izhmash_saiga12k_10_std"
+    },
+    {
+     "id": "saiga12_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.001,
+     "min": [
+      -0.007,
+      0.0702,
+      -0.093
+     ],
+     "max": [
+      0.007,
+      0.0784,
+      -0.0833
+     ],
+     "tris": 220,
+     "source": "07_sight_rear_saiga_izhmash_saiga_fixed"
+    },
+    {
+     "id": "saiga12_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.768,
+     "min": [
+      -0.0202,
+      -0.0609,
+      -0.5806
+     ],
+     "max": [
+      0.0174,
+      0.038,
+      -0.3212
+     ],
+     "tris": 888,
+     "source": "08_stock_saiga12_izhmash_saiga12_fold_ak_type"
+    }
+   ],
+   "magazine": {
+    "mesh": "saiga12_mag",
+    "anchor": [
+     0.0,
+     0.0247,
+     -0.1251
+    ],
+    "min": [
+     -0.0163,
+     -0.1667,
+     -0.0629
+    ],
+    "max": [
+     0.0163,
+     0.0,
+     0.0629
+    ],
+    "source": "03_mag_saiga12_izhmash_Sb5_12x76_5"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.5806
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.3352
+    ],
+    "eye": [
+     0.0,
+     0.0744,
+     -0.4506
+    ],
+    "rightGrip": [
+     0.03,
+     -0.0043,
+     -0.307
+    ],
+    "leftGrip": [
+     -0.0481,
+     -0.0336,
+     -0.0398
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0403,
+     -0.1251
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.2003,
+     -0.1251
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.1751
+    ]
+   }
+  },
+  {
+   "key": "vepr",
+   "name": "Vepr VPO-136",
+   "folder": "29_vepr_vpo-136",
+   "kind": "karabin",
+   "mass": 3.4,
+   "caliber": "Ammo.762x39",
+   "caliberName": "7,62×39",
+   "capacity": 10,
+   "length": 0.8901,
+   "offset": [
+    0.0099,
+    0.0244,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "vepr_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.403,
+     "min": [
+      -0.0255,
+      -0.0389,
+      -0.3369
+     ],
+     "max": [
+      0.0451,
+      0.0881,
+      0.3369
+     ],
+     "tris": 4048,
+     "source": "01_baza"
+    },
+    {
+     "id": "vepr_gas_block",
+     "slot": "gas_block",
+     "kind": "gas_block",
+     "label": "Blok gazowy",
+     "mass": 0.07,
+     "min": [
+      -0.0167,
+      0.0447,
+      -0.0076
+     ],
+     "max": [
+      0.018,
+      0.0781,
+      0.1747
+     ],
+     "tris": 684,
+     "source": "02_gas_block_ak_izhmash_akm_std"
+    },
+    {
+     "id": "vepr_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.392,
+     "min": [
+      -0.0224,
+      -0.0004,
+      -0.0506
+     ],
+     "max": [
+      0.0238,
+      0.079,
+      0.1159
+     ],
+     "tris": 1048,
+     "source": "03_handguard_ak_izhmash_akm_std_wood"
+    },
+    {
+     "id": "vepr_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.007,
+     "min": [
+      -0.0084,
+      0.0255,
+      0.3218
+     ],
+     "max": [
+      0.0097,
+      0.0435,
+      0.3532
+     ],
+     "tris": 2026,
+     "source": "05_muzzle_ak_molot_vepr_km_vpo_136_762x39"
+    },
+    {
+     "id": "vepr_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.182,
+     "min": [
+      -0.0126,
+      -0.1065,
+      -0.303
+     ],
+     "max": [
+      0.0138,
+      0.0001,
+      -0.2311
+     ],
+     "tris": 508,
+     "source": "06_pistolgrip_ak_izhmash_akm_bakelit"
+    },
+    {
+     "id": "vepr_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.348,
+     "min": [
+      -0.0195,
+      0.0367,
+      -0.2989
+     ],
+     "max": [
+      0.0217,
+      0.0719,
+      -0.0644
+     ],
+     "tris": 432,
+     "source": "07_reciever_ak_molot_akm_type"
+    },
+    {
+     "id": "vepr_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.007,
+     "min": [
+      -0.0153,
+      0.075,
+      -0.0751
+     ],
+     "max": [
+      0.0158,
+      0.0853,
+      -0.017
+     ],
+     "tris": 372,
+     "source": "08_sight_rear_ak_izhmash_akm_std"
+    },
+    {
+     "id": "vepr_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 0.99,
+     "min": [
+      -0.0217,
+      -0.0604,
+      -0.5369
+     ],
+     "max": [
+      0.0182,
+      0.0408,
+      -0.2657
+     ],
+     "tris": 696,
+     "source": "09_stock_ak_molot_vepr_km_vpo_136"
+    }
+   ],
+   "magazine": {
+    "mesh": "vepr_mag",
+    "anchor": [
+     0.0007,
+     0.029,
+     -0.1175
+    ],
+    "min": [
+     -0.016,
+     -0.1163,
+     -0.0456
+    ],
+    "max": [
+     0.016,
+     0.0,
+     0.0456
+    ],
+    "source": "04_mag_ak_custom_sawed_off_762x39_10"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.5369
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.3532
+    ],
+    "eye": [
+     0.0,
+     0.0813,
+     -0.4069
+    ],
+    "rightGrip": [
+     0.03,
+     -0.0049,
+     -0.277
+    ],
+    "leftGrip": [
+     -0.0474,
+     -0.0284,
+     -0.0106
+    ],
+    "magazineGrip": [
+     -0.0343,
+     -0.036,
+     -0.1175
+    ],
+    "magazineOut": [
+     -0.0343,
+     -0.196,
+     -0.1175
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.1675
+    ]
+   }
+  },
+  {
+   "key": "ks23",
+   "name": "KS-23M",
+   "folder": "30_ks-23m",
+   "kind": "karabin",
+   "mass": 3.85,
+   "caliber": "Ammo.23x75",
+   "caliberName": "23×75 mm R",
+   "capacity": 3,
+   "length": 1.069,
+   "offset": [
+    -0.0049,
+    0.0056,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "ks23_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 1.498,
+     "min": [
+      -0.0321,
+      -0.05,
+      -0.2655
+     ],
+     "max": [
+      0.0223,
+      0.0609,
+      0.2655
+     ],
+     "tris": 768,
+     "source": "01_baza"
+    },
+    {
+     "id": "ks23_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.268,
+     "min": [
+      -0.0219,
+      -0.0297,
+      -0.0509
+     ],
+     "max": [
+      0.0219,
+      0.0542,
+      0.4593
+     ],
+     "tris": 5178,
+     "source": "02_barrel_ks23_700mm_23x75"
+    },
+    {
+     "id": "ks23_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.511,
+     "min": [
+      -0.0278,
+      -0.0417,
+      -0.145
+     ],
+     "max": [
+      0.0279,
+      0.0186,
+      0.2378
+     ],
+     "tris": 1004,
+     "source": "03_handguard_ks23_toz_ks23m_std"
+    },
+    {
+     "id": "ks23_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.573,
+     "min": [
+      -0.0253,
+      -0.1544,
+      -0.6097
+     ],
+     "max": [
+      0.0215,
+      0.0443,
+      -0.2467
+     ],
+     "tris": 756,
+     "source": "05_stock_ks23_toz_ks23_std_wood"
+    }
+   ],
+   "magazine": {
+    "mesh": "ks23_mag",
+    "anchor": [
+     0.0,
+     0.0106,
+     0.267
+    ],
+    "min": [
+     -0.0199,
+     -0.0397,
+     -0.0131
+    ],
+    "max": [
+     0.0199,
+     0.0,
+     0.0131
+    ],
+    "source": "04_mag_ks23_toz_ks23_std_23x75_3"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.6097
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.4593
+    ],
+    "eye": [
+     0.0,
+     0.0589,
+     -0.4797
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.3597
+    ],
+    "leftGrip": [
+     -0.0528,
+     -0.0697,
+     0.0464
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0544,
+     0.267
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.2144,
+     0.267
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.217
+    ]
+   }
+  },
+  {
+   "key": "ppsh",
+   "name": "PPSz-41",
+   "folder": "31_ppsh-41",
+   "kind": "karabin",
+   "mass": 3.6,
+   "caliber": "Ammo.762x25",
+   "caliberName": "7,62×25 TT",
+   "capacity": 35,
+   "length": 0.8459,
+   "offset": [
+    0.009,
+    -0.0102,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "ppsh_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.703,
+     "min": [
+      -0.0233,
+      -0.0592,
+      -0.1503
+     ],
+     "max": [
+      0.0413,
+      0.0387,
+      0.1504
+     ],
+     "tris": 1684,
+     "source": "01_baza"
+    },
+    {
+     "id": "ppsh_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.084,
+     "min": [
+      -0.0112,
+      0.013,
+      0.1213
+     ],
+     "max": [
+      0.0113,
+      0.0355,
+      0.3939
+     ],
+     "tris": 4932,
+     "source": "02_barrel_ppsh_269mm_762x25"
+    },
+    {
+     "id": "ppsh_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.687,
+     "min": [
+      -0.0276,
+      -0.0004,
+      -0.1152
+     ],
+     "max": [
+      0.021,
+      0.0651,
+      0.4314
+     ],
+     "tris": 1924,
+     "source": "04_reciever_ppsh_zis_ppsh41_std"
+    },
+    {
+     "id": "ppsh_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 2.126,
+     "min": [
+      -0.0229,
+      -0.136,
+      -0.4145
+     ],
+     "max": [
+      0.024,
+      0.0247,
+      0.0463
+     ],
+     "tris": 576,
+     "source": "05_stock_ppsh_zis_ppsh41_std_wood"
+    }
+   ],
+   "magazine": {
+    "mesh": "ppsh_mag",
+    "anchor": [
+     0.0001,
+     0.021,
+     0.1242
+    ],
+    "min": [
+     -0.0164,
+     -0.2356,
+     -0.0562
+    ],
+    "max": [
+     0.0164,
+     0.0,
+     0.0562
+    ],
+    "source": "03_mag_ppsh_zis_std_762x25_35"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.4145
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.4314
+    ],
+    "eye": [
+     0.0,
+     0.0631,
+     -0.2845
+    ],
+    "rightGrip": [
+     0.03,
+     -0.027,
+     -0.1645
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.027,
+     0.1355
+    ],
+    "magazineGrip": [
+     -0.0349,
+     -0.044,
+     0.1242
+    ],
+    "magazineOut": [
+     -0.0349,
+     -0.204,
+     0.1242
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.0742
+    ]
+   }
+  },
+  {
+   "key": "svds",
+   "name": "SWDS",
+   "folder": "33_svds_zamiast_swd",
+   "kind": "karabin",
+   "mass": 4.7,
+   "caliber": "Ammo.762x54R",
+   "caliberName": "7,62×54R",
+   "capacity": 10,
+   "length": 1.1464,
+   "offset": [
+    0.0099,
+    0.0052,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "svds_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.996,
+     "min": [
+      -0.0224,
+      -0.0449,
+      -0.1635
+     ],
+     "max": [
+      0.0422,
+      0.0556,
+      0.1635
+     ],
+     "tris": 1488,
+     "source": "01_baza"
+    },
+    {
+     "id": "svds_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.355,
+     "min": [
+      -0.0154,
+      0.0178,
+      0.1268
+     ],
+     "max": [
+      0.0154,
+      0.0587,
+      0.6936
+     ],
+     "tris": 5986,
+     "source": "02_barrel_svd_izhmash_565mm_762x54"
+    },
+    {
+     "id": "svds_gas_block",
+     "slot": "gas_block",
+     "kind": "gas_block",
+     "label": "Blok gazowy",
+     "mass": 0.046,
+     "min": [
+      -0.0147,
+      0.0213,
+      0.4234
+     ],
+     "max": [
+      0.0102,
+      0.0626,
+      0.5314
+     ],
+     "tris": 1052,
+     "source": "03_gas_block_svd_izhmash_svd_s_std"
+    },
+    {
+     "id": "svds_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.04,
+     "min": [
+      -0.0127,
+      0.0203,
+      0.6641
+     ],
+     "max": [
+      0.0127,
+      0.062,
+      0.7182
+     ],
+     "tris": 4336,
+     "source": "04_muzzle_svd_izhmash_svd_s_std_762x54"
+    },
+    {
+     "id": "svds_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.006,
+     "min": [
+      -0.0085,
+      0.0544,
+      0.6698
+     ],
+     "max": [
+      0.0085,
+      0.0807,
+      0.6873
+     ],
+     "tris": 308,
+     "source": "05_sight_front_svd_izhmash_svd_s_std"
+    },
+    {
+     "id": "svds_mount",
+     "slot": "mount",
+     "kind": "mount",
+     "label": "Montaż",
+     "mass": 0.032,
+     "min": [
+      -0.0172,
+      0.0129,
+      0.1374
+     ],
+     "max": [
+      0.0172,
+      0.0723,
+      0.2026
+     ],
+     "tris": 976,
+     "source": "07_mount_svd_izhmash_svd_s_lower_band_std"
+    },
+    {
+     "id": "svds_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 1.136,
+     "min": [
+      -0.0263,
+      0.003,
+      0.138
+     ],
+     "max": [
+      0.0263,
+      0.0659,
+      0.4421
+     ],
+     "tris": 2136,
+     "source": "08_handguard_svd_izhmash_svd_s_std"
+    },
+    {
+     "id": "svds_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.009,
+     "min": [
+      -0.0157,
+      0.0633,
+      0.1334
+     ],
+     "max": [
+      0.0163,
+      0.0743,
+      0.2005
+     ],
+     "tris": 388,
+     "source": "09_sight_rear_svd_izhmash_svd_s_std"
+    },
+    {
+     "id": "svds_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.275,
+     "min": [
+      -0.0173,
+      -0.0963,
+      -0.1607
+     ],
+     "max": [
+      0.0171,
+      0.0093,
+      -0.0962
+     ],
+     "tris": 416,
+     "source": "10_pistolgrip_svd_s_izhmash_svd_s_std"
+    },
+    {
+     "id": "svds_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.595,
+     "min": [
+      -0.02,
+      0.0129,
+      -0.1618
+     ],
+     "max": [
+      0.0197,
+      0.061,
+      0.1429
+     ],
+     "tris": 384,
+     "source": "11_reciever_svd_izhmash_svd_s_std"
+    },
+    {
+     "id": "svds_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.209,
+     "min": [
+      -0.0374,
+      -0.0862,
+      -0.4282
+     ],
+     "max": [
+      0.0264,
+      0.0578,
+      -0.1488
+     ],
+     "tris": 1424,
+     "source": "12_stock_svd_s_izhmash_svd_s_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "svds_mag",
+    "anchor": [
+     -0.0003,
+     0.0259,
+     0.0589
+    ],
+    "min": [
+     -0.0164,
+     -0.1214,
+     -0.0499
+    ],
+    "max": [
+     0.0164,
+     0.0,
+     0.0499
+    ],
+    "source": "06_mag_svd_izhmash_svd_std_762x54_10"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.4282
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.7182
+    ],
+    "eye": [
+     0.0,
+     0.0703,
+     -0.2982
+    ],
+    "rightGrip": [
+     0.03,
+     0.0043,
+     -0.1347
+    ],
+    "leftGrip": [
+     -0.0513,
+     -0.025,
+     0.178
+    ],
+    "magazineGrip": [
+     -0.0353,
+     -0.0391,
+     0.0589
+    ],
+    "magazineOut": [
+     -0.0353,
+     -0.1991,
+     0.0589
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.0089
+    ]
+   }
+  },
+  {
+   "key": "tt33",
+   "name": "TT-33",
+   "folder": "34_tt-33",
+   "kind": "pistolet",
+   "mass": 0.85,
+   "caliber": "Ammo.762x25",
+   "caliberName": "7,62×25 TT",
+   "capacity": 8,
+   "length": 0.2023,
+   "offset": [
+    -0.002,
+    -0.0097,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "tt33_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.669,
+     "min": [
+      -0.0138,
+      -0.0717,
+      -0.1011
+     ],
+     "max": [
+      0.0098,
+      0.0525,
+      0.1012
+     ],
+     "tris": 3140,
+     "source": "01_baza"
+    },
+    {
+     "id": "tt33_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.047,
+     "min": [
+      -0.0077,
+      0.0232,
+      -0.0152
+     ],
+     "max": [
+      0.0076,
+      0.0456,
+      0.1012
+     ],
+     "tris": 4806,
+     "source": "02_barrel_tt_116mm_762x25tt_std"
+    },
+    {
+     "id": "tt33_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.133,
+     "min": [
+      -0.0122,
+      -0.0715,
+      -0.0834
+     ],
+     "max": [
+      0.0118,
+      0.0159,
+      -0.0295
+     ],
+     "tris": 380,
+     "source": "04_pistolgrip_tt_toz_tt_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "tt33_mag",
+    "anchor": [
+     0.0,
+     0.033,
+     -0.054
+    ],
+    "min": [
+     -0.0082,
+     -0.109,
+     -0.0304
+    ],
+    "max": [
+     0.0082,
+     0.0,
+     0.0304
+    ],
+    "source": "03_mag_tt_toz_std_762x25tt_8"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.1011
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.1012
+    ],
+    "eye": [
+     0.0,
+     0.0505,
+     -0.5011
+    ],
+    "rightGrip": [
+     0.03,
+     0.0109,
+     -0.0574
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.0191,
+     -0.0474
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.032,
+     -0.054
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.192,
+     -0.054
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.104
+    ]
+   }
+  },
+  {
+   "key": "pm",
+   "name": "Makarow PM",
+   "folder": "35_makarow_pm",
+   "kind": "pistolet",
+   "mass": 0.73,
+   "caliber": "Ammo.9x18",
+   "caliberName": "9×18 PM",
+   "capacity": 8,
+   "length": 0.1677,
+   "offset": [
+    -0.0025,
+    -0.0192,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "pm_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.263,
+     "min": [
+      -0.0144,
+      -0.0798,
+      -0.0828
+     ],
+     "max": [
+      0.0094,
+      0.0415,
+      0.0849
+     ],
+     "tris": 3812,
+     "source": "01_baza"
+    },
+    {
+     "id": "pm_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.186,
+     "min": [
+      -0.0172,
+      -0.0768,
+      -0.0758
+     ],
+     "max": [
+      0.0124,
+      0.0093,
+      -0.0134
+     ],
+     "tris": 1012,
+     "source": "03_pistolgrip_pm_izhmeh_pm_std"
+    },
+    {
+     "id": "pm_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.281,
+     "min": [
+      -0.0158,
+      0.0173,
+      -0.0763
+     ],
+     "max": [
+      0.0123,
+      0.0472,
+      0.0838
+     ],
+     "tris": 648,
+     "source": "04_reciever_pm_izhmeh_pm_std"
+    },
+    {
+     "id": "pm_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.001,
+     "min": [
+      -0.0063,
+      0.0426,
+      -0.056
+     ],
+     "max": [
+      0.0062,
+      0.0471,
+      -0.0492
+     ],
+     "tris": 112,
+     "source": "05_sight_rear_pm_izhmeh_pm_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "pm_mag",
+    "anchor": [
+     -0.0001,
+     0.0317,
+     -0.0341
+    ],
+    "min": [
+     -0.0078,
+     -0.1117,
+     -0.0216
+    ],
+    "max": [
+     0.0078,
+     0.0,
+     0.0216
+    ],
+    "source": "02_mag_pm_izhmeh_9x18pm_8"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.0828
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.0849
+    ],
+    "eye": [
+     0.0,
+     0.0431,
+     -0.456
+    ],
+    "rightGrip": [
+     0.03,
+     0.0043,
+     -0.0498
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.0257,
+     -0.0398
+    ],
+    "magazineGrip": [
+     -0.0351,
+     -0.0333,
+     -0.0341
+    ],
+    "magazineOut": [
+     -0.0351,
+     -0.1933,
+     -0.0341
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0841
+    ]
+   }
+  },
+  {
+   "key": "pkm",
+   "name": "PKM",
+   "folder": "36_pkm",
+   "kind": "karabin",
+   "mass": 7.5,
+   "caliber": "Ammo.762x54R",
+   "caliberName": "7,62×54R",
+   "capacity": 100,
+   "length": 1.193,
+   "offset": [
+    0.0177,
+    0.0198,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "pkm_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 4.179,
+     "min": [
+      -0.0444,
+      -0.0578,
+      -0.33
+     ],
+     "max": [
+      0.0756,
+      0.0973,
+      0.3301
+     ],
+     "tris": 2160,
+     "source": "01_baza"
+    },
+    {
+     "id": "pkm_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.926,
+     "min": [
+      -0.0969,
+      -0.0144,
+      -0.0423
+     ],
+     "max": [
+      0.017,
+      0.0967,
+      0.5647
+     ],
+     "tris": 6432,
+     "source": "02_barrel_pkm_zid_std_658mm_762x54r"
+    },
+    {
+     "id": "pkm_muzzle",
+     "slot": "muzzle",
+     "kind": "muzzle",
+     "label": "Urządzenie wylotowe",
+     "mass": 0.048,
+     "min": [
+      -0.012,
+      0.021,
+      0.5417
+     ],
+     "max": [
+      0.012,
+      0.045,
+      0.6337
+     ],
+     "tris": 2970,
+     "source": "03_muzzle_pk_zid_pkm_long_762x54r"
+    },
+    {
+     "id": "pkm_bipod",
+     "slot": "bipod",
+     "kind": "bipod",
+     "label": "Dwójnóg",
+     "mass": 0.398,
+     "min": [
+      -0.0246,
+      -0.0644,
+      0.0194
+     ],
+     "max": [
+      0.0243,
+      0.0154,
+      0.3243
+     ],
+     "tris": 1668,
+     "source": "04_bipod_pkm_zid_pk_std"
+    },
+    {
+     "id": "pkm_grip",
+     "slot": "grip",
+     "kind": "grip",
+     "label": "Chwyt",
+     "mass": 0.259,
+     "min": [
+      -0.0142,
+      -0.1178,
+      -0.2718
+     ],
+     "max": [
+      0.0143,
+      -0.0074,
+      -0.1979
+     ],
+     "tris": 384,
+     "source": "06_pistolgrip_pkm_zid_pk_std"
+    },
+    {
+     "id": "pkm_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.019,
+     "min": [
+      -0.0165,
+      0.0791,
+      -0.1988
+     ],
+     "max": [
+      0.0222,
+      0.0947,
+      -0.1237
+     ],
+     "tris": 828,
+     "source": "07_sight_rear_pk_zid_pk_std"
+    },
+    {
+     "id": "pkm_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.67,
+     "min": [
+      -0.0223,
+      -0.0685,
+      -0.5593
+     ],
+     "max": [
+      0.0223,
+      0.0733,
+      -0.2574
+     ],
+     "tris": 996,
+     "source": "08_stock_pk_zid_wood_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "pkm_mag",
+    "anchor": [
+     0.0236,
+     -0.0023,
+     -0.0243
+    ],
+    "min": [
+     -0.1581,
+     -0.1728,
+     -0.0476
+    ],
+    "max": [
+     0.1581,
+     0.0,
+     0.0476
+    ],
+    "source": "05_mag_pkm_zid_pk_std_762x54r_100"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.5593
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.6337
+    ],
+    "eye": [
+     0.0,
+     0.0907,
+     -0.4293
+    ],
+    "rightGrip": [
+     0.03,
+     -0.0124,
+     -0.2458
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.027,
+     0.0542
+    ],
+    "magazineGrip": [
+     -0.0114,
+     -0.0673,
+     -0.0243
+    ],
+    "magazineOut": [
+     -0.0114,
+     -0.2273,
+     -0.0243
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.0743
+    ]
+   }
+  },
+  {
+   "key": "fiveseven",
+   "name": "FN Five-seveN",
+   "folder": "37_five-seven_mk2",
+   "kind": "pistolet",
+   "mass": 0.62,
+   "caliber": "Ammo.57x28",
+   "caliberName": "5,7×28",
+   "capacity": 20,
+   "length": 0.2084,
+   "offset": [
+    -0.0004,
+    -0.0227,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "fiveseven_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.459,
+     "min": [
+      -0.019,
+      -0.0877,
+      -0.1042
+     ],
+     "max": [
+      0.0181,
+      0.0424,
+      0.1042
+     ],
+     "tris": 2328,
+     "source": "01_baza"
+    },
+    {
+     "id": "fiveseven_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.027,
+     "min": [
+      -0.0093,
+      0.0101,
+      -0.0181
+     ],
+     "max": [
+      0.0093,
+      0.0417,
+      0.1042
+     ],
+     "tris": 1512,
+     "source": "02_barrel_57_fn_120mm_57x28"
+    },
+    {
+     "id": "fiveseven_receiver",
+     "slot": "receiver",
+     "kind": "receiver",
+     "label": "Komora zamkowa",
+     "mass": 0.13,
+     "min": [
+      -0.018,
+      0.0177,
+      -0.1014
+     ],
+     "max": [
+      0.0181,
+      0.0442,
+      0.1042
+     ],
+     "tris": 676,
+     "source": "04_reciever_57_fn_five_seven_cover_std"
+    },
+    {
+     "id": "fiveseven_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.001,
+     "min": [
+      -0.0062,
+      0.0409,
+      0.0828
+     ],
+     "max": [
+      0.0062,
+      0.0533,
+      0.0982
+     ],
+     "tris": 236,
+     "source": "05_sight_front_57_fn_five_seven_std"
+    },
+    {
+     "id": "fiveseven_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.003,
+     "min": [
+      -0.0091,
+      0.0409,
+      -0.0924
+     ],
+     "max": [
+      0.0091,
+      0.0532,
+      -0.0698
+     ],
+     "tris": 336,
+     "source": "06_sight_rear_57_fn_five_seven_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "fiveseven_mag",
+    "anchor": [
+     -0.0,
+     0.0274,
+     -0.063
+    ],
+    "min": [
+     -0.0163,
+     -0.1192,
+     -0.0378
+    ],
+    "max": [
+     0.0163,
+     0.0,
+     0.0378
+    ],
+    "source": "03_mag_57_fn_five_seven_std_57x28_20"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.1042
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.1042
+    ],
+    "eye": [
+     0.0,
+     0.0492,
+     -0.4924
+    ],
+    "rightGrip": [
+     0.03,
+     0.0224,
+     -0.0958
+    ],
+    "leftGrip": [
+     -0.05,
+     -0.0076,
+     -0.0858
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0376,
+     -0.063
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.1976,
+     -0.063
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     -0.113
+    ]
+   }
+  },
+  {
+   "key": "marlin",
+   "name": "Marlin MXLR",
+   "folder": "38_marlin_mxlr",
+   "kind": "karabin",
+   "mass": 3.3,
+   "caliber": "Ammo.308ME",
+   "caliberName": ".308 Marlin Express",
+   "capacity": 5,
+   "length": 1.0789,
+   "offset": [
+    -0.0,
+    -0.0069,
+    0.0
+   ],
+   "parts": [
+    {
+     "id": "marlin_body",
+     "slot": "body",
+     "kind": "body",
+     "label": "Szkielet",
+     "mass": 0.468,
+     "min": [
+      -0.0165,
+      -0.059,
+      -0.1157
+     ],
+     "max": [
+      0.0165,
+      0.0453,
+      0.1157
+     ],
+     "tris": 932,
+     "source": "01_baza"
+    },
+    {
+     "id": "marlin_barrel",
+     "slot": "barrel",
+     "kind": "barrel",
+     "label": "Lufa",
+     "mass": 0.255,
+     "min": [
+      -0.0115,
+      0.022,
+      0.0915
+     ],
+     "max": [
+      0.0115,
+      0.0441,
+      0.7116
+     ],
+     "tris": 6120,
+     "source": "02_barrel_m1895_marlin_610mm_784x49"
+    },
+    {
+     "id": "marlin_handguard",
+     "slot": "handguard",
+     "kind": "handguard",
+     "label": "Łoże",
+     "mass": 0.623,
+     "min": [
+      -0.0237,
+      -0.0082,
+      0.1131
+     ],
+     "max": [
+      0.0237,
+      0.0325,
+      0.3762
+     ],
+     "tris": 516,
+     "source": "03_handguard_m1895_marlin_mxlr_std"
+    },
+    {
+     "id": "marlin_front_sight",
+     "slot": "front_sight",
+     "kind": "front_sight",
+     "label": "Muszka",
+     "mass": 0.007,
+     "min": [
+      -0.0076,
+      0.0376,
+      0.6445
+     ],
+     "max": [
+      0.0077,
+      0.0569,
+      0.702
+     ],
+     "tris": 524,
+     "source": "04_sight_front_m1895_marlin_mxlr_std"
+    },
+    {
+     "id": "marlin_rear_sight",
+     "slot": "rear_sight",
+     "kind": "rear_sight",
+     "label": "Celownik",
+     "mass": 0.006,
+     "min": [
+      -0.0092,
+      0.0412,
+      0.155
+     ],
+     "max": [
+      0.0092,
+      0.0555,
+      0.2304
+     ],
+     "tris": 564,
+     "source": "05_sight_rear_m1895_marlin_mxlr_std"
+    },
+    {
+     "id": "marlin_charge",
+     "slot": "charge",
+     "kind": "charge",
+     "label": "Rączka zamka",
+     "mass": 0.046,
+     "min": [
+      -0.0044,
+      -0.0833,
+      -0.0976
+     ],
+     "max": [
+      0.0044,
+      0.0291,
+      0.0914
+     ],
+     "tris": 580,
+     "source": "06_charge_m1895_marlin_mxlr_std"
+    },
+    {
+     "id": "marlin_stock",
+     "slot": "stock",
+     "kind": "stock",
+     "label": "Kolba",
+     "mass": 1.878,
+     "min": [
+      -0.0215,
+      -0.1364,
+      -0.3673
+     ],
+     "max": [
+      0.0215,
+      0.0181,
+      -0.028
+     ],
+     "tris": 656,
+     "source": "08_stock_m1895_marlin_mxlr_std"
+    },
+    {
+     "id": "marlin_hammer",
+     "slot": "hammer",
+     "kind": "hammer",
+     "label": "Kurek",
+     "mass": 0.014,
+     "min": [
+      -0.0043,
+      -0.0076,
+      -0.0535
+     ],
+     "max": [
+      0.0043,
+      0.0472,
+      -0.0135
+     ],
+     "tris": 492,
+     "source": "09_hammer_m1895_marlin_mxlr_std"
+    },
+    {
+     "id": "marlin_tactical",
+     "slot": "tactical",
+     "kind": "tactical",
+     "label": "Dodatek",
+     "mass": 0.003,
+     "min": [
+      -0.0073,
+      0.0398,
+      -0.0428
+     ],
+     "max": [
+      0.0225,
+      0.0491,
+      -0.0332
+     ],
+     "tris": 296,
+     "source": "10_tactical_m1895_marlin_mxlr_hammer_spur_extension"
+    },
+    {
+     "id": "marlin_trigger",
+     "slot": "trigger",
+     "kind": "trigger",
+     "label": "Spust",
+     "mass": 0.002,
+     "min": [
+      -0.0031,
+      -0.037,
+      -0.0251
+     ],
+     "max": [
+      0.0031,
+      -0.0006,
+      -0.013
+     ],
+     "tris": 280,
+     "source": "11_trigger_m1895_marlin_mxlr_std"
+    }
+   ],
+   "magazine": {
+    "mesh": "marlin_mag",
+    "anchor": [
+     0.0,
+     0.0268,
+     0.2941
+    ],
+    "min": [
+     -0.0084,
+     -0.0213,
+     -0.1869
+    ],
+    "max": [
+     0.0084,
+     0.0,
+     0.1869
+    ],
+    "source": "07_mag_m1895_marlin_mxlr_784x49_5"
+   },
+   "anchors": {
+    "butt": [
+     0.0,
+     0.0,
+     -0.3673
+    ],
+    "muzzle": [
+     0.0,
+     0.033,
+     0.7116
+    ],
+    "eye": [
+     0.0,
+     0.0515,
+     -0.2373
+    ],
+    "rightGrip": [
+     0.03,
+     0.0044,
+     -0.0551
+    ],
+    "leftGrip": [
+     -0.0487,
+     -0.0362,
+     0.1531
+    ],
+    "magazineGrip": [
+     -0.035,
+     -0.0382,
+     0.2941
+    ],
+    "magazineOut": [
+     -0.035,
+     -0.1982,
+     0.2941
+    ],
+    "boltCatch": [
+     -0.03,
+     0.03,
+     0.2441
+    ]
+   }
+  }
+ ]
+}

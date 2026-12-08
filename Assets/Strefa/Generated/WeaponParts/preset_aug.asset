@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_aug
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: Steyr AUG A1
+  Root: {fileID: 11400000, guid: 2cabe43c8ea58e8468ac21d72a6eeab1, type: 2}
+  Parts:
+  - Path: charge
+    Part: {fileID: 11400000, guid: c24c3ee4086644d45a67c25ac87aa9bf, type: 2}
+  - Path: scope
+    Part: {fileID: 11400000, guid: 66e1ce23d0081db49ac90dd39f7f1536, type: 2}
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 6d974c58d7244aa4680b4aea1f8adbd2, type: 2}
+  - Path: foregrip
+    Part: {fileID: 11400000, guid: 3498fb778d7a7c84c8cb7d69f93a387a, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: f7417729cf4d97f44b7d1d925b5cd920, type: 2}
+  Caliber: Ammo.556x45
+  CaliberName: "5,56\xD745"
+  MagazineCapacity: 30
+  MagazineMesh: {fileID: -2432090755550338912, guid: bce3c9b18bccfed4b92c542508cb6be1, type: 3}

@@ -41,6 +41,15 @@ namespace Strefa.Weapons
         public float RecoilScale = 1f;
         [Tooltip("Mnożnik szybkości celowania z ergonomii części.")]
         public float AdsSpeedScale = 1f;
+        [Tooltip("Kaliber konfiguracji (tag amunicji, np. Ammo.545x39); pusty = dowolny.")]
+        public string Caliber = "";
+        [Tooltip("Kaliber do wyświetlenia, np. 5,45×39.")]
+        public string CaliberName = "";
+        [Tooltip("Pojemność magazynka konfiguracji; 0 = z definicji broni.")]
+        public int MagazineCapacity;
+
+        /// <summary>Pojemność magazynka: z konfiguracji, a bez niej z definicji.</summary>
+        public int EffectiveMagazineCapacity => MagazineCapacity > 0 ? MagazineCapacity : Definition != null ? Definition.MagazineCapacity : 30;
 
         [SerializeField, HideInInspector] private float baseMuzzleZ = -1f;
         private bool _applied;

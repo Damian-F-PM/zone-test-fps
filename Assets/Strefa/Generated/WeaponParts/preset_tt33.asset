@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_tt33
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: TT-33
+  Root: {fileID: 11400000, guid: 58012c494ad617d499389538bdccdf6f, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 64fd1ece0faf2324f9de610b10f2fa4c, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: 37c8dc16d37f79d458a325da8d69bd3f, type: 2}
+  Caliber: Ammo.762x25
+  CaliberName: "7,62\xD725 TT"
+  MagazineCapacity: 8
+  MagazineMesh: {fileID: -2432090755550338912, guid: 96f4ce41da21b4a47a47fa472ed5d45e, type: 3}

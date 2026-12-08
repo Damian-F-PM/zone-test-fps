@@ -1,0 +1,160 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: vepr_body
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: vepr_body
+  DisplayName: Szkielet (Vepr VPO-136)
+  ShortName: Szkielet
+  Size: {x: 7, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Frame
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 1.403
+  Components: []
+  Connector: 
+  Description: "Vepr VPO-136, kaliber 7,62\xD739. Pasuje tylko do tej broni."
+  RailFootprint: 0
+  Slots:
+  - Id: gas_block
+    DisplayName: Blok gazowy
+    Connector: Connector.vepr.gas_block
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: handguard
+    DisplayName: "\u0141o\u017Ce"
+    Connector: Connector.vepr.handguard
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: muzzle
+    DisplayName: "Urz\u0105dzenie wylotowe"
+    Connector: Connector.vepr.muzzle
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: grip
+    DisplayName: Chwyt
+    Connector: Connector.vepr.grip
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: receiver
+    DisplayName: Komora zamkowa
+    Connector: Connector.vepr.receiver
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: rear_sight
+    DisplayName: Celownik
+    Connector: Connector.vepr.rear_sight
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: stock
+    DisplayName: Kolba
+    Connector: Connector.vepr.stock
+    Accepts:
+      Any: []
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: 
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: Butt
+    Position: {x: 0, y: 0, z: -0.5369}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: Muzzle
+    Position: {x: 0, y: 0.033, z: 0.3532}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: SightEye
+    Position: {x: 0, y: 0.0813, z: -0.4069}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: RightGrip
+    Position: {x: 0.03, y: -0.0049, z: -0.277}
+    Euler: {x: 0, y: 0, z: -90}
+  - Id: LeftGrip
+    Position: {x: -0.0474, y: -0.0284, z: -0.0106}
+    Euler: {x: 0, y: 0, z: 180}
+  - Id: Magazine
+    Position: {x: 0.0007, y: 0.029, z: -0.1175}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: MagazineGrip
+    Position: {x: -0.0343, y: -0.036, z: -0.1175}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: MagazineOut
+    Position: {x: -0.0343, y: -0.196, z: -0.1175}
+    Euler: {x: -0, y: 0, z: 90}
+  - Id: BoltCatch
+    Position: {x: -0.03, y: 0.03, z: -0.1675}
+    Euler: {x: 270, y: 90, z: 0}
+  Models:
+  - Mesh: {fileID: -2432090755550338912, guid: 37d9783eece1f3048b594486b6400d1b, type: 3}
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  StrapZones: []
+  RailZones: []
+  references:
+    version: 2
+    RefIds: []

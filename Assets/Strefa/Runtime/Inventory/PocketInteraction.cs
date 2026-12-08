@@ -714,7 +714,7 @@ namespace Strefa.Inventory
             if (supply == null || reload == null || handler == null || reload.IsReloading) return false;
             if (BackpackInHands || handler.SlingWeight > 0.05f) return false;
             if (equipment.AnchorOf(pocket) == null) return false; // tylko kieszenie na ciele (nie plecak na ziemi)
-            if (!MagazineRules.Compatible(item, handler.Ammo.Capacity)) return false;
+            if (!MagazineRules.Compatible(item, handler.Ammo.Capacity, handler.Ammo.Caliber)) return false;
             var magazine = supply.Select(pocket, item);
             if (magazine == null || !reload.BeginWith(magazine)) return false;
             _lastMessage = handler.Ammo.MagazineInserted ? $"Przeładowanie taktyczne: {item}" : $"Wpinam: {item}";

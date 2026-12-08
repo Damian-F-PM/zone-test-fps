@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_r870
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: Remington 870
+  Root: {fileID: 11400000, guid: 1aa2f0af3b5edcd48b910aeea0c8b40a, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 41e115f1ec52c334c98500c86f448222, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: b544b4314a5460c4b8bc7fbe4b31b3e8, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 301af100a3ea8de46985a061f4c467f3, type: 2}
+  Caliber: Ammo.12ga
+  CaliberName: "12/70 (\u015Brut)"
+  MagazineCapacity: 4
+  MagazineMesh: {fileID: -2432090755550338912, guid: 2c8506e92cd42aa46803de79c623f722, type: 3}

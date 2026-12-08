@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_g36
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: HK G36
+  Root: {fileID: 11400000, guid: da045aedfe454fa46982a74c08e4fac7, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 6512ecfde093f0e40b71d36fe0852886, type: 2}
+  - Path: gas_block
+    Part: {fileID: 11400000, guid: 04c50811f450164439b1f154466eff43, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: 892c6a2b91e90574483a70de18a97f86, type: 2}
+  - Path: handguard
+    Part: {fileID: 11400000, guid: 2b492c16beff71c4fa2b6e732df08a80, type: 2}
+  - Path: mount
+    Part: {fileID: 11400000, guid: 5c4acc999e2a4fe438fda42d29a437cd, type: 2}
+  - Path: scope
+    Part: {fileID: 11400000, guid: 68b29091a71688e4b9f727ab6a7c61d2, type: 2}
+  - Path: sight_mount
+    Part: {fileID: 11400000, guid: bd521688308480044b426dae01074e0c, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: cfaa5bf5a0b5da345b965355937084cd, type: 2}
+  Caliber: Ammo.556x45
+  CaliberName: "5,56\xD745"
+  MagazineCapacity: 30
+  MagazineMesh: {fileID: -2432090755550338912, guid: 118f8e426f5958a40b476b63f4b4fd01, type: 3}

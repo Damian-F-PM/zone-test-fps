@@ -14,6 +14,8 @@ namespace Strefa.Weapons
         [SerializeField] private int magazine = 30;
         [SerializeField] private bool magazineInserted = true;
         [SerializeField] private bool chambered = true;
+        [Tooltip("Kaliber (tag amunicji bez rodzaju pocisku, np. Ammo.545x39); pusty = dowolny.")]
+        [SerializeField] private string caliber = "";
         [NonSerialized] private IMagazine _inserted;
 
         public WeaponAmmo() { }
@@ -23,6 +25,7 @@ namespace Strefa.Weapons
         }
 
         public int Capacity => capacity;
+        public string Caliber => caliber ?? "";
         /// <summary>Naboje w magazynku (także wyjętym, póki jest w dłoni).</summary>
         public int Magazine => _inserted != null && magazineInserted ? _inserted.Rounds : magazine;
         /// <summary>Wpięty magazynek-przedmiot; null bez magazynka albo przy magazynku bez przedmiotu.</summary>
@@ -96,10 +99,23 @@ namespace Strefa.Weapons
         /// <summary>Zwolnienie zamka: dosyła nabój, jeśli komora pusta, a magazynek ma naboje.</summary>
         public void ReleaseBolt() => Feed();
 
-        public void Configure(int newCapacity)
+        /// <param name="newCaliber">Null = bez zmiany.</param>
+        public void Configure(int newCapacity, string newCaliber = null)
         {
             capacity = Mathf.Max(1, newCapacity);
             magazine = Mathf.Min(magazine, capacity);
+            if (newCaliber != null) caliber = newCaliber;
+        }
+
+        /// <summary>Inna broń: nowy pełny magazynek (bez przedmiotu) i nabój w komorze. Wpięty przedmiot przestaje być w broni.</summary>
+        public void Rearm(int newCapacity, string newCaliber)
+        {
+            capacity = Mathf.Max(1, newCapacity);
+            caliber = newCaliber ?? "";
+            _inserted = null;
+            magazine = capacity;
+            magazineInserted = true;
+            chambered = true;
         }
 
         public override string ToString() => magazineInserted ? $"{Magazine}+{(chambered ? 1 : 0)}" : $"brak magazynka +{(chambered ? 1 : 0)}";

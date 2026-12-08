@@ -129,6 +129,7 @@ namespace Strefa.Editor.Inventory
             mag.DefaultAmmo = Ammo556;
             mag.Components.Add(new DurabilityComponent());
             mag.ShortName = "STANAG";
+            ArsenalMagazines(c);
 
             var water = Item<SimpleItemDefinition>(c, "water_bottle", "Butelka wody 0,5 l", 2, 1, 0.55f, "Liquid.Water", "Consumable.Drink", "Attach.Carabiner", "Attach.Bottle");
             water.ShortName = "Woda";
@@ -433,6 +434,45 @@ namespace Strefa.Editor.Inventory
             mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_right@0,0", Pouch = small });
 
             return c;
+        }
+
+        /// <summary>Id magazynka-przedmiotu dla kalibru i pojemności (STANAG 30 ma swój dawny id).</summary>
+        public static string MagazineId(string caliber, int capacity)
+        {
+            if (caliber == "Ammo.556x45") return capacity == 30 ? "mag_stanag30" : $"mag_stanag{capacity}";
+            string cal = caliber.StartsWith("Ammo.") ? caliber.Substring(5) : caliber;
+            return $"mag_{cal.ToLowerInvariant()}_{capacity}";
+        }
+
+        /// <summary>
+        /// Magazynki do broni z arsenału (po jednym rodzaju na kaliber i pojemność) i STANAG 20 (M16A1). Amunicja: tag kalibru + „.Std”.
+        /// Przewody, bębny rewolweru i rury strzelb na razie też są magazynkami (wymiana całego ładunku).
+        /// </summary>
+        private static void ArsenalMagazines(ItemCatalog c)
+        {
+            var stanag20 = Item<MagazineDefinition>(c, "mag_stanag20", "Magazynek STANAG 20", 2, 1, 0.33f, Stanag);
+            stanag20.Capacity = 20;
+            stanag20.DefaultAmmo = Ammo556;
+            stanag20.Components.Add(new DurabilityComponent());
+            stanag20.ShortName = "STANAG 20";
+            foreach (var w in Strefa.Editor.WeaponParts.WeaponArsenalCatalog.Load().weapons)
+            {
+                string id = MagazineId(w.caliber, w.capacity);
+                if (c.Get<ItemDefinition>(id) != null) continue;
+                string family = w.kind == "pistolet" && w.capacity < 30 ? "Pistol" : w.caliber == "Ammo.12ga" || w.caliber == "Ammo.23x75" ? "Shotgun"
+                    : w.capacity >= 100 ? "Box" : "Rifle";
+                string cal = w.caliber.Substring(5);
+                string tag = $"Magazine.{family}.{cal}", ammo = $"{w.caliber}.Std";
+                if (!c.Tags.Tags.Contains(tag)) c.Tags.Tags.Add(tag);
+                if (!c.Tags.Tags.Contains(ammo)) c.Tags.Tags.Add(ammo);
+                int width = family == "Pistol" || w.capacity <= 10 ? 1 : 2, height = w.capacity >= 100 ? 2 : 1;
+                var m = Item<MagazineDefinition>(c, id, $"Magazynek {w.caliberName}, {w.capacity} nab.", width, height,
+                    0.08f + w.capacity * 0.015f, tag);
+                m.Capacity = w.capacity;
+                m.DefaultAmmo = ammo;
+                m.Components.Add(new DurabilityComponent());
+                m.ShortName = $"{w.caliberName} ×{w.capacity}";
+            }
         }
 
         /// <summary>Kieszeń 2x1, w której dwa magazynki STANAG leżą w jednym miejscu, a inne 2x1 tylko pojedynczo.</summary>

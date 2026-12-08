@@ -64,7 +64,7 @@ namespace Strefa.Tests
         public void TagRegistry_KnowsParentsAndCatalogUsesOnlyKnownTags()
         {
             Assert.IsTrue(_c.Tags.IsKnown("Magazine.Rifle"), "Rodzic tagu z listy jest znany");
-            Assert.IsFalse(_c.Tags.IsKnown("Magazine.Pistol"));
+            Assert.IsFalse(_c.Tags.IsKnown("Magazine.Drum"));
             foreach (var def in _c.Items)
                 CollectionAssert.IsEmpty(_c.Tags.FindUnknown(def), def.Id);
         }

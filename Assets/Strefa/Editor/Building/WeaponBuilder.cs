@@ -20,7 +20,7 @@ namespace Strefa.Editor.Building
         /// <summary>Nazwa i długość jak w pierwszej konfiguracji (M16A2: stopka kolby → wylot tłumika płomienia).</summary>
         public static void Describe(WeaponDefinition def)
         {
-            def.DisplayName = "Karabin AR-15 (M16 z części)";
+            def.DisplayName = "Broń z części (AR-15 i arsenał, F4 przełącza)";
             def.Length = 1.007f;
         }
 

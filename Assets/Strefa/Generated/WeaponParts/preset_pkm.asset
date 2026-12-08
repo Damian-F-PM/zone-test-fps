@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_pkm
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: PKM
+  Root: {fileID: 11400000, guid: 37bce5ae3cedc1c42ba327317634e6f3, type: 2}
+  Parts:
+  - Path: barrel
+    Part: {fileID: 11400000, guid: 20ba54bf4b1a3624291e66289389bff9, type: 2}
+  - Path: muzzle
+    Part: {fileID: 11400000, guid: f5646480add188144a48922f4ffd4396, type: 2}
+  - Path: bipod
+    Part: {fileID: 11400000, guid: d0440a3f45f6ccd4f9f6cef6c8a41358, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: d4d173ccd3fe09d479346188128aa81d, type: 2}
+  - Path: rear_sight
+    Part: {fileID: 11400000, guid: fcd8be7b8390ff34696e2f9911ff0289, type: 2}
+  - Path: stock
+    Part: {fileID: 11400000, guid: 952f96f8835e3a24f81d45796d62eb23, type: 2}
+  Caliber: Ammo.762x54R
+  CaliberName: "7,62\xD754R"
+  MagazineCapacity: 100
+  MagazineMesh: {fileID: -2432090755550338912, guid: 4561c5a16b1e94e40aeeb03cd561c043, type: 3}
