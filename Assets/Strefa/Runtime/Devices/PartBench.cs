@@ -113,7 +113,12 @@ namespace Strefa.Devices
             {
                 var def = DeviceAssembly.PartOf(item);
                 if (def == null || string.IsNullOrEmpty(def.Connector)) continue;
-                if (point.Slot.Fits(def, out _)) { fits.Add(new BenchOption(item, true, null)); AddKinds(def, kinds); }
+                if (point.Slot.Fits(def, out _))
+                {
+                    AddKinds(def, kinds);
+                    if (Assembly.UniqueConflict(def, point.Current, out string why)) other.Add(new BenchOption(item, false, why));
+                    else fits.Add(new BenchOption(item, true, null));
+                }
             }
             foreach (var item in _stash)
             {

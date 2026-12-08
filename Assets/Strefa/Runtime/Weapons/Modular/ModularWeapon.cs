@@ -212,7 +212,12 @@ namespace Strefa.Weapons
             Place(layout, offset, WeaponAnchors.Muzzle, rig.Muzzle);
             Place(layout, offset, WeaponAnchors.SightEye, rig.SightEye);
             Place(layout, offset, WeaponAnchors.RightGrip, rig.RightGrip);
-            Place(layout, offset, WeaponAnchors.LeftGrip, rig.LeftGrip);
+            // Lewa dłoń: chwyt przedni tylko w rozsądnym miejscu (godz. 6–9, w zasięgu), inaczej łoże.
+            if (rig.LeftGrip != null && WeaponGrips.TryGetLeftGrip(layout, out var grip, out var gripRot))
+            {
+                rig.LeftGrip.localPosition = grip + offset;
+                rig.LeftGrip.localRotation = gripRot;
+            }
             Place(layout, offset, WeaponAnchors.MagazineGrip, rig.MagazineGrip);
             Place(layout, offset, WeaponAnchors.MagazineOut, rig.MagazineOut);
             Place(layout, offset, WeaponAnchors.BoltCatch, rig.BoltCatch);

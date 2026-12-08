@@ -590,7 +590,8 @@ namespace Strefa.Debugging
         {
             float y = Screen.height - mouse.y; // GUI liczy od góry
             return (mouse.x < StatsWidth + 20f && y > Screen.height - 220f) || y > Screen.height - CardHeight - 70f
-                || (_clockRect.width > 0f && _clockRect.Contains(new Vector2(mouse.x, y)));
+                || (_clockRect.width > 0f && _clockRect.Contains(new Vector2(mouse.x, y)))
+                || (_rulerRect.width > 0f && _rulerRect.Contains(new Vector2(mouse.x, y)));
         }
 
         private void Styles()
@@ -622,8 +623,9 @@ namespace Strefa.Debugging
                 GUI.Label(new Rect(20f, 44f, Screen.width - 40f, 22f), $"<color=#ff7060>Brak: {string.Join(", ", missing)}. Bez tego broń nie strzeli.</color>", _text);
 
             _clockRect = default;
+            _rulerRect = default;
             if (_session.Path == null) DrawLabels();
-            else { DrawChoices(); DrawClock(); }
+            else { DrawChoices(); DrawClock(); DrawRuler(); }
             DrawStats();
             if (!string.IsNullOrEmpty(_session.Message))
                 GUI.Label(new Rect(20f, 68f, Screen.width - 40f, 22f), _session.Message, _small);
@@ -790,6 +792,60 @@ namespace Strefa.Debugging
                 if (GUI.Button(new Rect(x, y, 78f, 22f), $"<size=10>{spec.DisplayName}</size>", style) && kind != placement.Fastener) SetFastener(kind);
                 x += 80f;
                 if (x + 78f > _clockRect.xMax) { x = _clockRect.x + 6f; y += 24f; }
+            }
+        }
+
+        private Rect _rulerRect;
+
+        /// <summary>
+        /// Linijka ząbków przy dodatku na szynie: pola co ząbek (10 mm), zajęte przez dodatek na żółto, klik albo W / S
+        /// przestawia o skok. Przy chwycie przednim napis, czy dłoń go trzyma (godz. 6–9 i w zasięgu), czy zostaje na łożu.
+        /// </summary>
+        private void DrawRuler()
+        {
+            if (!RailPoint() || _camera == null) return;
+            var point = _session.Point;
+            var slot = point.Slot;
+            var part = DeviceAssembly.PartOf(point.Current);
+            int cells = Mathf.Max(1, Mathf.RoundToInt(slot.RailLength / slot.RailPitch));
+            int span = Mathf.Clamp(Mathf.CeilToInt(part.RailFootprint / slot.RailPitch - 0.001f), 1, cells);
+            int notch = DeviceAssembly.Notch(point.Parent, slot.Id);
+            int max = DeviceAssembly.MaxNotch(point.Parent, slot.Id);
+            float cell = Mathf.Clamp(300f / cells, 10f, 22f);
+            float w = Mathf.Max(260f, cells * cell + 80f), h = 74f;
+            Vector2 anchor = new Vector2(Screen.width * 0.7f, Screen.height * 0.35f);
+            var mark = SelectedMark();
+            if (mark != null)
+            {
+                var sp = _camera.WorldToScreenPoint(mark.Sphere.position);
+                if (sp.z > 0f) anchor = new Vector2(sp.x + 60f, Screen.height - sp.y - 110f);
+            }
+            anchor.x = Mathf.Clamp(anchor.x, 10f, Screen.width - w - 10f);
+            anchor.y = Mathf.Clamp(anchor.y, 90f, Screen.height - CardHeight - 120f - h);
+            _rulerRect = new Rect(anchor.x, anchor.y, w, h);
+            GUI.Box(_rulerRect, GUIContent.none);
+            GUI.Label(new Rect(anchor.x + 8f, anchor.y + 4f, w - 16f, 18f),
+                $"<b>Na szynie</b>: ząbek {notch + 1} z {max + 1} (W / S, klik)", _small);
+
+            float x0 = anchor.x + 40f, y = anchor.y + 26f;
+            if (GUI.Button(new Rect(anchor.x + 8f, y, 26f, 20f), "◀", _card)) MoveOnRail(-1);
+            for (int i = 0; i < cells; i++)
+            {
+                bool taken = i >= notch && i < notch + span;
+                bool reachable = i <= max + span - 1;
+                Fill(new Rect(x0 + i * cell + 1f, y, cell - 2f, 20f),
+                    taken ? new Color(1f, 0.8f, 0.15f, 0.9f) : reachable ? new Color(1f, 1f, 1f, 0.25f) : new Color(1f, 1f, 1f, 0.08f));
+                if (GUI.Button(new Rect(x0 + i * cell, y, cell, 20f), GUIContent.none, GUIStyle.none) && !taken)
+                    MoveOnRail(Mathf.Clamp(i < notch ? i : i - span + 1, 0, max) - notch);
+            }
+            if (GUI.Button(new Rect(x0 + cells * cell + 6f, y, 26f, 20f), "▶", _card)) MoveOnRail(1);
+
+            if (part.TryGetAnchor(WeaponAnchors.LeftGrip, out _))
+            {
+                bool held = WeaponGrips.HoldsForegrip(_session.Assembly.Layout());
+                GUI.Label(new Rect(anchor.x + 8f, y + 24f, w - 16f, 18f), held
+                    ? "<color=#80e080>Lewa dłoń trzyma chwyt</color>"
+                    : "<color=#ff9080>Dłoń zostaje na łożu (chwyt poza godz. 6–9 albo za daleko)</color>", _small);
             }
         }
 

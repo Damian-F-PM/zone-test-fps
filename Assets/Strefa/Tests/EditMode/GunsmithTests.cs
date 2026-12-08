@@ -167,6 +167,75 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Foregrip_HeldOnlyBetween6And9_AndWithinReach()
+        {
+            var a = M16A2();
+            var hg = a.Find(HgPath);
+            Assert.IsTrue(WeaponGrips.TryGetLeftGrip(a.Layout(), out var onHandguard, out _));
+            a.TryInstall(hg, Hg1, New("rail_clamp_50"), out _);
+            Assert.IsTrue(a.TryInstall(a.Find(HgPath + "/" + Hg1), "rail", New("foregrip_vertical"), out string reason), reason);
+
+            foreach (int clock in new[] { 6, 7, 8, 9 })
+            {
+                Assert.IsTrue(a.SetPlacement(hg, Hg1, new RailPlacement(0f, clock, FastenerKind.ScrewClamp), out reason), reason);
+                Assert.IsTrue(WeaponGrips.HoldsForegrip(a.Layout()), $"godz. {clock}: dłoń na chwycie");
+                WeaponGrips.TryGetLeftGrip(a.Layout(), out var grip, out _);
+                Assert.Greater(Vector3.Distance(grip, onHandguard), 0.02f);
+            }
+            foreach (int clock in new[] { 3, 4, 5, 10 })
+            {
+                Assert.IsTrue(a.SetPlacement(hg, Hg1, new RailPlacement(0f, clock, FastenerKind.ScrewClamp), out reason), reason);
+                Assert.IsFalse(WeaponGrips.HoldsForegrip(a.Layout()), $"godz. {clock}: chwyt pomijany");
+                WeaponGrips.TryGetLeftGrip(a.Layout(), out var grip, out _);
+                Assert.AreEqual(onHandguard, grip, "dłoń na łożu");
+            }
+            // Za daleko do przodu: też pomijany.
+            Assert.IsTrue(a.SetPlacement(hg, Hg1, new RailPlacement(0.24f, 6, FastenerKind.ScrewClamp), out reason), reason);
+            Assert.IsFalse(WeaponGrips.HoldsForegrip(a.Layout()));
+        }
+
+        [Test]
+        public void Foregrip_OnlyOnePerWeapon()
+        {
+            var a = M16A2();
+            var hg = a.Find(HgPath);
+            a.TryInstall(hg, Hg1, New("rail_clamp_50"), out _);
+            a.TryInstall(hg, Hg2, New("rail_clamp_50"), out _);
+            Assert.IsTrue(a.TryInstall(a.Find(HgPath + "/" + Hg1), "rail", New("foregrip_vertical"), out string reason), reason);
+            Assert.IsFalse(a.TryInstall(a.Find(HgPath + "/" + Hg2), "rail", New("foregrip_vertical"), out reason));
+            StringAssert.Contains("tylko jeden", reason);
+
+            // U rusznikarza drugi chwyt jest na liście, ale nie pasuje (z powodem); wymiana tego samego chwytu działa.
+            var s = new GunsmithSession(new PartBench(a, Stash("foregrip_vertical")));
+            s.Open(HgPath + "/" + Hg2 + "/rail");
+            Assert.IsTrue(new List<GunsmithChoice>(s.Choices).Exists(c => c.Definition?.Id == "foregrip_vertical" && !c.Fits));
+            s.Cancel();
+            s.Open(HgPath + "/" + Hg1 + "/rail");
+            int other = new List<GunsmithChoice>(s.Choices).FindIndex(c => c.Definition?.Id == "foregrip_vertical" && c.Item != s.Choices[0].Item);
+            Assert.GreaterOrEqual(other, 0);
+            Assert.IsTrue(s.Choices[other].Fits, "zamiana chwytu na inny chwyt w tym samym miejscu");
+        }
+
+        [Test]
+        public void Session_RailAccessory_StepsByNotch()
+        {
+            var a = M16A2();
+            var hg = a.Find(HgPath);
+            a.TryInstall(hg, Hg1, New("rail_clamp_100"), out _);
+            var rail = a.Find(HgPath + "/" + Hg1);
+            a.TryInstall(rail, "rail", New("light_rail"), out _);
+            var s = new GunsmithSession(new PartBench(a, new List<ItemInstance>()));
+            s.Open(HgPath + "/" + Hg1 + "/rail");
+            Vector3 at0 = Placed(a, HgPath + "/" + Hg1 + "/rail").Position;
+            Assert.IsTrue(s.MoveOnRail(1));
+            Vector3 at1 = Placed(a, HgPath + "/" + Hg1 + "/rail").Position;
+            Assert.AreEqual(0.01f, Vector3.Distance(at0, at1), 1e-4f, "skok o jeden ząbek (10 mm)");
+            Assert.IsTrue(s.MoveOnRail(100));
+            Assert.AreEqual(8, DeviceAssembly.Notch(rail, "rail"), "latarka 2 cm na szynie 10 cm: ostatni ząbek 8");
+            Assert.IsFalse(s.MoveOnRail(1), "dalej się nie da");
+        }
+
+        [Test]
         public void Weapon_WithZoneRailAndLight_BuildsFastenersAndLight()
         {
             var def = WeaponBuilder.CreateCarbineDefinition();
