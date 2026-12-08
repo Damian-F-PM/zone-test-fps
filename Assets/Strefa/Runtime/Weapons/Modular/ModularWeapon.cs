@@ -4,6 +4,7 @@ using System.Text;
 using Strefa.Debugging;
 using Strefa.Devices;
 using Strefa.Inventory;
+using Strefa.Mounting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -43,6 +44,20 @@ namespace Strefa.Weapons
         public float DirtRate => _dirtRate;
         public IReadOnlyList<string> LastErrors => _errors;
         private readonly List<string> _errors = new List<string>();
+        private List<MountedLight> _lights = new List<MountedLight>();
+
+        /// <summary>Latarki przypięte opaskami (po ostatniej przebudowie).</summary>
+        public IReadOnlyList<MountedLight> Lights => _lights;
+
+        /// <summary>Część, do której można przypinać opaskami (np. łoże), i jej odcinki.</summary>
+        public bool TryGetStrapHost(out ItemInstance host, out IReadOnlyList<StrapZone> zones)
+        {
+            host = null; zones = null;
+            if (Assembly == null || !WeaponStrapMounts.TryGetHost(Assembly.Layout(), out var placed)) return false;
+            host = placed.Item;
+            zones = placed.Definition.StrapZones;
+            return true;
+        }
 
         public void Configure(WeaponRig weaponRig, List<DevicePreset> configurations, Material body, Material accent)
         {
@@ -86,6 +101,7 @@ namespace Strefa.Weapons
 
             BuildVisuals(layout, offset);
             PlacePoints(layout, offset);
+            _lights = WeaponStrapMounts.Build(transform, transform.Find(PartsRootName), layout, offset, bodyMaterial);
             ApplyStats(assembly.Stats(), layout, offset);
             Changed?.Invoke();
         }
@@ -222,6 +238,9 @@ namespace Strefa.Weapons
             foreach (var p in layout)
             {
                 float m = PartMass(p.Definition);
+                // Rzeczy przypięte opaskami (latarka na łożu) liczą się w środku części, na której wiszą.
+                foreach (var mount in StrapMounts.On(p.Item))
+                    if (mount.Item != null) m += PartMass(mount.Item.Definition);
                 mass += m;
                 moment += m * (PartCenter(p) + offset).z;
             }
@@ -232,7 +251,7 @@ namespace Strefa.Weapons
         /// <summary>Ergonomia 50 = szybkość celowania z definicji broni; 0 = 70%, 100 = 130%.</summary>
         public static float AdsSpeedFromErgonomics(float ergonomics) => Mathf.Lerp(0.7f, 1.3f, Mathf.Clamp01(ergonomics / 100f));
 
-        private static float PartMass(PartDefinition def)
+        private static float PartMass(ItemDefinition def)
         {
             foreach (var v in def.Properties.Values)
                 if (v.Property != null && v.Property.Id == WeaponStatIds.Mass) return v.Value;

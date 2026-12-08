@@ -3,6 +3,7 @@ using System.IO;
 using Strefa.Devices;
 using Strefa.Editor.Inventory;
 using Strefa.Inventory;
+using Strefa.Mounting;
 using Strefa.Weapons;
 using UnityEditor;
 using UnityEngine;
@@ -68,6 +69,9 @@ namespace Strefa.Editor.WeaponParts
 
         public const string Sight = "WeaponPart.Sight";
         public const string MuzzleDevice = "WeaponPart.Muzzle";
+        public const string LightPart = "WeaponPart.Light";
+        /// <summary>Wysokość osi lufy w układzie AR (y), wokół niej leżą opaski na łożu.</summary>
+        public const float BoreY = 0.033f;
 
         private static bool _saveAssets;
 
@@ -121,7 +125,7 @@ namespace Strefa.Editor.WeaponParts
                 BoltMount, FiringPinMount, SpringMount,
                 "WeaponPart.Lower", "WeaponPart.Upper", "WeaponPart.Stock", "WeaponPart.BufferTube", "WeaponPart.Grip",
                 "WeaponPart.Barrel", "WeaponPart.GasBlock", "WeaponPart.Handguard", "WeaponPart.ChargingHandle",
-                Sight, MuzzleDevice, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
+                Sight, MuzzleDevice, LightPart, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
             };
 
             Quaternion palmRightFingersDown = Quaternion.LookRotation(Vector3.forward, Vector3.left);
@@ -195,9 +199,14 @@ namespace Strefa.Editor.WeaponParts
             Models(frontSight, "ar_front_sight");
 
             // ---------- Łoża (karabinowe na lufę 508, karabinkowe na 370) ----------
-            var hgA2 = Handguard(c, "ar_hg_a2", "Łoże A2 (okrągłe)", HandguardRifle, 0.30f, 0.11f, ergonomics: 3f, "ar_hg_a2_top", "ar_hg_a2_bottom");
-            var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.11f, ergonomics: 2f, "ar_hg_a1");
-            var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.15f, ergonomics: 6f, "ar_hg_m4_top", "ar_hg_m4_bottom");
+            // Odcinek na opaski: całe łoże (z, metry) bez krańców przy pierścieniu i przy muszce.
+            var hgA2 = Handguard(c, "ar_hg_a2", "Łoże A2 (okrągłe)", HandguardRifle, 0.30f, 0.11f, ergonomics: 3f, 0.115f, 0.41f, "ar_hg_a2_top", "ar_hg_a2_bottom");
+            var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.11f, ergonomics: 2f, 0.115f, 0.41f, "ar_hg_a1");
+            var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.15f, ergonomics: 6f, 0.115f, 0.275f, "ar_hg_m4_top", "ar_hg_m4_bottom");
+
+            // ---------- Dodatki przypinane opaskami (stół z opaskami) ----------
+            var light = Part(c, "light_tac90", "Latarka taktyczna (lata 90.)", "Latarka", "", 1, 1, 0.12f, LightPart);
+            light.Components.Add(FlashlightComponent.Tactical90s());
 
             // ---------- Urządzenia wylotowe (nadpisują wylot lufy) ----------
             var muzzleA2 = Muzzle(c, "ar_muzzle_a2", "Tłumik płomienia A2", Thread556, 0.0443f, 0.05f, ergonomics: -1f, recoil: 0.90f);
@@ -293,11 +302,16 @@ namespace Strefa.Editor.WeaponParts
         }
 
         private static PartDefinition Handguard(WeaponPartCatalog c, string id, string name, string connector, float mass, float handZ,
-            float ergonomics, params string[] meshes)
+            float ergonomics, float zoneStart, float zoneEnd, params string[] meshes)
         {
             var h = Part(c, id, name, name, connector, 3, 1, mass, "WeaponPart.Handguard");
             Stats(c, h, ergonomics: ergonomics);
             Models(h, meshes);
+            // Bez górnych 90° (przyrządy celownicze), reszta dookoła łoża.
+            h.StrapZones = new List<StrapZone>
+            {
+                new StrapZone("handguard", "Łoże", new Vector3(0f, BoreY, zoneStart), new Vector3(0f, BoreY, zoneEnd), 45f, 315f),
+            };
             h.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.055f, -0.025f, handZ), new Vector3(0f, 0f, 180f)));
             return h;
         }
@@ -354,6 +368,7 @@ namespace Strefa.Editor.WeaponParts
             d.Slots = new List<PartSlotSpec>();
             d.Anchors = new List<PartAnchor>();
             d.Models = new List<PartModel>();
+            d.StrapZones = new List<StrapZone>();
             c.Parts.Add(d);
             return d;
         }

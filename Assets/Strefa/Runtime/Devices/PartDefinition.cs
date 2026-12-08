@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Strefa.Inventory;
+using Strefa.Mounting;
 using UnityEngine;
 
 namespace Strefa.Devices
@@ -101,6 +102,8 @@ namespace Strefa.Devices
         public List<PartAnchor> Anchors = new List<PartAnchor>();
         [Tooltip("Modele części (bez modelu część nie jest widoczna, np. zamek, sprężyna).")]
         public List<PartModel> Models = new List<PartModel>();
+        [Tooltip("Odcinki, do których można przypiąć rzeczy opaskami (trytytki, taśma, opaska ślimakowa), np. latarkę na łożu.")]
+        public List<StrapZone> StrapZones = new List<StrapZone>();
 
         public PartSlotSpec FindSlot(string slotId)
         {

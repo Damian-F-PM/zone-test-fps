@@ -81,6 +81,12 @@ namespace Strefa.Editor.Building
         public const float FenceHeight = 2.0f;
         public const float DropHeight = 3.2f;
 
+        // Ciemna piwnica (latarka na opaskach): wejście od -Z, stół z opaskami przed wejściem, w środku dwie ścianki i tarcze.
+        public static readonly Vector3 DarkRoomOrigin = new Vector3(-18f, 0f, 34f);
+        public const float DarkRoomWidth = 8f;
+        public const float DarkRoomDepth = 12f;
+        public const float DarkRoomDoorWidth = 1.2f;
+
         public const float FloorSize = 120f;
     }
 }

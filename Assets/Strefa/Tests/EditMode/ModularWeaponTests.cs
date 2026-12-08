@@ -4,6 +4,7 @@ using Strefa.Devices;
 using Strefa.Editor.Building;
 using Strefa.Editor.WeaponParts;
 using Strefa.Inventory;
+using Strefa.Mounting;
 using Strefa.Weapons;
 using UnityEngine;
 
@@ -108,6 +109,7 @@ namespace Strefa.Tests
             foreach (var p in _c.Parts)
             {
                 if (p.Id is "ar_bolt" or "ar_firing_pin" or "ar_buffer_spring") continue;
+                if (StrapMountable.Of(p) != null) continue; // bryła z profilu (latarka), budowana w kodzie
                 Assert.Greater(p.Models.Count, 0, p.Id);
                 foreach (var m in p.Models) Assert.IsNotNull(m.Mesh, p.Id);
             }
