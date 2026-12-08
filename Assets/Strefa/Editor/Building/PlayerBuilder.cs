@@ -167,6 +167,7 @@ namespace Strefa.Editor.Building
             player.AddComponent<Strefa.World.AttachmentHazards>().Configure(equipment, motor, vitals, rope);
             player.AddComponent<Strefa.Debugging.ArmoryInteraction>().Configure(input, camGo.transform, pockets, equipment, player.GetComponent<BackpackHandling>(), player.GetComponentInChildren<ModularWeapon>(true));
             player.AddComponent<Strefa.Debugging.MolleBench>().Configure(input, pockets, equipment, player.GetComponent<BackpackHandling>());
+            player.AddComponent<Strefa.Debugging.GunsmithBench>().Configure(input, camGo.transform, pockets, equipment, player.GetComponentInChildren<ModularWeapon>(true));
             player.AddComponent<Strefa.Debugging.MirrorView>().Configure(input, pockets, equipment, motor, handler);
             return player;
         }

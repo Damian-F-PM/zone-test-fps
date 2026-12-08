@@ -9,6 +9,8 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Ekwipunek: opis całości (jest / planowane) i recenzja | [ekwipunek-opis-systemu.md](ekwipunek-opis-systemu.md), [ekwipunek-recenzja.md](ekwipunek-recenzja.md) | opis na 2026-12-03 |
 | Modele placeholderów z Blendera (plecaki, ubrania, kamizelki, łom) | [modele-placeholdery.md](modele-placeholdery.md) | pierwsza wersja |
 | Broń z podzespołów, brud i zużycie | [bron-modulowa.md](bron-modulowa.md) | rdzeń, AR-15 z części |
+| Rusznikarz: wymiana części z podglądem, szyny Picatinny i szyny na zaciskach | [rusznikarz.md](rusznikarz.md) | pierwsza wersja |
+| Montaż na opaski: latarka na łożu (trytytki, stalowe, ślimakowe, taśma), włącznik z tyłu albo pad żelowy, ciemna piwnica | [montaze-opaski.md](montaze-opaski.md) | pierwszy etap |
 | Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |
 | Drzwi i zamki, hałas | [drzwi.md](drzwi.md) | pierwsza wersja |
 | Lina: kotwiczenie, zjazd, wspinanie | [lina.md](lina.md) | pierwsza wersja |

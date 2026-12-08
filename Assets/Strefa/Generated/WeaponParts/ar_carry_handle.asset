@@ -28,6 +28,8 @@ MonoBehaviour:
       Value: -1
   Components: []
   Connector: Connector.Rail.CarryHandle
+  Description: "R\u0105czka z przeziernikiem na p\u0142ask\u0105 komor\u0119 M4."
+  RailFootprint: 0
   Slots: []
   Anchors:
   - Id: SightEye
@@ -38,6 +40,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

@@ -28,7 +28,51 @@ MonoBehaviour:
       Value: 2
   Components: []
   Connector: Connector.Handguard.AR15.Rifle
-  Slots: []
+  Description: "Tr\xF3jk\u0105tne \u0142o\u017Ce, l\u017Cejsze."
+  RailFootprint: 0
+  Slots:
+  - Id: clamp_bottom
+    DisplayName: "Szyna pod \u0142o\u017Cem (zaciski)"
+    Connector: Connector.Clamp
+    Accepts:
+      Any:
+      - WeaponPart.Rail
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 1
+    Position: {x: -0.0000000035511132, y: -0.0076199993, z: 0.12}
+    Euler: {x: 0, y: 0, z: -180}
+  - Id: clamp_left
+    DisplayName: Szyna z lewej (zaciski)
+    Connector: Connector.Clamp
+    Accepts:
+      Any:
+      - WeaponPart.Rail
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 1
+    Position: {x: -0.027759999, y: 0.033, z: 0.25}
+    Euler: {x: 0, y: 0, z: -270}
+  - Id: clamp_right
+    DisplayName: Szyna z prawej (zaciski)
+    Connector: Connector.Clamp
+    Accepts:
+      Any:
+      - WeaponPart.Rail
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 1
+    Position: {x: 0.02878, y: 0.033, z: 0.25}
+    Euler: {x: 0, y: 0, z: -90}
   Anchors:
   - Id: LeftGrip
     Position: {x: -0.055, y: -0.025, z: 0.11}
@@ -38,6 +82,14 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones:
+  - Id: handguard
+    DisplayName: "\u0141o\u017Ce"
+    Start: {x: 0, y: 0.033, z: 0.115}
+    End: {x: 0, y: 0.033, z: 0.41}
+    Up: {x: 0, y: 1, z: 0}
+    MinAngle: 45
+    MaxAngle: 315
   references:
     version: 2
     RefIds: []

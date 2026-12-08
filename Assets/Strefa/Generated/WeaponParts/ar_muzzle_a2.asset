@@ -30,6 +30,8 @@ MonoBehaviour:
       Value: 0.9
   Components: []
   Connector: Connector.Thread.556
+  Description: "T\u0142umik p\u0142omienia, troch\u0119 zmniejsza podrzut."
+  RailFootprint: 0
   Slots: []
   Anchors:
   - Id: Muzzle
@@ -40,6 +42,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

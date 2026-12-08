@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: light_rail
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: light_rail
+  DisplayName: "Latarka na szyn\u0119"
+  ShortName: Latarka
+  Size: {x: 1, y: 1}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Light
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.14
+    - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
+      Value: -1
+  Components:
+  - rid: 508706839035379754
+  Connector: Connector.Rail.Picatinny
+  Description: "Latarka na szyn\u0119 (L w\u0142\u0105cza, r\u0119ka si\u0119ga do w\u0142\u0105cznika z ty\u0142u)."
+  RailFootprint: 0.02
+  Slots: []
+  Anchors:
+  - Id: LightEmitter
+    Position: {x: 0, y: 0.0245, z: 0.08600001}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: LightSwitch
+    Position: {x: 0, y: 0.0245, z: -0.054}
+    Euler: {x: 0, y: 0, z: 0}
+  Models:
+  - Mesh: {fileID: 4300000, guid: fda9758f5ae15924b9cf76035f2195f4, type: 2}
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  StrapZones: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 508706839035379754
+      type: {class: FlashlightComponent, ns: Strefa.Mounting, asm: Strefa.Runtime}
+      data:
+        Profile:
+        - {x: 0, y: 0.0105}
+        - {x: 0.012, y: 0.0125}
+        - {x: 0.016, y: 0.0115}
+        - {x: 0.095, y: 0.0115}
+        - {x: 0.11, y: 0.0165}
+        - {x: 0.135, y: 0.0165}
+        Range: 25
+        SpotAngle: 32
+        Intensity: 6
+        Color: {r: 1, g: 0.93, b: 0.8, a: 1}

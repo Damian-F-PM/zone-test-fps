@@ -26,6 +26,8 @@ MonoBehaviour:
       Value: 0.05
   Components: []
   Connector: Connector.ChargingHandle.AR15
+  Description: "Zwyk\u0142a r\u0105czka zamka."
+  RailFootprint: 0
   Slots: []
   Anchors: []
   Models:
@@ -33,6 +35,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

@@ -68,8 +68,10 @@ namespace Strefa.Devices
                 var child = slots.InSlot(spec.Id);
                 if (PartOf(child) == null) continue;
                 string childPath = path.Length == 0 ? spec.Id : path + PathSeparator + spec.Id;
+                // Na szynie część stoi na swoim ząbku (wzdłuż +Z slotu).
+                Vector3 at = spec.Position + spec.Rotation * spec.NotchOffset(slots.NotchOf(spec.Id));
                 Collect(child, item, spec.Id, childPath, depth + 1,
-                    position + rotation * spec.Position, rotation * spec.Rotation, list);
+                    position + rotation * at, rotation * spec.Rotation, list);
             }
         }
 
@@ -132,6 +134,26 @@ namespace Strefa.Devices
             var part = InSlot(parent, slotId);
             if (part != null) parent.GetState<PartSlotsState>().Set(slotId, null);
             return part;
+        }
+
+        // ---------- Szyny ----------
+
+        /// <summary>Ostatni ząbek, na którym może stać część w slocie-szynie (0 = slot bez szyny albo pusty).</summary>
+        public static int MaxNotch(ItemInstance parent, string slotId)
+        {
+            var slot = PartOf(parent)?.FindSlot(slotId);
+            var part = PartOf(InSlot(parent, slotId));
+            return slot == null || part == null ? 0 : slot.MaxNotch(part.RailFootprint);
+        }
+
+        public static int Notch(ItemInstance parent, string slotId) => parent?.GetState<PartSlotsState>()?.NotchOf(slotId) ?? 0;
+
+        /// <summary>Przesuwa część po szynie na ząbek (przycięty do długości szyny). False: slot bez szyny albo pusty.</summary>
+        public bool SetNotch(ItemInstance parent, string slotId, int notch)
+        {
+            var slot = PartOf(parent)?.FindSlot(slotId);
+            if (slot == null || !slot.IsRail || InSlot(parent, slotId) == null) return false;
+            return parent.GetState<PartSlotsState>().SetNotch(slotId, Mathf.Clamp(notch, 0, MaxNotch(parent, slotId)));
         }
 
         /// <summary>Wymagane sloty bez części, jako ścieżki (pusto = urządzenie kompletne).</summary>

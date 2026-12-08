@@ -26,6 +26,8 @@ MonoBehaviour:
       Value: 0.15
   Components: []
   Connector: Connector.BufferTube.AR15
+  Description: "D\u0142uga rura: tylko kolby karabinowe (A1, A2)."
+  RailFootprint: 0
   Slots:
   - Id: stock
     DisplayName: Kolba
@@ -34,6 +36,10 @@ MonoBehaviour:
       Any: []
       None: []
     Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 0
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: spring
@@ -43,6 +49,10 @@ MonoBehaviour:
       Any: []
       None: []
     Required: 1
+    Internal: 1
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 0
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
@@ -54,6 +64,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

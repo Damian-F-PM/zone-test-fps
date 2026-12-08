@@ -28,6 +28,8 @@ MonoBehaviour:
       Value: 1
   Components: []
   Connector: Connector.ChargingHandle.AR15
+  Description: "R\u0105czka M4, \u0142atwiej z\u0142apa\u0107."
+  RailFootprint: 0
   Slots: []
   Anchors: []
   Models:
@@ -35,6 +37,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

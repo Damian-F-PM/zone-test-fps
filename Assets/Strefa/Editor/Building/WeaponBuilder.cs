@@ -65,6 +65,7 @@ namespace Strefa.Editor.Building
             var modular = root.AddComponent<ModularWeapon>();
             modular.Configure(rig, new List<DevicePreset>(builds), body, sights);
             modular.BuildPreset(0);
+            root.AddComponent<WeaponLight>().Configure(modular, rig);
             return rig;
         }
 

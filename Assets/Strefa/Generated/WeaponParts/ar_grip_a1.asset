@@ -28,6 +28,8 @@ MonoBehaviour:
       Value: 5
   Components: []
   Connector: Connector.Grip.AR15
+  Description: "G\u0142adki chwyt, troch\u0119 gorzej le\u017Cy w d\u0142oni."
+  RailFootprint: 0
   Slots: []
   Anchors:
   - Id: RightGrip
@@ -38,6 +40,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Strefa.Inventory;
+using Strefa.Mounting;
 using Strefa.Player;
 using Strefa.UI;
 using Strefa.Weapons;
@@ -170,6 +171,7 @@ namespace Strefa.Debugging
                 case ArmoryStationKind.Weapons: WeaponOptions(); break;
                 case ArmoryStationKind.Kit: KitOptions(_open); break;
                 case ArmoryStationKind.MolleTable: MolleOptions(_open); break;
+                case ArmoryStationKind.StrapBench: StrapBenchOptions(_open); break;
                 default: SupplyOptions(_open); break;
             }
         }
@@ -289,6 +291,74 @@ namespace Strefa.Debugging
                 _options.Add(new Option($"{(weapon.PresetName == name ? "● " : "")}Broń: {name}", () =>
                     weapon.BuildPreset(k) ? $"W rękach: {weapon.PresetName}" : $"Nie zbudowano: {string.Join(", ", weapon.LastErrors)}", RadialIcon.Weapon));
             }
+        }
+
+        /// <summary>Kąty na łożu do wyboru (0° góra, 90° prawo).</summary>
+        private static readonly (float angle, string name)[] StrapAngles =
+            { (90f, "prawa strona"), (135f, "prawy dół"), (180f, "spód"), (225f, "lewy dół"), (270f, "lewa strona") };
+
+        /// <summary>
+        /// Stół z opaskami: latarka na łożu trzymanej broni. Bez latarki: przypnij (rodzaj opaski). Z latarką: zmień opaski,
+        /// stronę, miejsce na łożu, włącznik (z tyłu / pad żelowy) albo zdejmij. Różnice opasek są tylko w wyglądzie.
+        /// </summary>
+        private void StrapBenchOptions(ArmoryStation s)
+        {
+            if (weapon == null || !weapon.TryGetStrapHost(out var host, out var zones) || zones.Count == 0)
+            {
+                _options.Add(new Option("(ta broń nie ma miejsca na opaski)", () => "Brak łoża z miejscem na opaski", RadialIcon.Weapon));
+                return;
+            }
+            var zone = zones[0];
+            var mounts = StrapMounts.On(host);
+            if (mounts.Count == 0)
+            {
+                foreach (var def in s.Items)
+                {
+                    if (StrapMountable.Of(def) == null) continue;
+                    foreach (var kind in FastenerSpec.All)
+                    {
+                        var d = def;
+                        var k = kind;
+                        _options.Add(new Option($"Przypnij: {d.DisplayName}, {FastenerSpec.For(k).DisplayName}", () =>
+                        {
+                            var m = StrapMounts.Mount(host, zones, d.CreateItem(), zone.Id, 0.85f, 225f, k, SwitchKind.Tailcap, out string reason);
+                            if (m == null) return $"Nie da się: {reason}";
+                            weapon.Rebuild();
+                            return $"{d.DisplayName} na łożu ({FastenerSpec.For(k).DisplayName}). L – włącz";
+                        }, RadialIcon.Tool));
+                    }
+                }
+                return;
+            }
+
+            var mount = mounts[0];
+            string name = mount.Item.Definition.DisplayName;
+            string Done(string what) { weapon.Rebuild(); return $"{name}: {what}"; }
+            foreach (var kind in FastenerSpec.All)
+            {
+                if (kind == mount.Fastener) continue;
+                var k = kind;
+                _options.Add(new Option($"Opaski: {FastenerSpec.For(k).DisplayName}", () => { mount.Fastener = k; return Done(FastenerSpec.For(k).DisplayName); }, RadialIcon.Tool));
+            }
+            foreach (var (angle, label) in StrapAngles)
+            {
+                if (Mathf.Abs(Mathf.DeltaAngle(angle, mount.Angle)) < 1f || !zone.AllowsAngle(angle)) continue;
+                float a = angle;
+                string l = label;
+                _options.Add(new Option($"Przenieś: {l}", () => { mount.Angle = a; return Done(l); }, RadialIcon.Weapon));
+            }
+            if (mount.Along < 0.75f) _options.Add(new Option("Przesuń: przód łoża", () => { mount.Along = 0.85f; return Done("przód łoża"); }, RadialIcon.Weapon));
+            if (mount.Along > 0.25f) _options.Add(new Option("Przesuń: tył łoża", () => { mount.Along = 0.1f; return Done("tył łoża"); }, RadialIcon.Weapon));
+            if (mount.Switch == SwitchKind.Tailcap)
+                _options.Add(new Option("Włącznik: pad żelowy przy dłoni (szybciej)", () => { mount.Switch = SwitchKind.Pad; return Done("pad żelowy na taśmie"); }, RadialIcon.Tool));
+            else
+                _options.Add(new Option("Włącznik: z tyłu latarki (bez padu)", () => { mount.Switch = SwitchKind.Tailcap; return Done("włącznik z tyłu"); }, RadialIcon.Tool));
+            _options.Add(new Option($"Zdejmij: {name}", () =>
+            {
+                StrapMounts.Remove(host, mount);
+                weapon.Rebuild();
+                return $"Zdjęte: {name}";
+            }, RadialIcon.Remove));
         }
 
         private void KitOptions(ArmoryStation s)

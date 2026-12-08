@@ -509,6 +509,8 @@ namespace Strefa.Editor.Building
             player.transform.position = Vector3.zero;
             player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
             BuildArmory(catalog);
+            GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
+            BuildDarkRoom();
             BuildHealRoom(catalog);
             player.GetComponent<Strefa.World.CampInteraction>().Settings = Strefa.Editor.Camp.CampSettingsBuilder.Generate();
             BuildCamp();
@@ -733,6 +735,73 @@ namespace Strefa.Editor.Building
             foreach (var item in catalog.Items)
                 if (!(item is PouchDefinition) && !(item is WearableDefinition) && (item.Tags.Has("Attach.Carabiner") || item.Tags.Has("Attach.Strap")))
                     molle.Items.Add(item);
+        }
+
+        /// <summary>
+        /// Ciemna piwnica z zadaniem: trafić trzy tarcze w ciemności. Przed wejściem stół z opaskami: latarka na łożu na trytytki,
+        /// stalowe trytytki, opaski ślimakowe albo taśmę (różnica tylko w wyglądzie), strona i miejsce na łożu, włącznik z tyłu
+        /// latarki (ręka puszcza łoże, wolniej) albo pad żelowy przy dłoni (szybko). Decyzja: gdzie włącznik, skoro w środku
+        /// tarcze wyskakują zza ścianek i światło trzeba włączać i gasić.
+        /// </summary>
+        private static void BuildDarkRoom()
+        {
+            var root = new GameObject("DarkRoom").transform;
+            root.position = L.DarkRoomOrigin;
+            float w = L.DarkRoomWidth, d = L.DarkRoomDepth, h = L.WallHeight, t = L.WallThickness, door = L.DarkRoomDoorWidth;
+            var concrete = MaterialLibrary.GetOrCreate("Greybox_Concrete", new Color(0.52f, 0.52f, 0.50f));
+            var wood = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+
+            // Ściany, strop i ścianka z wejściem (od -Z, środek x = 0).
+            GreyboxFactory.Box("Wall_W", root, new Vector3(-w / 2f, h / 2f, d / 2f), new Vector3(t, h, d), concrete);
+            GreyboxFactory.Box("Wall_E", root, new Vector3(w / 2f, h / 2f, d / 2f), new Vector3(t, h, d), concrete);
+            GreyboxFactory.Box("Wall_N", root, new Vector3(0f, h / 2f, d), new Vector3(w + t, h, t), concrete);
+            float side = (w - door) / 2f;
+            GreyboxFactory.Box("Wall_S_L", root, new Vector3(-w / 2f + side / 2f, h / 2f, 0f), new Vector3(side, h, t), concrete);
+            GreyboxFactory.Box("Wall_S_R", root, new Vector3(w / 2f - side / 2f, h / 2f, 0f), new Vector3(side, h, t), concrete);
+            GreyboxFactory.Box("Wall_S_Top", root, new Vector3(0f, (h + L.DoorHeight) / 2f, 0f), new Vector3(door, h - L.DoorHeight, t), concrete);
+            GreyboxFactory.Box("Ceiling", root, new Vector3(0f, h + t / 2f, d / 2f), new Vector3(w + t, t, d + t), concrete);
+            // Ścianki w środku: zakręt w prawo, potem w lewo.
+            GreyboxFactory.Box("Partition_1", root, new Vector3(-1f, h / 2f, 4f), new Vector3(w - 2f, h, t), concrete);
+            GreyboxFactory.Box("Partition_2", root, new Vector3(1f, h / 2f, 8f), new Vector3(w - 2f, h, t), concrete);
+
+            var dark = new GameObject("DarkZone");
+            dark.transform.SetParent(root, false);
+            dark.transform.localPosition = new Vector3(0f, h / 2f, d / 2f + 0.2f);
+            dark.AddComponent<Strefa.World.DarkZone>().Size = new Vector3(w, h + 0.5f, d - 0.2f);
+
+            // Tarcze w ciemności: za każdym zakrętem i na końcu.
+            // Przejście za pierwszą ścianką jest po prawej (x > 2), za drugą po lewej (x < -2); płyty frontem do nadchodzącego.
+            DarkTarget(root, "Tarcza 1", new Vector3(-3.4f, 0f, 6.2f), -90f);
+            DarkTarget(root, "Tarcza 2", new Vector3(3.4f, 0f, 10.2f), 90f);
+            DarkTarget(root, "Tarcza 3", new Vector3(0.5f, 0f, 11.7f), 0f);
+
+            // Stół z opaskami przed wejściem.
+            GreyboxFactory.Box("StrapBench_Table", root, new Vector3(-2.2f, 0.45f, -2.2f), new Vector3(1.4f, 0.9f, 0.7f), wood);
+            var bench = GreyboxFactory.Box("Armory_StrapBench", root, new Vector3(-2.2f, 1.2f, -2.2f), new Vector3(1.0f, 0.6f, 0.5f), metal);
+            var station = bench.AddComponent<ArmoryStation>();
+            station.Label = "Stół z opaskami";
+            station.Kind = ArmoryStationKind.StrapBench;
+            var light = AssetDatabase.LoadAssetAtPath<Strefa.Devices.PartDefinition>($"{Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Folder}/light_tac90.asset");
+            if (light != null) station.Items.Add(light);
+            else Debug.LogWarning("[Strefa] Brak latarki light_tac90 (wygeneruj części broni)");
+            CreateLabel(root, "Stół z opaskami\nlatarka na łoże: trytytki, stalowe, ślimakowe, taśma", new Vector3(-2.2f, 1.9f, -2.5f));
+            CreateLabel(root, "CIEMNA PIWNICA. ZADANIE: trafić 3 tarcze w ciemności.\n" +
+                "Przy stole (F) przypnij latarkę do łoża i wybierz włącznik: z tyłu latarki (ręka puszcza łoże, wolniej) albo pad żelowy przy dłoni (szybko).\n" +
+                "L włącza i gasi latarkę. Światło widać z daleka, więc gaś je między tarczami.", new Vector3(0f, 3.4f, -0.3f));
+        }
+
+        private static void DarkTarget(Transform root, string label, Vector3 at, float yaw)
+        {
+            var target = new GameObject($"Target_{label}").transform;
+            target.SetParent(root, false);
+            target.localPosition = at;
+            target.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            GreyboxFactory.Box("Post", target, new Vector3(0f, 0.35f, 0f), new Vector3(0.05f, 0.7f, 0.05f), _wall);
+            var plate = GreyboxFactory.Box("Plate", target, new Vector3(0f, 1.2f, 0f), new Vector3(0.5f, 1.0f, 0.05f), _target);
+            var rangeTarget = target.gameObject.AddComponent<RangeTarget>();
+            rangeTarget.Label = label;
+            rangeTarget.Plate = plate.GetComponent<Renderer>();
         }
 
         private static ArmoryStation Station(Transform root, string label, ArmoryStationKind kind, Vector3 center, Vector3 size, Material material, string sign)

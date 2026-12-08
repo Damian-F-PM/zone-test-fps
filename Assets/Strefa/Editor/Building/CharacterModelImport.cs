@@ -22,7 +22,10 @@ namespace Strefa.Editor.Building
             if (assetPath.StartsWith(GearFolder) || assetPath.StartsWith(WeaponsFolder))
             {
                 var gear = (ModelImporter)assetImporter;
-                gear.bakeAxisConversion = true;
+                // OBJ części broni są już w układzie Unity (Y góra, +Z wylot): bez konwersji osi (ta obracała je o 180°
+                // wokół Y, lufą do tyłu); Unity odwraca tylko X, jak zakłada ar15_parts.py.
+                gear.bakeAxisConversion = !assetPath.StartsWith(WeaponsFolder);
+                gear.isReadable = gear.isReadable || assetPath.StartsWith(WeaponsFolder);
                 gear.useFileScale = true;
                 gear.globalScale = 1f;
                 gear.importCameras = false;

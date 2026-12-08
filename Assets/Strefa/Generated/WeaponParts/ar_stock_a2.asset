@@ -30,6 +30,8 @@ MonoBehaviour:
       Value: 0.8
   Components: []
   Connector: Connector.Stock.AR15.Rifle
+  Description: "D\u0142uga, sta\u0142a, najlepiej t\u0142umi odrzut, ale bro\u0144 jest d\u0142uga."
+  RailFootprint: 0
   Slots: []
   Anchors:
   - Id: Butt
@@ -40,6 +42,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []
