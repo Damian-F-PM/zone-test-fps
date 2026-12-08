@@ -182,6 +182,7 @@ namespace Strefa.Editor.WeaponParts
                     if (p == bodyData) continue;
                     string connector = Connector(w.key, p.slot);
                     var d = Make(c, w, p, connector, part);
+                    if (p.kind == "handguard") HandguardRails(d, p);
                     root.Slots.Add(new PartSlotSpec(p.slot, p.label, connector));
                     set.Add(p.slot, d);
                 }
@@ -190,6 +191,21 @@ namespace Strefa.Editor.WeaponParts
                 set.Fire(fire.Rate, fire.Modes);
                 c.Presets.Add(set);
             }
+        }
+
+        /// <summary>
+        /// Szyny na łożu broni arsenału: odcinek na całej długości łoża (bez 5 mm na krańcach, najmniej 3 cm),
+        /// powierzchnia z przekroju modelu łoża, jak w AR-15.
+        /// </summary>
+        private static void HandguardRails(PartDefinition handguard, ArsenalPart p)
+        {
+            if (!Has(p.min) || !Has(p.max)) return;
+            float z0 = p.min[2], z1 = p.max[2];
+            const float inset = 0.005f, minLength = 0.03f;
+            if (z1 - z0 - 2f * inset >= minLength) { z0 += inset; z1 -= inset; }
+            else if (z1 - z0 < minLength) { float mid = (z0 + z1) * 0.5f; z0 = mid - minLength * 0.5f; z1 = mid + minLength * 0.5f; }
+            WeaponPartCatalogBuilder.HandguardRails(handguard, z0, z1);
+            handguard.Description += " Na łożu można zamocować szyny (do trzech).";
         }
 
         private static PartDefinition Make(WeaponPartCatalog c, ArsenalWeapon w, ArsenalPart p, string connector,

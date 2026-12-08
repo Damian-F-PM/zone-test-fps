@@ -26,10 +26,52 @@ MonoBehaviour:
       Value: 0.439
   Components: []
   Connector: Connector.m3.handguard
-  Description: "Benelli M3 Super 90, kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni."
+  Description: "Benelli M3 Super 90, kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni. Na \u0142o\u017Cu mo\u017Cna zamocowa\u0107 szyny (do trzech)."
   RailFootprint: 0
   UniqueKind: 
-  Slots: []
+  Slots:
+  - Id: rail_handguard_1
+    DisplayName: "Szyna na odcinku: \u0142o\u017Ce (1)"
+    Connector: Connector.Clamp
+    Accepts:
+      Any:
+      - WeaponPart.Rail
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: handguard
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: rail_handguard_2
+    DisplayName: "Szyna na odcinku: \u0142o\u017Ce (2)"
+    Connector: Connector.Clamp
+    Accepts:
+      Any:
+      - WeaponPart.Rail
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: handguard
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: rail_handguard_3
+    DisplayName: "Szyna na odcinku: \u0142o\u017Ce (3)"
+    Connector: Connector.Clamp
+    Accepts:
+      Any:
+      - WeaponPart.Rail
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Zone: handguard
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
   Anchors: []
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 34352958d46a63b478a5218799af8c88, type: 3}
@@ -37,7 +79,125 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   StrapZones: []
-  RailZones: []
+  RailZones:
+  - Id: handguard
+    DisplayName: "\u0141o\u017Ce"
+    Start: {x: 0, y: 0.033, z: 0.1294}
+    End: {x: 0, y: 0.033, z: 0.1743}
+    Up: {x: 0, y: 1, z: 0}
+    ClockMask: 2044
+    Fasteners: 040000000500000000000000010000000200000003000000i
+    SampleStep: 0.005
+    Support:
+    - 0.11455
+    - 0.10865092
+    - 0.073638916
+    - 0.018895416
+    - 0.054301385
+    - 0.07749275
+    - 0.08396
+    - 0.077528104
+    - 0.054402616
+    - 0.018867524
+    - 0.07361475
+    - 0.10863697
+    - 0.11455
+    - 0.11082766
+    - 0.07740914
+    - 0.023253728
+    - 0.054349404
+    - 0.07746676
+    - 0.08396
+    - 0.077528104
+    - 0.054402616
+    - 0.023240682
+    - 0.07739417
+    - 0.11081902
+    - 0.11455
+    - 0.11135321
+    - 0.078319415
+    - 0.025673265
+    - 0.05644676
+    - 0.07746676
+    - 0.07989
+    - 0.077528104
+    - 0.056411266
+    - 0.025658917
+    - 0.078302085
+    - 0.111343205
+    - 0.11455
+    - 0.11135321
+    - 0.078319415
+    - 0.027085397
+    - 0.057433143
+    - 0.07746676
+    - 0.07989
+    - 0.077528104
+    - 0.057399474
+    - 0.026940001
+    - 0.078302085
+    - 0.111343205
+    - 0.11455
+    - 0.11135321
+    - 0.078319415
+    - 0.02745
+    - 0.057433143
+    - 0.07746676
+    - 0.07989
+    - 0.077528104
+    - 0.057399474
+    - 0.027362915
+    - 0.078302085
+    - 0.111343205
+    - 0.11455
+    - 0.11135321
+    - 0.078319415
+    - 0.02745
+    - 0.057433143
+    - 0.077458106
+    - 0.07988
+    - 0.077528104
+    - 0.057399474
+    - 0.02742
+    - 0.078302085
+    - 0.111343205
+    - 0.11455
+    - 0.11135321
+    - 0.078319415
+    - 0.026317723
+    - 0.057004046
+    - 0.077458106
+    - 0.07988
+    - 0.077528104
+    - 0.056954928
+    - 0.026286762
+    - 0.078302085
+    - 0.111343205
+    - 0.11455
+    - 0.11135321
+    - 0.078319415
+    - 0.024726456
+    - 0.05562874
+    - 0.077458106
+    - 0.07988
+    - 0.077528104
+    - 0.0555913
+    - 0.024712108
+    - 0.078302085
+    - 0.111343205
+    - 0.11305692
+    - 0.10979016
+    - 0.077105224
+    - 0.023764236
+    - 0.054792423
+    - 0.077458106
+    - 0.07988
+    - 0.077528104
+    - 0.05475903
+    - 0.023752868
+    - 0.077094555
+    - 0.10978401
+    Fallback: 0.015
   references:
     version: 2
     RefIds: []

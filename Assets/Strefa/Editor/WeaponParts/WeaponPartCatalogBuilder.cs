@@ -246,9 +246,9 @@ namespace Strefa.Editor.WeaponParts
             var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.11f, ergonomics: 2f, 0.115f, 0.41f, "ar_hg_a1");
             var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.15f, ergonomics: 6f, 0.115f, 0.275f, "ar_hg_m4_top", "ar_hg_m4_bottom");
             // Szyny na łożu: kilka, ustawiane wzdłuż i co 30° wokół osi; wierzch zostaje na przyrządy.
-            RailZoneOn(hgA2, "handguard", "Łoże", 0.115f, 0.41f, 3, HandguardFasteners);
-            RailZoneOn(hgA1, "handguard", "Łoże", 0.115f, 0.41f, 3, HandguardFasteners);
-            RailZoneOn(hgM4, "handguard", "Łoże", 0.115f, 0.275f, 3, HandguardFasteners);
+            HandguardRails(hgA2, 0.115f, 0.41f);
+            HandguardRails(hgA1, 0.115f, 0.41f);
+            HandguardRails(hgM4, 0.115f, 0.275f);
 
             // ---------- Szyny na zaciskach (interfejs montażowy, placeholder Picatinny) i dodatki na szynę ----------
             RailOnClamps(c, "rail_clamp_50", "Szyna 5 cm (Picatinny)", 0.05f, 0.06f, ergonomics: -1f);
@@ -371,6 +371,16 @@ namespace Strefa.Editor.WeaponParts
                 host.Slots.Add(new PartSlotSpec($"{RailSlotPrefix}{id}_{i}", $"Szyna na odcinku: {name.ToLowerInvariant()} ({i})", ClampMount)
                     .Only(RailPart).InZone(id));
         }
+
+        public const string HandguardZone = "handguard";
+        public const int HandguardRailSlots = 3;
+
+        /// <summary>
+        /// Szyny na łożu (każde łoże w grze, także w broniach arsenału): odcinek wzdłuż osi lufy od <paramref name="z0"/>
+        /// do <paramref name="z1"/>, trzy sloty na szyny na zaciskach, wszystkie mocowania.
+        /// </summary>
+        public static void HandguardRails(PartDefinition handguard, float z0, float z1) =>
+            RailZoneOn(handguard, HandguardZone, "Łoże", z0, z1, HandguardRailSlots, HandguardFasteners);
 
         /// <summary>Tablica <see cref="RailZone.Support"/> z modeli części (przekrój płaszczyzną, otoczka, najdalszy punkt w kierunku godziny).</summary>
         public static void ComputeSupport(RailZone zone, PartDefinition host)

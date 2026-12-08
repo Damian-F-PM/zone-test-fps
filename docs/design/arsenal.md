@@ -11,6 +11,7 @@ Stan: 34 bronie (wszystkie z `C:\claude\rzuty\arsenal` poza trzema AR-15) z mode
 ## W grze
 - `WeaponArsenalCatalog` (Editor) czyta `arsenal.json` i dokłada do `WeaponPartCatalogBuilder`: szkielet broni (korzeń z punktami) i części w slotach ze złączem `Connector.<broń>.<slot>` (części pasują tylko do swojej broni). Wszystkie części leżą w układzie broni bez przesunięć.
 - `DevicePreset` ma kaliber (`Caliber`, tag np. `Ammo.545x39`), pojemność (`MagazineCapacity`) i siatkę magazynka. `ModularWeapon` przepisuje je do `WeaponRig` i podmienia siatkę magazynka; `ReloadController` przy zmianie broni dopasowuje amunicję: zgodny magazynek zostaje, niezgodny wraca do kieszeni (bez miejsca spada), broń dostaje pełny magazynek bez przedmiotu.
+- Łoże każdej broni arsenału (20 broni z łożem) ma odcinek na szyny jak AR-15: na całej długości łoża (bez 5 mm na krańcach, najmniej 3 cm), powierzchnia z przekroju modelu łoża, trzy szyny na zaciskach i dowolne mocowanie (`WeaponArsenalCatalog.HandguardRails`). Bronie bez osobnego łoża (pistolety, P90, MP7, Mosin, M14, MP-43, PPSz, PKM) szyn nie mają.
 - Zgodność magazynka: pojemność i kaliber (`AmmoCaliber.Matches`: tag amunicji pod tagiem kalibru). STANAG 30 nie wejdzie do AK-74.
 - Magazynki-przedmioty: `ItemCatalogBuilder` tworzy po jednym na kaliber i pojemność (`mag_545x39_30`, `mag_12ga_8`...) plus STANAG 20 dla M16A1; amunicja `<kaliber>.Std`. Wszystkie leżą w skrzynce z przedmiotami w zbrojowni. Bronie wybiera stojak z bronią albo F4.
 

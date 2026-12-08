@@ -67,6 +67,40 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void EveryHandguard_InGame_TakesRails()
+        {
+            // Każde łoże (AR-15 i bronie arsenału): odcinek z powierzchnią z modelu, trzy sloty, szyna z chwytem siada na łożu.
+            int weapons = 0;
+            foreach (var preset in _c.Presets)
+            {
+                var a = preset.Build();
+                foreach (var placed in a.Layout())
+                {
+                    if (!placed.Definition.Id.Contains("_hg_") && !placed.Definition.Id.EndsWith("_handguard")) continue;
+                    string id = placed.Definition.Id;
+                    var zone = placed.Definition.FindRailZone(WeaponPartCatalogBuilder.HandguardZone);
+                    Assert.IsNotNull(zone, $"{preset.name}: {id} bez szyn");
+                    Assert.GreaterOrEqual(zone.Length, 0.03f - 1e-4f, id);
+                    Assert.Greater(zone.Samples, 5, id);
+                    Assert.Greater(zone.SupportOver(0f, zone.Length, 6), 0.004f, $"{id}: spód łoża z modelu");
+                    var hg = placed.Item;
+                    Assert.IsTrue(a.TryInstall(hg, Hg1, New("rail_clamp_50"), out string reason), $"{id}: {reason}");
+                    string rail = (placed.Path.Length > 0 ? placed.Path + "/" : "") + Hg1;
+                    Assert.IsTrue(a.TryInstall(a.Find(rail), "rail", New("foregrip_vertical"), out reason), $"{id}: {reason}");
+                    Assert.IsTrue(a.TryInstall(hg, Hg2, New("rail_clamp_50"), out reason), $"{id}: druga szyna: {reason}");
+                    Assert.IsTrue(a.IsComplete, id);
+                    weapons++;
+                    break;
+                }
+            }
+            int arsenalHandguards = 0;
+            foreach (var w in WeaponArsenalCatalog.Load().weapons)
+                if (w.parts.Exists(p => p.kind == "handguard")) arsenalHandguards++;
+            Assert.Greater(arsenalHandguards, 15);
+            Assert.GreaterOrEqual(weapons, arsenalHandguards + 2, "AR-15 i wszystkie bronie arsenału z łożem");
+        }
+
+        [Test]
         public void ZoneRail_SitsOnSurface_AndTurnsWithClock()
         {
             var a = M16A2();
