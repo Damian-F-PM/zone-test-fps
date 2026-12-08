@@ -25,13 +25,13 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.125
   Components:
-  - rid: 508706843147632933
+  - rid: 508706843881373737
   Capacity: 3
   DefaultAmmo: Ammo.23x75.Std
   references:
     version: 2
     RefIds:
-    - rid: 508706843147632933
+    - rid: 508706843881373737
       type: {class: DurabilityComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Initial: 1

@@ -39,9 +39,29 @@ namespace Strefa.Body
         [SerializeField] private Transform rightUpperArm, rightLowerArm, rightHand;
         [SerializeField] private Transform leftUpperArm, leftLowerArm, leftHand;
         [SerializeField] private FingerRig rightFingers = new FingerRig();
-        [SerializeField] private FingerRig leftFingers = new FingerRig { CurlAxis = new Vector3(0f, 0f, 1f) };
+        [SerializeField] private FingerRig leftFingers = new FingerRig { CurlAxis = new Vector3(0f, 0f, 1f), SpreadAxis = new Vector3(0f, 1f, 0f) };
         [SerializeField] private HandPose rightGrip = HandPose.RightGrip();
         [SerializeField] private HandPose leftSupport = HandPose.LeftSupport();
+        [Header("Pozy dłoni z assetów (zastępują pola wyżej)")]
+        [SerializeField] private HandPosePreset rightGripPreset;
+        [SerializeField] private HandPosePreset leftSupportPreset;
+        [Tooltip("Lewa dłoń na chwycie przednim (pionowym), zob. WeaponRig.LeftGripIsForegrip.")]
+        [SerializeField] private HandPosePreset leftForegripPreset;
+        [Tooltip("Palce owijają chwyt broni (promienie z WeaponRig); bez tego zgięcie jak w pozie.")]
+        [SerializeField] private bool wrapGrips = true;
+
+        public FingerRig RightFingers => rightFingers;
+        public FingerRig LeftFingers => leftFingers;
+
+        public void ConfigureHandPoses(HandPosePreset rightGripAsset, HandPosePreset leftSupportAsset, HandPosePreset leftForegripAsset)
+        {
+            rightGripPreset = rightGripAsset; leftSupportPreset = leftSupportAsset; leftForegripPreset = leftForegripAsset;
+        }
+
+        private HandPose RightGripPose => rightGripPreset != null ? rightGripPreset.Pose : rightGrip;
+        private HandPose LeftSupportPose(WeaponRig rig) =>
+            rig != null && rig.LeftGripIsForegrip && leftForegripPreset != null ? leftForegripPreset.Pose
+            : leftSupportPreset != null ? leftSupportPreset.Pose : leftSupport;
 
         [Header("Broń bez prawej dłoni")]
         [Tooltip("Broń w samej lewej dłoni (prawa puściła chwyt): przesunięcie względem pozy w prawej dłoni (układ tułowia).")]
@@ -110,6 +130,12 @@ namespace Strefa.Body
             _camera = cameraTransform != null ? cameraTransform.GetComponent<Camera>() : null;
             _motor = GetComponent<PlayerMotor>();
             if (_camera != null) _hipFov = _camera.fieldOfView;
+        }
+
+        /// <summary>Wymiary postaci się zmieniły (<see cref="BodyShape"/>): nowa pozycja spoczynkowa nasady kręgosłupa.</summary>
+        public void RefreshRestPosition()
+        {
+            if (spine != null && spine.Length > 0 && spine[0] != null) _spineRestPosition = spine[0].localPosition;
         }
 
         /// <summary>Podpowiedź łokcia lewej ręki ustawiana przez inny system (np. przedramię przed oczami), z wagą 0–1.</summary>
@@ -266,9 +292,12 @@ namespace Strefa.Body
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, supportPos, lw), lHint, 1f);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, rig.LeftGrip.rotation, lw);
 
-                rightFingers.Apply(rightGrip, rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip);
+                // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
+                GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;
+                rightFingers.Apply(RightGripPose, rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
                 // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
-                leftFingers.Apply(leftSupport, leftHasTask ? Mathf.Max(lw, 0.7f) : lw);
+                GripCylinder? lCyl = wrapGrips && lw > 0.5f && !leftHasTask ? leftFingers.PalmGrip(leftHand, rig.SupportGripRadius) : (GripCylinder?)null;
+                leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? Mathf.Max(lw, 0.7f) : lw, lCyl);
 
                 if (leftHand != null)
                     DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, supportPos) * 100f * lw:0.0} cm");
