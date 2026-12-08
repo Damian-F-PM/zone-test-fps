@@ -32,6 +32,7 @@ MonoBehaviour:
   Connector: Connector.Stock.AR15.Rifle
   Description: "D\u0142uga, sta\u0142a, najlepiej t\u0142umi odrzut, ale bro\u0144 jest d\u0142uga."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors:
   - Id: Butt

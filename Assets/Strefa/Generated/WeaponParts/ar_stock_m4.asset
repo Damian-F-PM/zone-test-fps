@@ -32,6 +32,7 @@ MonoBehaviour:
   Connector: Connector.Stock.AR15.Carbine
   Description: "Kr\xF3tka i lekka, bro\u0144 zwrotna w ciasnych miejscach; odrzut troch\u0119 mocniej."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors:
   - Id: Butt

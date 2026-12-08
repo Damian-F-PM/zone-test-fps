@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.GasBlock.AR15
   Description: "Muszka i blok gazowy: bez nich bro\u0144 nie dzia\u0142a."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

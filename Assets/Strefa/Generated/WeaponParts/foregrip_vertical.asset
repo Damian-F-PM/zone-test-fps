@@ -30,8 +30,9 @@ MonoBehaviour:
       Value: 0.93
   Components: []
   Connector: Connector.Rail.Picatinny
-  Description: "Pionowy chwyt: lewa d\u0142o\u0144 trzyma go zamiast \u0142o\u017Ca, mniejszy odrzut."
+  Description: "Pionowy chwyt: lewa d\u0142o\u0144 trzyma go zamiast \u0142o\u017Ca (szyna od do\u0142u do lewego boku, w zasi\u0119gu r\u0119ki), mniejszy odrzut. Tylko jeden w broni."
   RailFootprint: 0.03
+  UniqueKind: foregrip
   Slots: []
   Anchors:
   - Id: LeftGrip

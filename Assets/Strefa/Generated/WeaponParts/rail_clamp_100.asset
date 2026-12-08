@@ -30,6 +30,7 @@ MonoBehaviour:
   Connector: Connector.Clamp
   Description: "D\u0142ugi odcinek szyny: zmie\u015Bci chwyt i dodatek albo przesunie si\u0119 dalej."
   RailFootprint: 0.1
+  UniqueKind: 
   Slots:
   - Id: rail
     DisplayName: Na szynie

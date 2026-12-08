@@ -30,6 +30,7 @@ MonoBehaviour:
   Connector: Connector.Grip.AR15
   Description: "Chwyt z podp\xF3rk\u0105 pod palec."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors:
   - Id: RightGrip

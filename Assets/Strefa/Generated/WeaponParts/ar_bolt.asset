@@ -25,11 +25,12 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.3
   Components:
-  - rid: 508706841458376764
-  - rid: 508706841458376765
+  - rid: 508706841720258620
+  - rid: 508706841720258621
   Connector: Connector.Bolt.AR15
   Description: 
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: firing_pin
     DisplayName: Iglica
@@ -51,13 +52,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706841458376764
+    - rid: 508706841720258620
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.004
         WearPerUse: 0.0004
         DirtWearBoost: 2
-    - rid: 508706841458376765
+    - rid: 508706841720258621
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.02

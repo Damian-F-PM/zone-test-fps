@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.BufferTube.AR15
   Description: "Kr\xF3tka rura: kolba M4."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: stock
     DisplayName: Kolba

@@ -32,6 +32,7 @@ MonoBehaviour:
   Connector: Connector.Thread.545
   Description: 'Hamulec z AK-74: inny gwint (5,45), na AR-15 nie wejdzie.'
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors:
   - Id: Muzzle

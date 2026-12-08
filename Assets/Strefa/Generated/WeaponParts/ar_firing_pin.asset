@@ -25,11 +25,12 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.01
   Components:
-  - rid: 508706841458376757
-  - rid: 508706841458376758
+  - rid: 508706841720258613
+  - rid: 508706841720258614
   Connector: Connector.FiringPin.AR15
   Description: 
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models: []
@@ -38,13 +39,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706841458376757
+    - rid: 508706841720258613
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.002
         WearPerUse: 0.0005
         DirtWearBoost: 2
-    - rid: 508706841458376758
+    - rid: 508706841720258614
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.006
