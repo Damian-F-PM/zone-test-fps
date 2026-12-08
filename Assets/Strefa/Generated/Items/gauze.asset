@@ -25,11 +25,11 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.04
   Components:
-  - rid: 508706843968930075
+  - rid: 508706845536813338
   references:
     version: 2
     RefIds:
-    - rid: 508706843968930075
+    - rid: 508706845536813338
       type: {class: TreatmentAction, ns: Strefa.Vitals, asm: Strefa.Runtime}
       data:
         Verb: "Upchnij gaz\u0119"
