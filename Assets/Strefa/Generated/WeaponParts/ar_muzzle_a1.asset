@@ -43,6 +43,7 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   StrapZones: []
+  RailZones: []
   references:
     version: 2
     RefIds: []

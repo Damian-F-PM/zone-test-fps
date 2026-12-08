@@ -41,7 +41,7 @@ MonoBehaviour:
     Internal: 0
     RailLength: 0
     RailPitch: 0.01
-    Clamped: 0
+    Zone: 
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: grip
@@ -54,7 +54,7 @@ MonoBehaviour:
     Internal: 0
     RailLength: 0
     RailPitch: 0.01
-    Clamped: 0
+    Zone: 
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: buffer
@@ -67,7 +67,7 @@ MonoBehaviour:
     Internal: 0
     RailLength: 0
     RailPitch: 0.01
-    Clamped: 0
+    Zone: 
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
@@ -95,6 +95,7 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   StrapZones: []
+  RailZones: []
   references:
     version: 2
     RefIds: []

@@ -47,6 +47,7 @@ MonoBehaviour:
   - WeaponPart.Sight
   - WeaponPart.Muzzle
   - WeaponPart.Light
+  - WeaponPart.Laser
   - WeaponPart.Internal.Bolt
   - WeaponPart.Internal.FiringPin
   - WeaponPart.Internal.Spring
