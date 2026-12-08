@@ -74,7 +74,8 @@ namespace Strefa.Editor.Building
                 MaterialLibrary.GetOrCreate("Greybox_Sights", new Color(0.95f, 0.85f, 0.20f)),
                 TestGymBuilder.GetOrCreateAvatar(), Strefa.Editor.Inventory.ItemCatalogBuilder.Generate(),
                 MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white),
-                bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true);
+                bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true,
+                proportions: PlayerBuilder.GetOrCreateProportionsPreset());
             player.transform.position = Vector3.zero;
             var wounds = player.GetComponent<PlayerWounds>();
             if (wounds != null) wounds.Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();

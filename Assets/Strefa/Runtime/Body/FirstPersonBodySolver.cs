@@ -112,6 +112,12 @@ namespace Strefa.Body
             if (_camera != null) _hipFov = _camera.fieldOfView;
         }
 
+        /// <summary>Wymiary postaci się zmieniły (<see cref="BodyShape"/>): nowa pozycja spoczynkowa nasady kręgosłupa.</summary>
+        public void RefreshRestPosition()
+        {
+            if (spine != null && spine.Length > 0 && spine[0] != null) _spineRestPosition = spine[0].localPosition;
+        }
+
         /// <summary>Podpowiedź łokcia lewej ręki ustawiana przez inny system (np. przedramię przed oczami), z wagą 0–1.</summary>
         public Vector3 LeftElbowHintOverride { get; set; }
         public float LeftElbowHintWeight { get; set; }
