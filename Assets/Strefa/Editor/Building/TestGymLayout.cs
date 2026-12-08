@@ -11,6 +11,8 @@ namespace Strefa.Editor.Building
         // Strzelnica: wzdłuż +Z od punktu startu gracza (0,0,0).
         public const float RangeLaneHalfWidth = 5f;
         public static readonly float[] RangeTargetDistances = { 10f, 20f, 30f, 40f, 50f };
+        /// <summary>Tarcza do rozrzutu serii w panelu strojenia (F1).</summary>
+        public const float RangeGroupDistance = 20f;
 
         // Korytarze: równoległe, wzdłuż +Z, na prawo od strzelnicy.
         public static readonly Vector3 CorridorsOrigin = new Vector3(10f, 0f, 0f);
