@@ -133,7 +133,7 @@ namespace Strefa.Editor.WeaponParts
             Stats(c, lower, ergonomics: 20f);
             Models(lower, "ar_lower");
             lower.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, new Vector3(0f, 0f, -0.0996f)));
-            lower.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.045f, -0.03f, 0.07f), leftHand));
+            lower.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.045f, -0.03f, 0.0f), leftHand));
             lower.Anchors.Add(new PartAnchor(WeaponAnchors.Magazine, new Vector3(0f, 0.0251f, 0.0641f)));
             lower.Anchors.Add(new PartAnchor(WeaponAnchors.MagazineGrip, new Vector3(-0.035f, -0.04f, 0.064f), palmRightFingersDown.eulerAngles));
             lower.Anchors.Add(new PartAnchor(WeaponAnchors.MagazineOut, new Vector3(-0.035f, -0.20f, 0.064f), palmRightFingersDown.eulerAngles));
@@ -195,9 +195,9 @@ namespace Strefa.Editor.WeaponParts
             Models(frontSight, "ar_front_sight");
 
             // ---------- Łoża (karabinowe na lufę 508, karabinkowe na 370) ----------
-            var hgA2 = Handguard(c, "ar_hg_a2", "Łoże A2 (okrągłe)", HandguardRifle, 0.30f, 0.27f, ergonomics: 3f, "ar_hg_a2_top", "ar_hg_a2_bottom");
-            var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.27f, ergonomics: 2f, "ar_hg_a1");
-            var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.21f, ergonomics: 6f, "ar_hg_m4_top", "ar_hg_m4_bottom");
+            var hgA2 = Handguard(c, "ar_hg_a2", "Łoże A2 (okrągłe)", HandguardRifle, 0.30f, 0.11f, ergonomics: 3f, "ar_hg_a2_top", "ar_hg_a2_bottom");
+            var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.11f, ergonomics: 2f, "ar_hg_a1");
+            var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.15f, ergonomics: 6f, "ar_hg_m4_top", "ar_hg_m4_bottom");
 
             // ---------- Urządzenia wylotowe (nadpisują wylot lufy) ----------
             var muzzleA2 = Muzzle(c, "ar_muzzle_a2", "Tłumik płomienia A2", Thread556, 0.0443f, 0.05f, ergonomics: -1f, recoil: 0.90f);

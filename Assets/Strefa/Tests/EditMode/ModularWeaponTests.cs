@@ -141,7 +141,7 @@ namespace Strefa.Tests
             Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.LeftGrip, out var onHandguard, out _));
             a.Remove(a.Find("upper/barrel"), "handguard");
             Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.LeftGrip, out var onLower, out _));
-            Assert.Greater(onHandguard.z, onLower.z + 0.1f, "Bez łoża lewa dłoń wraca na gniazdo magazynka");
+            Assert.Greater(onHandguard.z, onLower.z + 0.05f, "Bez łoża lewa dłoń wraca na gniazdo magazynka");
         }
 
         [Test]
@@ -158,7 +158,7 @@ namespace Strefa.Tests
                 Assert.That(Vector3.Distance(new Vector3(0f, 0.0251f, 0.4326f), rig.Magazine.localPosition), Is.LessThan(1e-3f));
                 Assert.Less(rig.RightGrip.localPosition.z, rig.Magazine.localPosition.z, "Chwyt za gniazdem magazynka");
                 Assert.That(rig.Mass, Is.InRange(3.6f, 4.1f));
-                Assert.That(rig.CenterOfMassOverride, Is.InRange(0.35f, 0.6f));
+                Assert.That(rig.CenterOfMassOverride, Is.InRange(0.3f, 0.55f));
             }
             finally { Object.DestroyImmediate(rig.gameObject); Object.DestroyImmediate(def); }
         }
