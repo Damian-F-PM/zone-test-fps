@@ -14,7 +14,7 @@ def U(x, y, z):
 
 J = {}
 J['Hips'] = U(0, 1.00, 0); J['Spine'] = U(0, 1.10, 0); J['Chest'] = U(0, 1.25, 0)
-J['UpperChest'] = U(0, 1.40, 0); J['Neck'] = U(0, 1.55, 0); J['Head'] = U(0, 1.65, 0); J['HeadTop'] = U(0, 1.87, 0)
+J['UpperChest'] = U(0, 1.40, 0); J['Neck'] = U(0, 1.613, 0.016); J['Head'] = U(0, 1.715, 0.048); J['HeadTop'] = U(0, 1.87, 0.048)  # szyja i głowa z MPFB
 FINGERS = {  # knykieć względem dłoni (Unity, s=+1), kierunek, długości członów
     'Thumb': ((0.02, -0.01, 0.035), (0.6, 0, 0.8), (0.035, 0.030, 0.025)),
     'Index': ((0.09, 0, 0.03), (1, 0, 0), (0.040, 0.025, 0.020)),

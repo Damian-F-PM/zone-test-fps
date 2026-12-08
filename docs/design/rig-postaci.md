@@ -17,7 +17,7 @@
 `SkeletonLayout`, `BodyProportions`, `BodyProportionsPreset`, `BodyShape`, `ArmTwist` (Runtime/Body); `MannequinBuilder.ShapeBones` / `SkinBone` / `AddArmTwist`, `BodyMeshBinder` (wiąże na kształty), `PlayerBuilder.GetOrCreateProportionsPreset`.
 
 ## Otwarte kwestie
-- Tułów, szyja i głowa ciała MPFB nie są wciśnięte w odcinki manekina: szyja siatki zaczyna się ok. 6 cm wyżej niż staw `Neck` (1,61 vs 1,55 m), głowa podobnie. Głowa obraca się więc wokół nieco za niskiego punktu, a środek siatki głowy leży ok. 12 cm przed odcinkiem `Head`; dlatego `BodyMeshBinder` bierze osie z ciała i stosuje je do wszystkich siatek modelu, a błąd głowy jest tylko informacyjny. Docelowo stawy `SkeletonLayout` z wymiarów ciała MPFB.
+- Szyja i głowa `SkeletonLayout` są wzięte z MPFB: staw `Neck` 1,613 m (1,6 cm do przodu), `Head` 1,715 m (4,8 cm do przodu, u podstawy czaszki), czubek 1,87 m. Oko (`PlayerBuilder.EyeOffset`) jest 2,5 cm wyżej i 5,2 cm przed stawem głowy, więc kamera obraca się na mimośrodzie, jak u człowieka; w świecie zostało tam, gdzie było (1,74 m, 10 cm przed osią). Części głowy z kodu (`ItemCatalogBuilder.HeadPartShift`) skorygowane o 6,5 cm w dół. `BodyMeshBinder` bierze osie z ciała; środek grupy wag głowy z twarzą leży ok. 7 cm od odcinka `Head`, ten błąd jest tylko informacyjny.
 - Kości skrętu tylko w rękach; uda i podudzia bez skrętu.
 - Avatar Humanoid w scenie testowej jest z wymiarów domyślnych (tylko mapowanie kości; klipów jeszcze nie ma).
 - `BodyRigController` zapamiętuje biodra przy starcie: zmiana długości nóg w trakcie gry nie przelicza leżenia do restartu.

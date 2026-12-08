@@ -142,8 +142,10 @@ namespace Strefa.Body
                 new BoneDef(HumanBodyBones.Spine, HumanBodyBones.Hips, new Vector3(0f, 0.10f, 0f), new Vector3(0f, 0.15f, 0f), 0.26f),
                 new BoneDef(HumanBodyBones.Chest, HumanBodyBones.Spine, new Vector3(0f, 0.15f, 0f), new Vector3(0f, 0.15f, 0f), 0.30f),
                 new BoneDef(HumanBodyBones.UpperChest, HumanBodyBones.Chest, new Vector3(0f, 0.15f, 0f), new Vector3(0f, 0.15f, 0f), 0.34f),
-                new BoneDef(HumanBodyBones.Neck, HumanBodyBones.UpperChest, new Vector3(0f, 0.15f, 0f), new Vector3(0f, 0.10f, 0f), 0.10f),
-                new BoneDef(HumanBodyBones.Head, HumanBodyBones.Neck, new Vector3(0f, 0.10f, 0f), new Vector3(0f, 0.22f, 0f), 0.20f),
+                // Szyja i głowa jak w ciele MPFB: staw głowy (podstawa czaszki) ok. 5 cm przed osią tułowia i za oczami,
+                // więc kamera obraca się na mimośrodzie, jak u człowieka. Czubek głowy zostaje na 1,87 m.
+                new BoneDef(HumanBodyBones.Neck, HumanBodyBones.UpperChest, new Vector3(0f, 0.213f, 0.016f), new Vector3(0f, 0.102f, 0.032f), 0.10f),
+                new BoneDef(HumanBodyBones.Head, HumanBodyBones.Neck, new Vector3(0f, 0.102f, 0.032f), new Vector3(0f, 0.155f, 0f), 0.20f),
             };
             AddSide(b, -1f);
             AddSide(b, +1f);
