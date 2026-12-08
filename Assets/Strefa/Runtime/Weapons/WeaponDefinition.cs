@@ -95,8 +95,8 @@ namespace Strefa.Weapons
         public PidGains YawPid = new PidGains(50f, 30f, 3.5f, 0.02f);
 
         [Header("Chwyt wypoczęty (lewa dłoń daleko na łożu, pochylenie do przodu)")]
-        [Tooltip("O ile lewa dłoń sięga dalej po łożu niż punkt chwytu (m). Na chwycie przednim bez zmian.")]
-        public float RestedHandReach = 0.05f;
+        [Tooltip("O ile najwyżej lewa dłoń sięga dalej po łożu niż punkt chwytu (m); skraca się do zasięgu ręki. Na chwycie przednim i pistolecie bez zmian.")]
+        public float RestedHandReach = 0.10f;
         [Tooltip("Pochylenie tułowia do przodu z bronią przed sobą (stopnie).")]
         public float RestedLean = 7f;
         public float RestedSwayScale = 0.75f;
@@ -105,9 +105,10 @@ namespace Strefa.Weapons
         public float RestedAdsSpeedScale = 1.1f;
 
         [Header("Chwyt zmęczony (lewa dłoń przy gnieździe magazynka, wyprostowany)")]
-        [Tooltip("Lewa dłoń przy gnieździe magazynka: przesunięcie względem punktu MagazineGrip w układzie broni (m). Bez MagazineGrip dłoń idzie w TiredHandBack drogi od chwytu łoża do chwytu pistoletowego.")]
-        public Vector3 TiredHandOffset = new Vector3(0f, 0.05f, 0.03f);
-        [Range(0f, 1f)] public float TiredHandBack = 0.6f;
+        [Tooltip("Lewa dłoń przed gniazdem magazynka: przesunięcie względem punktu MagazineGrip (środek magazynka) w układzie broni (m).")]
+        public Vector3 TiredHandOffset = new Vector3(0f, 0f, 0.035f);
+        [Tooltip("Bez gniazda pod bronią (strzelba z magazynkiem rurowym, dubeltówka, skrzynka z boku): jaką część drogi od chwytu na łożu do chwytu pistoletowego cofa się dłoń.")]
+        [Range(0f, 1f)] public float TiredHandBack = 0.35f;
         [Tooltip("Kolba trochę nad dołkiem i broń bliżej ciała (m, układ celowania).")]
         public Vector3 TiredStockOffset = new Vector3(0.005f, 0.025f, -0.03f);
         public float TiredSwayScale = 1.15f;

@@ -19,6 +19,8 @@ namespace Strefa.Weapons
         public Transform Magazine;
         [Tooltip("Cel lewego nadgarstka na magazynku w gnieździe. Bezpośrednie dziecko broni.")]
         public Transform MagazineGrip;
+        [Tooltip("Broń ma gniazdo magazynka (punkt MagazineGrip z części i widoczny magazynek); ustawia ModularWeapon. Bez niego zmęczona lewa dłoń nie idzie do gniazda.")]
+        public bool HasMagazineWell = true;
         [Tooltip("Cel lewego nadgarstka z magazynkiem wysuniętym pod gniazdem.")]
         public Transform MagazineOut;
         [Tooltip("Cel lewego nadgarstka przy zaczepie zamka.")]

@@ -25,6 +25,9 @@ namespace Strefa.Body
         [Tooltip("W leżeniu tułów przejmuje tylko tyle pochylenia celowania (reszta to szyja i głowa).")]
         [SerializeField] private float pronePitchShare = 0.3f;
 
+        /// <summary>Jaką część długości ręki może zająć wypoczęte sięgnięcie lewej dłoni po łożu (reszta to zapas, żeby IK nie prostowało ręki do końca).</summary>
+        private const float SupportReachShare = 0.99f;
+
         [Header("Punkty")]
         [SerializeField] private Transform eyePoint;
         [SerializeField] private Transform shoulderPocket;
@@ -257,7 +260,9 @@ namespace Strefa.Body
                 }
                 Vector3 lHint = leftElbowHint != null ? leftElbowHint.position : leftLowerArm.position + body * Vector3.down;
                 if (LeftElbowHintWeight > 0f) lHint = Vector3.Lerp(lHint, LeftElbowHintOverride, LeftElbowHintWeight);
-                Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue);
+                // Wypoczęta dłoń sięga dalej po łożu, ale tylko na tyle, na ile pozwala długość ręki.
+                float leftArm = Vector3.Distance(leftUpperArm.position, leftLowerArm.position) + Vector3.Distance(leftLowerArm.position, leftHand.position);
+                Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position, leftArm * SupportReachShare);
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, supportPos, lw), lHint, 1f);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, rig.LeftGrip.rotation, lw);
 

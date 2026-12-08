@@ -246,6 +246,10 @@ namespace Strefa.Weapons
                 rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout);
             }
             Place(layout, offset, WeaponAnchors.MagazineGrip, rig.MagazineGrip);
+            // Gniazdo magazynka: punkt chwytu z części i magazynek z siatką (broń bez magazynka nie zostawia starego punktu).
+            var magRenderer = rig.Magazine != null ? rig.Magazine.GetComponent<MeshRenderer>() : null;
+            rig.HasMagazineWell = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.MagazineGrip, out _, out _)
+                                  && magRenderer != null && magRenderer.enabled;
             Place(layout, offset, WeaponAnchors.MagazineOut, rig.MagazineOut);
             Place(layout, offset, WeaponAnchors.BoltCatch, rig.BoltCatch);
             // Magazynek tylko, gdy siedzi w broni (w trakcie przeładowania jest w dłoni).
