@@ -118,6 +118,11 @@ namespace Strefa.Editor.Building
                 Bone(HumanBodyBones.LeftLowerLeg), Bone(HumanBodyBones.RightLowerLeg),
                 HiddenFromCamera(Bone(HumanBodyBones.Head), Bone(HumanBodyBones.Neck), body));
 
+            // Stopy na ziemi: krok proceduralny i IK nóg (po BodyRigController, przed solverem góry ciała).
+            player.AddComponent<FootPlacement>().Configure(motor, look, MannequinBuilder.FindDeep(root, MannequinBuilder.ArmatureName),
+                Bone(HumanBodyBones.LeftUpperLeg), Bone(HumanBodyBones.LeftLowerLeg), Bone(HumanBodyBones.LeftFoot),
+                Bone(HumanBodyBones.RightUpperLeg), Bone(HumanBodyBones.RightLowerLeg), Bone(HumanBodyBones.RightFoot));
+
             var solver = player.AddComponent<FirstPersonBodySolver>();
             solver.ConfigurePoints(look, handler, camGo.transform, eye, pocket, rightHint, leftHint, leftRest);
             solver.ConfigureBones(
