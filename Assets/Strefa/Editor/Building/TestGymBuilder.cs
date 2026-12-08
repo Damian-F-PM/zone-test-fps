@@ -507,6 +507,7 @@ namespace Strefa.Editor.Building
             var player = PlayerBuilder.Build(_mannequin, GetOrCreateCarbineDefinition(), weaponMat, sightsMat, GetOrCreateAvatar(), catalog, gearMat,
                 bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true,
                 proportions: PlayerBuilder.GetOrCreateProportionsPreset());
+            PlayerBuilder.AssignHandPosePresets(player);
             player.transform.position = Vector3.zero;
             player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
             BuildArmory(catalog);

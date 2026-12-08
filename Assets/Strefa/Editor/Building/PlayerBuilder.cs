@@ -178,6 +178,42 @@ namespace Strefa.Editor.Building
             return player;
         }
 
+        public const string HandPoseFolder = "Assets/Strefa/Settings/Body/Hands/";
+
+        /// <summary>Pozy dłoni gracza jako assety poza Generated (tworzone z wartości z kodu, gdy ich brak), podpięte do solvera.</summary>
+        public static void AssignHandPosePresets(GameObject player)
+        {
+            var solver = player.GetComponent<FirstPersonBodySolver>();
+            if (solver == null) return;
+            solver.ConfigureHandPoses(
+                GetOrCreateHandPose("Right_PistolGrip", HandPose.RightGrip()),
+                GetOrCreateHandPose("Left_Handguard", HandPose.LeftSupport()),
+                GetOrCreateHandPose("Left_Foregrip", ForegripPose()));
+        }
+
+        /// <summary>Lewa dłoń na chwycie przednim: wszystkie palce owijają pionowy chwyt, kciuk z drugiej strony.</summary>
+        public static HandPose ForegripPose() => new HandPose
+        {
+            Thumb = new Vector3(20f, 25f, 15f), ThumbSpread = 10f, ThumbOpposition = 35f,
+            Index = new Vector3(55f, 65f, 40f), Middle = new Vector3(60f, 70f, 45f),
+            Ring = new Vector3(60f, 70f, 45f), Little = new Vector3(60f, 70f, 45f),
+            IndexSpread = 2f, LittleSpread = 5f,
+            Wrap = new[] { true, true, true, true, true },
+        };
+
+        private static HandPosePreset GetOrCreateHandPose(string name, HandPose pose)
+        {
+            string path = HandPoseFolder + name + ".asset";
+            var preset = UnityEditor.AssetDatabase.LoadAssetAtPath<HandPosePreset>(path);
+            if (preset != null) return preset;
+            System.IO.Directory.CreateDirectory(HandPoseFolder);
+            preset = ScriptableObject.CreateInstance<HandPosePreset>();
+            preset.Pose = pose;
+            UnityEditor.AssetDatabase.CreateAsset(preset, path);
+            UnityEditor.AssetDatabase.SaveAssets();
+            return preset;
+        }
+
         public const string ProportionsPresetPath = "Assets/Strefa/Settings/Body/BodyProportions_Player.asset";
 
         /// <summary>
