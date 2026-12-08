@@ -38,6 +38,17 @@ namespace Strefa.Inventory
             return state != null && (capacity <= 0 || state.Capacity == capacity) && AmmoCaliber.Matches(state.AmmoTag, caliber);
         }
 
+        /// <summary>Rodzaje magazynków pasujące do broni (pojemność i kaliber jak w <see cref="Compatible"/>), w kolejności z listy.</summary>
+        public static List<MagazineDefinition> Matching(IEnumerable<MagazineDefinition> definitions, int capacity, string caliber = null)
+        {
+            var result = new List<MagazineDefinition>();
+            if (definitions == null) return result;
+            foreach (var d in definitions)
+                if (d != null && (capacity <= 0 || d.Capacity == capacity) && AmmoCaliber.Matches(d.DefaultAmmo, caliber) && !result.Contains(d))
+                    result.Add(d);
+            return result;
+        }
+
         /// <summary>
         /// Najpełniejszy zgodny magazynek w podanych kieszeniach, z większą liczbą naboi niż obecny (i co najmniej jednym).
         /// Przy remisie wygrywa kieszeń wcześniej na liście.
