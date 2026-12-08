@@ -27,6 +27,22 @@ namespace Strefa.Devices
         public PartDefinition Root;
         public List<Entry> Parts = new List<Entry>();
 
+        [Header("Amunicja (broń)")]
+        [Tooltip("Tag kalibru, np. Ammo.545x39: pasują magazynki z amunicją pod tym tagiem. Pusty = dowolny.")]
+        public string Caliber = "";
+        [Tooltip("Kaliber do wyświetlenia, np. 5,45×39.")]
+        public string CaliberName = "";
+        [Tooltip("Pojemność magazynka; 0 = z definicji broni.")]
+        public int MagazineCapacity;
+        [Tooltip("Siatka magazynka w broni (początek = środek górnej ściany); null = bez widocznego magazynka.")]
+        public Mesh MagazineMesh;
+
+        public DevicePreset Ammo(string caliber, string caliberName, int capacity, Mesh magazine)
+        {
+            Caliber = caliber; CaliberName = caliberName; MagazineCapacity = capacity; MagazineMesh = magazine;
+            return this;
+        }
+
         public DevicePreset Add(string path, PartDefinition part)
         {
             Parts.Add(new Entry(path, part));

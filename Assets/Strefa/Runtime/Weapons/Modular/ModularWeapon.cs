@@ -81,8 +81,30 @@ namespace Strefa.Weapons
             var built = presets[presetIndex] != null ? presets[presetIndex].Build(_errors) : null;
             foreach (var e in _errors) Debug.LogWarning($"[Strefa] {e}");
             if (built == null) return false;
+            ApplyAmmo(presets[presetIndex]);
             SetAssembly(built.Root);
             return true;
+        }
+
+        /// <summary>Kaliber, pojemność i wygląd magazynka z konfiguracji (przeładowanie dopasowuje amunicję, gdy się zmieniły).</summary>
+        private void ApplyAmmo(DevicePreset preset)
+        {
+            if (rig == null) rig = GetComponent<WeaponRig>();
+            if (rig == null || preset == null) return;
+            rig.Caliber = preset.Caliber ?? "";
+            rig.CaliberName = preset.CaliberName ?? "";
+            rig.MagazineCapacity = preset.MagazineCapacity;
+            if (rig.Magazine == null || preset.MagazineCapacity <= 0) return;
+            var filter = rig.Magazine.GetComponent<MeshFilter>();
+            var renderer = rig.Magazine.GetComponent<MeshRenderer>();
+            if (filter == null) filter = rig.Magazine.gameObject.AddComponent<MeshFilter>();
+            if (renderer == null)
+            {
+                renderer = rig.Magazine.gameObject.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = bodyMaterial;
+            }
+            filter.sharedMesh = preset.MagazineMesh;
+            renderer.enabled = preset.MagazineMesh != null;
         }
 
         /// <summary>Podmienia całe drzewo części (np. po zmianach w warsztacie) i przebudowuje broń.</summary>
@@ -265,7 +287,7 @@ namespace Strefa.Weapons
             if (assembly == null || rig == null) return;
             var missing = assembly.MissingRequired();
             DebugOverlay.SetLine("Broń: konfiguracja (F4)",
-                $"{PresetName}: {rig.Mass:0.00} kg, {rig.Length:0.00} m, ergonomia {Ergonomics:0}, odrzut {rig.RecoilScale:P0}, niezawodność ×{Reliability:0.00}"
+                $"{PresetName}{(rig.CaliberName.Length > 0 ? $" ({rig.CaliberName}, {rig.EffectiveMagazineCapacity} nab.)" : "")}: {rig.Mass:0.00} kg, {rig.Length:0.00} m, ergonomia {Ergonomics:0}, odrzut {rig.RecoilScale:P0}, niezawodność ×{Reliability:0.00}"
                 + (missing.Count > 0 ? $", BRAK: {string.Join(", ", missing)}" : ""));
 
             _sb.Clear();

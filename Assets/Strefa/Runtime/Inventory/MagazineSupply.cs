@@ -24,23 +24,25 @@ namespace Strefa.Inventory
         }
 
         public int Capacity => _state != null ? _state.Capacity : 0;
+        public string AmmoTag => _state?.AmmoTag;
         public override string ToString() => Item.ToString();
     }
 
     /// <summary>Reguły wyboru i chowania magazynków (czysty C#, testowalne bez sceny).</summary>
     public static class MagazineRules
     {
-        public static bool Compatible(ItemInstance item, int capacity)
+        /// <param name="caliber">Kaliber broni (np. Ammo.545x39); null albo pusty = dowolny.</param>
+        public static bool Compatible(ItemInstance item, int capacity, string caliber = null)
         {
             var state = item?.GetState<MagazineState>();
-            return state != null && (capacity <= 0 || state.Capacity == capacity);
+            return state != null && (capacity <= 0 || state.Capacity == capacity) && AmmoCaliber.Matches(state.AmmoTag, caliber);
         }
 
         /// <summary>
         /// Najpełniejszy zgodny magazynek w podanych kieszeniach, z większą liczbą naboi niż obecny (i co najmniej jednym).
         /// Przy remisie wygrywa kieszeń wcześniej na liście.
         /// </summary>
-        public static (Pocket pocket, ItemInstance item) PickFullest(IEnumerable<Pocket> pockets, int capacity, int currentRounds)
+        public static (Pocket pocket, ItemInstance item) PickFullest(IEnumerable<Pocket> pockets, int capacity, int currentRounds, string caliber = null)
         {
             Pocket bestPocket = null;
             ItemInstance best = null;
@@ -48,7 +50,7 @@ namespace Strefa.Inventory
             foreach (var pocket in pockets)
                 foreach (var item in pocket.Items)
                 {
-                    if (!Compatible(item, capacity)) continue;
+                    if (!Compatible(item, capacity, caliber)) continue;
                     int rounds = item.GetState<MagazineState>().Rounds;
                     if (rounds <= bestRounds) continue;
                     best = item; bestPocket = pocket; bestRounds = rounds;
@@ -65,12 +67,12 @@ namespace Strefa.Inventory
             return null;
         }
 
-        public static (int count, int rounds) Count(IEnumerable<Pocket> pockets, int capacity)
+        public static (int count, int rounds) Count(IEnumerable<Pocket> pockets, int capacity, string caliber = null)
         {
             int count = 0, rounds = 0;
             foreach (var p in pockets)
                 foreach (var item in p.Items)
-                    if (Compatible(item, capacity)) { count++; rounds += item.GetState<MagazineState>().Rounds; }
+                    if (Compatible(item, capacity, caliber)) { count++; rounds += item.GetState<MagazineState>().Rounds; }
             return (count, rounds);
         }
     }
@@ -126,9 +128,9 @@ namespace Strefa.Inventory
             foreach (var (_, p) in equipment.Worn.Pockets(true, true)) yield return p;
         }
 
-        public IMagazine PickReplacement(int capacity, int currentRounds)
+        public IMagazine PickReplacement(int capacity, int currentRounds, string caliber = null)
         {
-            var (pocket, item) = MagazineRules.PickFullest(Reachable(), capacity, currentRounds);
+            var (pocket, item) = MagazineRules.PickFullest(Reachable(), capacity, currentRounds, caliber);
             if (item == null) return null;
             _lastPocket = pocket;
             return Wrap(item);
@@ -137,7 +139,7 @@ namespace Strefa.Inventory
         /// <summary>Wybór konkretnego magazynka (np. cyfrą z ładownicy): zapamiętuje jego kieszeń (tam wróci stary). Null = niezgodny.</summary>
         public IMagazine Select(Pocket pocket, ItemInstance item)
         {
-            if (pocket == null || !pocket.Contains(item) || handler == null || !MagazineRules.Compatible(item, handler.Ammo.Capacity)) return null;
+            if (pocket == null || !pocket.Contains(item) || handler == null || !MagazineRules.Compatible(item, handler.Ammo.Capacity, handler.Ammo.Caliber)) return null;
             _lastPocket = pocket;
             return Wrap(item);
         }
@@ -173,8 +175,8 @@ namespace Strefa.Inventory
         {
             if (handler == null || equipment == null) return;
             int capacity = handler.Ammo.Capacity;
-            var (n, rounds) = MagazineRules.Count(Reachable(), capacity);
-            var (all, _) = MagazineRules.Count(AllCarried(), capacity);
+            var (n, rounds) = MagazineRules.Count(Reachable(), capacity, handler.Ammo.Caliber);
+            var (all, _) = MagazineRules.Count(AllCarried(), capacity, handler.Ammo.Caliber);
             DebugOverlay.SetLine("Magazynki", $"{n} pod ręką ({rounds} naboi), {all - n} w plecaku lub zakrytych");
         }
     }

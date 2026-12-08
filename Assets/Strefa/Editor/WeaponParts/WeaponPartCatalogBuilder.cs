@@ -69,6 +69,8 @@ namespace Strefa.Editor.WeaponParts
         /// <summary>Szyna na zaciskach śrubowych: regulowane obejmy, pasują na łoże i lufę.</summary>
         public const string ClampMount = "Connector.Clamp";
         public const string Picatinny = "Connector.Rail.Picatinny";
+        /// <summary>Kaliber AR-15 (tag amunicji bez rodzaju pocisku).</summary>
+        public const string Caliber556 = "Ammo.556x45";
 
         public const string Sight = "WeaponPart.Sight";
         public const string MuzzleDevice = "WeaponPart.Muzzle";
@@ -140,6 +142,8 @@ namespace Strefa.Editor.WeaponParts
                 "WeaponPart.Barrel", "WeaponPart.GasBlock", "WeaponPart.Handguard", "WeaponPart.ChargingHandle",
                 Sight, MuzzleDevice, LightPart, LaserPart, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
             };
+            foreach (var t in WeaponArsenalCatalog.PartTags())
+                if (!c.Tags.Tags.Contains(t)) c.Tags.Tags.Add(t);
 
             Quaternion palmRightFingersDown = Quaternion.LookRotation(Vector3.forward, Vector3.left);
             var leftHand = new Vector3(0f, 0f, 180f);
@@ -282,16 +286,19 @@ namespace Strefa.Editor.WeaponParts
             c.Presets.Add(Rifle("preset_m16a2", "M16A2", upperA2, chargeEarly)
                 .Add("grip", gripA2).Add("buffer", tubeRifle).Add("buffer/spring", spring).Add("buffer/stock", stockA2)
                 .Add("upper/barrel", barrel508).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgA2)
-                .Add("upper/barrel/muzzle", muzzleA2));
+                .Add("upper/barrel/muzzle", muzzleA2).Ammo(Caliber556, "5,56×45", 30, LoadMesh("ar_mag_30")));
             c.Presets.Add(Rifle("preset_m4a1", "M4A1", upperM4, chargeM4)
                 .Add("upper/top", carryHandle)
                 .Add("grip", gripA2).Add("buffer", tubeCarbine).Add("buffer/spring", spring).Add("buffer/stock", stockM4)
                 .Add("upper/barrel", barrel370).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgM4)
-                .Add("upper/barrel/muzzle", muzzleA2));
+                .Add("upper/barrel/muzzle", muzzleA2).Ammo(Caliber556, "5,56×45", 30, LoadMesh("ar_mag_30")));
             c.Presets.Add(Rifle("preset_m16a1", "M16A1", upperA1, chargeEarly)
                 .Add("grip", gripA1).Add("buffer", tubeRifle).Add("buffer/spring", spring).Add("buffer/stock", stockA1)
                 .Add("upper/barrel", barrel508).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgA1)
-                .Add("upper/barrel/muzzle", muzzleA1));
+                .Add("upper/barrel/muzzle", muzzleA1).Ammo(Caliber556, "5,56×45", 20, LoadMesh("ar_mag_20")));
+
+            // ---------- Arsenał: pozostałe bronie z rzutów (po jednej konfiguracji) ----------
+            WeaponArsenalCatalog.AddTo(c, (id, name, shortName, connector, w, h, mass, tags) => Part(c, id, name, shortName, connector, w, h, mass, tags), Preset);
             Describe(c);
             return c;
         }

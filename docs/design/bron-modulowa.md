@@ -1,6 +1,6 @@
 # Broń z podzespołów: notatka projektowa
 
-Stan: rdzeń i AR-15 z części (modele z rzutów, 3 konfiguracje: M16A2, M4A1, M16A1). Wymiana części u rusznikarza ([rusznikarz.md](rusznikarz.md)); bez serwisu.
+Stan: rdzeń i AR-15 z części (modele z rzutów, 3 konfiguracje: M16A2, M4A1, M16A1), za nimi 34 bronie arsenału ([arsenal.md](arsenal.md)). Wymiana części u rusznikarza ([rusznikarz.md](rusznikarz.md)); bez serwisu.
 
 ## Rdzeń wspólny dla broni i detektorów (`Strefa.Devices`)
 - `PartDefinition` (przedmiot ekwipunku): **złącze** (`Connector`, tag np. `Connector.Thread.556`), **sloty** na kolejne części, **punkty** (`Anchors`: wylot, oko, chwyty...), **modele** (`Models`: siatka + położenie i obrót w układzie części, akcent).
@@ -29,5 +29,5 @@ Detektor użyje tego samego: inna kategoria części, inne punkty i komponenty (
 - Części z ekwipunku gracza u rusznikarza (teraz tylko skrzynia stołu).
 - Serwis: przegląd w dłoniach, wycieranie w terenie, rozkładanie na stole (zob. Zadania_na_pozniej.md).
 - Sekwencje usuwania zacięć zamiast T.
-- Materiały części (na razie dwa kolory), więcej broni z Kreatora assetów (AK-74 ma już eksport).
+- Materiały części (na razie dwa kolory).
 - Magazynek jako część z gniazdem (`Connector.Magwell...`) zamiast osobnego obiektu.

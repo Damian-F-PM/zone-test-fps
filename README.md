@@ -61,7 +61,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Nakładka debugowa | F3 |
 | Rusznikarz (stół obok zbrojowni, x ≈ 9,5, z ≈ −4,5): spójrz na stół, F – usiądź. Punkt montażu: LPM albo W / S + F; warianty: A / D albo kółko (od razu na broni, słupki pokazują zmianę); W / S przesuwa dodatek po szynie; szyna na łożu / lufie: zegar obok broni (klik albo Z / X: godzina co 30°), W / S płynnie wzdłuż, C albo przyciski: mocowanie (śruby, obejmy, trytytki, taśma); F / Enter zostaw, Esc wróć; Q / E albo PPM obraca broń; Esc w widoku broni wstaje | F, LPM, A / D, W / S, Z / X, C, Esc |
 | Laser na broni: włącz / wyłącz; podgląd IR (widać laser podczerwieni). Luneta powiększa obraz w okularze w celowaniu (PPM), kolimator: kropka w tubusie | J / N |
-| Broń z podzespołów (test, AR-15: M16A2 → M4A1 → M16A1): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
+| Broń z podzespołów (test, AR-15: M16A2 → M4A1 → M16A1, potem 34 bronie arsenału z modeli z rzutów; stojak z bronią w zbrojowni wybiera wprost, magazynki do każdej w skrzynce z przedmiotami): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |
 | Statusy testowe: tętno +30, zmęczenie długie (0 / 0,4 / 0,8), zmęczone ręce | F10, F11, F12 |
 | Ekwipunek testowy: nogi (spodnie / ogrodniczki / nic), kurtka, oporządzenie (plate carrier / chest rig / nic), plecak | F6, F7, F8, F9 |

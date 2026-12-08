@@ -720,6 +720,9 @@ namespace Strefa.Editor.Building
                 var d = Def<ItemDefinition>(id);
                 if (d != null) supplies.Items.Add(d);
             }
+            // Magazynki do wszystkich broni ze stojaka (kaliber i pojemność jak w konfiguracji).
+            foreach (var item in catalog.Items)
+                if (item is MagazineDefinition && !supplies.Items.Contains(item)) supplies.Items.Add(item);
 
             // Stół MOLLE (obok skrzynki z przedmiotami): wybór kamizelki albo plecaka z MOLLE i układanie ładownic.
             var desk = GreyboxFactory.Box("Armory_MolleTable", root, new Vector3(7.5f, 0.45f, 0f), new Vector3(1.6f, 0.9f, 0.9f), wood);

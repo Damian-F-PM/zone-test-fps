@@ -73,7 +73,7 @@ namespace Strefa.Weapons
         {
             if (handler != null) handler.LeftHandGoal = this;
             var rig = handler != null ? handler.Weapon : null;
-            if (rig != null && rig.Definition != null) handler.Ammo.Configure(rig.Definition.MagazineCapacity);
+            if (rig != null) handler.Ammo.Configure(rig.EffectiveMagazineCapacity, rig.Caliber ?? "");
             CaptureMagazineRest();
         }
 
@@ -91,6 +91,7 @@ namespace Strefa.Weapons
         {
             if (handler == null || handler.Weapon == null || handler.Weapon.Definition == null) return;
             var ammo = handler.Ammo;
+            if (!IsReloading) SyncAmmo(handler.Weapon, ammo);
 
             if (!IsReloading && !InputBlocked && input != null && input.ReloadPressedThisFrame && ammo.CanReload)
                 TryBegin(ammo, handler.Weapon.Definition.ReloadTimeScale);
@@ -112,13 +113,32 @@ namespace Strefa.Weapons
             DebugOverlay.SetLine("Przeładowanie", IsReloading ? $"{ReloadPlan.DisplayName(_steps[_index].Phase)} ({_index + 1}/{_steps.Count})" : (_status.Length > 0 ? _status : "—"));
         }
 
+        /// <summary>
+        /// Broń zmieniła kaliber albo pojemność magazynka (inna konfiguracja): niezgodny magazynek-przedmiot wraca do kieszeni
+        /// (bez miejsca spada), a broń dostaje pełny magazynek bez przedmiotu (wygoda testów). Zgodny zostaje w broni.
+        /// </summary>
+        private void SyncAmmo(WeaponRig rig, WeaponAmmo ammo)
+        {
+            int capacity = rig.EffectiveMagazineCapacity;
+            string caliber = rig.Caliber ?? "";
+            if (capacity == ammo.Capacity && caliber == ammo.Caliber) return;
+            var inserted = ammo.InsertedMagazine;
+            bool fits = inserted != null
+                ? inserted.Capacity == capacity && AmmoCaliber.Matches(inserted.AmmoTag, caliber)
+                : capacity == ammo.Capacity && (ammo.Caliber.Length == 0 || ammo.Caliber == caliber);
+            if (fits) { ammo.Configure(capacity, caliber); return; }
+            if (inserted != null && Supply != null && !Supply.Store(inserted)) Supply.Drop(inserted, rig.Magazine, Vector3.zero);
+            ammo.Rearm(capacity, caliber);
+            _status = $"inna amunicja: {(rig.CaliberName.Length > 0 ? rig.CaliberName : caliber)}, magazynek {capacity}";
+        }
+
         private void TryBegin(WeaponAmmo ammo, float timeScale)
         {
             _next = null;
             if (Supply != null)
             {
                 int current = ammo.MagazineInserted ? ammo.Magazine : -1;
-                _next = Supply.PickReplacement(ammo.Capacity, current);
+                _next = Supply.PickReplacement(ammo.Capacity, current, ammo.Caliber);
                 if (_next == null) { _status = "brak pełniejszego magazynka pod ręką"; return; }
             }
             _status = "";

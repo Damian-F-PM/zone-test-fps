@@ -7,6 +7,15 @@ namespace Strefa.Weapons
     {
         int Rounds { get; set; }
         int Capacity { get; }
+        /// <summary>Tag amunicji w magazynku (np. Ammo.556x45.FMJ); null = nieznany.</summary>
+        string AmmoTag { get; }
+    }
+
+    /// <summary>Zgodność amunicji z kalibrem broni: tag kalibru albo tag pod nim (Ammo.545x39.PS pasuje do Ammo.545x39).</summary>
+    public static class AmmoCaliber
+    {
+        public static bool Matches(string ammoTag, string caliber) =>
+            string.IsNullOrEmpty(caliber) || ammoTag == caliber || (ammoTag != null && ammoTag.StartsWith(caliber + "."));
     }
 
     /// <summary>
@@ -16,7 +25,7 @@ namespace Strefa.Weapons
     public interface IMagazineSupply
     {
         /// <summary>Najlepszy magazynek na wymianę: zgodny, najwięcej naboi i więcej niż <paramref name="currentRounds"/>. Nie wyjmuje go. Null = brak.</summary>
-        IMagazine PickReplacement(int capacity, int currentRounds);
+        IMagazine PickReplacement(int capacity, int currentRounds, string caliber = null);
         /// <summary>Poza lewej dłoni przy kieszeni ostatnio wybranego magazynka (tam też trafia stary przy wymianie).</summary>
         bool TryGetPouchPose(out Vector3 position, out Quaternion rotation);
         /// <summary>Wyjmuje magazynek z kieszeni.</summary>
