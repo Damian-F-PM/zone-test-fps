@@ -83,16 +83,16 @@ namespace Strefa.Weapons
 
         [Header("Odrzut: wymuszenie i układ z regulatorami PID")]
         public RecoilForcing Forcing = new RecoilForcing();
-        [Tooltip("Oś lufy nad punktem podparcia kolby (m): im wyżej, tym mocniej lufa idzie w górę (kolba prosta ok. 0,04, opadająca ok. 0,07).")]
-        public float BoreHeight = 0.05f;
+        [Tooltip("Ramię podrzutu (m): oś lufy nad punktem podparcia (kolba, przy pistolecie nadgarstek) razem z dźwignią strzelca. Jedna definicja dla całego arsenału, więc wartość pośrednia: 0,12 daje pistoletowi ok. 1°, strzelbie ok. 5°.")]
+        public float BoreHeight = 0.12f;
         [Tooltip("Losowy moment w bok względem momentu podrzutu.")]
         public float YawTorqueRatio = 0.25f;
         [Tooltip("Promień bezwładności broni względem dołka (m): I = masa × promień².")]
-        public float GyrationRadius = 0.36f;
-        [Tooltip("Strzelec trzyma broń: tył (N/m, N·s/m), podrzut i bok (N·m/rad, N·m·s/rad).")]
-        public PidGains LinearPid = new PidGains(3000f, 0f, 110f, 0.02f);
-        public PidGains PitchPid = new PidGains(60f, 40f, 4f, 0.02f);
-        public PidGains YawPid = new PidGains(50f, 30f, 3.5f, 0.02f);
+        public float GyrationRadius = 0.32f;
+        [Tooltip("Strzelec trzyma broń: tył (N/m, N·s/m), podrzut i bok (N·m/rad, N·m·s/rad). Tłumienie Kd dobrane tak, żeby zmęczony chwyt (wzmocnienia ×0,5) wracał bez wahań w ok. 0,45 s; Ki = 0, bo po strzale nie ma stałej siły, a całka dawała przeregulowanie.")]
+        public PidGains LinearPid = new PidGains(3000f, 0f, 200f, 0.02f);
+        public PidGains PitchPid = new PidGains(80f, 0f, 12f, 0.02f);
+        public PidGains YawPid = new PidGains(67f, 0f, 10f, 0.02f);
 
         [Header("Chwyt wypoczęty (lewa dłoń daleko na łożu, pochylenie do przodu)")]
         [Tooltip("O ile najwyżej lewa dłoń sięga dalej po łożu niż punkt chwytu (m); skraca się do zasięgu ręki. Na chwycie przednim i pistolecie bez zmian.")]

@@ -56,6 +56,34 @@ namespace Strefa.Tests
             Assert.Less(PeakRise(6.4f, gain: 1.3f), base_, "Pewniejszy chwyt");
         }
 
+        [TestCase(3.88f, 4.66f, 1.3f)]   // AR-15, chwyt wypoczęty
+        [TestCase(3.88f, 4.66f, 0.51f)]  // AR-15, zmęczony (0,8 × powrót 0,64)
+        [TestCase(3.4f, 14.2f, 0.51f)]   // strzelba 12
+        [TestCase(0.65f, 3.13f, 1.3f)]   // pistolet 9 mm
+        public void DefinitionDefaults_ReturnWithoutOscillation(float mass, float momentum, float gain)
+        {
+            var def = ScriptableObject.CreateInstance<WeaponDefinition>();
+            try
+            {
+                var r = new WeaponRecoil();
+                var p = r.Plant;
+                p.Mass = mass; p.Inertia = mass * def.GyrationRadius * def.GyrationRadius; p.BoreHeight = def.BoreHeight;
+                p.LinearPid = def.LinearPid; p.PitchPid = def.PitchPid; p.YawPid = def.YawPid; p.Gain = gain;
+                r.Fire(def.Forcing, momentum, 0f);
+                float peak = 0f, below = 0f, at05 = 0f;
+                for (int i = 1; i <= 600; i++)
+                {
+                    r.Step(0.001f);
+                    float rise = -r.Angles.x;
+                    peak = Mathf.Max(peak, rise); below = Mathf.Min(below, rise);
+                    if (i == 500) at05 = Mathf.Abs(rise);
+                }
+                Assert.Less(-below, peak * 0.1f, "Przeregulowanie poniżej 10%");
+                Assert.Less(at05, peak * 0.1f, "Po 0,5 s lufa wraca do celu");
+            }
+            finally { Object.DestroyImmediate(def); }
+        }
+
         [Test]
         public void Stable_ReturnsToZeroAfterBurst()
         {

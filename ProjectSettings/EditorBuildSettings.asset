@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Strefa/Scenes/TestGym.unity
     guid: 63777f665811ace41bcaeb20b7c442f9
+  - enabled: 1
+    path: Assets/Strefa/Scenes/Strzelnica.unity
+    guid: a866835017db6644c874fac87a59272a
   m_configObjects: {}

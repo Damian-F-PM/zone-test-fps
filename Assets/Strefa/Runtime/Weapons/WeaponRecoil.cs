@@ -154,13 +154,13 @@ namespace Strefa.Weapons
     {
         public float Mass = 3.4f;
         /// <summary>Moment bezwładności względem dołka (kg·m²).</summary>
-        public float Inertia = 0.45f;
+        public float Inertia = 0.35f;
         /// <summary>Oś lufy nad punktem podparcia kolby (m): ramię, na którym odrzut podrzuca lufę.</summary>
-        public float BoreHeight = 0.05f;
+        public float BoreHeight = 0.12f;
         public float YawTorqueRatio = 0.25f;
-        public PidGains LinearPid = new PidGains(3000f, 0f, 110f, 0.02f);
-        public PidGains PitchPid = new PidGains(60f, 40f, 4f, 0.02f);
-        public PidGains YawPid = new PidGains(50f, 30f, 3.5f, 0.02f);
+        public PidGains LinearPid = new PidGains(3000f, 0f, 200f, 0.02f);
+        public PidGains PitchPid = new PidGains(80f, 0f, 12f, 0.02f);
+        public PidGains YawPid = new PidGains(67f, 0f, 10f, 0.02f);
         /// <summary>Mnożnik wszystkich wzmocnień (chwyt, zmęczenie).</summary>
         public float Gain = 1f;
     }

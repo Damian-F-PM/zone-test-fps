@@ -89,23 +89,23 @@ MonoBehaviour:
     SecondaryShare: 0.35
     SecondaryDelay: 0.025
     SecondaryDuration: 0.02
-  BoreHeight: 0.05
+  BoreHeight: 0.12
   YawTorqueRatio: 0.25
-  GyrationRadius: 0.36
+  GyrationRadius: 0.32
   LinearPid:
     Kp: 3000
     Ki: 0
-    Kd: 110
+    Kd: 200
     IntegralLimit: 0.02
   PitchPid:
-    Kp: 60
-    Ki: 40
-    Kd: 4
+    Kp: 80
+    Ki: 0
+    Kd: 12
     IntegralLimit: 0.02
   YawPid:
-    Kp: 50
-    Ki: 30
-    Kd: 3.5
+    Kp: 67
+    Ki: 0
+    Kd: 10
     IntegralLimit: 0.02
   RestedHandReach: 0.1
   RestedLean: 7

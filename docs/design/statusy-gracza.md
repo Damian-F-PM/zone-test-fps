@@ -19,6 +19,7 @@ TODO: poprawić animację zdejmowania plecaka (mało immersyjna).
 - Dwa chwyty zależne od zmęczenia długiego (przejście 0,6–0,8): wypoczęty (lewa dłoń dalej na łożu, pochylenie, większe wzmocnienia PID) i zmęczony (dłoń przy gnieździe magazynka, kolba nad dołkiem, wyprostowany). `SupportGrip`, pola Rested*/Tired* w `WeaponDefinition`.
 - Odrzut jako układ dynamiczny (`WeaponRecoil`): wymuszenie strzału `RecoilForcing` (pęd z amunicji `AmmoRecoilTable` albo z definicji, impuls główny i wtórny od zamka), broń jako obiekt (masa, moment bezwładności, ramię osi lufy nad kolbą), trzy regulatory PID strzelca (tył, podrzut, bok). Ciało jeszcze nie reaguje (drugi obiekt PID, później).
 - Strzelnica do strojenia: scena `Strzelnica` (`WeaponRangeBuilder`), panel `WeaponTuningPanel` (F1), osobne strojenie broni przez `WeaponDefinition.HandlingOverrides` (kopie w `Assets/Strefa/Tuning/Weapons`).
+- Strojenie domyślne odrzutu (wspólne dla arsenału): `BoreHeight` 0,12 m (ramię razem z dźwignią strzelca, żeby pistolet miał ok. 1°, a strzelba ok. 5°), `GyrationRadius` 0,32 m, PID podrzutu (80, 0, 12), boku (67, 0, 10), tyłu (3000, 0, 200). Ki = 0: po strzale nie ma stałej siły, a całka dawała przeregulowanie do 60% i powrót > 1 s. Po strzale lufa wraca w ok. 0,45 s bez wahań, zmęczony chwyt (wzmocnienia ×0,5) podrzuca ok. 2,2× wyżej. Wyjątek: PKM zmęczony 13% przeregulowania i 0,9 s (ciężki). Test: `RecoilModelTests.DefinitionDefaults_ReturnWithoutOscillation`.
 
 ### Chwyt wypoczęty i zmęczony: położenie dłoni
 
