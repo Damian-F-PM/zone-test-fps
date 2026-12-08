@@ -13,7 +13,7 @@ namespace Strefa.Weapons
     public static class WeaponVisuals
     {
         public const string PartsRootName = "Parts";
-        public const string ClampsName = "Clamps";
+        public const string ClampsName = "Fasteners";
         private const float Clearance = 0.0003f;
 
         /// <summary>Buduje części od nowa (stare usuwa). Zwraca obiekt każdej widocznej części (klucz: ścieżka, "" = korzeń).</summary>
@@ -57,62 +57,79 @@ namespace Strefa.Weapons
         }
 
         /// <summary>
-        /// Zaciski części w slotach <see cref="PartSlotSpec.Clamped"/>: dwie obejmy (ćwierć od końców części) wokół otoczki
-        /// przekroju części-gospodarza i zaciśniętej części, ucha ze śrubą z boku.
+        /// Mocowania części na odcinkach montażowych (szyny na łożu i lufie): obejmy śrubowe, trytytki, opaski albo taśma
+        /// po przekroju siatek gospodarza i szyny (przecięcia trójkątów płaszczyzną, nie same wierzchołki), jedna przy
+        /// krótkiej szynie, dwie (ćwierć od końców) przy dłuższej. Przykręcona szyna: łby śrub na wierzchu, bez opasek.
         /// </summary>
         private static void BuildClamps(Transform parts, List<PlacedPart> layout, Dictionary<string, GameObject> built, Material body)
         {
-            MeshData data = null;
+            var byKind = new Dictionary<FastenerKind, MeshData>();
+            var hostSoups = new Dictionary<string, MeshSoup>();
             foreach (var p in layout)
             {
                 if (p.Parent == null) continue;
                 var parentPlaced = layout.Find(l => l.Item == p.Parent);
-                var slot = parentPlaced.Definition?.FindSlot(p.SlotId);
-                if (slot == null || !slot.Clamped) continue;
+                var zone = DeviceAssembly.ZoneOf(p.Parent, p.SlotId);
+                if (zone == null) continue;
                 if (!built.TryGetValue(p.Path, out var self) || !built.TryGetValue(parentPlaced.Path, out var host)) continue;
-
-                var hostPts = Points(parts, host.transform);
-                var selfPts = Points(parts, self.transform);
-                if (hostPts.Count == 0 || selfPts.Count == 0) continue;
-                var all = new List<Vector3>(hostPts);
-                all.AddRange(selfPts);
+                var placement = DeviceAssembly.Placement(p.Parent, p.SlotId);
+                var spec = FastenerSpec.For(placement.Fastener);
+                if (!byKind.TryGetValue(spec.Kind, out var data)) byKind[spec.Kind] = data = new MeshData();
 
                 Vector3 axis = self.transform.localRotation * Vector3.forward;
                 Vector3 up = self.transform.localRotation * Vector3.up;
                 var frame = new SectionFrame(self.transform.localPosition, axis, up);
-                float min = float.MaxValue, max = float.MinValue;
-                foreach (var v in selfPts) { float a = frame.Along(v); min = Mathf.Min(min, a); max = Mathf.Max(max, a); }
-                float length = max - min;
-                var spec = FastenerSpec.For(FastenerKind.ScrewClamp);
-                // Ucha śruby z boku szyny (90° od kierunku, w którym szyna wystaje).
-                var head = new Vector2(1f, 0f);
-                data ??= new MeshData();
-                foreach (float u in length < 0.04f ? new[] { 0.5f } : new[] { 0.25f, 0.75f })
+                float length = Mathf.Max(0.01f, p.Definition.RailFootprint);
+                float[] at = length < 0.04f ? new[] { 0.5f } : new[] { 0.25f, 0.75f };
+
+                if (spec.Kind == FastenerKind.Screws)
                 {
-                    var f = frame.At(min + length * u);
-                    var loop = StrapSection.Loop(all, f, spec.Width * 0.5f + 0.002f, Clearance);
-                    if (loop != null) data.Append(StrapMeshBuilder.Build(loop, f, spec, head, p.Path.GetHashCode()));
+                    // Łby śrub między poprzeczkami szyny, na jej szyjce (+Y szyny).
+                    foreach (float u in at)
+                    {
+                        float z = Mathf.Round(length * u / 0.01f) * 0.01f;
+                        ScrewHead(data, frame.To3D(new Vector2(0f, RailNeckTop), z), up, axis);
+                    }
+                    continue;
+                }
+
+                if (!hostSoups.TryGetValue(parentPlaced.Path, out var hostSoup))
+                    hostSoups[parentPlaced.Path] = hostSoup = MeshSoup.From(parts, host.transform);
+                var soup = hostSoup.Near(frame, -0.01f, length + 0.01f, 0.1f);
+                soup.Add(MeshSoup.From(parts, self.transform));
+                // Zamek / ucho z boku szyny (90° od kierunku, w którym szyna wystaje).
+                var head = new Vector2(1f, 0f);
+                for (int k = 0; k < at.Length; k++)
+                {
+                    var f = frame.At(length * at[k]);
+                    var loop = soup.Loop(f, spec.Width * 0.5f + 0.002f, Clearance);
+                    if (loop != null) data.Append(StrapMeshBuilder.Build(loop, f, spec, head, p.Path.GetHashCode() + k * 31));
                 }
             }
-            if (data == null || data.Vertices.Count == 0) return;
-            var go = new GameObject(ClampsName);
-            go.transform.SetParent(parts, false);
-            WeaponStrapMounts.AddRenderer(go, data.ToMesh(ClampsName), body, FastenerSpec.For(FastenerKind.ScrewClamp).Color);
+            foreach (var kv in byKind)
+            {
+                if (kv.Value.Vertices.Count == 0) continue;
+                var go = new GameObject($"{ClampsName}_{kv.Key}");
+                go.transform.SetParent(parts, false);
+                WeaponStrapMounts.AddRenderer(go, kv.Value.ToMesh(go.name), body, FastenerSpec.For(kv.Key).Color);
+            }
         }
 
-        /// <summary>Wierzchołki siatek obiektu we współrzędnych <paramref name="space"/>.</summary>
-        private static List<Vector3> Points(Transform space, Transform part)
+        /// <summary>Wierzch szyjki szyny Picatinny (placeholder), tam siedzą łby śrub.</summary>
+        public const float RailNeckTop = 0.007f;
+
+        /// <summary>Łeb śruby (walec z nacięciem) na powierzchni o normalnej <paramref name="normal"/>.</summary>
+        public static void ScrewHead(MeshData data, Vector3 center, Vector3 normal, Vector3 along)
         {
-            var list = new List<Vector3>();
-            var toSpace = space.worldToLocalMatrix;
-            foreach (var mf in part.GetComponentsInChildren<MeshFilter>())
-            {
-                var mesh = mf.sharedMesh;
-                if (mesh == null || !mesh.isReadable) continue;
-                var m = toSpace * mf.transform.localToWorldMatrix;
-                foreach (var v in mesh.vertices) list.Add(m.MultiplyPoint3x4(v));
-            }
-            return list;
+            var head = StrapMeshBuilder.Lathe(new List<Vector2> { new Vector2(0f, 0.0034f), new Vector2(0.0012f, 0.0034f), new Vector2(0.0018f, 0.0022f) }, 10);
+            var rot = Quaternion.LookRotation(normal, along);
+            var moved = new MeshData();
+            foreach (var v in head.Vertices) moved.Vertices.Add(center + rot * v);
+            foreach (var n in head.Normals) moved.Normals.Add(rot * n);
+            moved.Triangles.AddRange(head.Triangles);
+            data.Append(moved);
+            Vector3 side = Vector3.Cross(normal, along).normalized;
+            data.Box(center + normal * 0.0019f, side * 0.0028f, normal * 0.0003f, along.normalized * 0.0004f);
         }
 
         private static void Kill(GameObject go)

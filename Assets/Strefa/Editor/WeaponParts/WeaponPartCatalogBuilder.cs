@@ -199,11 +199,11 @@ namespace Strefa.Editor.WeaponParts
             var barrel508 = Barrel(c, "ar_barrel_508", "Lufa 508 mm (20\")", 0.90f, HandguardRifle,
                 gasBlock: new Vector3(0.0007f, 0.0511f, 0.4489f), muzzle: new Vector3(0.0004f, 0.0297f, 0.5941f), front: 0.6109f,
                 ergonomics: 0f, recoil: 1f);
-            ClampSlot(barrel508, "clamp_barrel", "Szyna na lufie (zaciski)", 0.475f, 180f);
+            RailZoneOn(barrel508, "barrel", "Lufa", 0.484f, 0.586f, 2, BarrelFasteners);
             var barrel370 = Barrel(c, "ar_barrel_370", "Lufa 370 mm (14,5\")", 0.70f, HandguardCarbine,
                 gasBlock: new Vector3(0.0007f, 0.0511f, 0.3127f), muzzle: new Vector3(0.0004f, 0.0297f, 0.4498f), front: 0.4654f,
                 ergonomics: 4f, recoil: 1.08f);
-            ClampSlot(barrel370, "clamp_barrel", "Szyna na lufie (zaciski)", 0.335f, 180f);
+            RailZoneOn(barrel370, "barrel", "Lufa", 0.348f, 0.442f, 2, BarrelFasteners);
 
             var frontSight = Part(c, "ar_front_sight", "Muszka z blokiem gazowym", "Muszka", GasBlockMount, 1, 1, 0.20f, "WeaponPart.GasBlock");
             Models(frontSight, "ar_front_sight");
@@ -213,17 +213,14 @@ namespace Strefa.Editor.WeaponParts
             var hgA2 = Handguard(c, "ar_hg_a2", "Łoże A2 (okrągłe)", HandguardRifle, 0.30f, 0.11f, ergonomics: 3f, 0.115f, 0.41f, "ar_hg_a2_top", "ar_hg_a2_bottom");
             var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.11f, ergonomics: 2f, 0.115f, 0.41f, "ar_hg_a1");
             var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.15f, ergonomics: 6f, 0.115f, 0.275f, "ar_hg_m4_top", "ar_hg_m4_bottom");
-            // Szyny na zaciskach: spód (chwyt przedni tuż przed dłonią) i boki (latarka); wierzch zostaje na przyrządy.
-            foreach (var (hg, side) in new[] { (hgA2, 0.25f), (hgA1, 0.25f), (hgM4, 0.16f) })
-            {
-                ClampSlot(hg, "clamp_bottom", "Szyna pod łożem (zaciski)", 0.12f, 180f);
-                ClampSlot(hg, "clamp_left", "Szyna z lewej (zaciski)", side, 270f);
-                ClampSlot(hg, "clamp_right", "Szyna z prawej (zaciski)", side, 90f);
-            }
+            // Szyny na łożu: kilka, ustawiane wzdłuż i co 30° wokół osi; wierzch zostaje na przyrządy.
+            RailZoneOn(hgA2, "handguard", "Łoże", 0.115f, 0.41f, 3, HandguardFasteners);
+            RailZoneOn(hgA1, "handguard", "Łoże", 0.115f, 0.41f, 3, HandguardFasteners);
+            RailZoneOn(hgM4, "handguard", "Łoże", 0.115f, 0.275f, 3, HandguardFasteners);
 
             // ---------- Szyny na zaciskach (interfejs montażowy, placeholder Picatinny) i dodatki na szynę ----------
-            RailOnClamps(c, "rail_clamp_50", "Szyna na zaciskach 5 cm", 0.05f, 0.06f, ergonomics: -1f);
-            RailOnClamps(c, "rail_clamp_100", "Szyna na zaciskach 10 cm", 0.10f, 0.10f, ergonomics: -2f);
+            RailOnClamps(c, "rail_clamp_50", "Szyna 5 cm (Picatinny)", 0.05f, 0.06f, ergonomics: -1f);
+            RailOnClamps(c, "rail_clamp_100", "Szyna 10 cm (Picatinny)", 0.10f, 0.10f, ergonomics: -2f);
             var foregrip = Part(c, "foregrip_vertical", "Chwyt przedni pionowy", "Chwyt przedni", Picatinny, 1, 2, 0.09f, ForegripPart);
             Stats(c, foregrip, ergonomics: 4f, recoil: 0.93f);
             foregrip.RailFootprint = 0.03f;
@@ -294,8 +291,8 @@ namespace Strefa.Editor.WeaponParts
             { "ar_muzzle_a2", "Tłumik płomienia, trochę zmniejsza podrzut." },
             { "ar_muzzle_a1", "Trójzębny tłumik płomienia." },
             { "ak74_muzzle", "Hamulec z AK-74: inny gwint (5,45), na AR-15 nie wejdzie." },
-            { "rail_clamp_50", "Krótki odcinek szyny na dwóch obejmach śrubowych: na łoże albo lufę." },
-            { "rail_clamp_100", "Długi odcinek szyny na obejmach: zmieści chwyt i przesunie się dalej." },
+            { "rail_clamp_50", "Krótki odcinek szyny: na łoże albo lufę, w dowolnym miejscu i pod kątem; przykręcony, na obejmach, trytytkach albo taśmie." },
+            { "rail_clamp_100", "Długi odcinek szyny: zmieści chwyt i dodatek albo przesunie się dalej." },
             { "foregrip_vertical", "Pionowy chwyt: lewa dłoń trzyma go zamiast łoża, mniejszy odrzut." },
             { "light_rail", "Latarka na szynę (L włącza, ręka sięga do włącznika z tyłu)." },
         };
@@ -306,37 +303,54 @@ namespace Strefa.Editor.WeaponParts
                 if (Descriptions.TryGetValue(p.Id, out var d)) p.Description = d;
         }
 
-        // ---------- Szyny na zaciskach ----------
+        // ---------- Odcinki na szyny ----------
+
+        public const string RailSlotPrefix = "rail_";
+        private static readonly FastenerKind[] HandguardFasteners =
+            { FastenerKind.ScrewClamp, FastenerKind.Screws, FastenerKind.ZipTie, FastenerKind.SteelZipTie, FastenerKind.HoseClamp, FastenerKind.Tape };
+        /// <summary>W lufę się nie wkręca.</summary>
+        private static readonly FastenerKind[] BarrelFasteners =
+            { FastenerKind.ScrewClamp, FastenerKind.ZipTie, FastenerKind.SteelZipTie, FastenerKind.HoseClamp, FastenerKind.Tape };
 
         /// <summary>
-        /// Miejsce na szynę na zaciskach: szyna dosunięta do powierzchni części (najdalszy wierzchołek modeli w kierunku
-        /// <paramref name="angle"/> na długości 10 cm od <paramref name="z0"/>), oś +Y szyny od części na zewnątrz.
+        /// Odcinek na <paramref name="slots"/> szyn wzdłuż osi lufy (z od <paramref name="z0"/> do <paramref name="z1"/>)
+        /// z tablicą odległości powierzchni od osi (przekroje siatek części co 5 mm, 12 godzin).
         /// </summary>
-        private static void ClampSlot(PartDefinition host, string id, string name, float z0, float angle)
+        private static void RailZoneOn(PartDefinition host, string id, string name, float z0, float z1, int slots, FastenerKind[] fasteners)
         {
-            var dir = SectionFrame.AngleDirection(angle);
-            float support = 0.012f;
-            bool any = false;
+            var zone = new RailZone(id, name, new Vector3(0f, BoreY, z0), new Vector3(0f, BoreY, z1), fasteners);
+            ComputeSupport(zone, host);
+            host.RailZones.Add(zone);
+            for (int i = 1; i <= slots; i++)
+                host.Slots.Add(new PartSlotSpec($"{RailSlotPrefix}{id}_{i}", $"Szyna na odcinku: {name.ToLowerInvariant()} ({i})", ClampMount)
+                    .Only(RailPart).InZone(id));
+        }
+
+        /// <summary>Tablica <see cref="RailZone.Support"/> z modeli części (przekrój płaszczyzną, otoczka, najdalszy punkt w kierunku godziny).</summary>
+        public static void ComputeSupport(RailZone zone, PartDefinition host)
+        {
+            var soup = new MeshSoup();
             foreach (var m in host.Models)
+                soup.Add(m.Mesh, Matrix4x4.TRS(m.Position, m.Rotation, Vector3.one));
+            int n = Mathf.FloorToInt(zone.Length / zone.SampleStep) + 1;
+            zone.Support = new float[n * RailZone.Clocks];
+            var frame = zone.Frame;
+            for (int i = 0; i < n; i++)
             {
-                if (m.Mesh == null || !m.Mesh.isReadable) continue;
-                foreach (var v0 in m.Mesh.vertices)
+                var hull = soup.Hull(frame.At(i * zone.SampleStep), zone.SampleStep * 0.5f);
+                for (int c = 0; c < RailZone.Clocks; c++)
                 {
-                    var v = m.Position + m.Rotation * v0;
-                    if (v.z < z0 - 0.002f || v.z > z0 + 0.102f) continue;
-                    float d = (v.x * dir.x) + ((v.y - BoreY) * dir.y);
-                    if (!any || d > support) { support = d; any = true; }
+                    var dir = SectionFrame.AngleDirection(RailZone.ClockAngle(c));
+                    zone.Support[i * RailZone.Clocks + c] = hull.Count > 0 ? Mathf.Max(0.004f, Hull2D.Support(hull, dir)) : zone.Fallback;
                 }
             }
-            support += 0.0005f;
-            host.Slots.Add(new PartSlotSpec(id, name, ClampMount).Only(RailPart).OnClamps()
-                .At(dir.x * support, BoreY + dir.y * support, z0).Turned(0f, 0f, -angle));
         }
 
         private static PartDefinition RailOnClamps(WeaponPartCatalog c, string id, string name, float length, float mass, float ergonomics)
         {
             var r = Part(c, id, name, "Szyna", ClampMount, Mathf.CeilToInt(length / 0.1f), 1, mass, RailPart);
             Stats(c, r, ergonomics: ergonomics);
+            r.RailFootprint = length;
             r.Models.Add(new PartModel(GeneratedMesh(id, RailMesh(length))));
             r.Slots.Add(new PartSlotSpec("rail", "Na szynie", Picatinny).At(0f, RailTop, 0f).Rail(length));
             return r;
@@ -549,6 +563,7 @@ namespace Strefa.Editor.WeaponParts
             d.Anchors = new List<PartAnchor>();
             d.Models = new List<PartModel>();
             d.StrapZones = new List<StrapZone>();
+            d.RailZones = new List<RailZone>();
             c.Parts.Add(d);
             return d;
         }

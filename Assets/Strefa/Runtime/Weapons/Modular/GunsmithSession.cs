@@ -43,6 +43,8 @@ namespace Strefa.Weapons
         private readonly List<ItemInstance> _displaced = new List<ItemInstance>();
         private ItemInstance _original;
         private int _originalNotch;
+        private RailPlacement _originalPlacement;
+        private bool _hadPlacement;
 
         public PartBench Bench { get; }
         public DeviceAssembly Assembly => Bench.Assembly;
@@ -77,6 +79,8 @@ namespace Strefa.Weapons
             Path = path;
             _original = point.Current;
             _originalNotch = DeviceAssembly.Notch(point.Parent, point.Slot.Id);
+            _hadPlacement = point.Slot.IsZone && point.Current != null;
+            _originalPlacement = DeviceAssembly.Placement(point.Parent, point.Slot.Id);
             Before = Measure(Assembly);
             BuildChoices(point);
             Index = 0;
@@ -159,7 +163,109 @@ namespace Strefa.Weapons
             {
                 Bench.Refill(item, _displaced);
                 Assembly.SetNotch(point.Parent, point.Slot.Id, notch);
+                // Inny wariant szyny staje tam, gdzie stała poprzednia (jeśli się mieści).
+                if (_hadPlacement) Assembly.SetPlacement(point.Parent, point.Slot.Id, _originalPlacement, out _);
             }
+            return true;
+        }
+
+        // ---------- Odcinek montażowy (szyny wzdłuż i wokół osi) ----------
+
+        /// <summary>Odcinek wybranego punktu (null, gdy punkt nie jest miejscem na odcinku).</summary>
+        public RailZone Zone => Path != null ? DeviceAssembly.ZoneOf(Point.Parent, Point.Slot.Id) : null;
+
+        /// <summary>Położenie części w wybranym punkcie odcinka.</summary>
+        public RailPlacement Placement => Path != null ? DeviceAssembly.Placement(Point.Parent, Point.Slot.Id) : default;
+
+        public bool HasPlacement => Zone != null && Point.Current != null;
+
+        private float CurrentLength => DeviceAssembly.PartOf(Point.Current)?.RailFootprint ?? 0f;
+
+        /// <summary>Czy na tej godzinie (przy obecnym położeniu wzdłuż) da się postawić część: dozwolona i wolna.</summary>
+        public bool ClockFree(int clock, out string reason)
+        {
+            reason = null;
+            if (!HasPlacement) { reason = "brak części"; return false; }
+            var p = Placement;
+            p.Clock = clock;
+            return DeviceAssembly.CanPlace(Point.Parent, Point.Slot.Id, CurrentLength, p, out reason);
+        }
+
+        /// <summary>Przesuwa część wzdłuż odcinka o <paramref name="meters"/> (płynnie). Zatrzymuje się przed inną szyną.</summary>
+        public bool MoveAlong(float meters)
+        {
+            if (!HasPlacement || Mathf.Approximately(meters, 0f)) return false;
+            var p = Placement;
+            float from = p.Along;
+            p.Along = Mathf.Clamp(from + meters, 0f, Zone.MaxAlong(CurrentLength));
+            if (!Place(p))
+            {
+                // Dosuń do przeszkody małymi krokami.
+                float step = Mathf.Sign(meters) * 0.001f;
+                var q = Placement;
+                for (int i = 0; i < 200 && Mathf.Abs(q.Along - from) < Mathf.Abs(meters); i++)
+                {
+                    var next = q;
+                    next.Along += step;
+                    if (!DeviceAssembly.CanPlace(Point.Parent, Point.Slot.Id, CurrentLength, next, out _)) break;
+                    q = next;
+                }
+                if (Mathf.Approximately(q.Along, from)) return false;
+                Place(q);
+            }
+            return true;
+        }
+
+        /// <summary>Ustawia godzinę (0..11, 0 = 12). Odmowa z powodem, gdy nie wolno albo zajęte.</summary>
+        public bool SetClock(int clock)
+        {
+            if (!HasPlacement) return false;
+            var p = Placement;
+            p.Clock = RailZone.Wrap(clock);
+            return Place(p);
+        }
+
+        /// <summary>Obraca część na następną wolną godzinę w kierunku <paramref name="direction"/>.</summary>
+        public bool TurnClock(int direction)
+        {
+            if (!HasPlacement) return false;
+            int now = Placement.Clock, step = direction >= 0 ? 1 : -1;
+            for (int i = 1; i < RailZone.Clocks; i++)
+                if (ClockFree(now + step * i, out _)) return SetClock(now + step * i);
+            Message = "Nie ma wolnej godziny";
+            return false;
+        }
+
+        /// <summary>Następne mocowanie dozwolone na odcinku (śruby, obejmy, trytytki, taśma...).</summary>
+        public bool CycleFastener(int direction)
+        {
+            if (!HasPlacement) return false;
+            var kinds = new List<FastenerKind>(Zone.AllowedFasteners());
+            if (kinds.Count == 0) return false;
+            var p = Placement;
+            int i = kinds.IndexOf(p.Fastener);
+            p.Fastener = kinds[((i < 0 ? 0 : i + (direction >= 0 ? 1 : -1)) + kinds.Count) % kinds.Count];
+            return Place(p);
+        }
+
+        public bool SetFastener(FastenerKind kind)
+        {
+            if (!HasPlacement) return false;
+            var p = Placement;
+            p.Fastener = kind;
+            return Place(p);
+        }
+
+        private bool Place(RailPlacement p)
+        {
+            var point = Point;
+            var before = DeviceAssembly.Placement(point.Parent, point.Slot.Id);
+            if (!Assembly.SetPlacement(point.Parent, point.Slot.Id, p, out string reason)) { Message = reason; return false; }
+            var after = DeviceAssembly.Placement(point.Parent, point.Slot.Id);
+            if (!after.Equals(before)) Changed = true;
+            _originalPlacement = after;
+            _hadPlacement = true;
+            Message = after.ToString();
             return true;
         }
 

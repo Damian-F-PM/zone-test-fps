@@ -72,7 +72,7 @@ namespace Strefa.Weapons
 
             var root = new GameObject(RootName).transform;
             root.SetParent(weapon, false);
-            var allHost = HostPoints(weapon, partsRoot);
+            var soup = MeshSoup.From(weapon, partsRoot);
             Vector3? leftGrip = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.LeftGrip, out var lg, out _) ? lg + offset : (Vector3?)null;
 
             foreach (var p in layout)
@@ -81,19 +81,21 @@ namespace Strefa.Weapons
                     if (m.Item == null || !StrapMounts.TryFindZone(p.Definition.StrapZones, m.ZoneId, out var zone)) continue;
                     var mountable = StrapMountable.Of(m.Item.Definition);
                     if (mountable == null || mountable.Profile.Count < 2) continue;
-                    var light = BuildOne(root, p, m, zone, mountable, allHost, offset, leftGrip, body);
+                    var light = BuildOne(root, p, m, zone, mountable, soup, offset, leftGrip, body);
                     if (light != null) lights.Add(light);
                 }
             return lights;
         }
 
         private static MountedLight BuildOne(Transform root, PlacedPart host, StrapMount m, StrapZone zone, StrapMountable item,
-            List<Vector3> allHost, Vector3 offset, Vector3? leftGrip, Material body)
+            MeshSoup soup, Vector3 offset, Vector3? leftGrip, Material body)
         {
             Vector3 start = host.TransformPoint(zone.Start) + offset, end = host.TransformPoint(zone.End) + offset;
             var frame = new SectionFrame(start, end - start, host.Rotation * zone.Up);
             float zoneLength = Vector3.Distance(start, end);
-            var hostPts = NearZone(allHost, frame, zoneLength);
+            // Przekrój z siatki (przecięcia krawędzi co 3 mm), nie same wierzchołki: długie ścianki bez wierzchołków też się liczą.
+            var near = soup.Near(frame, -0.05f, zoneLength + 0.05f, 0.12f);
+            var hostPts = near.SurfacePoints(frame, -0.05f, zoneLength + 0.05f, 0.003f);
 
             float length = item.Length;
             float center = StrapMounts.CenterOnZone(m.Along, length, zoneLength);
@@ -119,15 +121,13 @@ namespace Strefa.Weapons
 
             // Opaski po otoczce: broń + przedmiot.
             var straps = new MeshData();
-            var all = new List<Vector3>(hostPts);
-            all.AddRange(itemPts);
             var head = SectionFrame.AngleDirection(m.Angle + 90f);
             var positions = StrapMounts.StrapPositions(center, length, zoneLength);
             for (int k = 0; k < positions.Count; k++)
             {
                 var f = frame.At(positions[k]);
-                var loop = StrapSection.Loop(all, f, spec.Width * 0.5f + 0.002f, Clearance);
-                straps.Append(StrapMeshBuilder.Build(loop, f, spec, head, m.Seed + k * 31));
+                var loop = near.Loop(f, spec.Width * 0.5f + 0.002f, Clearance, itemPts);
+                if (loop != null) straps.Append(StrapMeshBuilder.Build(loop, f, spec, head, m.Seed + k * 31));
             }
             var strapGo = new GameObject($"Straps_{spec.DisplayName}");
             strapGo.transform.SetParent(root, false);
@@ -158,12 +158,12 @@ namespace Strefa.Weapons
             }
 
             if (m.Switch == SwitchKind.Pad)
-                result.SwitchPoint = BuildPad(root, frame, zone, zoneLength, hostPts, itemOrigin, tail, leftGrip, m.Seed, body);
+                result.SwitchPoint = BuildPad(root, frame, zone, zoneLength, near, hostPts, itemOrigin, tail, leftGrip, m.Seed, body);
             return result;
         }
 
         /// <summary>Pad żelowy na taśmie pod kciukiem lewej dłoni i kabel do tyłu latarki, przypięty trytytką. Zwraca punkt nacisku.</summary>
-        private static Vector3 BuildPad(Transform root, SectionFrame frame, StrapZone zone, float zoneLength, List<Vector3> hostPts,
+        private static Vector3 BuildPad(Transform root, SectionFrame frame, StrapZone zone, float zoneLength, MeshSoup near, List<Vector3> hostPts,
             Vector3 lightTail, float tailAlong, Vector3? leftGrip, int seed, Material body)
         {
             float along = leftGrip.HasValue ? frame.Along(leftGrip.Value) + 0.035f : zoneLength * 0.4f;
@@ -171,7 +171,7 @@ namespace Strefa.Weapons
             float angle = zone.AllowsAngle(290f) ? 290f : zone.MaxAngle;
             var dir2 = SectionFrame.AngleDirection(angle);
             var f = frame.At(along);
-            var hull = StrapSection.Hull(hostPts, f, 0.006f);
+            var hull = near.Hull(f, 0.006f);
             float support = hull.Count > 0 ? Hull2D.Support(hull, dir2) : 0.02f;
             Vector3 n = frame.Direction3D(dir2);
             Vector3 t = Vector3.Cross(frame.Axis, n).normalized;
@@ -179,12 +179,8 @@ namespace Strefa.Weapons
 
             var data = new MeshData();
             data.Box(padCenter, n * 0.003f, t * 0.009f, frame.Axis * 0.0175f);
-            var padPts = new List<Vector3>();
-            foreach (var v in data.Vertices) padPts.Add(v);
-            var all = new List<Vector3>(hostPts);
-            all.AddRange(padPts);
             var tape = FastenerSpec.For(FastenerKind.Tape);
-            var loop = StrapSection.Loop(all, f, 0.0125f + 0.002f, Clearance);
+            var loop = near.Loop(f, 0.0125f + 0.002f, Clearance, data.Vertices);
             var tapeData = StrapMeshBuilder.Build(loop, f, tape, SectionFrame.AngleDirection(angle + 90f), seed + 101);
             var padGo = new GameObject("Pad");
             padGo.transform.SetParent(root, false);
@@ -215,10 +211,8 @@ namespace Strefa.Weapons
             if (Mathf.Abs(a1 - a0) > 0.06f)
             {
                 var mid = frame.At((a0 + a1) * 0.5f);
-                var cablePts = new List<Vector3>(hostPts);
-                cablePts.AddRange(cable.Vertices);
-                var tieLoop = StrapSection.Loop(cablePts, mid, 0.004f, Clearance);
-                cable.Append(StrapMeshBuilder.Build(tieLoop, mid, FastenerSpec.For(FastenerKind.ZipTie), dir2, seed + 211));
+                var tieLoop = near.Loop(mid, 0.004f, Clearance, cable.Vertices);
+                if (tieLoop != null) cable.Append(StrapMeshBuilder.Build(tieLoop, mid, FastenerSpec.For(FastenerKind.ZipTie), dir2, seed + 211));
             }
             var cableGo = new GameObject("Cable");
             cableGo.transform.SetParent(root, false);

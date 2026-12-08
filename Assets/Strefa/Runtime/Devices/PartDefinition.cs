@@ -28,8 +28,8 @@ namespace Strefa.Devices
         public float RailLength;
         [Tooltip("Odstęp ząbków szyny (Picatinny: 10 mm).")]
         public float RailPitch = 0.01f;
-        [Tooltip("Część siedzi na zaciskach śrubowych obejmujących tę część (rysowane po otoczce przekroju).")]
-        public bool Clamped;
+        [Tooltip("Miejsce na odcinku montażowym (RailZone o tym id): część ustawia się płynnie wzdłuż i co 30° wokół osi, z wybranym mocowaniem.")]
+        public string Zone = "";
         [Tooltip("Położenie początku zamontowanej części względem początku tej części.")]
         public Vector3 Position;
         public Vector3 Euler;
@@ -46,9 +46,11 @@ namespace Strefa.Devices
         public PartSlotSpec Inside() { Internal = true; return this; }
         public PartSlotSpec Turned(float x, float y, float z) { Euler = new Vector3(x, y, z); return this; }
         public PartSlotSpec Rail(float length, float pitch = 0.01f) { RailLength = length; RailPitch = pitch; return this; }
-        public PartSlotSpec OnClamps() { Clamped = true; return this; }
+        public PartSlotSpec InZone(string zoneId) { Zone = zoneId; return this; }
 
         public bool IsRail => RailLength > 0f && RailPitch > 0f;
+        /// <summary>Miejsce ustawiane dowolnie na odcinku (<see cref="RailZone"/>), a nie stały punkt.</summary>
+        public bool IsZone => !string.IsNullOrEmpty(Zone);
 
         /// <summary>Ile ząbków można przesunąć część o długości <paramref name="footprint"/> (0 = jedno miejsce).</summary>
         public int MaxNotch(float footprint) =>
@@ -129,6 +131,16 @@ namespace Strefa.Devices
         public List<PartModel> Models = new List<PartModel>();
         [Tooltip("Odcinki, do których można przypiąć rzeczy opaskami (trytytki, taśma, opaska ślimakowa), np. latarkę na łożu.")]
         public List<StrapZone> StrapZones = new List<StrapZone>();
+        [Tooltip("Odcinki na szyny ustawiane wzdłuż i wokół osi (sloty z Zone = id odcinka).")]
+        public List<RailZone> RailZones = new List<RailZone>();
+
+        public RailZone FindRailZone(string id)
+        {
+            if (RailZones == null || string.IsNullOrEmpty(id)) return null;
+            foreach (var z in RailZones)
+                if (z != null && z.Id == id) return z;
+            return null;
+        }
 
         public PartSlotSpec FindSlot(string slotId)
         {
