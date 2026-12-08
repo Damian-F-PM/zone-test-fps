@@ -41,6 +41,14 @@ namespace Strefa.Weapons
         public float CenterOfMassOverride = 0.4f;
         [Tooltip("Lewa dłoń trzyma chwyt przedni (nie łoże): w chwycie wypoczętym nie sięga dalej.")]
         public bool LeftGripIsForegrip;
+        [Tooltip("Promień chwytu pistoletowego (m): do niego zginają się palce prawej dłoni.")]
+        public float RightGripRadius = 0.016f;
+        [Tooltip("Promień łoża w miejscu lewej dłoni (m).")]
+        public float HandguardRadius = 0.021f;
+        [Tooltip("Promień chwytu przedniego (m).")]
+        public float ForegripRadius = 0.015f;
+        /// <summary>Promień chwytu lewej dłoni: chwyt przedni albo łoże.</summary>
+        public float SupportGripRadius => LeftGripIsForegrip ? ForegripRadius : HandguardRadius;
         [Tooltip("Mnożnik odrzutu z części (kolba, hamulec, tłumik...).")]
         public float RecoilScale = 1f;
         [Tooltip("Mnożnik szybkości celowania z ergonomii części.")]

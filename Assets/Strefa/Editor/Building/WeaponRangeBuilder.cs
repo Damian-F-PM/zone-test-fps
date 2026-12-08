@@ -76,6 +76,7 @@ namespace Strefa.Editor.Building
                 MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white),
                 bodyModel: BodyMeshBinder.LoadBaseBody(), saveBodyMeshes: true,
                 proportions: PlayerBuilder.GetOrCreateProportionsPreset());
+            PlayerBuilder.AssignHandPosePresets(player);
             player.transform.position = Vector3.zero;
             var wounds = player.GetComponent<PlayerWounds>();
             if (wounds != null) wounds.Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
