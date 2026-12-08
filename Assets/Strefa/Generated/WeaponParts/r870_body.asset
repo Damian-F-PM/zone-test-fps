@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "Remington 870, kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: barrel
     DisplayName: Lufa

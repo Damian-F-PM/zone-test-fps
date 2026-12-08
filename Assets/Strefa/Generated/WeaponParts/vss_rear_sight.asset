@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.vss.rear_sight
   Description: "VSS Wintoriez, kaliber 9\xD739. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

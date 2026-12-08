@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "Glock 17, kaliber 9\xD719. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: barrel
     DisplayName: Lufa

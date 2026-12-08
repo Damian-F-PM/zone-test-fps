@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "HK MP5, kaliber 9\xD719. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: charge
     DisplayName: "R\u0105czka zamka"

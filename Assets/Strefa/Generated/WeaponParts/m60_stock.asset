@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.m60.stock
   Description: "M60E4, kaliber 7,62\xD751. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

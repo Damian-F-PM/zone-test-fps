@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.g36.stock
   Description: "HK G36, kaliber 5,56\xD745. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

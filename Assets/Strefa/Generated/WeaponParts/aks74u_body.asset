@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "AKS-74U, kaliber 5,45\xD739. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: gas_block
     DisplayName: Blok gazowy

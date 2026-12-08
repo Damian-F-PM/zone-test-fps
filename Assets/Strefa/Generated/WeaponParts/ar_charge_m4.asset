@@ -30,6 +30,7 @@ MonoBehaviour:
   Connector: Connector.ChargingHandle.AR15
   Description: "R\u0105czka M4, \u0142atwiej z\u0142apa\u0107."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

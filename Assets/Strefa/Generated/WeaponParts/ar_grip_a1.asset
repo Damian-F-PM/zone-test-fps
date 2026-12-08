@@ -30,6 +30,7 @@ MonoBehaviour:
   Connector: Connector.Grip.AR15
   Description: "G\u0142adki chwyt, troch\u0119 gorzej le\u017Cy w d\u0142oni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors:
   - Id: RightGrip

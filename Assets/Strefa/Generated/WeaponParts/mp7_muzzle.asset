@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.mp7.muzzle
   Description: "HK MP7A1, kaliber 4,6\xD730. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

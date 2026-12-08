@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.ak74.grip
   Description: "AK-74, kaliber 5,45\xD739. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

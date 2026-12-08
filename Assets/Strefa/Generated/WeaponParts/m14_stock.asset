@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.m14.stock
   Description: "M14 (M1A), kaliber 7,62\xD751. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

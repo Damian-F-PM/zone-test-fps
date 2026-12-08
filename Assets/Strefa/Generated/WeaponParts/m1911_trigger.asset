@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.m1911.trigger
   Description: M1911A1, kaliber .45 ACP. Pasuje tylko do tej broni.
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

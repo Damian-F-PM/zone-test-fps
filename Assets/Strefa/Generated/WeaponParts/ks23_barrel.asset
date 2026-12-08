@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.ks23.barrel
   Description: "KS-23M, kaliber 23\xD775 mm R. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

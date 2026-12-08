@@ -125,6 +125,8 @@ namespace Strefa.Devices
         [TextArea] public string Description = "";
         [Tooltip("Długość zajmowana na szynie (m), dla części na szynie Picatinny.")]
         public float RailFootprint;
+        [Tooltip("Rodzaj, którego w urządzeniu może być tylko jedna część (np. chwyt przedni). Pusto = bez ograniczeń.")]
+        public string UniqueKind = "";
         public List<PartSlotSpec> Slots = new List<PartSlotSpec>();
         public List<PartAnchor> Anchors = new List<PartAnchor>();
         [Tooltip("Modele części (bez modelu część nie jest widoczna, np. zamek, sprężyna).")]

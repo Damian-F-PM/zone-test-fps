@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.mts255.barrel
   Description: "MTs-255-12, kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

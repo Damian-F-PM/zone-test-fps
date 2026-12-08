@@ -30,6 +30,7 @@ MonoBehaviour:
   Connector: Connector.Clamp
   Description: "Kr\xF3tki odcinek szyny: na \u0142o\u017Ce albo luf\u0119, w dowolnym miejscu i pod k\u0105tem; przykr\u0119cony, na obejmach, trytytkach albo ta\u015Bmie."
   RailFootprint: 0.05
+  UniqueKind: 
   Slots:
   - Id: rail
     DisplayName: Na szynie

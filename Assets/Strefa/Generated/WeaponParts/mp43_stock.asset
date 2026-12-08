@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.mp43.stock
   Description: "MP-43-1C (dubelt\xF3wka), kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:
