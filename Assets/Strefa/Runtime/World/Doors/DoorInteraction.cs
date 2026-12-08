@@ -70,6 +70,7 @@ namespace Strefa.World
             _focus = pocketsBusy ? null : FindDoor();
             if (_working != null && (_working != _focus || !input.InteractHeld)) Stop();
             if (_focus == null) { DebugOverlay.RemoveLine("Drzwi"); return; }
+            if (pockets != null) pockets.ClaimInteract(); // F przy drzwiach: bez chowania przedmiotu podwójnym F
 
             var model = _focus.Model;
             if (input.KickPressedThisFrame && _working == null) Kick(model);

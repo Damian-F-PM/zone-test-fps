@@ -84,6 +84,8 @@ namespace Strefa.World
             _messageTimer -= dt;
             if (input == null || eye == null || motor == null) return;
 
+            // F przy linie (punkt kotwiczny, lina w rękach, zjazd): bez chowania przedmiotu podwójnym F.
+            if (pockets != null && _phase != Phase.Idle) pockets.ClaimInteract();
             if (_phase == Phase.OnRope) { UpdateOnRope(dt); return; }
             if (_phase == Phase.Falling) { UpdateFalling(dt); return; }
             if (_phase == Phase.Holding) { UpdateHolding(); return; }
@@ -91,6 +93,7 @@ namespace Strefa.World
             // Z liną w dłoni punkt kotwiczny działa też przy patrzeniu w dół (kaloryfer, hak przy podłodze).
             bool pocketsBusy = pockets != null && ((pockets.ModeActive && !pockets.HoldsTool) || pockets.Busy || pockets.ExternalBusy);
             _focus = pocketsBusy ? null : FindAnchor();
+            if (_focus != null && pockets != null) pockets.ClaimInteract();
             if (pocketsBusy && _phase != Phase.Idle) Cancel(null);
 
             if (_phase == Phase.Anchoring) UpdateAnchoring(dt);

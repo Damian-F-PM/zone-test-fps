@@ -31,6 +31,7 @@ namespace Strefa.Player
         /// <summary>Maksymalny odstęp dwóch wciśnięć Shift (s).</summary>
         public float DoubleTapWindow = 0.3f;
         private float _lastSprintPress = -10f;
+        private float _lastInteractPress = -10f;
         public bool CrouchToggledThisFrame { get; private set; }
         /// <summary>Z: położenie się / wstanie z leżenia na kucanie.</summary>
         public bool ProneToggledThisFrame { get; private set; }
@@ -51,6 +52,8 @@ namespace Strefa.Player
         public bool InteractPressedThisFrame { get; private set; }
         /// <summary>F przytrzymane (czynności przy drzwiach: wytrych, łom; lina).</summary>
         public bool InteractHeld { get; private set; }
+        /// <summary>Drugie F w oknie <see cref="DoubleTapWindow"/> (poza menu): z przedmiotem w ręce chowa go do pasującej ładownicy.</summary>
+        public bool InteractDoubleTappedThisFrame { get; private set; }
         /// <summary>Kopniak (K).</summary>
         public bool KickPressedThisFrame { get; private set; }
         /// <summary>Szybki dostęp (Y): broń ↔ wybrane narzędzie.</summary>
@@ -191,6 +194,13 @@ namespace Strefa.Player
             }, MenuOpen, LookBlocked);
             InteractPressedThisFrame = routed.Interact;
             InteractHeld = routed.InteractHeld;
+            InteractDoubleTappedThisFrame = false;
+            if (routed.Interact)
+            {
+                float now = Time.unscaledTime;
+                InteractDoubleTappedThisFrame = now - _lastInteractPress <= DoubleTapWindow;
+                _lastInteractPress = InteractDoubleTappedThisFrame ? -10f : now;
+            }
             ReloadPressedThisFrame = routed.Reload;
             KickPressedThisFrame = routed.Kick;
             MenuNextPressedThisFrame = routed.MenuNext;
