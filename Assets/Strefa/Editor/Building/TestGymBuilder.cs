@@ -509,6 +509,7 @@ namespace Strefa.Editor.Building
             player.transform.position = Vector3.zero;
             player.GetComponent<Strefa.Vitals.PlayerWounds>().Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
             BuildArmory(catalog);
+            GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
             BuildDarkRoom();
             BuildHealRoom(catalog);
             player.GetComponent<Strefa.World.CampInteraction>().Settings = Strefa.Editor.Camp.CampSettingsBuilder.Generate();

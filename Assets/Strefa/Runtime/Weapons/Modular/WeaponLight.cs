@@ -95,7 +95,7 @@ namespace Strefa.Weapons
             var timing = LightSwitchTimeline.For(l.Switch);
             string where = l.Switch == SwitchKind.Pad ? "pad żelowy" : "włącznik z tyłu";
             DebugOverlay.SetLine("Latarka (L)", $"{l.Name}: {(l.State != null && l.State.On ? "włączona" : "wyłączona")}, {where} ({timing.Total:0.00} s), "
-                + FastenerSpec.For(l.Mount.Fastener).DisplayName);
+                + (l.Mount != null ? FastenerSpec.For(l.Mount.Fastener).DisplayName : "na szynie"));
         }
     }
 }

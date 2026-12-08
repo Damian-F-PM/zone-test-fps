@@ -79,6 +79,12 @@ namespace Strefa.Mounting
                     data.Box(p + n * (spec.Thickness + 0.0035f), n * 0.0035f, t * 0.007f, a * (spec.Width * 0.5f + 0.0015f));
                     data.Box(p + n * (spec.Thickness + 0.0085f), n * 0.002f, t * 0.008f, a * 0.002f);
                     break;
+                case FastenerKind.ScrewClamp:
+                    // Dwa ucha obejmy i śruba przez nie (zacisk szyny).
+                    data.Box(p + n * (spec.Thickness + 0.004f) + t * 0.0032f, n * 0.004f, t * 0.0016f, a * spec.Width * 0.5f);
+                    data.Box(p + n * (spec.Thickness + 0.004f) - t * 0.0032f, n * 0.004f, t * 0.0016f, a * spec.Width * 0.5f);
+                    data.Box(p + n * (spec.Thickness + 0.005f), n * 0.0018f, t * 0.0075f, a * 0.0018f);
+                    break;
                 case FastenerKind.SteelZipTie:
                     data.Box(p + n * (spec.Thickness + 0.0015f), n * 0.0015f, t * 0.003f, a * (spec.Width * 0.5f + 0.0005f));
                     data.Box(p + n * (spec.Thickness + 0.0012f) + t * 0.008f, n * spec.Thickness, t * 0.005f, a * spec.Width * 0.5f);

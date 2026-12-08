@@ -34,4 +34,5 @@ Ciemna piwnica (`TestGymLayout.DarkRoomOrigin` = (−18, 0, 34)): przed wejście
 - Szpej (troki na plecaku, rzeczy na szelkach) ma użyć tego samego `Strefa.Mounting`; na razie tylko broń.
 - Zmiana konfiguracji broni (F4, stojak) buduje nowe części, więc latarka znika.
 - Przypinanie tylko na stole (menu); docelowo w terenie z trytytkami z kieszeni.
-- Kolejne dodatki na tej samej technologii: odcinek szyny na stalowych opaskach, owijki chwytu i łoża, podkładka pod policzek, gumka z nabojami, sklejone magazynki, kolorowa taśma na magazynkach, owijka maskująca.
+- Ta sama technika rysuje obejmy szyn na zaciskach (`FastenerKind.ScrewClamp`, `WeaponVisuals`, [rusznikarz.md](rusznikarz.md)).
+- Kolejne dodatki na tej samej technologii: owijki chwytu i łoża, podkładka pod policzek, gumka z nabojami, sklejone magazynki, kolorowa taśma na magazynkach, owijka maskująca.

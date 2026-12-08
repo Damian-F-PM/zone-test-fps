@@ -248,7 +248,8 @@ namespace Strefa.Weapons
             return list;
         }
 
-        private static void AddRenderer(GameObject go, Mesh mesh, Material body, Color color)
+        /// <summary>Renderer siatki opaski / bryły w kolorze (materiał z obu stron, wspólny dla koloru).</summary>
+        public static void AddRenderer(GameObject go, Mesh mesh, Material body, Color color)
         {
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>();

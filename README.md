@@ -59,6 +59,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Lustro obok szafy w zbrojowni: F przy lustrze (albo „Lustro: przebierz się” w menu szafy) – widok na odbicie, przy kieszeniach noszonego ubrania i oporządzenia opisy (nazwa, rozmiar, co się mieści). Pierścień: kategoria (spodnie, góra, kurtka), potem wariant albo „Zdejmij”; zdjęte wraca do szafy z zawartością kieszeni | F, E / Q / kółko: obróć, F / LPM: wybierz, R / PPM / Esc: wstecz i wyjście |
 | Latarka na broni: włącz / zgaś (lewa ręka sięga do włącznika: z tyłu latarki wolniej, pad żelowy szybko). Latarkę przypina się na stole z opaskami przed ciemną piwnicą (x ≈ −18, z ≈ 34): F – przypnij (trytytki, stalowe trytytki, opaski ślimakowe, taśma), zmień opaski, stronę, przód / tył łoża, włącznik, zdejmij | L, stół: F |
 | Nakładka debugowa | F3 |
+| Rusznikarz (stół obok zbrojowni, x ≈ 9,5, z ≈ −4,5): spójrz na stół, F – usiądź. Punkt montażu: LPM albo W / S + F; warianty: A / D albo kółko (od razu na broni, słupki pokazują zmianę); W / S przesuwa dodatek po szynie; F / Enter zostaw, Esc wróć; Q / E albo PPM obraca broń; Esc w widoku broni wstaje | F, LPM, A / D, W / S, Esc |
 | Broń z podzespołów (test, AR-15: M16A2 → M4A1 → M16A1): następna konfiguracja / wyczyść / brud +25% / zużycie +20% | F4 / F5 / F2 / Shift+F2 |
 | Usuń zacięcie (placeholder: przeładowanie zamka; pełne przeładowanie R też usuwa) | T |
 | Statusy testowe: tętno +30, zmęczenie długie (0 / 0,4 / 0,8), zmęczone ręce | F10, F11, F12 |

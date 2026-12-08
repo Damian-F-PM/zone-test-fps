@@ -66,10 +66,18 @@ namespace Strefa.Editor.WeaponParts
         public const string BoltMount = "Connector.Bolt.AR15";
         public const string FiringPinMount = "Connector.FiringPin.AR15";
         public const string SpringMount = "Connector.Spring.Buffer";
+        /// <summary>Szyna na zaciskach śrubowych: regulowane obejmy, pasują na łoże i lufę.</summary>
+        public const string ClampMount = "Connector.Clamp";
+        public const string Picatinny = "Connector.Rail.Picatinny";
 
         public const string Sight = "WeaponPart.Sight";
         public const string MuzzleDevice = "WeaponPart.Muzzle";
         public const string LightPart = "WeaponPart.Light";
+        public const string RailPart = "WeaponPart.Rail";
+        public const string ForegripPart = "WeaponPart.Foregrip";
+        public const string MeshFolder = Folder + "/Meshes";
+        /// <summary>Wysokość wierzchu szyny Picatinny (placeholder) nad jej podstawą.</summary>
+        public const float RailTop = 0.0095f;
         /// <summary>Wysokość osi lufy w układzie AR (y), wokół niej leżą opaski na łożu.</summary>
         public const float BoreY = 0.033f;
 
@@ -122,7 +130,7 @@ namespace Strefa.Editor.WeaponParts
             {
                 UpperMount, GripMount, BufferTubeMount, StockMount, StockRifle, StockCarbine, BarrelMount, GasBlockMount,
                 HandguardMount, HandguardRifle, HandguardCarbine, ChargingHandleMount, CarryHandleMount, Thread556, Thread545,
-                BoltMount, FiringPinMount, SpringMount,
+                BoltMount, FiringPinMount, SpringMount, ClampMount, Picatinny, RailPart, ForegripPart,
                 "WeaponPart.Lower", "WeaponPart.Upper", "WeaponPart.Stock", "WeaponPart.BufferTube", "WeaponPart.Grip",
                 "WeaponPart.Barrel", "WeaponPart.GasBlock", "WeaponPart.Handguard", "WeaponPart.ChargingHandle",
                 Sight, MuzzleDevice, LightPart, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
@@ -169,7 +177,7 @@ namespace Strefa.Editor.WeaponParts
 
             // ---------- Mechanizm (bez modelu, tylko stan) ----------
             var bolt = Part(c, "ar_bolt", "Zamek z suwadłem", "Zamek", BoltMount, 2, 1, 0.3f, "WeaponPart.Internal.Bolt");
-            bolt.Slots.Add(new PartSlotSpec("firing_pin", "Iglica", FiringPinMount, required: true));
+            bolt.Slots.Add(new PartSlotSpec("firing_pin", "Iglica", FiringPinMount, required: true).Inside());
             Condition(bolt, 0.004f, 0.0004f, MalfunctionType.FailureToExtract, 0.02f, MalfunctionType.FailureToExtract, 0.03f);
             var pin = Part(c, "ar_firing_pin", "Iglica", "Iglica", FiringPinMount, 1, 1, 0.01f, "WeaponPart.Internal.FiringPin");
             Condition(pin, 0.002f, 0.0005f, MalfunctionType.FailureToFire, 0.006f, MalfunctionType.FailureToFire, 0.02f);
@@ -191,9 +199,11 @@ namespace Strefa.Editor.WeaponParts
             var barrel508 = Barrel(c, "ar_barrel_508", "Lufa 508 mm (20\")", 0.90f, HandguardRifle,
                 gasBlock: new Vector3(0.0007f, 0.0511f, 0.4489f), muzzle: new Vector3(0.0004f, 0.0297f, 0.5941f), front: 0.6109f,
                 ergonomics: 0f, recoil: 1f);
+            ClampSlot(barrel508, "clamp_barrel", "Szyna na lufie (zaciski)", 0.475f, 180f);
             var barrel370 = Barrel(c, "ar_barrel_370", "Lufa 370 mm (14,5\")", 0.70f, HandguardCarbine,
                 gasBlock: new Vector3(0.0007f, 0.0511f, 0.3127f), muzzle: new Vector3(0.0004f, 0.0297f, 0.4498f), front: 0.4654f,
                 ergonomics: 4f, recoil: 1.08f);
+            ClampSlot(barrel370, "clamp_barrel", "Szyna na lufie (zaciski)", 0.335f, 180f);
 
             var frontSight = Part(c, "ar_front_sight", "Muszka z blokiem gazowym", "Muszka", GasBlockMount, 1, 1, 0.20f, "WeaponPart.GasBlock");
             Models(frontSight, "ar_front_sight");
@@ -203,6 +213,30 @@ namespace Strefa.Editor.WeaponParts
             var hgA2 = Handguard(c, "ar_hg_a2", "Łoże A2 (okrągłe)", HandguardRifle, 0.30f, 0.11f, ergonomics: 3f, 0.115f, 0.41f, "ar_hg_a2_top", "ar_hg_a2_bottom");
             var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.11f, ergonomics: 2f, 0.115f, 0.41f, "ar_hg_a1");
             var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.15f, ergonomics: 6f, 0.115f, 0.275f, "ar_hg_m4_top", "ar_hg_m4_bottom");
+            // Szyny na zaciskach: spód (chwyt przedni tuż przed dłonią) i boki (latarka); wierzch zostaje na przyrządy.
+            foreach (var (hg, side) in new[] { (hgA2, 0.25f), (hgA1, 0.25f), (hgM4, 0.16f) })
+            {
+                ClampSlot(hg, "clamp_bottom", "Szyna pod łożem (zaciski)", 0.12f, 180f);
+                ClampSlot(hg, "clamp_left", "Szyna z lewej (zaciski)", side, 270f);
+                ClampSlot(hg, "clamp_right", "Szyna z prawej (zaciski)", side, 90f);
+            }
+
+            // ---------- Szyny na zaciskach (interfejs montażowy, placeholder Picatinny) i dodatki na szynę ----------
+            RailOnClamps(c, "rail_clamp_50", "Szyna na zaciskach 5 cm", 0.05f, 0.06f, ergonomics: -1f);
+            RailOnClamps(c, "rail_clamp_100", "Szyna na zaciskach 10 cm", 0.10f, 0.10f, ergonomics: -2f);
+            var foregrip = Part(c, "foregrip_vertical", "Chwyt przedni pionowy", "Chwyt przedni", Picatinny, 1, 2, 0.09f, ForegripPart);
+            Stats(c, foregrip, ergonomics: 4f, recoil: 0.93f);
+            foregrip.RailFootprint = 0.03f;
+            foregrip.Models.Add(new PartModel(GeneratedMesh("foregrip_vertical", ForegripMesh())));
+            // Dłoń obejmuje chwyt w połowie wysokości (oś +Y chwytu = od szyny na zewnątrz).
+            foregrip.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(0.03f, 0.05f, 0.015f)));
+            var railLight = Part(c, "light_rail", "Latarka na szynę", "Latarka", Picatinny, 1, 1, 0.14f, LightPart);
+            Stats(c, railLight, ergonomics: -1f);
+            railLight.RailFootprint = 0.02f;
+            railLight.Components.Add(FlashlightComponent.Tactical90s());
+            railLight.Models.Add(new PartModel(GeneratedMesh("light_rail", RailLightMesh(railLight.FindComponent<FlashlightComponent>().Profile))));
+            railLight.Anchors.Add(new PartAnchor(RailLights.Emitter, new Vector3(0f, RailLightAxis, RailLightTail + 0.136f)));
+            railLight.Anchors.Add(new PartAnchor(RailLights.Switch, new Vector3(0f, RailLightAxis, RailLightTail - 0.004f)));
 
             // ---------- Dodatki przypinane opaskami (stół z opaskami) ----------
             var light = Part(c, "light_tac90", "Latarka taktyczna (lata 90.)", "Latarka", "", 1, 1, 0.12f, LightPart);
@@ -230,7 +264,153 @@ namespace Strefa.Editor.WeaponParts
                 .Add("grip", gripA1).Add("buffer", tubeRifle).Add("buffer/spring", spring).Add("buffer/stock", stockA1)
                 .Add("upper/barrel", barrel508).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgA1)
                 .Add("upper/barrel/muzzle", muzzleA1));
+            Describe(c);
             return c;
+        }
+
+        // ---------- Opisy u rusznikarza (słowami, bez tabel) ----------
+
+        private static readonly Dictionary<string, string> Descriptions = new Dictionary<string, string>
+        {
+            { "ar_upper_m16a2", "Rączka transportowa z przeziernikiem A2 (regulacja na wiatr i odległość)." },
+            { "ar_upper_m16a1", "Wczesna komora z prostszym przeziernikiem A1." },
+            { "ar_upper_m4a1", "Płaska, z szyną na wierzchu: celownik albo rączka transportowa do wyboru. Lżejsza." },
+            { "ar_carry_handle", "Rączka z przeziernikiem na płaską komorę M4." },
+            { "ar_charge_early", "Zwykła rączka zamka." },
+            { "ar_charge_m4", "Rączka M4, łatwiej złapać." },
+            { "ar_grip_a2", "Chwyt z podpórką pod palec." },
+            { "ar_grip_a1", "Gładki chwyt, trochę gorzej leży w dłoni." },
+            { "ar_tube_rifle", "Długa rura: tylko kolby karabinowe (A1, A2)." },
+            { "ar_tube_carbine", "Krótka rura: kolba M4." },
+            { "ar_stock_a2", "Długa, stała, najlepiej tłumi odrzut, ale broń jest długa." },
+            { "ar_stock_a1", "Krótsza od A2, podobnie tłumi odrzut." },
+            { "ar_stock_m4", "Krótka i lekka, broń zwrotna w ciasnych miejscach; odrzut trochę mocniej." },
+            { "ar_barrel_508", "Długa lufa: łoże karabinowe, broń dłuższa i cięższa, ale spokojna." },
+            { "ar_barrel_370", "Krótka lufa: łoże karabinkowe, broń zwrotna, mocniej podbija." },
+            { "ar_front_sight", "Muszka i blok gazowy: bez nich broń nie działa." },
+            { "ar_hg_a2", "Okrągłe łoże z dwóch połówek." },
+            { "ar_hg_a1", "Trójkątne łoże, lżejsze." },
+            { "ar_hg_m4", "Krótkie łoże karabinka." },
+            { "ar_muzzle_a2", "Tłumik płomienia, trochę zmniejsza podrzut." },
+            { "ar_muzzle_a1", "Trójzębny tłumik płomienia." },
+            { "ak74_muzzle", "Hamulec z AK-74: inny gwint (5,45), na AR-15 nie wejdzie." },
+            { "rail_clamp_50", "Krótki odcinek szyny na dwóch obejmach śrubowych: na łoże albo lufę." },
+            { "rail_clamp_100", "Długi odcinek szyny na obejmach: zmieści chwyt i przesunie się dalej." },
+            { "foregrip_vertical", "Pionowy chwyt: lewa dłoń trzyma go zamiast łoża, mniejszy odrzut." },
+            { "light_rail", "Latarka na szynę (L włącza, ręka sięga do włącznika z tyłu)." },
+        };
+
+        private static void Describe(WeaponPartCatalog c)
+        {
+            foreach (var p in c.Parts)
+                if (Descriptions.TryGetValue(p.Id, out var d)) p.Description = d;
+        }
+
+        // ---------- Szyny na zaciskach ----------
+
+        /// <summary>
+        /// Miejsce na szynę na zaciskach: szyna dosunięta do powierzchni części (najdalszy wierzchołek modeli w kierunku
+        /// <paramref name="angle"/> na długości 10 cm od <paramref name="z0"/>), oś +Y szyny od części na zewnątrz.
+        /// </summary>
+        private static void ClampSlot(PartDefinition host, string id, string name, float z0, float angle)
+        {
+            var dir = SectionFrame.AngleDirection(angle);
+            float support = 0.012f;
+            bool any = false;
+            foreach (var m in host.Models)
+            {
+                if (m.Mesh == null || !m.Mesh.isReadable) continue;
+                foreach (var v0 in m.Mesh.vertices)
+                {
+                    var v = m.Position + m.Rotation * v0;
+                    if (v.z < z0 - 0.002f || v.z > z0 + 0.102f) continue;
+                    float d = (v.x * dir.x) + ((v.y - BoreY) * dir.y);
+                    if (!any || d > support) { support = d; any = true; }
+                }
+            }
+            support += 0.0005f;
+            host.Slots.Add(new PartSlotSpec(id, name, ClampMount).Only(RailPart).OnClamps()
+                .At(dir.x * support, BoreY + dir.y * support, z0).Turned(0f, 0f, -angle));
+        }
+
+        private static PartDefinition RailOnClamps(WeaponPartCatalog c, string id, string name, float length, float mass, float ergonomics)
+        {
+            var r = Part(c, id, name, "Szyna", ClampMount, Mathf.CeilToInt(length / 0.1f), 1, mass, RailPart);
+            Stats(c, r, ergonomics: ergonomics);
+            r.Models.Add(new PartModel(GeneratedMesh(id, RailMesh(length))));
+            r.Slots.Add(new PartSlotSpec("rail", "Na szynie", Picatinny).At(0f, RailTop, 0f).Rail(length));
+            return r;
+        }
+
+        /// <summary>Szyna Picatinny (placeholder): podstawa, szyjka i poprzeczki co 10 mm. Początek = środek tyłu podstawy, +Y na zewnątrz.</summary>
+        public static MeshData RailMesh(float length)
+        {
+            var d = new MeshData();
+            Vector3 X = Vector3.right, Y = Vector3.up, Z = Vector3.forward;
+            d.Box(new Vector3(0f, 0.002f, length * 0.5f), X * 0.0105f, Y * 0.002f, Z * length * 0.5f);
+            d.Box(new Vector3(0f, 0.0055f, length * 0.5f), X * 0.0078f, Y * 0.0015f, Z * length * 0.5f);
+            int n = Mathf.RoundToInt(length / 0.01f);
+            for (int i = 0; i < n; i++)
+                d.Box(new Vector3(0f, RailTop - 0.0015f, (i + 0.5f) * 0.01f), X * 0.0106f, Y * 0.0015f, Z * 0.0024f);
+            return d;
+        }
+
+        /// <summary>Chwyt przedni: zatrzask na szynę i walec 9 cm od szyny na zewnątrz (+Y).</summary>
+        public static MeshData ForegripMesh()
+        {
+            var d = new MeshData();
+            d.Box(new Vector3(0f, 0.004f, 0.015f), Vector3.right * 0.011f, Vector3.up * 0.004f, Vector3.forward * 0.015f);
+            var body = StrapMeshBuilder.Lathe(new List<Vector2> { new Vector2(0f, 0.0125f), new Vector2(0.08f, 0.0135f), new Vector2(0.09f, 0.011f) }, 10);
+            // Oś bryły obrotowej (+Z) obrócona na +Y chwytu.
+            Append(d, body, Matrix4x4.TRS(new Vector3(0f, 0.007f, 0.015f), Quaternion.FromToRotation(Vector3.forward, Vector3.up), Vector3.one));
+            return d;
+        }
+
+        public const float RailLightAxis = 0.0245f, RailLightTail = -0.05f;
+
+        /// <summary>Latarka na szynę: zatrzask i korpus latarki wzdłuż +Z (oś 2,5 cm nad szyną).</summary>
+        public static MeshData RailLightMesh(List<Vector2> profile)
+        {
+            var d = new MeshData();
+            d.Box(new Vector3(0f, 0.004f, 0.01f), Vector3.right * 0.011f, Vector3.up * 0.004f, Vector3.forward * 0.01f);
+            d.Box(new Vector3(0f, 0.012f, 0.01f), Vector3.right * 0.004f, Vector3.up * 0.005f, Vector3.forward * 0.008f);
+            float z0 = profile[0].x;
+            var rel = new List<Vector2>();
+            foreach (var p in profile) rel.Add(new Vector2(p.x - z0, p.y));
+            Append(d, StrapMeshBuilder.Lathe(rel), Matrix4x4.Translate(new Vector3(0f, RailLightAxis, RailLightTail)));
+            return d;
+        }
+
+        private static void Append(MeshData into, MeshData part, Matrix4x4 m)
+        {
+            var moved = new MeshData();
+            foreach (var v in part.Vertices) moved.Vertices.Add(m.MultiplyPoint3x4(v));
+            foreach (var n in part.Normals) moved.Normals.Add(m.MultiplyVector(n).normalized);
+            moved.Triangles.AddRange(part.Triangles);
+            into.Append(moved);
+        }
+
+        /// <summary>Siatka z kodu: w pamięci (testy) albo jako asset w <see cref="MeshFolder"/> (ten sam GUID przy przebudowie).</summary>
+        private static Mesh GeneratedMesh(string id, MeshData data)
+        {
+            if (!_saveAssets) return data.ToMesh(id);
+            if (!AssetDatabase.IsValidFolder(MeshFolder)) AssetDatabase.CreateFolder(Folder, "Meshes");
+            string path = $"{MeshFolder}/{id}.asset";
+            var fresh = data.ToMesh(id);
+            var asset = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (asset == null)
+            {
+                AssetDatabase.CreateAsset(fresh, path);
+                return fresh;
+            }
+            asset.Clear();
+            asset.SetVertices(data.Vertices);
+            asset.SetNormals(data.Normals);
+            asset.SetTriangles(data.Triangles, 0);
+            asset.RecalculateBounds();
+            EditorUtility.SetDirty(asset);
+            Object.DestroyImmediate(fresh);
+            return asset;
         }
 
         // ---------- Pomocnicze ----------
@@ -251,7 +431,7 @@ namespace Strefa.Editor.WeaponParts
             Stats(c, u, ergonomics: ergonomics);
             Models(u, id);
             u.Slots.Add(new PartSlotSpec("barrel", "Lufa", BarrelMount, required: true));
-            u.Slots.Add(new PartSlotSpec("bolt", "Zamek", BoltMount, required: true));
+            u.Slots.Add(new PartSlotSpec("bolt", "Zamek", BoltMount, required: true).Inside());
             u.Slots.Add(new PartSlotSpec("charge", "Rączka zamka", ChargingHandleMount, required: true));
             Condition(u, 0.001f, 0.0001f, MalfunctionType.DoubleFeed, 0.004f, MalfunctionType.DoubleFeed, 0.006f);
             return u;
@@ -273,7 +453,7 @@ namespace Strefa.Editor.WeaponParts
             Models(t, id);
             t.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, new Vector3(0f, 0.03f, id == "ar_tube_rifle" ? -0.3389f : -0.2804f)));
             t.Slots.Add(new PartSlotSpec("stock", "Kolba", stockConnector));
-            t.Slots.Add(new PartSlotSpec("spring", "Sprężyna powrotna", SpringMount, required: true));
+            t.Slots.Add(new PartSlotSpec("spring", "Sprężyna powrotna", SpringMount, required: true).Inside());
             return t;
         }
 

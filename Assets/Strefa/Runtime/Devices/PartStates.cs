@@ -17,6 +17,8 @@ namespace Strefa.Devices
         {
             public string SlotId;
             [SerializeReference] public ItemInstance Part;
+            [Tooltip("Ząbek na szynie (slot z RailLength > 0), 0 = początek szyny.")]
+            public int Notch;
         }
 
         [SerializeField] private List<Mounted> mounted = new List<Mounted>();
@@ -30,10 +32,24 @@ namespace Strefa.Devices
             return null;
         }
 
-        internal void Set(string slotId, ItemInstance part)
+        public int NotchOf(string slotId)
+        {
+            foreach (var m in mounted)
+                if (m.SlotId == slotId) return m.Notch;
+            return 0;
+        }
+
+        internal void Set(string slotId, ItemInstance part, int notch = 0)
         {
             mounted.RemoveAll(m => m.SlotId == slotId);
-            if (part != null) mounted.Add(new Mounted { SlotId = slotId, Part = part });
+            if (part != null) mounted.Add(new Mounted { SlotId = slotId, Part = part, Notch = notch });
+        }
+
+        internal bool SetNotch(string slotId, int notch)
+        {
+            foreach (var m in mounted)
+                if (m.SlotId == slotId) { m.Notch = notch; return true; }
+            return false;
         }
     }
 

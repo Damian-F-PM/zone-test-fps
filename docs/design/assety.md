@@ -8,7 +8,8 @@ Większość gry to greybox. Modele z Blendera (placeholdery PSX, szczegóły: [
 | Ciało gracza | `Assets/Strefa/Art/Characters/BaseBody/BaseBody.fbx` | `ArtSource/Characters/LowPolyBaseBody.blend` (z `ps1Model.zip` Damiana) | `ArtSource/Tools/fit_basebody.py` dopasowuje siatkę do szkieletu manekina; wynik `BaseBody_Fitted.blend` |
 | 4 plecaki (Alice Large, Bundeswehr, Assault Pack, Zipperfox 40) | `Assets/Strefa/Art/Gear/Backpacks/Backpack_*.fbx` | `ArtSource/Gear/Backpacks.blend` | skrypt `ArtSource/Tools/make_backpacks.py`, podgląd `preview_gear.py` |
 | Ubrania (koszula, kurtka, spodnie bojówki, ogrodniczki), plate carrier, chest rig | `Assets/Strefa/Art/Characters/Wearables/*.fbx` (skórowane na szkielecie `BaseBody`) | `ArtSource/Characters/Wearables.blend` | `make_wearables.py`, podgląd z pozami `preview_wearables.py`; w grze prefaby `Generated/Wearables` (`WearableModelBinder`) |
-| AR-15 z części (M16A2, M16A1, M4A1: 27 siatek) | `Assets/Strefa/Art/Weapons/AR15/*.obj` | rzuty broni → Kreator assetów FreeCAD (`C:\claude\freecad_toolbox`) | `ArtSource/Tools/ar15_parts.py` przenosi eksport do układów części ([bron-modulowa.md](bron-modulowa.md)) |
+| AR-15 z części (M16A2, M16A1, M4A1: 27 siatek) | `Assets/Strefa/Art/Weapons/AR15/*.obj` | rzuty broni → Kreator assetów FreeCAD (`C:\claude\freecad_toolbox`) | `ArtSource/Tools/ar15_parts.py` przenosi eksport do układów części ([bron-modulowa.md](bron-modulowa.md)); import bez konwersji osi (Unity odwraca tylko X) |
+| Szyny na zaciskach, chwyt przedni, latarka na szynę (placeholdery) | `Assets/Strefa/Generated/WeaponParts/Meshes/*.asset` | kod | `WeaponPartCatalogBuilder` (`MeshData`), [rusznikarz.md](rusznikarz.md) |
 | Łom 45 cm | `Assets/Strefa/Art/Gear/Tools/Tool_Crowbar.fbx` | `ArtSource/Gear/Tools.blend` | `make_tools.py` |
 
 Wszystko naraz: `ArtSource/Tools/build_placeholders.sh <python_z_bpy>`.

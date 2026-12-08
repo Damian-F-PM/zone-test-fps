@@ -68,6 +68,12 @@ namespace Strefa.Weapons
             var rig = handler != null ? handler.Weapon : null;
             if (rig == null || rig.Definition == null || rig.Muzzle == null) return;
             if (!handler.CanFire) { DebugOverlay.SetLine("Strzał", "zablokowany (broń nie jest przed siebie)"); return; }
+            var modular = rig.GetComponent<ModularWeapon>();
+            if (modular != null && !modular.IsComplete)
+            {
+                DebugOverlay.SetLine("Strzał", $"broń niekompletna (brak: {string.Join(", ", modular.Assembly.MissingRequired())})");
+                return;
+            }
             if (Time.time < _nextShotTime) return;
             _nextShotTime = Time.time + rig.Definition.FireInterval;
             var ammo = handler.Ammo;

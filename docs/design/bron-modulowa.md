@@ -1,10 +1,10 @@
 # Broń z podzespołów: notatka projektowa
 
-Stan: rdzeń i AR-15 z części (modele z rzutów, 3 konfiguracje: M16A2, M4A1, M16A1). Bez UI warsztatu i serwisu.
+Stan: rdzeń i AR-15 z części (modele z rzutów, 3 konfiguracje: M16A2, M4A1, M16A1). Wymiana części u rusznikarza ([rusznikarz.md](rusznikarz.md)); bez serwisu.
 
 ## Rdzeń wspólny dla broni i detektorów (`Strefa.Devices`)
 - `PartDefinition` (przedmiot ekwipunku): **złącze** (`Connector`, tag np. `Connector.Thread.556`), **sloty** na kolejne części, **punkty** (`Anchors`: wylot, oko, chwyty...), **modele** (`Models`: siatka + położenie i obrót w układzie części, akcent).
-- `PartSlotSpec`: złącze slotu (twarda kompatybilność: złącze części musi leżeć pod złączem slotu), filtr rodzaju części (`Accepts`, np. szyna górna tylko na celowniki), `Required`, położenie zamontowanej części.
+- `PartSlotSpec`: złącze slotu, mechanizm wewnętrzny (`Internal`, bez punktu u rusznikarza), szyna (`RailLength`, ząbki co `RailPitch`), szyna na zaciskach (`Clamped`), (twarda kompatybilność: złącze części musi leżeć pod złączem slotu), filtr rodzaju części (`Accepts`, np. szyna górna tylko na celowniki), `Required`, położenie zamontowanej części.
 - Drzewo żyje w egzemplarzach (`PartSlotsState`): zdjęte łoże zabiera swój chwyt przedni.
 - `DeviceAssembly`: montaż z kontrolą (`CanInstall` z powodem odmowy), demontaż z poddrzewem, `MissingRequired`, `Stats()` (właściwości części łączone wg `PropertyAggregation`: masa i ergonomia suma, odrzut/niezawodność/brudzenie iloczyn), punkty (najgłębsza część wygrywa: tłumik nadpisuje wylot lufy), brud i zużycie.
 - `DevicePreset`: gotowa konfiguracja (korzeń + części pod ścieżkami slotów, np. `handguard/rail_bottom`).
@@ -22,10 +22,11 @@ Detektor użyje tego samego: inna kategoria części, inne punkty i komponenty (
 - Siatki: `Assets/Strefa/Art/Weapons/AR15/*.obj` z Kreatora assetów FreeCAD (przecięcie rzutów, `C:\claude\freecad_toolbox`), przeniesione do układów części skryptem `ArtSource/Tools/ar15_parts.py <folder_eksportu>` (wypisuje też położenia slotów do `ArtSource/Weapons/ar15_parts.json`). Wspólny układ AR = układ M16A2 (środek komory spustowej); muszka ma początek w środku, urządzenia wylotowe w tylnej ścianie, magazynki w środku górnej ściany.
 - Drzewo: komora spustowa (korzeń; sloty: komora zamkowa, chwyt, rura kolby) → komora zamkowa M16A2 / M16A1 / M4A1 (lufa, zamek z iglicą, rączka przeładowania; M4 ma szynę górną na rączkę transportową) → lufa 508 / 370 mm (muszka z blokiem gazowym, łoże o długości lufy, urządzenie wylotowe z gwintem 5,56). Rura karabinowa / karabinkowa (kolba danego typu, sprężyna buforu).
 - Części: chwyty A1/A2, kolby A1/A2/M4, łoża A1 / A2 (dwie połówki) / M4, rączki przeładowania, rączka transportowa, odpowiedniki płomienia A1/A2 i hamulec AK-74 (gwint 5,45, nie pasuje: test złączy). Magazynek gracza ma siatkę `ar_mag_30`.
+- Szyny na zaciskach (pod łożem, z boków, pod lufą) z chwytem przednim i latarką oraz wymiana części: [rusznikarz.md](rusznikarz.md).
 - Chwyt lewej dłoni na łożu jest tuż przed pierścieniem (ok. 0,11 m od komory w karabinie): dalej ręka manekina nie sięga.
 
 ## Dalej
-- UI warsztatu (drzewo slotów, przeciąganie części z ekwipunku, powód niepasowania).
+- Części z ekwipunku gracza u rusznikarza (teraz tylko skrzynia stołu).
 - Serwis: przegląd w dłoniach, wycieranie w terenie, rozkładanie na stole (zob. Zadania_na_pozniej.md).
 - Sekwencje usuwania zacięć zamiast T.
 - Materiały części (na razie dwa kolory), więcej broni z Kreatora assetów (AK-74 ma już eksport).

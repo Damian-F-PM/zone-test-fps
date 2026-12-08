@@ -19,7 +19,7 @@ namespace Strefa.Weapons
     [RequireComponent(typeof(WeaponRig))]
     public sealed class ModularWeapon : MonoBehaviour
     {
-        public const string PartsRootName = "Parts";
+        public const string PartsRootName = WeaponVisuals.PartsRootName;
 
         [SerializeField] private WeaponRig rig;
         [SerializeField] private List<DevicePreset> presets = new List<DevicePreset>();
@@ -30,6 +30,7 @@ namespace Strefa.Weapons
         [SerializeReference] private ItemInstance root;
 
         private DeviceAssembly _assembly;
+        private bool _custom;
         private float _dirtRate = 1f;
 
         /// <summary>Zmiana konfiguracji albo stanu części (dla systemu zacięć: ponowne losowanie).</summary>
@@ -37,7 +38,7 @@ namespace Strefa.Weapons
 
         public DeviceAssembly Assembly => _assembly ??= root != null ? new DeviceAssembly(root) : null;
         public IReadOnlyList<DevicePreset> Presets => presets;
-        public string PresetName => presetIndex >= 0 && presetIndex < presets.Count && presets[presetIndex] != null
+        public string PresetName => _custom ? "własna" : presetIndex >= 0 && presetIndex < presets.Count && presets[presetIndex] != null
             ? presets[presetIndex].DisplayName : "własna";
         public float Ergonomics { get; private set; } = 50f;
         public float Reliability { get; private set; } = 1f;
@@ -72,6 +73,7 @@ namespace Strefa.Weapons
         {
             if (presets.Count == 0) return false;
             presetIndex = ((index % presets.Count) + presets.Count) % presets.Count;
+            _custom = false;
             _errors.Clear();
             var built = presets[presetIndex] != null ? presets[presetIndex].Build(_errors) : null;
             foreach (var e in _errors) Debug.LogWarning($"[Strefa] {e}");
@@ -96,15 +98,30 @@ namespace Strefa.Weapons
             if (assembly == null) return;
             var layout = assembly.Layout();
 
-            float buttZ = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.Butt, out var butt, out _) ? butt.z : 0f;
-            var offset = new Vector3(0f, 0f, -buttZ);
+            var offset = ButtOffset(layout);
 
             BuildVisuals(layout, offset);
             PlacePoints(layout, offset);
             _lights = WeaponStrapMounts.Build(transform, transform.Find(PartsRootName), layout, offset, bodyMaterial);
+            _lights.AddRange(RailLights.Build(transform, layout, offset));
             ApplyStats(assembly.Stats(), layout, offset);
             Changed?.Invoke();
         }
+
+        /// <summary>Przesunięcie układu części tak, żeby stopka kolby była w z = 0.</summary>
+        public static Vector3 ButtOffset(List<PlacedPart> layout)
+        {
+            float buttZ = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.Butt, out var butt, out _) ? butt.z : 0f;
+            return new Vector3(0f, 0f, -buttZ);
+        }
+
+        /// <summary>Wszystkie wymagane części są (bez nich broń nie strzela).</summary>
+        public bool IsComplete => Assembly == null || Assembly.MissingRequired().Count == 0;
+        public Material BodyMaterial => bodyMaterial;
+        public Material AccentMaterial => accentMaterial;
+
+        /// <summary>Broń zmieniona u rusznikarza: nazwa konfiguracji „własna”, F4 nadal przełącza gotowe.</summary>
+        public void MarkCustom() => _custom = true;
 
         /// <summary>Strzał: brud i zużycie wszystkich podzespołów ze stanem.</summary>
         public void RegisterShot()
@@ -160,45 +177,8 @@ namespace Strefa.Weapons
 
         // ---------- Budowa ----------
 
-        private void BuildVisuals(List<PlacedPart> layout, Vector3 offset)
-        {
-            var parts = transform.Find(PartsRootName);
-            if (parts == null)
-            {
-                parts = new GameObject(PartsRootName).transform;
-                parts.SetParent(transform, false);
-            }
-            for (int i = parts.childCount - 1; i >= 0; i--)
-            {
-                var child = parts.GetChild(i).gameObject;
-                child.transform.SetParent(null, false);
-                if (Application.isPlaying) Destroy(child); else DestroyImmediate(child);
-            }
-
-            foreach (var p in layout)
-            {
-                if (p.Definition.Models.Count == 0) continue;
-                var go = new GameObject(string.IsNullOrEmpty(p.Path) ? p.Definition.Id : p.Path.Replace('/', '.'));
-                go.transform.SetParent(parts, false);
-                go.transform.localPosition = p.Position + offset;
-                go.transform.localRotation = p.Rotation;
-                foreach (var m in p.Definition.Models) Model(go.transform, m);
-            }
-        }
-
-        private void Model(Transform parent, PartModel m)
-        {
-            if (m.Mesh == null) return;
-            var go = new GameObject(m.Mesh.name);
-            go.transform.SetParent(parent, false);
-            go.transform.localPosition = m.Position;
-            go.transform.localRotation = m.Rotation;
-            go.AddComponent<MeshFilter>().sharedMesh = m.Mesh;
-            var r = go.AddComponent<MeshRenderer>();
-            var mat = m.Accent && accentMaterial != null ? accentMaterial : bodyMaterial;
-            if (mat != null) r.sharedMaterial = mat;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
-        }
+        private void BuildVisuals(List<PlacedPart> layout, Vector3 offset) =>
+            WeaponVisuals.Build(transform, layout, offset, bodyMaterial, accentMaterial);
 
         private void PlacePoints(List<PlacedPart> layout, Vector3 offset)
         {

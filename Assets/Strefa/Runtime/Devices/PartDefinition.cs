@@ -22,6 +22,14 @@ namespace Strefa.Devices
         public TagFilter Accepts = new TagFilter();
         [Tooltip("Bez części w tym slocie urządzenie nie działa (np. lufa, zamek).")]
         public bool Required;
+        [Tooltip("Mechanizm wewnętrzny (zamek, iglica, sprężyna): bez punktu montażu u rusznikarza.")]
+        public bool Internal;
+        [Tooltip("Szyna (interfejs montażowy): długość w metrach wzdłuż +Z slotu; 0 = stałe miejsce. Część przesuwa się po ząbkach.")]
+        public float RailLength;
+        [Tooltip("Odstęp ząbków szyny (Picatinny: 10 mm).")]
+        public float RailPitch = 0.01f;
+        [Tooltip("Część siedzi na zaciskach śrubowych obejmujących tę część (rysowane po otoczce przekroju).")]
+        public bool Clamped;
         [Tooltip("Położenie początku zamontowanej części względem początku tej części.")]
         public Vector3 Position;
         public Vector3 Euler;
@@ -35,6 +43,19 @@ namespace Strefa.Devices
 
         public PartSlotSpec At(float x, float y, float z) { Position = new Vector3(x, y, z); return this; }
         public PartSlotSpec Only(params string[] tags) { Accepts = TagFilter.Of(tags); return this; }
+        public PartSlotSpec Inside() { Internal = true; return this; }
+        public PartSlotSpec Turned(float x, float y, float z) { Euler = new Vector3(x, y, z); return this; }
+        public PartSlotSpec Rail(float length, float pitch = 0.01f) { RailLength = length; RailPitch = pitch; return this; }
+        public PartSlotSpec OnClamps() { Clamped = true; return this; }
+
+        public bool IsRail => RailLength > 0f && RailPitch > 0f;
+
+        /// <summary>Ile ząbków można przesunąć część o długości <paramref name="footprint"/> (0 = jedno miejsce).</summary>
+        public int MaxNotch(float footprint) =>
+            IsRail ? Mathf.Max(0, Mathf.FloorToInt((RailLength - Mathf.Max(0f, footprint)) / RailPitch + 0.001f)) : 0;
+
+        /// <summary>Przesunięcie części na ząbku <paramref name="notch"/> w układzie slotu.</summary>
+        public Vector3 NotchOffset(int notch) => IsRail ? Vector3.forward * (notch * RailPitch) : Vector3.zero;
 
         public Quaternion Rotation => Quaternion.Euler(Euler);
 
@@ -98,6 +119,10 @@ namespace Strefa.Devices
     {
         [Tooltip("Złącze, którym część wchodzi w slot, np. Connector.Barrel.Carbine. Pusto = tylko jako korzeń urządzenia.")]
         public string Connector = "";
+        [Tooltip("Krótki opis u rusznikarza: co zmienia ta część, słowami.")]
+        [TextArea] public string Description = "";
+        [Tooltip("Długość zajmowana na szynie (m), dla części na szynie Picatinny.")]
+        public float RailFootprint;
         public List<PartSlotSpec> Slots = new List<PartSlotSpec>();
         public List<PartAnchor> Anchors = new List<PartAnchor>();
         [Tooltip("Modele części (bez modelu część nie jest widoczna, np. zamek, sprężyna).")]
