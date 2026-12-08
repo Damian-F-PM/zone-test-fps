@@ -180,6 +180,65 @@ namespace Strefa.Body
             return new GripCylinder(palm + n * radius, little.position - index.position, radius);
         }
 
+        /// <summary>
+        /// Odczyt pozy z bieżących obrotów kości (odwrotność <see cref="Apply(HandPose, float)"/>): do nagrywania póz
+        /// z rigu albo z kości dłoni ustawionych przez śledzenie dłoni. Rozstaw i zgięcie dokładne, opozycja kciuka dochodzona iteracyjnie.
+        /// </summary>
+        public HandPose Read()
+        {
+            if (_rest == null) CaptureRest();
+            var pose = new HandPose { Wrap = new bool[5] };
+            var curls = new Vector3[5];
+            for (int f = 0; f < 5; f++)
+            {
+                float sign = f >= 3 ? -1f : 1f;
+                for (int j = 0; j < 3; j++)
+                {
+                    var bone = Bones[f * 3 + j];
+                    if (bone == null) continue;
+                    var q = Quaternion.Inverse(_rest[f * 3 + j]) * bone.localRotation;
+                    if (j == 0)
+                    {
+                        // q = opozycja(a) · rozstaw(b) · zgięcie(c). Bez opozycji rozkład jest dokładny (zgięcie nie rusza
+                        // osi zgięcia, więc jej obrót wokół osi rozstawu to sam rozstaw); kciuk: a poprawiane iteracyjnie.
+                        float opp = 0f, spread = 0f;
+                        for (int it = 0; it < (f == 0 ? 40 : 1); it++)
+                        {
+                            var q1 = Quaternion.Inverse(Quaternion.AngleAxis(opp, _dir[f])) * q;
+                            spread = Vector3.SignedAngle(CurlAxis, q1 * CurlAxis, SpreadAxis);
+                            var q2 = Quaternion.Inverse(Quaternion.AngleAxis(spread, SpreadAxis)) * q1;
+                            float c = Twist(q2, CurlAxis);
+                            if (f != 0) break;
+                            var model = Quaternion.AngleAxis(opp, _dir[0]) * Quaternion.AngleAxis(spread, SpreadAxis) * Quaternion.AngleAxis(c, CurlAxis);
+                            float step = Twist(q * Quaternion.Inverse(model), _dir[0]);
+                            if (Mathf.Abs(step) < 0.01f) break;
+                            opp += step;
+                        }
+                        if (f == 0) pose.ThumbOpposition = opp;
+                        q = Quaternion.Inverse(Quaternion.AngleAxis(spread, SpreadAxis)) * Quaternion.Inverse(Quaternion.AngleAxis(opp, _dir[f])) * q;
+                        SetSpread(pose, f, spread * sign);
+                    }
+                    curls[f][j] = Twist(q, CurlAxis);
+                }
+            }
+            pose.Thumb = curls[0]; pose.Index = curls[1]; pose.Middle = curls[2]; pose.Ring = curls[3]; pose.Little = curls[4];
+            return pose;
+        }
+
+        private static void SetSpread(HandPose p, int f, float v)
+        {
+            switch (f) { case 0: p.ThumbSpread = v; break; case 1: p.IndexSpread = v; break; case 2: p.MiddleSpread = v; break; case 3: p.RingSpread = v; break; default: p.LittleSpread = v; break; }
+        }
+
+        /// <summary>Kąt skrętu obrotu <paramref name="q"/> wokół osi (rozkład swing–twist), stopnie.</summary>
+        public static float Twist(Quaternion q, Vector3 axis)
+        {
+            axis.Normalize();
+            float d = q.x * axis.x + q.y * axis.y + q.z * axis.z;
+            float angle = 2f * Mathf.Atan2(d, q.w) * Mathf.Rad2Deg;
+            return Mathf.DeltaAngle(0f, angle);
+        }
+
         /// <summary>Opuszka palca (koniec członu dystalnego) w świecie.</summary>
         public Vector3 Tip(int finger)
         {

@@ -50,6 +50,10 @@ namespace Strefa.Body
         [Tooltip("Palce owijają chwyt broni (promienie z WeaponRig); bez tego zgięcie jak w pozie.")]
         [SerializeField] private bool wrapGrips = true;
 
+        /// <summary>Poza palców narzucona przez inny system (np. odtwarzane nagranie, <see cref="Mocap.PoseClipPlayer"/>); null = z chwytu.</summary>
+        public HandPose RightFingersOverride { get; set; }
+        public HandPose LeftFingersOverride { get; set; }
+
         public FingerRig RightFingers => rightFingers;
         public FingerRig LeftFingers => leftFingers;
 
@@ -294,10 +298,12 @@ namespace Strefa.Body
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
                 GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;
-                rightFingers.Apply(RightGripPose, rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
+                if (RightFingersOverride != null) rightFingers.Apply(RightFingersOverride, 1f);
+                else rightFingers.Apply(RightGripPose, rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
                 // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
                 GripCylinder? lCyl = wrapGrips && lw > 0.5f && !leftHasTask ? leftFingers.PalmGrip(leftHand, rig.SupportGripRadius) : (GripCylinder?)null;
-                leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? Mathf.Max(lw, 0.7f) : lw, lCyl);
+                if (LeftFingersOverride != null) leftFingers.Apply(LeftFingersOverride, 1f);
+                else leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? Mathf.Max(lw, 0.7f) : lw, lCyl);
 
                 if (leftHand != null)
                     DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, supportPos) * 100f * lw:0.0} cm");
