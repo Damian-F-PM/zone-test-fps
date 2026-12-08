@@ -13,23 +13,34 @@ MonoBehaviour:
   m_Name: WeaponPartTags
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.TagRegistry
   Tags:
-  - Connector.Stock.Buffer
-  - Connector.Grip.Carbine
-  - Connector.Barrel.Carbine
-  - Connector.Handguard.Carbine
-  - Connector.Rail.Picatinny
+  - Connector.Upper.AR15
+  - Connector.Grip.AR15
+  - Connector.BufferTube.AR15
+  - Connector.Stock.AR15
+  - Connector.Stock.AR15.Rifle
+  - Connector.Stock.AR15.Carbine
+  - Connector.Barrel.AR15
+  - Connector.GasBlock.AR15
+  - Connector.Handguard.AR15
+  - Connector.Handguard.AR15.Rifle
+  - Connector.Handguard.AR15.Carbine
+  - Connector.ChargingHandle.AR15
+  - Connector.Rail.CarryHandle
   - Connector.Thread.556
-  - Connector.Thread.762
-  - Connector.Bolt.Carbine
-  - Connector.FiringPin.Carbine
+  - Connector.Thread.545
+  - Connector.Bolt.AR15
+  - Connector.FiringPin.AR15
   - Connector.Spring.Buffer
-  - WeaponPart.Receiver
+  - WeaponPart.Lower
+  - WeaponPart.Upper
   - WeaponPart.Stock
+  - WeaponPart.BufferTube
   - WeaponPart.Grip
   - WeaponPart.Barrel
+  - WeaponPart.GasBlock
   - WeaponPart.Handguard
+  - WeaponPart.ChargingHandle
   - WeaponPart.Sight
-  - WeaponPart.Foregrip
   - WeaponPart.Muzzle
   - WeaponPart.Internal.Bolt
   - WeaponPart.Internal.FiringPin

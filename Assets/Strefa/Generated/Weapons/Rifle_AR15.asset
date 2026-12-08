@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0c4545731134cc4c968eacf61a7acb2, type: 3}
-  m_Name: Carbine_Greybox
+  m_Name: Rifle_AR15
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Weapons.WeaponDefinition
-  DisplayName: Karabinek (greybox)
-  Length: 0.85
+  DisplayName: "Karabin AR-15 (M16 z cz\u0119\u015Bci)"
+  Length: 1.007
   Builds:
-  - {fileID: 11400000, guid: bb6387de4ace33648ad4c8b609062416, type: 2}
-  - {fileID: 11400000, guid: 0ccd3da22b3a44549a9853334e1e1dbf, type: 2}
-  - {fileID: 11400000, guid: 1c61418c29bdbbe4da1d65d0e94da5cd, type: 2}
+  - {fileID: 11400000, guid: f0b1629f10b9f6f428a8e0d9c8cee581, type: 2}
+  - {fileID: 11400000, guid: 92a1d70384b4930449467cab95d58d27, type: 2}
+  - {fileID: 11400000, guid: b0032801c872d5b4db15735ddc1f4190, type: 2}
   Mass: 3.4
   CenterOfMass: 0.4
   ForwardPose:
