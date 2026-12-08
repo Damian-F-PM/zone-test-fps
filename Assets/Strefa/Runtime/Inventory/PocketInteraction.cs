@@ -163,6 +163,13 @@ namespace Strefa.Inventory
         public bool Busy => _busy;
         /// <summary>Ręce zajęte przez inny system (np. zdejmowanie plecaka): cyfry nieaktywne, broń w low ready.</summary>
         public bool ExternalBusy { get; set; }
+        private int _interactClaimFrame = -10;
+        private readonly System.Random _stowRandom = new System.Random();
+        /// <summary>
+        /// System świata (drzwi, lina, obóz, zbrojownia, rusznikarz) ma w tej klatce cel dla F: podwójne F nie chowa wtedy
+        /// przedmiotu z ręki, żeby nie wchodzić w drogę tamtym interakcjom.
+        /// </summary>
+        public void ClaimInteract() => _interactClaimFrame = Time.frameCount;
         /// <summary>Przedmiot w świecie, który przejął cyfry (null = kieszenie na ciele).</summary>
         public WorldItem Focus => _focus;
         /// <summary>Kieszeń przedmiotu w świecie, na którą gracz patrzy (null = żadna).</summary>
@@ -485,6 +492,30 @@ namespace Strefa.Inventory
         public void EndExternalHold()
         {
             if (_held == null && _toolSlung && !_busy) UnslingNow();
+        }
+
+        // Podwójne F po Update wszystkich systemów, żeby widzieć ich ClaimInteract z tej klatki.
+        private void LateUpdate()
+        {
+            if (input == null || equipment == null || !input.InteractDoubleTappedThisFrame) return;
+            if (_held == null || _busy || ExternalBusy || _forearmPhase || _forearmPending || BackpackOpen || _wheelOpen || _radial.IsOpen) return;
+            if (_interactClaimFrame >= Time.frameCount - 1) return;
+            if (_modeActive && _focus != null) return; // F w trybie kieszeni przy przedmiocie w świecie należy do niego
+            StowHeld();
+        }
+
+        /// <summary>
+        /// Podwójne F z przedmiotem w ręce: do losowej kieszeni w pierwszym pasującym rodzaju miejsc
+        /// (<see cref="StowPriority"/>, np. magazynek najpierw do ładownic karabinowych). Bez miejsca zostaje w ręce.
+        /// </summary>
+        private void StowHeld()
+        {
+            if (_held == null) return;
+            if (BackpackInHands) { _lastMessage = "Ręce zajęte plecakiem"; return; }
+            var candidates = StowPriority.Candidates(equipment.Worn, p => AnchorOf(p) != null);
+            var target = StowPriority.Pick(candidates, _held, _stowRandom);
+            if (target == null) { _lastMessage = $"{_held.Definition.DisplayName}: brak miejsca w ładownicach i kieszeniach, upuść (G)"; return; }
+            StartCoroutine(StoreRoutine(target));
         }
 
         /// <summary>
@@ -1372,7 +1403,7 @@ namespace Strefa.Inventory
 
             if (_held != null)
             {
-                string hint = _modeActive ? "V: z powrotem do kieszeni, albo wybierz kieszeń" : "V: z powrotem do kieszeni, G: upuść";
+                string hint = _modeActive ? "V: z powrotem do kieszeni, F F: do ładownicy, albo wybierz kieszeń" : "V: z powrotem do kieszeni, F F: do ładownicy, G: upuść";
                 var c = new GUIContent($"W ręce: {_held}  ({hint})");
                 Vector2 size = _iconStyle.CalcSize(c);
                 GUI.Box(new Rect(16, Screen.height - size.y - 16, size.x, size.y), c, _iconStyle);

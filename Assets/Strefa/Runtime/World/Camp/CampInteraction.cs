@@ -68,6 +68,7 @@ namespace Strefa.World
             }
             bool pocketsMode = pockets != null && (pockets.ModeActive || pockets.Busy || pockets.ExternalBusy);
             _focus = pocketsMode ? null : FindSpot();
+            if (_focus != null && pockets != null) pockets.ClaimInteract();
             if (_focus != null && input.InteractPressedThisFrame) OpenMenu(_focus);
         }
 

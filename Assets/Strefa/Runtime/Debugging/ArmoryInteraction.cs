@@ -89,6 +89,7 @@ namespace Strefa.Debugging
             }
             bool pocketsMode = pockets != null && (pockets.ModeActive || pockets.Busy);
             _focus = pocketsMode ? null : FindStation();
+            if (_focus != null && pockets != null) pockets.ClaimInteract();
             if (_focus != null && input.InteractPressedThisFrame && (pockets == null || !pockets.ExternalBusy)) OpenMenu(_focus);
         }
 
