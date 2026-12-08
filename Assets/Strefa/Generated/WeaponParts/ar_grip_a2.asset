@@ -28,6 +28,8 @@ MonoBehaviour:
       Value: 6
   Components: []
   Connector: Connector.Grip.AR15
+  Description: "Chwyt z podp\xF3rk\u0105 pod palec."
+  RailFootprint: 0
   Slots: []
   Anchors:
   - Id: RightGrip
@@ -38,6 +40,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

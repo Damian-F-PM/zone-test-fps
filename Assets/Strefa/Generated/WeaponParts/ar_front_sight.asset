@@ -26,6 +26,8 @@ MonoBehaviour:
       Value: 0.2
   Components: []
   Connector: Connector.GasBlock.AR15
+  Description: "Muszka i blok gazowy: bez nich bro\u0144 nie dzia\u0142a."
+  RailFootprint: 0
   Slots: []
   Anchors: []
   Models:
@@ -33,6 +35,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

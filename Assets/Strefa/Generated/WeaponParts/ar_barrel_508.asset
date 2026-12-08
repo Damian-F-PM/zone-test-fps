@@ -29,9 +29,11 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 1
   Components:
-  - rid: 508706838096642072
-  - rid: 508706838096642073
+  - rid: 508706839035379750
+  - rid: 508706839035379751
   Connector: Connector.Barrel.AR15
+  Description: "D\u0142uga lufa: \u0142o\u017Ce karabinowe, bro\u0144 d\u0142u\u017Csza i ci\u0119\u017Csza, ale spokojna."
+  RailFootprint: 0
   Slots:
   - Id: gas_block
     DisplayName: Muszka z blokiem gazowym
@@ -40,6 +42,10 @@ MonoBehaviour:
       Any: []
       None: []
     Required: 1
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 0
     Position: {x: 0.0007, y: 0.0511, z: 0.4489}
     Euler: {x: 0, y: 0, z: 0}
   - Id: handguard
@@ -49,6 +55,10 @@ MonoBehaviour:
       Any: []
       None: []
     Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 0
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: muzzle
@@ -59,8 +69,26 @@ MonoBehaviour:
       - WeaponPart.Muzzle
       None: []
     Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 0
     Position: {x: 0.0004, y: 0.0297, z: 0.5941}
     Euler: {x: 0, y: 0, z: 0}
+  - Id: clamp_barrel
+    DisplayName: Szyna na lufie (zaciski)
+    Connector: Connector.Clamp
+    Accepts:
+      Any:
+      - WeaponPart.Rail
+      None: []
+    Required: 0
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 1
+    Position: {x: -0.000000001132125, y: 0.02005, z: 0.475}
+    Euler: {x: 0, y: 0, z: -180}
   Anchors:
   - Id: Muzzle
     Position: {x: 0, y: 0.0333, z: 0.6109}
@@ -70,16 +98,17 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds:
-    - rid: 508706838096642072
+    - rid: 508706839035379750
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.003
         WearPerUse: 0.0002
         DirtWearBoost: 2
-    - rid: 508706838096642073
+    - rid: 508706839035379751
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.012

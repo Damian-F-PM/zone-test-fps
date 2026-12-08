@@ -28,6 +28,8 @@ MonoBehaviour:
       Value: 20
   Components: []
   Connector: 
+  Description: 
+  RailFootprint: 0
   Slots:
   - Id: upper
     DisplayName: Komora zamkowa
@@ -36,6 +38,10 @@ MonoBehaviour:
       Any: []
       None: []
     Required: 1
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 0
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: grip
@@ -45,6 +51,10 @@ MonoBehaviour:
       Any: []
       None: []
     Required: 1
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 0
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: buffer
@@ -54,6 +64,10 @@ MonoBehaviour:
       Any: []
       None: []
     Required: 1
+    Internal: 0
+    RailLength: 0
+    RailPitch: 0.01
+    Clamped: 0
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
@@ -80,6 +94,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

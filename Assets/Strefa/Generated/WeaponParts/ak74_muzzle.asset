@@ -30,6 +30,8 @@ MonoBehaviour:
       Value: 0.8
   Components: []
   Connector: Connector.Thread.545
+  Description: 'Hamulec z AK-74: inny gwint (5,45), na AR-15 nie wejdzie.'
+  RailFootprint: 0
   Slots: []
   Anchors:
   - Id: Muzzle
@@ -40,6 +42,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

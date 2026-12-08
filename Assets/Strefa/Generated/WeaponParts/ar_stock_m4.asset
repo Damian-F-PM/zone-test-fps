@@ -30,6 +30,8 @@ MonoBehaviour:
       Value: 0.9
   Components: []
   Connector: Connector.Stock.AR15.Carbine
+  Description: "Kr\xF3tka i lekka, bro\u0144 zwrotna w ciasnych miejscach; odrzut troch\u0119 mocniej."
+  RailFootprint: 0
   Slots: []
   Anchors:
   - Id: Butt
@@ -40,6 +42,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []

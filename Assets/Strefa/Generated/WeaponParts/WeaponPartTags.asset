@@ -31,6 +31,10 @@ MonoBehaviour:
   - Connector.Bolt.AR15
   - Connector.FiringPin.AR15
   - Connector.Spring.Buffer
+  - Connector.Clamp
+  - Connector.Rail.Picatinny
+  - WeaponPart.Rail
+  - WeaponPart.Foregrip
   - WeaponPart.Lower
   - WeaponPart.Upper
   - WeaponPart.Stock
@@ -42,6 +46,7 @@ MonoBehaviour:
   - WeaponPart.ChargingHandle
   - WeaponPart.Sight
   - WeaponPart.Muzzle
+  - WeaponPart.Light
   - WeaponPart.Internal.Bolt
   - WeaponPart.Internal.FiringPin
   - WeaponPart.Internal.Spring

@@ -30,6 +30,8 @@ MonoBehaviour:
       Value: 0.82
   Components: []
   Connector: Connector.Stock.AR15.Rifle
+  Description: "Kr\xF3tsza od A2, podobnie t\u0142umi odrzut."
+  RailFootprint: 0
   Slots: []
   Anchors:
   - Id: Butt
@@ -40,6 +42,7 @@ MonoBehaviour:
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
+  StrapZones: []
   references:
     version: 2
     RefIds: []
