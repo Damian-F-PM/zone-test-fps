@@ -19,7 +19,25 @@ namespace Strefa.Inventory
         private Vector3 _baseShift, _lastPosition, _lastVelocity;
         private bool _hasLast;
         private AudioSource _audio;
+        private static bool _clinkLoaded;
         private static AudioClip _clink;
+
+        /// <summary>Ścieżka w <c>Resources</c> dźwięku brzęku (np. <c>Assets/Strefa/Resources/Strefa/Audio/AttachClink.wav</c>).</summary>
+        public const string ClinkResourcePath = "Strefa/Audio/AttachClink";
+
+        /// <summary>
+        /// Dźwięk brzęku przypiętej rzeczy. Na razie brak (cisza): wystarczy wrzucić plik pod <see cref="ClinkResourcePath"/>
+        /// albo ustawić tę właściwość z kodu. Null = brzęk liczony (kołysanie, <see cref="ClinkCount"/>), ale niesłyszalny.
+        /// </summary>
+        public static AudioClip ClinkClip
+        {
+            get
+            {
+                if (!_clinkLoaded) { _clinkLoaded = true; _clink = Resources.Load<AudioClip>(ClinkResourcePath); }
+                return _clink;
+            }
+            set { _clinkLoaded = true; _clink = value; }
+        }
 
         /// <summary>Kołysanie pokazywanego przedmiotu (do testów i podglądu).</summary>
         public AttachSway Sway => _sway;
@@ -48,7 +66,7 @@ namespace Strefa.Inventory
             UpdateSway();
         }
 
-        /// <summary>Kołysanie z przyspieszenia punktu i cichy brzęk przy zawróceniu (tylko karabińczyk).</summary>
+        /// <summary>Kołysanie z przyspieszenia punktu i brzęk przy zawróceniu (tylko karabińczyk; dźwięk z <see cref="ClinkClip"/>, na razie brak).</summary>
         private void UpdateSway()
         {
             float dt = Time.deltaTime;
@@ -71,7 +89,8 @@ namespace Strefa.Inventory
         {
             ClinkCount++;
             if (!Application.isPlaying) return;
-            _clink ??= MakeClink();
+            var clip = ClinkClip;
+            if (clip == null) return;
             if (_audio == null)
             {
                 _audio = gameObject.AddComponent<AudioSource>();
@@ -82,24 +101,7 @@ namespace Strefa.Inventory
                 _audio.rolloffMode = AudioRolloffMode.Linear;
             }
             _audio.pitch = Random.Range(0.85f, 1.2f);
-            _audio.PlayOneShot(_clink, Mathf.Lerp(0.05f, 0.18f, strength));
-        }
-
-        /// <summary>Krótki metaliczny brzęk (placeholder, generowany): kilka tonów wygasających w 0,12 s.</summary>
-        private static AudioClip MakeClink()
-        {
-            const int rate = 44100;
-            int n = (int)(rate * 0.12f);
-            var data = new float[n];
-            for (int i = 0; i < n; i++)
-            {
-                float t = i / (float)rate;
-                float env = Mathf.Exp(-t * 45f);
-                data[i] = env * (0.5f * Mathf.Sin(2f * Mathf.PI * 2350f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * 3710f * t) + 0.2f * Mathf.Sin(2f * Mathf.PI * 5230f * t));
-            }
-            var clip = AudioClip.Create("AttachClink", n, 1, rate, false);
-            clip.SetData(data, 0);
-            return clip;
+            _audio.PlayOneShot(clip, Mathf.Lerp(0.05f, 0.18f, strength));
         }
 
         private void Sync()
