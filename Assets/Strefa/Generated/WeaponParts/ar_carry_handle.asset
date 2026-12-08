@@ -27,20 +27,21 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -1
   Components: []
-  Connector: Connector.Rail.CarryHandle
+  Connector: Connector.Rail.Picatinny
   Description: "R\u0105czka z przeziernikiem na p\u0142ask\u0105 komor\u0119 M4."
-  RailFootprint: 0
+  RailFootprint: 0.14
   Slots: []
   Anchors:
   - Id: SightEye
-    Position: {x: 0, y: 0.094, z: -0.24}
+    Position: {x: 0, y: 0.033699997, z: -0.19999999}
     Euler: {x: 0, y: 0, z: 0}
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 086133b050eb4cf8ad6259191aac8d3c, type: 3}
-    Position: {x: 0, y: 0, z: 0}
+    Position: {x: 0, y: -0.0603, z: 0.04}
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   StrapZones: []
+  RailZones: []
   references:
     version: 2
     RefIds: []

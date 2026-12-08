@@ -20,7 +20,8 @@ namespace Strefa.Editor.Building
             "ar_grip_a2", "ar_grip_a1", "ar_tube_rifle", "ar_tube_carbine", "ar_stock_a2", "ar_stock_a1", "ar_stock_m4",
             "ar_barrel_508", "ar_barrel_370", "ar_front_sight", "ar_hg_a2", "ar_hg_a1", "ar_hg_m4",
             "ar_muzzle_a2", "ar_muzzle_a1", "ak74_muzzle",
-            "rail_clamp_50", "rail_clamp_50", "rail_clamp_100", "rail_clamp_100", "foregrip_vertical", "light_rail",
+            "rail_clamp_50", "rail_clamp_50", "rail_clamp_50", "rail_clamp_100", "rail_clamp_100", "foregrip_vertical", "light_rail",
+            "laser_visible", "laser_ir", "sight_reddot", "sight_scope_4x",
         };
 
         public static GunsmithStation Build(WeaponPartCatalog parts)

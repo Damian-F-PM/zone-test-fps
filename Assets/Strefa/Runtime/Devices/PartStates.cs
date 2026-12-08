@@ -19,6 +19,8 @@ namespace Strefa.Devices
             [SerializeReference] public ItemInstance Part;
             [Tooltip("Ząbek na szynie (slot z RailLength > 0), 0 = początek szyny.")]
             public int Notch;
+            [Tooltip("Położenie na odcinku montażowym (slot z Zone): wzdłuż, godzina, mocowanie.")]
+            public RailPlacement Placement;
         }
 
         [SerializeField] private List<Mounted> mounted = new List<Mounted>();
@@ -37,6 +39,20 @@ namespace Strefa.Devices
             foreach (var m in mounted)
                 if (m.SlotId == slotId) return m.Notch;
             return 0;
+        }
+
+        public RailPlacement PlacementOf(string slotId)
+        {
+            foreach (var m in mounted)
+                if (m.SlotId == slotId) return m.Placement;
+            return default;
+        }
+
+        internal bool SetPlacement(string slotId, RailPlacement placement)
+        {
+            foreach (var m in mounted)
+                if (m.SlotId == slotId) { m.Placement = placement; return true; }
+            return false;
         }
 
         internal void Set(string slotId, ItemInstance part, int notch = 0)

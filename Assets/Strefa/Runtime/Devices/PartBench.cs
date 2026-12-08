@@ -47,6 +47,8 @@ namespace Strefa.Devices
         private readonly Dictionary<ItemInstance, int> _lastNotch = new Dictionary<ItemInstance, int>();
         /// <summary>Id slotu, w którym część siedziała przed zdjęciem (wraca tylko w slot o tym samym id).</summary>
         private readonly Dictionary<ItemInstance, string> _lastSlot = new Dictionary<ItemInstance, string>();
+        /// <summary>Miejsce na odcinku montażowym przed zdjęciem (wraca tam, jeśli wolne).</summary>
+        private readonly Dictionary<ItemInstance, RailPlacement> _lastPlacement = new Dictionary<ItemInstance, RailPlacement>();
 
         public DeviceAssembly Assembly { get; }
         /// <summary>Luźne części w skrzyni (bez dzieci: wszystko, co zdjęte, leży osobno).</summary>
@@ -58,26 +60,42 @@ namespace Strefa.Devices
             _stash = stash ?? new List<ItemInstance>();
         }
 
-        /// <summary>Punkty montażu w kolejności drzewa (bez mechanizmu wewnętrznego: zamek, iglica, sprężyna).</summary>
+        /// <summary>
+        /// Punkty montażu w kolejności drzewa (bez mechanizmu wewnętrznego: zamek, iglica, sprężyna). Na odcinku montażowym
+        /// (kilka szyn na łożu) zajęte miejsca i jedno wolne („dodaj szynę”), żeby nie mnożyć pustych punktów.
+        /// </summary>
         public List<BenchPoint> Points()
         {
             var points = new List<BenchPoint>();
             foreach (var p in Assembly.Layout())
+            {
+                var emptyZones = new HashSet<string>();
                 foreach (var slot in p.Definition.Slots)
                 {
                     if (slot == null || slot.Internal) continue;
+                    var current = DeviceAssembly.InSlot(p.Item, slot.Id);
+                    if (slot.IsZone && current == null && !emptyZones.Add(slot.Zone)) continue;
                     string path = p.Path.Length == 0 ? slot.Id : p.Path + DeviceAssembly.PathSeparator + slot.Id;
-                    points.Add(new BenchPoint(p.Item, slot, path, DeviceAssembly.InSlot(p.Item, slot.Id)));
+                    points.Add(new BenchPoint(p.Item, slot, path, current));
                 }
+            }
             return points;
         }
 
-        public BenchPoint Point(string path)
+        /// <summary>Punkt pod ścieżką, także pusty slot odcinka, którego nie ma w <see cref="Points"/>.</summary>
+        private BenchPoint AnyPoint(string path)
         {
-            foreach (var p in Points())
-                if (p.Path == path) return p;
+            foreach (var p in Assembly.Layout())
+                foreach (var slot in p.Definition.Slots)
+                {
+                    if (slot == null || slot.Internal) continue;
+                    string sp = p.Path.Length == 0 ? slot.Id : p.Path + DeviceAssembly.PathSeparator + slot.Id;
+                    if (sp == path) return new BenchPoint(p.Item, slot, sp, DeviceAssembly.InSlot(p.Item, slot.Id));
+                }
             return default;
         }
+
+        public BenchPoint Point(string path) => AnyPoint(path);
 
         /// <summary>
         /// Części ze skrzyni dla punktu: najpierw pasujące, potem te z tej samej rodziny złączy, które nie pasują
@@ -186,13 +204,15 @@ namespace Strefa.Devices
                         var child = m.Part;
                         if (child == null) continue;
                         int notch = m.Notch;
+                        var placement = m.Placement;
                         oldSlots.Set(m.SlotId, null);
                         if (Assembly.TryInstall(part, m.SlotId, child, out _))
                         {
                             Assembly.SetNotch(part, m.SlotId, notch);
+                            Assembly.SetPlacement(part, m.SlotId, placement, out _);
                             moved.Add(DeviceAssembly.PartOf(child).Label);
                         }
-                        else { _lastNotch[child] = notch; _lastSlot[child] = m.SlotId; StashTree(child, returned); }
+                        else { Remember(child, m); StashTree(child, returned); }
                     }
                 StashTree(old, returned);
             }
@@ -224,6 +244,7 @@ namespace Strefa.Devices
                         if (!Assembly.TryInstall(part, slot.Id, c, out _)) continue;
                         _stash.Remove(c);
                         if (_lastNotch.TryGetValue(c, out int notch)) Assembly.SetNotch(part, slot.Id, notch);
+                        if (_lastPlacement.TryGetValue(c, out var placement)) Assembly.SetPlacement(part, slot.Id, placement, out _);
                         count++;
                         break;
                     }
@@ -244,6 +265,13 @@ namespace Strefa.Devices
             return true;
         }
 
+        private void Remember(ItemInstance part, PartSlotsState.Mounted m)
+        {
+            _lastNotch[part] = m.Notch;
+            _lastSlot[part] = m.SlotId;
+            _lastPlacement[part] = m.Placement;
+        }
+
         /// <summary>Część i jej poddrzewo do skrzyni, każda osobno (bez dzieci).</summary>
         private void StashTree(ItemInstance item, List<string> names)
         {
@@ -252,7 +280,7 @@ namespace Strefa.Devices
             if (slots != null)
                 foreach (var m in new List<PartSlotsState.Mounted>(slots.All))
                 {
-                    if (m.Part != null) { _lastNotch[m.Part] = m.Notch; _lastSlot[m.Part] = m.SlotId; }
+                    if (m.Part != null) Remember(m.Part, m);
                     slots.Set(m.SlotId, null);
                     StashTree(m.Part, names);
                 }

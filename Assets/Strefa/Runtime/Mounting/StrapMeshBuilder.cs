@@ -192,6 +192,53 @@ namespace Strefa.Mounting
             return data;
         }
 
+        /// <summary>Otwarta rura wokół osi +Z (tubus kolimatora): ścianka zewnętrzna, wewnętrzna i pierścienie na końcach.</summary>
+        public static MeshData OpenTube(float z0, float z1, float outer, float inner, int sides = 20)
+        {
+            var data = new MeshData();
+            Vector3 Ring(float z, float r, int k)
+            {
+                float a = k * Mathf.PI * 2f / sides;
+                return new Vector3(Mathf.Cos(a) * r, Mathf.Sin(a) * r, z);
+            }
+            for (int k = 0; k < sides; k++)
+            {
+                float am = (k + 0.5f) * Mathf.PI * 2f / sides;
+                var radial = new Vector3(Mathf.Cos(am), Mathf.Sin(am), 0f);
+                data.Quad(Ring(z0, outer, k), Ring(z1, outer, k), Ring(z1, outer, k + 1), Ring(z0, outer, k + 1), radial);
+                data.Quad(Ring(z0, inner, k + 1), Ring(z1, inner, k + 1), Ring(z1, inner, k), Ring(z0, inner, k), -radial);
+                data.Quad(Ring(z0, outer, k + 1), Ring(z0, outer, k), Ring(z0, inner, k), Ring(z0, inner, k + 1), Vector3.back);
+                data.Quad(Ring(z1, outer, k), Ring(z1, outer, k + 1), Ring(z1, inner, k + 1), Ring(z1, inner, k), Vector3.forward);
+            }
+            return data;
+        }
+
+        /// <summary>Płaski krążek w płaszczyźnie XY o normalnej −Z (zwrócony do tyłu, do oka), UV od 0 do 1 na średnicy.</summary>
+        public static Mesh Disk(float radius, int sides = 32)
+        {
+            var verts = new List<Vector3> { Vector3.zero };
+            var uv = new List<Vector2> { new Vector2(0.5f, 0.5f) };
+            var normals = new List<Vector3> { Vector3.back };
+            var tris = new List<int>();
+            for (int k = 0; k <= sides; k++)
+            {
+                float a = k * Mathf.PI * 2f / sides;
+                var d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                verts.Add(new Vector3(d.x * radius, d.y * radius, 0f));
+                // Patrząc od tyłu (+Z w głąb) prawo ekranu to +X: obraz z kamery bez odbicia.
+                uv.Add(new Vector2(0.5f + d.x * 0.5f, 0.5f + d.y * 0.5f));
+                normals.Add(Vector3.back);
+            }
+            for (int k = 0; k < sides; k++) { tris.Add(0); tris.Add(2 + k); tris.Add(1 + k); }
+            var mesh = new Mesh { name = "Disk" };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uv);
+            mesh.SetNormals(normals);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
         private static void Cap(MeshData data, Vector2 at, int sides, float sign)
         {
             int c = data.Vertices.Count;

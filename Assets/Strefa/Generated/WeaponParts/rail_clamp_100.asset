@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: rail_clamp_100
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
   Id: rail_clamp_100
-  DisplayName: Szyna na zaciskach 10 cm
+  DisplayName: Szyna 10 cm (Picatinny)
   ShortName: Szyna
   Size: {x: 1, y: 1}
   MaxStack: 1
@@ -28,8 +28,8 @@ MonoBehaviour:
       Value: -2
   Components: []
   Connector: Connector.Clamp
-  Description: "D\u0142ugi odcinek szyny na obejmach: zmie\u015Bci chwyt i przesunie si\u0119 dalej."
-  RailFootprint: 0
+  Description: "D\u0142ugi odcinek szyny: zmie\u015Bci chwyt i dodatek albo przesunie si\u0119 dalej."
+  RailFootprint: 0.1
   Slots:
   - Id: rail
     DisplayName: Na szynie
@@ -41,7 +41,7 @@ MonoBehaviour:
     Internal: 0
     RailLength: 0.1
     RailPitch: 0.01
-    Clamped: 0
+    Zone: 
     Position: {x: 0, y: 0.0095, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   Anchors: []
@@ -51,6 +51,7 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   StrapZones: []
+  RailZones: []
   references:
     version: 2
     RefIds: []

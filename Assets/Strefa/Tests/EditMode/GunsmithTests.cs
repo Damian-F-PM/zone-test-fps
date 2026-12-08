@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace Strefa.Tests
 {
-    /// <summary>Rusznikarz (wymiana części z podglądem), szyna Picatinny z ząbkami i szyny na zaciskach.</summary>
+    /// <summary>Rusznikarz (wymiana części z podglądem), szyna Picatinny z ząbkami, szyny na odcinkach łoża i lufy, przekrój siatki.</summary>
     public class GunsmithTests
     {
         private WeaponPartCatalog _c;
@@ -31,39 +31,105 @@ namespace Strefa.Tests
 
         private static PlacedPart Placed(DeviceAssembly a, string path) => a.Layout().Find(p => p.Path == path);
 
-        // ---------- Szyny ----------
+        // ---------- Odcinki na szyny ----------
+
+        private const string Hg1 = "rail_handguard_1", Hg2 = "rail_handguard_2", Hg3 = "rail_handguard_3", Barrel1 = "rail_barrel_1";
+        private const string HgPath = "upper/barrel/handguard";
 
         [Test]
-        public void Handguards_AndBarrels_HaveClampSlots_ForRailsOnly()
+        public void Handguards_AndBarrels_HaveRailZones_ForRailsOnly()
         {
             foreach (var id in new[] { "ar_hg_a2", "ar_hg_a1", "ar_hg_m4" })
-                foreach (var slot in new[] { "clamp_bottom", "clamp_left", "clamp_right" })
+            {
+                var def = _c.Get(id);
+                var zone = def.FindRailZone("handguard");
+                Assert.IsNotNull(zone, id);
+                Assert.Greater(zone.Samples, 10, "tablica powierzchni z przekrojów");
+                Assert.Greater(zone.SupportOver(0f, 0.05f, 6), 0.01f, "spód łoża daleko od osi");
+                Assert.IsFalse(zone.AllowsClock(0), "góra na przyrządy");
+                Assert.IsTrue(zone.AllowsFastener(FastenerKind.Screws));
+                foreach (var slot in new[] { Hg1, Hg2, Hg3 })
                 {
-                    var s = _c.Get(id).FindSlot(slot);
+                    var s = def.FindSlot(slot);
                     Assert.IsNotNull(s, $"{id}/{slot}");
-                    Assert.IsTrue(s.Clamped);
+                    Assert.AreEqual("handguard", s.Zone);
                     Assert.IsTrue(s.Fits(_c.Get("rail_clamp_50"), out _));
                     Assert.IsFalse(s.Fits(_c.Get("foregrip_vertical"), out _), "chwyt tylko na szynę, nie wprost na łoże");
                 }
-            Assert.IsNotNull(_c.Get("ar_barrel_508").FindSlot("clamp_barrel"));
-            Assert.IsNotNull(_c.Get("ar_barrel_370").FindSlot("clamp_barrel"));
+            }
+            foreach (var id in new[] { "ar_barrel_508", "ar_barrel_370" })
+            {
+                var zone = _c.Get(id).FindRailZone("barrel");
+                Assert.IsNotNull(zone, id);
+                Assert.IsFalse(zone.AllowsFastener(FastenerKind.Screws), "w lufę się nie wkręca");
+                Assert.IsNotNull(_c.Get(id).FindSlot(Barrel1));
+            }
         }
 
         [Test]
-        public void ClampedRail_SitsOnSurface_OutsideTheHandguard()
+        public void ZoneRail_SitsOnSurface_AndTurnsWithClock()
         {
-            var hg = _c.Get("ar_hg_a2");
-            var slot = hg.FindSlot("clamp_bottom");
-            // Szyna pod łożem: oś +Y szyny w dół, podstawa poniżej najniższego wierzchołka łoża na jej długości.
-            Assert.Less((slot.Rotation * Vector3.up).y, -0.99f);
-            float lowest = float.MaxValue;
-            foreach (var m in hg.Models)
+            var a = M16A2();
+            var hg = a.Find(HgPath);
+            Assert.IsTrue(a.TryInstall(hg, Hg1, New("rail_clamp_100"), out string reason), reason);
+            var pl = DeviceAssembly.Placement(hg, Hg1);
+            Assert.AreEqual(6, pl.Clock, "pierwsza szyna pod spodem");
+            Assert.AreEqual(FastenerKind.ScrewClamp, pl.Fastener);
+            var rail = Placed(a, HgPath + "/" + Hg1);
+            var hgPlaced = Placed(a, HgPath);
+            Assert.Less((rail.Rotation * Vector3.up).y, -0.99f, "oś +Y szyny w dół");
+            // Podstawa poniżej najniższego punktu łoża na długości szyny, ale przy nim.
+            float z0 = rail.Position.z, lowest = float.MaxValue;
+            foreach (var m in hgPlaced.Definition.Models)
                 foreach (var v in m.Mesh.vertices)
-                    if (v.z >= slot.Position.z && v.z <= slot.Position.z + 0.1f) lowest = Mathf.Min(lowest, v.y);
-            Assert.LessOrEqual(slot.Position.y, lowest);
-            Assert.Greater(slot.Position.y, lowest - 0.003f, "szyna przylega do łoża");
-            var left = hg.FindSlot("clamp_left");
-            Assert.Less((left.Rotation * Vector3.up).x, -0.99f, "lewa szyna wystaje w lewo");
+                {
+                    var w = hgPlaced.TransformPoint(m.Position + m.Rotation * v);
+                    if (w.z >= z0 && w.z <= z0 + 0.1f && Mathf.Abs(w.x) < 0.005f) lowest = Mathf.Min(lowest, w.y);
+                }
+            Assert.LessOrEqual(rail.Position.y, lowest + 0.0005f);
+            Assert.Greater(rail.Position.y, lowest - 0.006f, "szyna przylega do łoża");
+
+            Assert.IsTrue(a.SetPlacement(hg, Hg1, new RailPlacement(0.05f, 9, FastenerKind.ZipTie), out reason), reason);
+            rail = Placed(a, HgPath + "/" + Hg1);
+            Assert.Less((rail.Rotation * Vector3.up).x, -0.99f, "godzina 9: szyna wystaje w lewo");
+            Assert.AreEqual(z0 + 0.05f, rail.Position.z, 1e-4f, "płynnie wzdłuż");
+        }
+
+        [Test]
+        public void Zone_SeveralRails_CollideWithin60Degrees()
+        {
+            var a = M16A2();
+            var hg = a.Find(HgPath);
+            Assert.IsTrue(a.TryInstall(hg, Hg1, New("rail_clamp_100"), out string reason), reason);
+            Assert.IsTrue(a.TryInstall(hg, Hg2, New("rail_clamp_100"), out reason), reason);
+            Assert.IsTrue(a.TryInstall(hg, Hg3, New("rail_clamp_50"), out reason), reason);
+            var p1 = DeviceAssembly.Placement(hg, Hg1);
+            var p2 = DeviceAssembly.Placement(hg, Hg2);
+            Assert.IsFalse(RailZone.Collide(p1, 0.1f, p2, 0.1f), "druga szyna w wolnym miejscu");
+
+            Assert.IsFalse(a.SetPlacement(hg, Hg2, new RailPlacement(p1.Along, p1.Clock + 1, FastenerKind.ScrewClamp), out reason), "30° od innej");
+            StringAssert.Contains("zderza", reason);
+            Assert.IsTrue(a.SetPlacement(hg, Hg2, new RailPlacement(p1.Along, p1.Clock + 3, FastenerKind.Tape), out reason), reason);
+            Assert.IsFalse(a.SetPlacement(hg, Hg2, new RailPlacement(0f, 0, FastenerKind.Tape), out _), "góra zakazana");
+            var barrel = a.Find("upper/barrel");
+            Assert.IsTrue(a.TryInstall(barrel, Barrel1, New("rail_clamp_50"), out reason), reason);
+            Assert.IsFalse(a.SetPlacement(barrel, Barrel1, new RailPlacement(0f, 6, FastenerKind.Screws), out _), "śruby w lufę");
+        }
+
+        [Test]
+        public void MeshSoup_SectionCutsLongFaces_WithoutVerticesInThePlane()
+        {
+            // Rura 20 cm o promieniu 1,5 cm z wierzchołkami tylko na końcach: w środku nie ma żadnego wierzchołka.
+            var tube = StrapMeshBuilder.Lathe(new List<Vector2> { new Vector2(0f, 0.015f), new Vector2(0.2f, 0.015f) }, 16);
+            var soup = new MeshSoup();
+            soup.Add(tube, Matrix4x4.identity);
+            var frame = new SectionFrame(new Vector3(0f, 0f, 0.1f), Vector3.forward, Vector3.up);
+            Assert.AreEqual(0, StrapSection.Hull(tube.Vertices, frame, 0.003f).Count, "z wierzchołków nic");
+            var hull = soup.Hull(frame, 0.003f);
+            Assert.Greater(hull.Count, 8);
+            Assert.AreEqual(0.015f, Hull2D.Support(hull, Vector2.up), 0.001f);
+            var loop = soup.Loop(frame, 0.003f, 0.0005f);
+            Assert.IsNotNull(loop, "opaska obejmuje rurę także w środku");
         }
 
         [Test]
@@ -71,10 +137,10 @@ namespace Strefa.Tests
         {
             var a = M16A2();
             var hg = a.Find("upper/barrel/handguard");
-            Assert.IsTrue(a.TryInstall(hg, "clamp_bottom", New("rail_clamp_50"), out string reason), reason);
-            var rail = a.Find("upper/barrel/handguard/clamp_bottom");
+            Assert.IsTrue(a.TryInstall(hg, Hg1, New("rail_clamp_50"), out string reason), reason);
+            var rail = a.Find(HgPath + "/" + Hg1);
             Assert.IsTrue(a.TryInstall(rail, "rail", New("foregrip_vertical"), out reason), reason);
-            const string path = "upper/barrel/handguard/clamp_bottom/rail";
+            const string path = HgPath + "/" + Hg1 + "/rail";
             Vector3 at0 = Placed(a, path).Position;
             // 5 cm szyny, chwyt 3 cm: ząbki 0, 1, 2.
             Assert.AreEqual(2, DeviceAssembly.MaxNotch(rail, "rail"));
@@ -84,7 +150,7 @@ namespace Strefa.Tests
             Assert.Greater(at1.z, at0.z, "wzdłuż szyny do przodu");
             a.SetNotch(rail, "rail", 9);
             Assert.AreEqual(2, DeviceAssembly.Notch(rail, "rail"));
-            Assert.IsFalse(a.SetNotch(hg, "clamp_left", 1), "pusty slot");
+            Assert.IsFalse(a.SetNotch(hg, Hg2, 1), "pusty slot");
         }
 
         [Test]
@@ -93,15 +159,15 @@ namespace Strefa.Tests
             var a = M16A2();
             Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.LeftGrip, out var onHandguard, out _));
             var hg = a.Find("upper/barrel/handguard");
-            a.TryInstall(hg, "clamp_bottom", New("rail_clamp_50"), out _);
-            a.TryInstall(a.Find("upper/barrel/handguard/clamp_bottom"), "rail", New("foregrip_vertical"), out _);
+            a.TryInstall(hg, Hg1, New("rail_clamp_50"), out _);
+            a.TryInstall(a.Find(HgPath + "/" + Hg1), "rail", New("foregrip_vertical"), out _);
             Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.LeftGrip, out var onGrip, out _));
             Assert.Less(onGrip.y, onHandguard.y - 0.02f, "dłoń niżej, na chwycie");
             Assert.AreEqual(onHandguard.z, onGrip.z, 0.06f, "chwyt tuż przy dłoni, ręka sięga");
         }
 
         [Test]
-        public void Weapon_WithClampedRailAndLight_BuildsClampsAndLight()
+        public void Weapon_WithZoneRailAndLight_BuildsFastenersAndLight()
         {
             var def = WeaponBuilder.CreateCarbineDefinition();
             var rig = WeaponBuilder.BuildCarbine(def, null, null);
@@ -110,17 +176,26 @@ namespace Strefa.Tests
                 var modular = rig.GetComponent<ModularWeapon>();
                 var a = modular.Assembly;
                 var hg = a.Find("upper/barrel/handguard");
-                Assert.IsTrue(a.TryInstall(hg, "clamp_left", New("rail_clamp_100"), out string reason), reason);
-                Assert.IsTrue(a.TryInstall(a.Find("upper/barrel/handguard/clamp_left"), "rail", New("light_rail"), out reason), reason);
+                Assert.IsTrue(a.TryInstall(hg, Hg1, New("rail_clamp_100"), out string reason), reason);
+                Assert.IsTrue(a.SetPlacement(hg, Hg1, new RailPlacement(0.02f, 9, FastenerKind.ScrewClamp), out reason), reason);
+                Assert.IsTrue(a.TryInstall(a.Find(HgPath + "/" + Hg1), "rail", New("light_rail"), out reason), reason);
+                Assert.IsTrue(a.TryInstall(hg, Hg2, New("rail_clamp_50"), out reason), reason);
+                Assert.IsTrue(a.SetPlacement(hg, Hg2, new RailPlacement(0.02f, 3, FastenerKind.Screws), out reason), reason);
+                var barrel = a.Find("upper/barrel");
+                Assert.IsTrue(a.TryInstall(barrel, Barrel1, New("rail_clamp_50"), out reason), reason);
+                Assert.IsTrue(a.SetPlacement(barrel, Barrel1, new RailPlacement(0f, 6, FastenerKind.ZipTie), out reason), reason);
                 float mass = rig.Mass;
                 modular.Rebuild();
                 var parts = rig.transform.Find(ModularWeapon.PartsRootName);
-                var clamps = parts.Find(WeaponVisuals.ClampsName);
-                Assert.IsNotNull(clamps, "obejmy szyny");
-                Assert.Greater(clamps.GetComponent<MeshFilter>().sharedMesh.vertexCount, 100);
+                foreach (var kind in new[] { FastenerKind.ScrewClamp, FastenerKind.Screws, FastenerKind.ZipTie })
+                {
+                    var f = parts.Find($"{WeaponVisuals.ClampsName}_{kind}");
+                    Assert.IsNotNull(f, kind.ToString());
+                    Assert.Greater(f.GetComponent<MeshFilter>().sharedMesh.vertexCount, 30, kind.ToString());
+                }
                 Assert.AreEqual(1, modular.Lights.Count);
                 Assert.IsNull(modular.Lights[0].Mount, "latarka na szynie, nie na opaskach");
-                Assert.Greater(rig.Mass, mass + 0.2f);
+                Assert.Greater(rig.Mass, mass + 0.25f);
                 Assert.AreEqual(0, rig.GetComponentsInChildren<Collider>().Length);
             }
             finally { Object.DestroyImmediate(rig.gameObject); Object.DestroyImmediate(def); }
@@ -154,8 +229,46 @@ namespace Strefa.Tests
             CollectionAssert.DoesNotContain(paths, "upper/bolt");
             CollectionAssert.DoesNotContain(paths, "upper/bolt/firing_pin");
             CollectionAssert.DoesNotContain(paths, "buffer/spring");
-            CollectionAssert.Contains(paths, "upper/barrel/handguard/clamp_bottom");
+            CollectionAssert.Contains(paths, HgPath + "/" + Hg1);
+            CollectionAssert.DoesNotContain(paths, HgPath + "/" + Hg2, "jedno wolne miejsce na odcinku („dodaj szynę”)");
             CollectionAssert.Contains(paths, "upper/barrel/muzzle");
+            bench.Assembly.TryInstall(bench.Assembly.Find(HgPath), Hg1, New("rail_clamp_50"), out _);
+            paths = bench.Points().ConvertAll(p => p.Path);
+            CollectionAssert.Contains(paths, HgPath + "/" + Hg2, "po założeniu szyny następne wolne miejsce");
+        }
+
+        [Test]
+        public void Session_ZoneRail_SlidesTurnsAndChangesFastener()
+        {
+            var a = M16A2();
+            var hg = a.Find(HgPath);
+            var s = new GunsmithSession(new PartBench(a, Stash("rail_clamp_50", "rail_clamp_50")));
+            s.Open(HgPath + "/" + Hg1);
+            Assert.IsTrue(s.Cycle(1));
+            Assert.IsTrue(s.HasPlacement);
+            Assert.IsTrue(s.MoveAlong(0.034f));
+            Assert.AreEqual(0.034f, s.Placement.Along, 1e-4f);
+            Assert.IsTrue(s.TurnClock(1));
+            Assert.AreEqual(7, s.Placement.Clock);
+            Assert.IsTrue(s.CycleFastener(1));
+            Assert.AreEqual(FastenerKind.Screws, s.Placement.Fastener);
+            Assert.IsTrue(s.SetClock(6));
+            s.Confirm();
+
+            // Druga szyna: przesuwana do tyłu zatrzymuje się na pierwszej (ta sama godzina).
+            s.Open(HgPath + "/" + Hg2);
+            Assert.IsTrue(s.Cycle(1));
+            Assert.IsTrue(s.SetClock(6) || s.Placement.Clock == 6);
+            Assert.IsTrue(s.MoveAlong(0.3f));
+            s.MoveAlong(-0.5f);
+            Assert.GreaterOrEqual(s.Placement.Along, 0.034f + 0.05f - 0.0015f, "stoi przed pierwszą szyną");
+            // Obok, na godzinie 9 (90° dalej), może zachodzić na nią wzdłuż.
+            Assert.IsTrue(s.SetClock(9));
+            Assert.IsTrue(s.MoveAlong(-0.04f));
+            Assert.IsFalse(s.ClockFree(7, out _), "30° od zajętej");
+            Assert.IsTrue(s.ClockFree(8, out _), "60° od zajętej");
+            s.Confirm();
+            Assert.AreEqual(FastenerKind.Screws, DeviceAssembly.Placement(hg, Hg1).Fastener);
         }
 
         [Test]
@@ -236,14 +349,15 @@ namespace Strefa.Tests
         {
             var a = M4A1();
             var s = new GunsmithSession(new PartBench(a, Stash("rail_clamp_100", "foregrip_vertical", "ar_hg_a2", "ar_barrel_508")));
-            s.Open("upper/barrel/handguard/clamp_bottom");
+            s.Open(HgPath + "/" + Hg1);
             Assert.IsTrue(s.Cycle(1));
+            Assert.IsTrue(s.MoveAlong(0.02f));
             s.Confirm();
-            s.Open("upper/barrel/handguard/clamp_bottom/rail");
+            s.Open(HgPath + "/" + Hg1 + "/rail");
             Assert.IsTrue(s.Cycle(1));
             Assert.IsTrue(s.MoveOnRail(3));
             s.Confirm();
-            var rail = a.Find("upper/barrel/handguard/clamp_bottom");
+            var rail = a.Find(HgPath + "/" + Hg1);
             Assert.AreEqual(3, DeviceAssembly.Notch(rail, "rail"));
             s.Open("upper/barrel");
             Assert.IsTrue(s.Cycle(1)); // lufa 508: łoże M4 nie pasuje
@@ -252,8 +366,9 @@ namespace Strefa.Tests
             for (int i = 0; i < s.Choices.Count; i++) if (s.Choices[i].Definition?.Id == "ar_hg_a2") a2 = i;
             Assert.GreaterOrEqual(a2, 0);
             Assert.IsTrue(s.Select(a2));
-            Assert.IsNotNull(a.Find("upper/barrel/handguard/clamp_bottom/rail"), "szyna z chwytem przeszła na nowe łoże");
-            Assert.AreEqual(3, DeviceAssembly.Notch(a.Find("upper/barrel/handguard/clamp_bottom"), "rail"), "chwyt na tym samym ząbku");
+            Assert.IsNotNull(a.Find(HgPath + "/" + Hg1 + "/rail"), "szyna z chwytem przeszła na nowe łoże");
+            Assert.AreEqual(3, DeviceAssembly.Notch(a.Find(HgPath + "/" + Hg1), "rail"), "chwyt na tym samym ząbku");
+            Assert.AreEqual(0.02f, DeviceAssembly.Placement(a.Find(HgPath), Hg1).Along, 1e-4f, "szyna w tym samym miejscu na łożu");
         }
 
         [Test]

@@ -75,6 +75,11 @@ namespace Strefa.Editor.WeaponParts
         public const string LightPart = "WeaponPart.Light";
         public const string RailPart = "WeaponPart.Rail";
         public const string ForegripPart = "WeaponPart.Foregrip";
+        public const string LaserPart = "WeaponPart.Laser";
+        /// <summary>Wierzch szyny na płaskiej komorze M4 (y) i jej zakres (z), z modelu.</summary>
+        public const float UpperRailTop = 0.0603f, UpperRailStart = -0.04f, UpperRailLength = 0.14f;
+        /// <summary>Oś optyczna kolimatora i lunety nad wierzchem szyny.</summary>
+        public const float RedDotAxis = 0.03f, ScopeAxis = 0.038f;
         public const string MeshFolder = Folder + "/Meshes";
         /// <summary>Wysokość wierzchu szyny Picatinny (placeholder) nad jej podstawą.</summary>
         public const float RailTop = 0.0095f;
@@ -133,7 +138,7 @@ namespace Strefa.Editor.WeaponParts
                 BoltMount, FiringPinMount, SpringMount, ClampMount, Picatinny, RailPart, ForegripPart,
                 "WeaponPart.Lower", "WeaponPart.Upper", "WeaponPart.Stock", "WeaponPart.BufferTube", "WeaponPart.Grip",
                 "WeaponPart.Barrel", "WeaponPart.GasBlock", "WeaponPart.Handguard", "WeaponPart.ChargingHandle",
-                Sight, MuzzleDevice, LightPart, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
+                Sight, MuzzleDevice, LightPart, LaserPart, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
             };
 
             Quaternion palmRightFingersDown = Quaternion.LookRotation(Vector3.forward, Vector3.left);
@@ -162,12 +167,35 @@ namespace Strefa.Editor.WeaponParts
             upperA1.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f)));
             var upperM4 = Upper(c, "ar_upper_m4a1", "Komora zamkowa M4A1 (płaska)", 0.55f, ergonomics: 16f);
             upperM4.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.075f, -0.24f)));
-            upperM4.Slots.Add(new PartSlotSpec("top", "Szyna górna (celownik)", CarryHandleMount).Only(Sight));
+            // Płaska komora: szyna Picatinny na wierzchu (rączka z przeziernikiem albo kolimator / luneta, przesuwane po ząbkach).
+            upperM4.Slots.Add(new PartSlotSpec("top", "Szyna górna (celownik)", Picatinny).Only(Sight)
+                .At(0f, UpperRailTop, UpperRailStart).Rail(UpperRailLength));
 
-            var carryHandle = Part(c, "ar_carry_handle", "Rączka transportowa z przeziernikiem", "Rączka", CarryHandleMount, 2, 1, 0.17f, Sight);
+            var carryHandle = Part(c, "ar_carry_handle", "Rączka transportowa z przeziernikiem", "Rączka", Picatinny, 2, 1, 0.17f, Sight);
             Stats(c, carryHandle, ergonomics: -1f);
-            Models(carryHandle, "ar_carry_handle");
-            carryHandle.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f)));
+            // Model w układzie komory; początek rączki = początek szyny (cała długość szyny).
+            var onRail = new Vector3(0f, -UpperRailTop, -UpperRailStart);
+            carryHandle.Models.Add(new PartModel(LoadMesh("ar_carry_handle"), onRail));
+            carryHandle.RailFootprint = UpperRailLength;
+            carryHandle.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f) + onRail));
+
+            var redDot = Part(c, "sight_reddot", "Kolimator (placeholder)", "Kolimator", Picatinny, 1, 1, 0.20f, Sight);
+            Stats(c, redDot, ergonomics: -1f);
+            redDot.RailFootprint = 0.05f;
+            redDot.Models.Add(new PartModel(GeneratedMesh("sight_reddot", RedDotMesh())));
+            redDot.Components.Add(new ReflexSightComponent { DotSize = 0.0014f });
+            redDot.Anchors.Add(new PartAnchor(OpticsAnchors.Reticle, new Vector3(0f, RedDotAxis, 0.044f)));
+            redDot.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, RedDotAxis, -0.20f)));
+
+            var scope = Part(c, "sight_scope_4x", "Luneta 4× (placeholder)", "Luneta", Picatinny, 3, 1, 0.55f, Sight);
+            Stats(c, scope, ergonomics: -4f);
+            scope.RailFootprint = 0.12f;
+            scope.Models.Add(new PartModel(GeneratedMesh("sight_scope_4x", ScopeMesh())));
+            scope.Components.Add(new ScopeComponent { Magnification = 4f, EyepieceRadius = 0.016f });
+            scope.Anchors.Add(new PartAnchor(OpticsAnchors.ScopeEyepiece, new Vector3(0f, ScopeAxis, ScopeEyepieceZ - 0.0005f)));
+            scope.Anchors.Add(new PartAnchor(OpticsAnchors.ScopeObjective, new Vector3(0f, ScopeAxis, ScopeObjectiveZ + 0.002f)));
+            // Odległość oka od okularu (ok. 7,5 cm).
+            scope.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, ScopeAxis, ScopeEyepieceZ - 0.075f)));
 
             var chargeEarly = Part(c, "ar_charge_early", "Rączka zamka (wczesna)", "Rączka zamka", ChargingHandleMount, 2, 1, 0.05f, "WeaponPart.ChargingHandle");
             Models(chargeEarly, "ar_charge_early");
@@ -199,11 +227,11 @@ namespace Strefa.Editor.WeaponParts
             var barrel508 = Barrel(c, "ar_barrel_508", "Lufa 508 mm (20\")", 0.90f, HandguardRifle,
                 gasBlock: new Vector3(0.0007f, 0.0511f, 0.4489f), muzzle: new Vector3(0.0004f, 0.0297f, 0.5941f), front: 0.6109f,
                 ergonomics: 0f, recoil: 1f);
-            ClampSlot(barrel508, "clamp_barrel", "Szyna na lufie (zaciski)", 0.475f, 180f);
+            RailZoneOn(barrel508, "barrel", "Lufa", 0.484f, 0.586f, 2, BarrelFasteners);
             var barrel370 = Barrel(c, "ar_barrel_370", "Lufa 370 mm (14,5\")", 0.70f, HandguardCarbine,
                 gasBlock: new Vector3(0.0007f, 0.0511f, 0.3127f), muzzle: new Vector3(0.0004f, 0.0297f, 0.4498f), front: 0.4654f,
                 ergonomics: 4f, recoil: 1.08f);
-            ClampSlot(barrel370, "clamp_barrel", "Szyna na lufie (zaciski)", 0.335f, 180f);
+            RailZoneOn(barrel370, "barrel", "Lufa", 0.348f, 0.442f, 2, BarrelFasteners);
 
             var frontSight = Part(c, "ar_front_sight", "Muszka z blokiem gazowym", "Muszka", GasBlockMount, 1, 1, 0.20f, "WeaponPart.GasBlock");
             Models(frontSight, "ar_front_sight");
@@ -213,17 +241,14 @@ namespace Strefa.Editor.WeaponParts
             var hgA2 = Handguard(c, "ar_hg_a2", "Łoże A2 (okrągłe)", HandguardRifle, 0.30f, 0.11f, ergonomics: 3f, 0.115f, 0.41f, "ar_hg_a2_top", "ar_hg_a2_bottom");
             var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.11f, ergonomics: 2f, 0.115f, 0.41f, "ar_hg_a1");
             var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.15f, ergonomics: 6f, 0.115f, 0.275f, "ar_hg_m4_top", "ar_hg_m4_bottom");
-            // Szyny na zaciskach: spód (chwyt przedni tuż przed dłonią) i boki (latarka); wierzch zostaje na przyrządy.
-            foreach (var (hg, side) in new[] { (hgA2, 0.25f), (hgA1, 0.25f), (hgM4, 0.16f) })
-            {
-                ClampSlot(hg, "clamp_bottom", "Szyna pod łożem (zaciski)", 0.12f, 180f);
-                ClampSlot(hg, "clamp_left", "Szyna z lewej (zaciski)", side, 270f);
-                ClampSlot(hg, "clamp_right", "Szyna z prawej (zaciski)", side, 90f);
-            }
+            // Szyny na łożu: kilka, ustawiane wzdłuż i co 30° wokół osi; wierzch zostaje na przyrządy.
+            RailZoneOn(hgA2, "handguard", "Łoże", 0.115f, 0.41f, 3, HandguardFasteners);
+            RailZoneOn(hgA1, "handguard", "Łoże", 0.115f, 0.41f, 3, HandguardFasteners);
+            RailZoneOn(hgM4, "handguard", "Łoże", 0.115f, 0.275f, 3, HandguardFasteners);
 
             // ---------- Szyny na zaciskach (interfejs montażowy, placeholder Picatinny) i dodatki na szynę ----------
-            RailOnClamps(c, "rail_clamp_50", "Szyna na zaciskach 5 cm", 0.05f, 0.06f, ergonomics: -1f);
-            RailOnClamps(c, "rail_clamp_100", "Szyna na zaciskach 10 cm", 0.10f, 0.10f, ergonomics: -2f);
+            RailOnClamps(c, "rail_clamp_50", "Szyna 5 cm (Picatinny)", 0.05f, 0.06f, ergonomics: -1f);
+            RailOnClamps(c, "rail_clamp_100", "Szyna 10 cm (Picatinny)", 0.10f, 0.10f, ergonomics: -2f);
             var foregrip = Part(c, "foregrip_vertical", "Chwyt przedni pionowy", "Chwyt przedni", Picatinny, 1, 2, 0.09f, ForegripPart);
             Stats(c, foregrip, ergonomics: 4f, recoil: 0.93f);
             foregrip.RailFootprint = 0.03f;
@@ -237,6 +262,9 @@ namespace Strefa.Editor.WeaponParts
             railLight.Models.Add(new PartModel(GeneratedMesh("light_rail", RailLightMesh(railLight.FindComponent<FlashlightComponent>().Profile))));
             railLight.Anchors.Add(new PartAnchor(RailLights.Emitter, new Vector3(0f, RailLightAxis, RailLightTail + 0.136f)));
             railLight.Anchors.Add(new PartAnchor(RailLights.Switch, new Vector3(0f, RailLightAxis, RailLightTail - 0.004f)));
+
+            Laser(c, "laser_visible", "Laser widzialny (placeholder)", infrared: false, new Color(1f, 0.08f, 0.04f));
+            Laser(c, "laser_ir", "Laser podczerwieni IR (placeholder)", infrared: true, new Color(0.75f, 1f, 0.75f));
 
             // ---------- Dodatki przypinane opaskami (stół z opaskami) ----------
             var light = Part(c, "light_tac90", "Latarka taktyczna (lata 90.)", "Latarka", "", 1, 1, 0.12f, LightPart);
@@ -294,10 +322,14 @@ namespace Strefa.Editor.WeaponParts
             { "ar_muzzle_a2", "Tłumik płomienia, trochę zmniejsza podrzut." },
             { "ar_muzzle_a1", "Trójzębny tłumik płomienia." },
             { "ak74_muzzle", "Hamulec z AK-74: inny gwint (5,45), na AR-15 nie wejdzie." },
-            { "rail_clamp_50", "Krótki odcinek szyny na dwóch obejmach śrubowych: na łoże albo lufę." },
-            { "rail_clamp_100", "Długi odcinek szyny na obejmach: zmieści chwyt i przesunie się dalej." },
+            { "rail_clamp_50", "Krótki odcinek szyny: na łoże albo lufę, w dowolnym miejscu i pod kątem; przykręcony, na obejmach, trytytkach albo taśmie." },
+            { "rail_clamp_100", "Długi odcinek szyny: zmieści chwyt i dodatek albo przesunie się dalej." },
             { "foregrip_vertical", "Pionowy chwyt: lewa dłoń trzyma go zamiast łoża, mniejszy odrzut." },
             { "light_rail", "Latarka na szynę (L włącza, ręka sięga do włącznika z tyłu)." },
+            { "laser_visible", "Czerwona kropka tam, gdzie celuje laser (J włącza)." },
+            { "laser_ir", "Laser podczerwieni: kropkę i wiązkę widać tylko w podglądzie IR (N), J włącza." },
+            { "sight_reddot", "Kolimator na szynę górną: kropka na osi, cel widać przez otwarty tubus." },
+            { "sight_scope_4x", "Luneta 4×: w celowaniu powiększa tylko to, co widać w okularze." },
         };
 
         private static void Describe(WeaponPartCatalog c)
@@ -306,37 +338,54 @@ namespace Strefa.Editor.WeaponParts
                 if (Descriptions.TryGetValue(p.Id, out var d)) p.Description = d;
         }
 
-        // ---------- Szyny na zaciskach ----------
+        // ---------- Odcinki na szyny ----------
+
+        public const string RailSlotPrefix = "rail_";
+        private static readonly FastenerKind[] HandguardFasteners =
+            { FastenerKind.ScrewClamp, FastenerKind.Screws, FastenerKind.ZipTie, FastenerKind.SteelZipTie, FastenerKind.HoseClamp, FastenerKind.Tape };
+        /// <summary>W lufę się nie wkręca.</summary>
+        private static readonly FastenerKind[] BarrelFasteners =
+            { FastenerKind.ScrewClamp, FastenerKind.ZipTie, FastenerKind.SteelZipTie, FastenerKind.HoseClamp, FastenerKind.Tape };
 
         /// <summary>
-        /// Miejsce na szynę na zaciskach: szyna dosunięta do powierzchni części (najdalszy wierzchołek modeli w kierunku
-        /// <paramref name="angle"/> na długości 10 cm od <paramref name="z0"/>), oś +Y szyny od części na zewnątrz.
+        /// Odcinek na <paramref name="slots"/> szyn wzdłuż osi lufy (z od <paramref name="z0"/> do <paramref name="z1"/>)
+        /// z tablicą odległości powierzchni od osi (przekroje siatek części co 5 mm, 12 godzin).
         /// </summary>
-        private static void ClampSlot(PartDefinition host, string id, string name, float z0, float angle)
+        private static void RailZoneOn(PartDefinition host, string id, string name, float z0, float z1, int slots, FastenerKind[] fasteners)
         {
-            var dir = SectionFrame.AngleDirection(angle);
-            float support = 0.012f;
-            bool any = false;
+            var zone = new RailZone(id, name, new Vector3(0f, BoreY, z0), new Vector3(0f, BoreY, z1), fasteners);
+            ComputeSupport(zone, host);
+            host.RailZones.Add(zone);
+            for (int i = 1; i <= slots; i++)
+                host.Slots.Add(new PartSlotSpec($"{RailSlotPrefix}{id}_{i}", $"Szyna na odcinku: {name.ToLowerInvariant()} ({i})", ClampMount)
+                    .Only(RailPart).InZone(id));
+        }
+
+        /// <summary>Tablica <see cref="RailZone.Support"/> z modeli części (przekrój płaszczyzną, otoczka, najdalszy punkt w kierunku godziny).</summary>
+        public static void ComputeSupport(RailZone zone, PartDefinition host)
+        {
+            var soup = new MeshSoup();
             foreach (var m in host.Models)
+                soup.Add(m.Mesh, Matrix4x4.TRS(m.Position, m.Rotation, Vector3.one));
+            int n = Mathf.FloorToInt(zone.Length / zone.SampleStep) + 1;
+            zone.Support = new float[n * RailZone.Clocks];
+            var frame = zone.Frame;
+            for (int i = 0; i < n; i++)
             {
-                if (m.Mesh == null || !m.Mesh.isReadable) continue;
-                foreach (var v0 in m.Mesh.vertices)
+                var hull = soup.Hull(frame.At(i * zone.SampleStep), zone.SampleStep * 0.5f);
+                for (int c = 0; c < RailZone.Clocks; c++)
                 {
-                    var v = m.Position + m.Rotation * v0;
-                    if (v.z < z0 - 0.002f || v.z > z0 + 0.102f) continue;
-                    float d = (v.x * dir.x) + ((v.y - BoreY) * dir.y);
-                    if (!any || d > support) { support = d; any = true; }
+                    var dir = SectionFrame.AngleDirection(RailZone.ClockAngle(c));
+                    zone.Support[i * RailZone.Clocks + c] = hull.Count > 0 ? Mathf.Max(0.004f, Hull2D.Support(hull, dir)) : zone.Fallback;
                 }
             }
-            support += 0.0005f;
-            host.Slots.Add(new PartSlotSpec(id, name, ClampMount).Only(RailPart).OnClamps()
-                .At(dir.x * support, BoreY + dir.y * support, z0).Turned(0f, 0f, -angle));
         }
 
         private static PartDefinition RailOnClamps(WeaponPartCatalog c, string id, string name, float length, float mass, float ergonomics)
         {
             var r = Part(c, id, name, "Szyna", ClampMount, Mathf.CeilToInt(length / 0.1f), 1, mass, RailPart);
             Stats(c, r, ergonomics: ergonomics);
+            r.RailFootprint = length;
             r.Models.Add(new PartModel(GeneratedMesh(id, RailMesh(length))));
             r.Slots.Add(new PartSlotSpec("rail", "Na szynie", Picatinny).At(0f, RailTop, 0f).Rail(length));
             return r;
@@ -367,6 +416,56 @@ namespace Strefa.Editor.WeaponParts
         }
 
         public const float RailLightAxis = 0.0245f, RailLightTail = -0.05f;
+        public const float ScopeEyepieceZ = -0.09f, ScopeObjectiveZ = 0.17f;
+
+        private static void Laser(WeaponPartCatalog c, string id, string name, bool infrared, Color color)
+        {
+            var l = Part(c, id, name, infrared ? "Laser IR" : "Laser", Picatinny, 1, 1, 0.08f, LaserPart);
+            Stats(c, l, ergonomics: -1f);
+            l.RailFootprint = 0.03f;
+            l.Components.Add(new LaserComponent { Infrared = infrared, Color = color });
+            l.Models.Add(new PartModel(GeneratedMesh(id, LaserMesh(infrared))));
+            l.Anchors.Add(new PartAnchor(OpticsAnchors.LaserEmitter, new Vector3(0f, 0.013f, 0.034f)));
+        }
+
+        /// <summary>Laser: zatrzask i prostopadłościenna obudowa z soczewką z przodu (IR z dwiema soczewkami).</summary>
+        public static MeshData LaserMesh(bool infrared)
+        {
+            var d = new MeshData();
+            d.Box(new Vector3(0f, 0.004f, 0.015f), Vector3.right * 0.011f, Vector3.up * 0.004f, Vector3.forward * 0.015f);
+            d.Box(new Vector3(0f, 0.0135f, 0.016f), Vector3.right * 0.009f, Vector3.up * 0.0055f, Vector3.forward * 0.017f);
+            d.Box(new Vector3(infrared ? -0.004f : 0f, 0.013f, 0.0335f), Vector3.right * 0.0028f, Vector3.up * 0.0028f, Vector3.forward * 0.0008f);
+            if (infrared) d.Box(new Vector3(0.004f, 0.013f, 0.0335f), Vector3.right * 0.0028f, Vector3.up * 0.0028f, Vector3.forward * 0.0008f);
+            return d;
+        }
+
+        /// <summary>Kolimator: zatrzask, podstawa i otwarty tubus na osi <see cref="RedDotAxis"/> (przez tubus widać cel).</summary>
+        public static MeshData RedDotMesh()
+        {
+            var d = new MeshData();
+            d.Box(new Vector3(0f, 0.004f, 0.025f), Vector3.right * 0.011f, Vector3.up * 0.004f, Vector3.forward * 0.025f);
+            d.Box(new Vector3(0f, 0.0105f, 0.025f), Vector3.right * 0.007f, Vector3.up * 0.0035f, Vector3.forward * 0.014f);
+            Append(d, StrapMeshBuilder.OpenTube(0.004f, 0.046f, 0.0165f, 0.0145f), Matrix4x4.Translate(new Vector3(0f, RedDotAxis, 0f)));
+            return d;
+        }
+
+        /// <summary>Luneta: obejmy na szynie, tubus z szerszym okularem i obiektywem (zaślepione: obraz na okularze z kamery).</summary>
+        public static MeshData ScopeMesh()
+        {
+            var d = new MeshData();
+            foreach (float z in new[] { 0.025f, 0.095f })
+            {
+                d.Box(new Vector3(0f, 0.004f, z), Vector3.right * 0.011f, Vector3.up * 0.004f, Vector3.forward * 0.009f);
+                d.Box(new Vector3(0f, ScopeAxis * 0.5f + 0.004f, z), Vector3.right * 0.006f, Vector3.up * (ScopeAxis * 0.5f - 0.004f), Vector3.forward * 0.007f);
+            }
+            var body = StrapMeshBuilder.Lathe(new List<Vector2>
+            {
+                new Vector2(ScopeEyepieceZ, 0.019f), new Vector2(-0.05f, 0.019f), new Vector2(-0.035f, 0.0127f), new Vector2(0.10f, 0.0127f),
+                new Vector2(0.125f, 0.021f), new Vector2(ScopeObjectiveZ, 0.021f),
+            }, 20);
+            Append(d, body, Matrix4x4.Translate(new Vector3(0f, ScopeAxis, 0f)));
+            return d;
+        }
 
         /// <summary>Latarka na szynę: zatrzask i korpus latarki wzdłuż +Z (oś 2,5 cm nad szyną).</summary>
         public static MeshData RailLightMesh(List<Vector2> profile)
@@ -549,6 +648,7 @@ namespace Strefa.Editor.WeaponParts
             d.Anchors = new List<PartAnchor>();
             d.Models = new List<PartModel>();
             d.StrapZones = new List<StrapZone>();
+            d.RailZones = new List<RailZone>();
             c.Parts.Add(d);
             return d;
         }

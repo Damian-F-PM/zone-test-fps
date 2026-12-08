@@ -27,8 +27,8 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 15
   Components:
-  - rid: 508706839035379757
-  - rid: 508706839035379758
+  - rid: 508706841315770418
+  - rid: 508706841315770419
   Connector: Connector.Upper.AR15
   Description: "R\u0105czka transportowa z przeziernikiem A2 (regulacja na wiatr i odleg\u0142o\u015B\u0107)."
   RailFootprint: 0
@@ -43,7 +43,7 @@ MonoBehaviour:
     Internal: 0
     RailLength: 0
     RailPitch: 0.01
-    Clamped: 0
+    Zone: 
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: bolt
@@ -56,7 +56,7 @@ MonoBehaviour:
     Internal: 1
     RailLength: 0
     RailPitch: 0.01
-    Clamped: 0
+    Zone: 
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   - Id: charge
@@ -69,7 +69,7 @@ MonoBehaviour:
     Internal: 0
     RailLength: 0
     RailPitch: 0.01
-    Clamped: 0
+    Zone: 
     Position: {x: 0, y: 0, z: 0}
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
@@ -82,16 +82,17 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
     Accent: 0
   StrapZones: []
+  RailZones: []
   references:
     version: 2
     RefIds:
-    - rid: 508706839035379757
+    - rid: 508706841315770418
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.001
         WearPerUse: 0.0001
         DirtWearBoost: 2
-    - rid: 508706839035379758
+    - rid: 508706841315770419
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.004

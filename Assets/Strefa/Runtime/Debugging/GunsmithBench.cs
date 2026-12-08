@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Strefa.Devices;
 using Strefa.Inventory;
+using Strefa.Mounting;
 using Strefa.Player;
 using Strefa.Weapons;
 using UnityEngine;
@@ -58,6 +59,10 @@ namespace Strefa.Debugging
         private Vector3 _center;
         private GUIStyle _title, _text, _small, _hint, _label, _card, _cardOn, _cardOff;
         private Texture2D _white;
+        private bool _dirty;
+        private float _rebuildTimer;
+        [Tooltip("Przesuw szyny wzdłuż odcinka klawiszami W / S (m/s).")]
+        public float SlideSpeed = 0.06f;
 
         private sealed class Mark
         {
@@ -232,6 +237,7 @@ namespace Strefa.Debugging
             var offset = ModularWeapon.ButtOffset(layout);
             var built = WeaponVisuals.Build(_display, layout, offset, _material, weapon != null ? weapon.AccentMaterial : _material);
             WeaponStrapMounts.Build(_display, _display.Find(WeaponVisuals.PartsRootName), layout, offset, _material);
+            WeaponOpticsBuilder.Build(_display, layout, offset);
             var bounds = new Bounds();
             bool any = false;
             foreach (var kv in built)
@@ -257,6 +263,13 @@ namespace Strefa.Debugging
                 var parent = layout.Find(l => l.Item == point.Parent);
                 var slot = point.Slot;
                 Vector3 local = parent.TransformPoint(slot.Position + slot.Rotation * slot.NotchOffset(DeviceAssembly.Notch(point.Parent, slot.Id))) + offset;
+                var zone = DeviceAssembly.ZoneOf(point.Parent, slot.Id);
+                if (zone != null)
+                {
+                    // Wolne miejsce na odcinku: kółko pod środkiem odcinka.
+                    zone.Place(zone.Length * 0.5f, 6, 0f, out var zp, out _);
+                    local = parent.TransformPoint(zp) + offset;
+                }
                 var sphere = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 sphere.name = "Mount_" + point.Path;
                 sphere.transform.SetParent(_display, false);
@@ -375,6 +388,48 @@ namespace Strefa.Debugging
             return ok;
         }
 
+        /// <summary>Szyna na odcinku: następna wolna godzina (zegar).</summary>
+        public bool TurnClock(int direction)
+        {
+            if (_session == null) return false;
+            bool ok = _session.TurnClock(direction);
+            if (ok) RebuildDisplay();
+            return ok;
+        }
+
+        public bool SetClock(int clock)
+        {
+            if (_session == null) return false;
+            bool ok = _session.SetClock(clock);
+            if (ok) RebuildDisplay();
+            return ok;
+        }
+
+        public bool CycleFastener(int direction)
+        {
+            if (_session == null) return false;
+            bool ok = _session.CycleFastener(direction);
+            if (ok) RebuildDisplay();
+            return ok;
+        }
+
+        public bool SetFastener(FastenerKind kind)
+        {
+            if (_session == null) return false;
+            bool ok = _session.SetFastener(kind);
+            if (ok) RebuildDisplay();
+            return ok;
+        }
+
+        /// <summary>Przesuwa szynę wzdłuż odcinka o <paramref name="meters"/>.</summary>
+        public bool MoveAlong(float meters)
+        {
+            if (_session == null) return false;
+            bool ok = _session.MoveAlong(meters);
+            if (ok) RebuildDisplay();
+            return ok;
+        }
+
         public void Confirm()
         {
             if (_session == null) return;
@@ -429,6 +484,9 @@ namespace Strefa.Debugging
                 }
             }
             _turn.localRotation = Quaternion.Slerp(_turn.localRotation, TurnRotation(), 1f - Mathf.Exp(-14f * dt));
+            // Przesuwanie szyny trzymanym klawiszem: przebudowa wyglądu najwyżej ~25 razy na sekundę.
+            _rebuildTimer -= dt;
+            if (_dirty && _rebuildTimer <= 0f) { _dirty = false; _rebuildTimer = 0.04f; RebuildDisplay(); }
             UpdateMarks();
         }
 
@@ -452,8 +510,20 @@ namespace Strefa.Debugging
             if (accept) { Confirm(); return; }
             if (k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame) Cycle(1);
             if (k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame) Cycle(-1);
-            if (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) MoveOnRail(1);
-            if (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame) MoveOnRail(-1);
+            if (_session.HasPlacement)
+            {
+                // Odcinek: W / S płynnie wzdłuż, Z / X godzina, C mocowanie.
+                float along = ((k.wKey.isPressed || k.upArrowKey.isPressed) ? 1f : 0f) - ((k.sKey.isPressed || k.downArrowKey.isPressed) ? 1f : 0f);
+                if (along != 0f && _session.MoveAlong(along * SlideSpeed * Time.deltaTime)) _dirty = true;
+                if (k.zKey.wasPressedThisFrame) TurnClock(-1);
+                if (k.xKey.wasPressedThisFrame) TurnClock(1);
+                if (k.cKey.wasPressedThisFrame) CycleFastener(1);
+            }
+            else
+            {
+                if (k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame) MoveOnRail(1);
+                if (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame) MoveOnRail(-1);
+            }
             if (mouse != null)
             {
                 float wheel = mouse.scroll.ReadValue().y;
@@ -519,7 +589,8 @@ namespace Strefa.Debugging
         private bool OverPanel(Vector2 mouse)
         {
             float y = Screen.height - mouse.y; // GUI liczy od góry
-            return (mouse.x < StatsWidth + 20f && y > Screen.height - 220f) || y > Screen.height - CardHeight - 70f;
+            return (mouse.x < StatsWidth + 20f && y > Screen.height - 220f) || y > Screen.height - CardHeight - 70f
+                || (_clockRect.width > 0f && _clockRect.Contains(new Vector2(mouse.x, y)));
         }
 
         private void Styles()
@@ -550,14 +621,16 @@ namespace Strefa.Debugging
             if (missing.Count > 0)
                 GUI.Label(new Rect(20f, 44f, Screen.width - 40f, 22f), $"<color=#ff7060>Brak: {string.Join(", ", missing)}. Bez tego broń nie strzeli.</color>", _text);
 
+            _clockRect = default;
             if (_session.Path == null) DrawLabels();
-            else DrawChoices();
+            else { DrawChoices(); DrawClock(); }
             DrawStats();
             if (!string.IsNullOrEmpty(_session.Message))
                 GUI.Label(new Rect(20f, 68f, Screen.width - 40f, 22f), _session.Message, _small);
             string hint = _session.Path == null
                 ? "LPM albo W / S + F: wybierz punkt   Q / E, PPM: obróć broń   Esc: wstań"
                 : "A / D, kółko: wariant (od razu na broni)   " + (RailPoint() ? "W / S: przesuń po szynie   " : "") +
+                  (_session.HasPlacement ? "W / S: przesuń wzdłuż   Z / X, zegar: godzina   C: mocowanie   " : "") +
                   "F / Enter: zostaw   Esc: wróć do poprzedniej";
             GUI.Label(new Rect(0f, Screen.height - 26f, Screen.width, 22f), hint, _small);
         }
@@ -599,8 +672,13 @@ namespace Strefa.Debugging
                     var rect = new Rect(x, y, w, h);
                     var p = it.mark.Point;
                     bool hot = it.index == _highlight || p.Path == _hover;
-                    string state = p.Empty ? (p.Slot.Required ? "<color=#ff7060>brak</color>" : "<color=#9a9a9a>pusto</color>")
+                    string state = p.Empty ? (p.Slot.Required ? "<color=#ff7060>brak</color>" : p.Slot.IsZone ? "<color=#9a9a9a>+ dodaj szynę</color>" : "<color=#9a9a9a>pusto</color>")
                         : DeviceAssembly.PartOf(p.Current).DisplayName;
+                    if (!p.Empty && p.Slot.IsZone)
+                    {
+                        var pl = DeviceAssembly.Placement(p.Parent, p.Slot.Id);
+                        state += $" <color=#b0b0a0>(godz. {RailZone.ClockLabel(pl.Clock)}, {FastenerSpec.For(pl.Fastener).DisplayName})</color>";
+                    }
                     Line(new Vector2(left ? rect.xMax : rect.x, rect.center.y), it.at, hot ? new Color(1f, 0.85f, 0.3f) : new Color(1f, 1f, 1f, 0.45f));
                     var old = GUI.color;
                     if (hot) GUI.color = new Color(1f, 0.9f, 0.5f);
@@ -635,6 +713,83 @@ namespace Strefa.Debugging
                 string sub = !c.Fits ? "nie pasuje" : c.IsEmpty ? "zdejmij" : i == 0 ? "założone" : DeltaText(c);
                 if (GUI.Button(new Rect(x, y, CardWidth, CardHeight), $"{c.Name}\n<size=11>{sub}</size>", style)) Choose(i);
                 x += CardWidth + 8f;
+            }
+        }
+
+        private Rect _clockRect;
+        private static readonly Color ClockFree = new Color(0.9f, 0.9f, 0.85f);
+        private static readonly Color ClockBlocked = new Color(0.45f, 0.45f, 0.45f);
+        private static readonly Color ClockTaken = new Color(0.95f, 0.35f, 0.3f);
+        private static readonly Color ClockNow = new Color(1f, 0.8f, 0.15f);
+
+        /// <summary>
+        /// Zegar obok wybranej szyny na odcinku (widok od kolby wzdłuż lufy): przekrój łoża / lufy, godziny do kliknięcia
+        /// (szare: niedozwolone, czerwone: zderzenie z inną szyną), suwak położenia wzdłuż i przyciski mocowania.
+        /// </summary>
+        private void DrawClock()
+        {
+            if (!_session.HasPlacement || _camera == null) return;
+            var zone = _session.Zone;
+            var placement = _session.Placement;
+            var mark = SelectedMark();
+            Vector2 anchor = new Vector2(Screen.width * 0.7f, Screen.height * 0.4f);
+            if (mark != null)
+            {
+                var sp = _camera.WorldToScreenPoint(mark.Sphere.position);
+                if (sp.z > 0f) anchor = new Vector2(sp.x + 200f, Screen.height - sp.y);
+            }
+            const float radius = 74f, w = 250f, h = 300f;
+            anchor.x = Mathf.Clamp(anchor.x, w * 0.5f + 10f, Screen.width - w * 0.5f - 10f);
+            anchor.y = Mathf.Clamp(anchor.y, radius + 52f + 90f, Mathf.Max(radius + 142f, Screen.height - CardHeight - 110f - (h - radius - 52f)));
+            _clockRect = new Rect(anchor.x - w * 0.5f, anchor.y - radius - 52f, w, h);
+            GUI.Box(_clockRect, GUIContent.none);
+            GUI.Label(new Rect(_clockRect.x, _clockRect.y + 4f, w, 20f), $"<b>{zone.DisplayName}</b>: widok od kolby", new GUIStyle(_small) { alignment = TextAnchor.MiddleCenter });
+            Vector2 c = new Vector2(anchor.x, anchor.y);
+
+            // Przekrój (z tablicy odległości powierzchni) w skali tarczy.
+            float maxR = 0.0001f;
+            for (int i = 0; i < RailZone.Clocks; i++)
+                maxR = Mathf.Max(maxR, zone.SupportOver(placement.Along, placement.Along + 0.001f, i));
+            float scale = radius * 0.45f / maxR;
+            Vector2 P(int clock, float r) { var d = SectionFrame.AngleDirection(RailZone.ClockAngle(clock)); return c + new Vector2(d.x, -d.y) * r; }
+            for (int i = 0; i < RailZone.Clocks; i++)
+                Line(P(i, zone.SupportOver(placement.Along, placement.Along + 0.001f, i) * scale),
+                    P(i + 1, zone.SupportOver(placement.Along, placement.Along + 0.001f, i + 1) * scale), new Color(0.8f, 0.8f, 0.75f, 0.8f));
+            // Wskazówka do szyny.
+            float rr = zone.SupportOver(placement.Along, placement.Along + 0.001f, placement.Clock) * scale;
+            Line(c, P(placement.Clock, radius - 16f), new Color(1f, 0.8f, 0.15f, 0.7f));
+            var railAt = P(placement.Clock, rr + 4f);
+            Fill(new Rect(railAt.x - 5f, railAt.y - 5f, 10f, 10f), ClockNow);
+
+            for (int i = 0; i < RailZone.Clocks; i++)
+            {
+                var at = P(i, radius);
+                bool now = i == placement.Clock;
+                bool free = now || _session.ClockFree(i, out _);
+                Color col = now ? ClockNow : !zone.AllowsClock(i) ? ClockBlocked : free ? ClockFree : ClockTaken;
+                var old = GUI.color;
+                GUI.color = col;
+                if (GUI.Button(new Rect(at.x - 14f, at.y - 12f, 28f, 24f), RailZone.ClockLabel(i), _card) && !now && free) SetClock(i);
+                GUI.color = old;
+            }
+
+            // Wzdłuż: suwak (cm od początku odcinka).
+            float y = anchor.y + radius + 18f;
+            float max = zone.MaxAlong(DeviceAssembly.PartOf(_session.Point.Current).RailFootprint);
+            GUI.Label(new Rect(_clockRect.x + 10f, y, w - 20f, 18f), $"Wzdłuż: {placement.Along * 100f:0.0} / {max * 100f:0.0} cm (W / S)", _small);
+            float slid = GUI.HorizontalSlider(new Rect(_clockRect.x + 10f, y + 20f, w - 20f, 14f), placement.Along, 0f, Mathf.Max(0.0001f, max));
+            if (Mathf.Abs(slid - placement.Along) > 0.0005f) MoveAlong(slid - placement.Along);
+
+            // Mocowanie.
+            y += 40f;
+            float x = _clockRect.x + 6f;
+            foreach (var kind in zone.AllowedFasteners())
+            {
+                var spec = FastenerSpec.For(kind);
+                var style = kind == placement.Fastener ? _cardOn : _card;
+                if (GUI.Button(new Rect(x, y, 78f, 22f), $"<size=10>{spec.DisplayName}</size>", style) && kind != placement.Fastener) SetFastener(kind);
+                x += 80f;
+                if (x + 78f > _clockRect.xMax) { x = _clockRect.x + 6f; y += 24f; }
             }
         }
 

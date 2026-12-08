@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Strefa.Inventory;
+using Strefa.Mounting;
 using UnityEngine;
 
 namespace Strefa.Devices
@@ -68,10 +69,21 @@ namespace Strefa.Devices
                 var child = slots.InSlot(spec.Id);
                 if (PartOf(child) == null) continue;
                 string childPath = path.Length == 0 ? spec.Id : path + PathSeparator + spec.Id;
-                // Na szynie część stoi na swoim ząbku (wzdłuż +Z slotu).
-                Vector3 at = spec.Position + spec.Rotation * spec.NotchOffset(slots.NotchOf(spec.Id));
-                Collect(child, item, spec.Id, childPath, depth + 1,
-                    position + rotation * at, rotation * spec.Rotation, list);
+                // Na szynie część stoi na swoim ząbku (wzdłuż +Z slotu); na odcinku tam, gdzie ją ustawiono (wzdłuż i godzina).
+                Vector3 at;
+                Quaternion turn;
+                var zone = spec.IsZone ? def.FindRailZone(spec.Zone) : null;
+                if (zone != null)
+                {
+                    var pl = slots.PlacementOf(spec.Id);
+                    zone.Place(pl.Along, pl.Clock, PartOf(child).RailFootprint, out at, out turn);
+                }
+                else
+                {
+                    at = spec.Position + spec.Rotation * spec.NotchOffset(slots.NotchOf(spec.Id));
+                    turn = spec.Rotation;
+                }
+                Collect(child, item, spec.Id, childPath, depth + 1, position + rotation * at, rotation * turn, list);
             }
         }
 
@@ -114,7 +126,17 @@ namespace Strefa.Devices
         public bool TryInstall(ItemInstance parent, string slotId, ItemInstance part, out string reason)
         {
             if (!CanInstall(parent, slotId, part, out reason)) return false;
-            parent.GetState<PartSlotsState>().Set(slotId, part);
+            var slot = PartOf(parent).FindSlot(slotId);
+            var zone = slot.IsZone ? PartOf(parent).FindRailZone(slot.Zone) : null;
+            RailPlacement free = default;
+            if (zone != null && !FindFreePlacement(parent, slotId, PartOf(part).RailFootprint, out free))
+            {
+                reason = $"na odcinku {zone.DisplayName} nie ma już miejsca";
+                return false;
+            }
+            var state = parent.GetState<PartSlotsState>();
+            state.Set(slotId, part);
+            if (zone != null) state.SetPlacement(slotId, free);
             return true;
         }
 
@@ -154,6 +176,77 @@ namespace Strefa.Devices
             var slot = PartOf(parent)?.FindSlot(slotId);
             if (slot == null || !slot.IsRail || InSlot(parent, slotId) == null) return false;
             return parent.GetState<PartSlotsState>().SetNotch(slotId, Mathf.Clamp(notch, 0, MaxNotch(parent, slotId)));
+        }
+
+        // ---------- Odcinki montażowe (szyny wzdłuż i wokół osi) ----------
+
+        public static RailZone ZoneOf(ItemInstance parent, string slotId)
+        {
+            var def = PartOf(parent);
+            var slot = def?.FindSlot(slotId);
+            return slot != null && slot.IsZone ? def.FindRailZone(slot.Zone) : null;
+        }
+
+        public static RailPlacement Placement(ItemInstance parent, string slotId) =>
+            parent?.GetState<PartSlotsState>()?.PlacementOf(slotId) ?? default;
+
+        /// <summary>
+        /// Czy część o długości <paramref name="length"/> może stać w slocie <paramref name="slotId"/> w danym miejscu:
+        /// godzina i mocowanie dozwolone na odcinku, nie zderza się z inną częścią tego odcinka. Powód po polsku.
+        /// </summary>
+        public static bool CanPlace(ItemInstance parent, string slotId, float length, RailPlacement placement, out string reason)
+        {
+            reason = null;
+            var zone = ZoneOf(parent, slotId);
+            if (zone == null) { reason = "to nie jest odcinek montażowy"; return false; }
+            if (!zone.AllowsClock(placement.Clock)) { reason = $"na godzinie {RailZone.ClockLabel(placement.Clock)} nie wolno (przyrządy celownicze)"; return false; }
+            if (!zone.AllowsFastener(placement.Fastener)) { reason = $"{FastenerSpec.For(placement.Fastener).DisplayName}: nie na tym odcinku"; return false; }
+            if (placement.Along < -1e-4f || placement.Along > zone.MaxAlong(length) + 1e-4f) { reason = "poza odcinkiem"; return false; }
+            var def = PartOf(parent);
+            var slots = parent.GetState<PartSlotsState>();
+            foreach (var other in def.Slots)
+            {
+                if (other == null || other.Id == slotId || other.Zone != zone.Id) continue;
+                var part = PartOf(slots?.InSlot(other.Id));
+                if (part == null) continue;
+                if (RailZone.Collide(placement, length, slots.PlacementOf(other.Id), part.RailFootprint))
+                {
+                    reason = $"zderza się z: {part.Label}";
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        /// <summary>Pierwsze wolne miejsce (najpierw spód, potem boki, od tyłu odcinka) dla części o danej długości.</summary>
+        public static bool FindFreePlacement(ItemInstance parent, string slotId, float length, out RailPlacement placement)
+        {
+            placement = default;
+            var zone = ZoneOf(parent, slotId);
+            if (zone == null) return false;
+            float max = zone.MaxAlong(length);
+            foreach (int clock in RailZone.PreferredClocks)
+            {
+                if (!zone.AllowsClock(clock)) continue;
+                for (float a = 0f; a <= max + 1e-4f; a += 0.01f)
+                {
+                    var p = new RailPlacement(Mathf.Min(a, max), clock, zone.DefaultFastener);
+                    if (CanPlace(parent, slotId, length, p, out _)) { placement = p; return true; }
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Ustawia część w slocie odcinka (wzdłuż przycięte do odcinka). False z powodem, gdy nie wolno albo się zderza.</summary>
+        public bool SetPlacement(ItemInstance parent, string slotId, RailPlacement placement, out string reason)
+        {
+            var zone = ZoneOf(parent, slotId);
+            var part = PartOf(InSlot(parent, slotId));
+            if (zone == null || part == null) { reason = "tu nic nie stoi"; return false; }
+            placement.Clock = RailZone.Wrap(placement.Clock);
+            placement.Along = Mathf.Clamp(placement.Along, 0f, zone.MaxAlong(part.RailFootprint));
+            if (!CanPlace(parent, slotId, part.RailFootprint, placement, out reason)) return false;
+            return parent.GetState<PartSlotsState>().SetPlacement(slotId, placement);
         }
 
         /// <summary>Wymagane sloty bez części, jako ścieżki (pusto = urządzenie kompletne).</summary>
