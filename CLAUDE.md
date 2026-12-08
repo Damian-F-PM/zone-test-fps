@@ -3,7 +3,7 @@
 Moduł FPP gry o Strefie (jednoosobowa gra FPP, Unity 6.6, URP, Input System, Animation Rigging). Repo jest prototypem/greyboxem mechanik przed vertical slice'em. Język projektu: polski (kod w C# z angielskimi nazwami, komentarze, dokumentacja i commity po polsku).
 
 ## Gdzie co jest
-- **Dokument gry (ustalenia projektowe):** Claude Doc „Strefa: dokument gry”: https://claude.ai/artifact/B4wdCetmJAVkPvnR6ViQLR
+- **Dokument gry (ustalenia projektowe):** Claude Doc „Strefa: game design document”: https://claude.ai/artifact/G7f29LJU8sjr4Anvv7mDwr (kopia: plik projektu `gdd/Strefa_GDD.md`). Starszy „Strefa: dokument gry” (B4wdCetmJAVkPvnR6ViQLR) jest archiwalny.
 - **Priorytety i lista do zrobienia:** plik projektu `Zadania_na_pozniej.md` (`/mnt/project-files/` w sesjach projektu Claude), sekcja „Priorytety: moduł FPP”.
 - **Notatki techniczne per system:** `docs/design/` (indeks: `docs/design/README.md`). Czytaj tylko notatkę systemu, nad którym pracujesz.
 - **Modele i Blender:** `ArtSource/` (źródła `.blend`, skrypty generujące), wynik w `Assets/Strefa/Art`; zasady w `docs/design/assety.md`.
