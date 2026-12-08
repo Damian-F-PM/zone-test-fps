@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Strefa.Devices;
 using UnityEngine;
@@ -15,6 +16,27 @@ namespace Strefa.Weapons
         [Header("Podzespoły")]
         [Tooltip("Konfiguracje broni z podzespołów; pierwsza jest domyślna, F4 w grze przełącza. Pusto = broń bez podzespołów.")]
         public List<DevicePreset> Builds = new List<DevicePreset>();
+
+        [Serializable]
+        public sealed class HandlingOverride
+        {
+            [Tooltip("Nazwa konfiguracji (DevicePreset.DisplayName).")]
+            public string Build;
+            [Tooltip("Własne strojenie tej broni (kopia definicji); puste = wspólne.")]
+            public WeaponDefinition Handling;
+        }
+
+        [Tooltip("Osobne strojenie (odrzut, kołysanie, ADS, chwyty) dla wybranych konfiguracji; reszta używa tej definicji. Ustawia strzelnica do strojenia.")]
+        public List<HandlingOverride> HandlingOverrides = new List<HandlingOverride>();
+
+        /// <summary>Definicja do użycia dla konfiguracji o tej nazwie: osobne strojenie albo ta.</summary>
+        public WeaponDefinition HandlingFor(string build)
+        {
+            if (!string.IsNullOrEmpty(build))
+                foreach (var o in HandlingOverrides)
+                    if (o != null && o.Handling != null && o.Build == build) return o.Handling;
+            return this;
+        }
 
         [Header("Masa (zmęczenie rąk; broń z podzespołów liczy ją z części)")]
         [Tooltip("Masa broni bez dodatków (kg).")]

@@ -24,6 +24,8 @@ namespace Strefa.Player
         public Vector2 LookDelta { get; private set; }
         public bool Freelook { get; private set; }
         public bool Sprint { get; private set; }
+        /// <summary>Kursor nad panelem UI (np. strzelnica do strojenia): LPM nie blokuje kursora.</summary>
+        public static bool UiCapturesMouse { get; set; }
         /// <summary>Drugie wciśnięcie Shift w krótkim odstępie (sprint taktyczny).</summary>
         public bool SprintDoubleTappedThisFrame { get; private set; }
         /// <summary>Maksymalny odstęp dwóch wciśnięć Shift (s).</summary>
@@ -160,7 +162,7 @@ namespace Strefa.Player
             if (_uiCursor) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             else
             {
-                if (_lockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
+                if (_lockCursor.WasPressedThisFrame() && !UiCapturesMouse) { Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; }
                 if (_unlockCursor.WasPressedThisFrame()) { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; }
             }
 
