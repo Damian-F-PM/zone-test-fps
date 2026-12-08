@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.pkm.grip
   Description: "PKM, kaliber 7,62\xD754R. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

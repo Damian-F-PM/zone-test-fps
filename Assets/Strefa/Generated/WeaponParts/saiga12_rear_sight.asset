@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.saiga12.rear_sight
   Description: "Saiga-12K, kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

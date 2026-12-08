@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.m590.handguard
   Description: "Mossberg 590A1, kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

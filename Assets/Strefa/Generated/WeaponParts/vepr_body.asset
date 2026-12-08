@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "Vepr VPO-136, kaliber 7,62\xD739. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: gas_block
     DisplayName: Blok gazowy

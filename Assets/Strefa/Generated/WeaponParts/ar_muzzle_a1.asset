@@ -32,6 +32,7 @@ MonoBehaviour:
   Connector: Connector.Thread.556
   Description: "Tr\xF3jz\u0119bny t\u0142umik p\u0142omienia."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors:
   - Id: Muzzle

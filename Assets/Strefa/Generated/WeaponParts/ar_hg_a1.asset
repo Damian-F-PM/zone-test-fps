@@ -30,6 +30,7 @@ MonoBehaviour:
   Connector: Connector.Handguard.AR15.Rifle
   Description: "Tr\xF3jk\u0105tne \u0142o\u017Ce, l\u017Cejsze."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: rail_handguard_1
     DisplayName: "Szyna na odcinku: \u0142o\u017Ce (1)"

@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.mp5.rear_sight
   Description: "HK MP5, kaliber 9\xD719. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

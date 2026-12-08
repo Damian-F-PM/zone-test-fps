@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "Mosin wz. 1891/30, kaliber 7,62\xD754R. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: barrel
     DisplayName: Lufa

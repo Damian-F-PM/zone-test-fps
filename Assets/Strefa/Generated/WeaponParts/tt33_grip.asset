@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.tt33.grip
   Description: "TT-33, kaliber 7,62\xD725 TT. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

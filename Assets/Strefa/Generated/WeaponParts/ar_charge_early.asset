@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.ChargingHandle.AR15
   Description: "Zwyk\u0142a r\u0105czka zamka."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

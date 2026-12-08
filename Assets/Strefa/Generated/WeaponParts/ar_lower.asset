@@ -30,6 +30,7 @@ MonoBehaviour:
   Connector: 
   Description: 
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: upper
     DisplayName: Komora zamkowa

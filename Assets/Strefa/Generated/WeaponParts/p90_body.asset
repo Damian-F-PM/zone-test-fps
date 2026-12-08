@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "FN P90, kaliber 5,7\xD728. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: barrel
     DisplayName: Lufa

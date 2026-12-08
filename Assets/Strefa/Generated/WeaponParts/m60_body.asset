@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "M60E4, kaliber 7,62\xD751. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: barrel
     DisplayName: Lufa

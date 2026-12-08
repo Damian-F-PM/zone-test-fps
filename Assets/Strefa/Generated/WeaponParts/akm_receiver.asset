@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.akm.receiver
   Description: "AKM, kaliber 7,62\xD739. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

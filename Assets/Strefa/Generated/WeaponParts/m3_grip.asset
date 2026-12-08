@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.m3.grip
   Description: "Benelli M3 Super 90, kaliber 12/70 (\u015Brut). Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

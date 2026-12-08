@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: Marlin MXLR, kaliber .308 Marlin Express. Pasuje tylko do tej broni.
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: barrel
     DisplayName: Lufa

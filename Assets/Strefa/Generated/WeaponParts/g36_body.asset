@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: 
   Description: "HK G36, kaliber 5,56\xD745. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots:
   - Id: barrel
     DisplayName: Lufa

@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.asval.silencer
   Description: "AS Wa\u0142, kaliber 9\xD739. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

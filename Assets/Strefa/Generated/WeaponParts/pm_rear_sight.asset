@@ -28,6 +28,7 @@ MonoBehaviour:
   Connector: Connector.pm.rear_sight
   Description: "Makarow PM, kaliber 9\xD718 PM. Pasuje tylko do tej broni."
   RailFootprint: 0
+  UniqueKind: 
   Slots: []
   Anchors: []
   Models:

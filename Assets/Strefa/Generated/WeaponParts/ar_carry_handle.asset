@@ -30,6 +30,7 @@ MonoBehaviour:
   Connector: Connector.Rail.Picatinny
   Description: "R\u0105czka z przeziernikiem na p\u0142ask\u0105 komor\u0119 M4."
   RailFootprint: 0.14
+  UniqueKind: 
   Slots: []
   Anchors:
   - Id: SightEye
