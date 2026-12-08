@@ -71,6 +71,30 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void HalfTurn_GoesTowardSupination_OnBothSides()
+        {
+            // Dłoń obrócona o 180° względem przedramienia: kierunek skrętu niejednoznaczny, wybierz supinację (jak staw).
+            var root = MannequinBuilder.Build("Twist", null, boxes: false);
+            try
+            {
+                var twist = MannequinBuilder.AddArmTwist(root);
+                foreach (var (handBone, index, sign) in new[] { (HumanBodyBones.LeftHand, 0, 1f), (HumanBodyBones.RightHand, 1, -1f) })
+                {
+                    var def = ArmTwist.Bones[index];
+                    var hand = MannequinBuilder.FindBone(root, handBone);
+                    hand.localRotation = Quaternion.AngleAxis(179.9f * sign, ArmTwist.SegmentAxis(def.Bone));
+                    twist.Apply();
+                    var t = MannequinBuilder.FindDeep(root.transform, def.Name);
+                    Assert.AreEqual(180f * def.Share * sign, ArmTwist.TwistAngle(t.localRotation, Vector3.up), 1f, def.Name);
+                    hand.localRotation = Quaternion.AngleAxis(-179.9f * sign, ArmTwist.SegmentAxis(def.Bone));
+                    twist.Apply();
+                    Assert.AreEqual(180f * def.Share * sign, ArmTwist.TwistAngle(t.localRotation, Vector3.up), 1f, def.Name + " (z drugiej strony)");
+                }
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
         public void UpperArmTwist_CountersArmRoll()
         {
             var root = MannequinBuilder.Build("Twist", null, boxes: false);

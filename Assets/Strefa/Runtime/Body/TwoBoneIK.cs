@@ -8,7 +8,11 @@ namespace Strefa.Body
         private const float Epsilon = 1e-5f;
 
         /// <param name="weight">0 = bez zmian, 1 = pełne dojście do celu.</param>
-        public static void Solve(Transform root, Transform mid, Transform tip, Vector3 target, Vector3 hint, float weight)
+        /// <param name="restFlex">Kierunek, w który zgina się dalsza kość w T-pozie, w układzie kości (np. przód dla łokcia).
+        /// Podany: obie kości dostają skręt jak w zawiasie (oś zgięcia z płaszczyzny ramię–łokieć), niezależny od poprzedniej
+        /// klatki; bez tego skręt wokół osi kości zostaje taki, jaki dał najkrótszy obrót, i wędruje z pozą.</param>
+        public static void Solve(Transform root, Transform mid, Transform tip, Vector3 target, Vector3 hint, float weight,
+            Vector3 restFlex = default)
         {
             if (weight <= 0f || root == null || mid == null || tip == null) return;
 
@@ -38,16 +42,36 @@ namespace Strefa.Body
             Vector3 midGoal = a + (dir * cosA + perp * sinA) * upper;
             Vector3 tipGoal = a + dir * d;
 
+            if (restFlex.sqrMagnitude > Epsilon)
+            {
+                // Odcinki w układach kości są stałe (staw dziecka względem rodzica), oś zawiasu też.
+                Vector3 upperLocal = Quaternion.Inverse(root.rotation) * (b - a);
+                Vector3 lowerLocal = Quaternion.Inverse(mid.rotation) * (c - b);
+                Vector3 hingeUpper = Vector3.Cross(upperLocal, restFlex);
+                Vector3 hingeLower = Vector3.Cross(lowerLocal, restFlex);
+                // Oś zgięcia w świecie: normalna płaszczyzny (kierunek do celu, łokieć), zwrot jak przy zgięciu w T-pozie.
+                Vector3 hinge = Vector3.Cross(perp, dir);
+                if (hingeUpper.sqrMagnitude > Epsilon && hingeLower.sqrMagnitude > Epsilon)
+                {
+                    root.rotation = Quaternion.LookRotation(midGoal - a, hinge) * Quaternion.Inverse(Quaternion.LookRotation(upperLocal, hingeUpper));
+                    mid.rotation = Quaternion.LookRotation(tipGoal - midGoal, hinge) * Quaternion.Inverse(Quaternion.LookRotation(lowerLocal, hingeLower));
+                    if (weight < 1f) Blend(root, mid, rootStart, midLocalStart, weight);
+                    return;
+                }
+            }
+
             root.rotation = Quaternion.FromToRotation(b - a, midGoal - a) * root.rotation;
             Vector3 b2 = mid.position, c2 = tip.position;
             mid.rotation = Quaternion.FromToRotation(c2 - b2, tipGoal - b2) * mid.rotation;
 
-            if (weight < 1f)
-            {
-                Quaternion midLocalSolved = mid.localRotation;
-                root.rotation = Quaternion.Slerp(rootStart, root.rotation, weight);
-                mid.localRotation = Quaternion.Slerp(midLocalStart, midLocalSolved, weight);
-            }
+            if (weight < 1f) Blend(root, mid, rootStart, midLocalStart, weight);
+        }
+
+        private static void Blend(Transform root, Transform mid, Quaternion rootStart, Quaternion midLocalStart, float weight)
+        {
+            Quaternion midLocalSolved = mid.localRotation;
+            root.rotation = Quaternion.Slerp(rootStart, root.rotation, weight);
+            mid.localRotation = Quaternion.Slerp(midLocalStart, midLocalSolved, weight);
         }
     }
 }

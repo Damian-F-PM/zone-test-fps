@@ -17,6 +17,7 @@
 `SkeletonLayout`, `BodyProportions`, `BodyProportionsPreset`, `BodyShape`, `ArmTwist` (Runtime/Body); `MannequinBuilder.ShapeBones` / `SkinBone` / `AddArmTwist`, `BodyMeshBinder` (wiąże na kształty), `PlayerBuilder.GetOrCreateProportionsPreset`.
 
 ## Otwarte kwestie
+- Ręce w IK (`TwoBoneIK.Solve` z `restFlex` = przód): ramię i przedramię dostają skręt jak w zawiasie łokcia (oś zgięcia z płaszczyzny bark–łokieć–cel), niezależny od poprzedniej klatki. Skręt dłoni względem przedramienia (pronacja/supinacja) przejmują kości skrętu; kąt około 180° idzie w stronę supinacji (`ArmTwist.TwistDef.Center`: lewe +80°, prawe −80°).
 - Szyja i głowa `SkeletonLayout` są wzięte z MPFB: staw `Neck` 1,613 m (1,6 cm do przodu), `Head` 1,715 m (4,8 cm do przodu, u podstawy czaszki), czubek 1,87 m. Oko (`PlayerBuilder.EyeOffset`) jest 2,5 cm wyżej i 5,2 cm przed stawem głowy, więc kamera obraca się na mimośrodzie, jak u człowieka; w świecie zostało tam, gdzie było (1,74 m, 10 cm przed osią). Części głowy z kodu (`ItemCatalogBuilder.HeadPartShift`) skorygowane o 6,5 cm w dół. `BodyMeshBinder` bierze osie z ciała; środek grupy wag głowy z twarzą leży ok. 7 cm od odcinka `Head`, ten błąd jest tylko informacyjny.
 - Kości skrętu tylko w rękach; uda i podudzia bez skrętu.
 - Avatar Humanoid w scenie testowej jest z wymiarów domyślnych (tylko mapowanie kości; klipów jeszcze nie ma).

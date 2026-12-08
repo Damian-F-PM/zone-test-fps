@@ -55,6 +55,27 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void RestFlex_HingeRoll_IndependentOfStartRoll()
+        {
+            // Ramię wzdłuż +X, łokieć zgina do przodu (jak prawa ręka z T-pozy). Skręt po IK nie zależy od poprzedniej pozy.
+            var target = new Vector3(0.25f, -0.1f, 0.35f);
+            var hint = new Vector3(0.2f, -1f, 0f);
+            _a.rotation = Quaternion.AngleAxis(50f, Vector3.right);
+            TwoBoneIK.Solve(_a, _b, _c, target, hint, 1f, Vector3.forward);
+            var upper1 = _a.rotation; var lower1 = _b.rotation;
+            Assert.Less(Vector3.Distance(_c.position, target), 0.001f);
+
+            _a.rotation = Quaternion.AngleAxis(-70f, Vector3.right) * Quaternion.AngleAxis(20f, Vector3.up);
+            TwoBoneIK.Solve(_a, _b, _c, target, hint, 1f, Vector3.forward);
+            Assert.Less(Quaternion.Angle(upper1, _a.rotation), 0.1f);
+            Assert.Less(Quaternion.Angle(lower1, _b.rotation), 0.1f);
+            Assert.Less(Vector3.Distance(_c.position, target), 0.001f);
+            // Przedramię względem ramienia: czysty zawias, bez skrętu wokół osi przedramienia.
+            Assert.AreEqual(0f, ArmTwist.TwistAngle(_b.localRotation, Vector3.right), 0.1f);
+            Assert.Less(_b.position.y, -0.05f, "Łokieć w stronę podpowiedzi");
+        }
+
+        [Test]
         public void ZeroWeight_NoChange()
         {
             var before = _c.position;

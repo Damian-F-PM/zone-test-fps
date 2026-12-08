@@ -36,6 +36,10 @@ namespace Strefa.Body
         [Header("Kości")]
         [SerializeField] private Transform[] spine = new Transform[3];
         [SerializeField] private Transform neck, head;
+
+        /// <summary>Łokieć zgina przedramię do przodu z T-pozy (dłonie w dół): IK ustawia skręt ramienia i przedramienia jak w zawiasie,
+        /// a skręt dłoni względem przedramienia (pronacja/supinacja) rozkłada <see cref="ArmTwist"/>.</summary>
+        private static readonly Vector3 ElbowFlex = Vector3.forward;
         [SerializeField] private Transform rightUpperArm, rightLowerArm, rightHand;
         [SerializeField] private Transform leftUpperArm, leftLowerArm, leftHand;
         [SerializeField] private FingerRig rightFingers = new FingerRig();
@@ -268,7 +272,7 @@ namespace Strefa.Body
                 Quaternion rGoalRot = Quaternion.identity;
                 bool rightHasTask = rGrip < 1f && weapon.RightHandGoal != null && weapon.RightHandGoal.TryGetRightHandGoal(out rGoalPos, out rGoalRot);
                 if (rightHasTask) { rFreePos = rGoalPos; rFreeRot = rGoalRot; }
-                TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, Vector3.Lerp(rFreePos, rig.RightGrip.position, rGrip), rHint, 1f);
+                TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, Vector3.Lerp(rFreePos, rig.RightGrip.position, rGrip), rHint, 1f, ElbowFlex);
                 if (rightHand != null) rightHand.rotation = Quaternion.Slerp(rFreeRot, rig.RightGrip.rotation, rGrip);
 
                 // Bez prawej dłoni broń trzyma lewa (chyba że broń jest na pasie).
@@ -289,7 +293,7 @@ namespace Strefa.Body
                 // Wypoczęta dłoń sięga dalej po łożu, ale tylko na tyle, na ile pozwala długość ręki.
                 float leftArm = Vector3.Distance(leftUpperArm.position, leftLowerArm.position) + Vector3.Distance(leftLowerArm.position, leftHand.position);
                 Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position, leftArm * SupportReachShare);
-                TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, supportPos, lw), lHint, 1f);
+                TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, supportPos, lw), lHint, 1f, ElbowFlex);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, rig.LeftGrip.rotation, lw);
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
