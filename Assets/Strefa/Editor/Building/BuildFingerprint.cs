@@ -19,7 +19,7 @@ namespace Strefa.Editor.Building
 
         private static readonly HashSet<string> TextExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            ".cs", ".meta", ".asmdef", ".asset", ".mat", ".json", ".txt", ".md", ".shader", ".hlsl", ".uss", ".uxml",
+            ".cs", ".meta", ".asmdef", ".asset", ".mat", ".json", ".txt", ".md", ".shader", ".hlsl", ".uss", ".uxml", ".obj",
         };
 
         /// <summary>

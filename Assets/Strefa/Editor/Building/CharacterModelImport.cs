@@ -14,9 +14,12 @@ namespace Strefa.Editor.Building
         /// <summary>Modele oporządzenia (plecaki itd.): sztywne, bez riga; kolory nadaje greybox (sloty: tkanina, taśmy, okucia).</summary>
         public const string GearFolder = "Assets/Strefa/Art/Gear/";
 
+        /// <summary>Modele części broni (OBJ z rzutów, sztywne, w układzie części); import jak oporządzenie.</summary>
+        public const string WeaponsFolder = "Assets/Strefa/Art/Weapons/";
+
         private void OnPreprocessModel()
         {
-            if (assetPath.StartsWith(GearFolder))
+            if (assetPath.StartsWith(GearFolder) || assetPath.StartsWith(WeaponsFolder))
             {
                 var gear = (ModelImporter)assetImporter;
                 gear.bakeAxisConversion = true;

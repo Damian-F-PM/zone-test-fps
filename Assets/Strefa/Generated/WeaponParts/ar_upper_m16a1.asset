@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d0c88f17dd643b8a8e64a4d7b4f8dc1, type: 3}
+  m_Name: ar_upper_m16a1
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.PartDefinition
+  Id: ar_upper_m16a1
+  DisplayName: Komora zamkowa M16A1
+  ShortName: Kom. zamkowa
+  Size: {x: 3, y: 1}
+  MaxStack: 1
+  Tags:
+    tags:
+    - WeaponPart.Upper
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.72
+    - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
+      Value: 14
+  Components:
+  - rid: 508706838096642070
+  - rid: 508706838096642071
+  Connector: Connector.Upper.AR15
+  Slots:
+  - Id: barrel
+    DisplayName: Lufa
+    Connector: Connector.Barrel.AR15
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: bolt
+    DisplayName: Zamek
+    Connector: Connector.Bolt.AR15
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  - Id: charge
+    DisplayName: "R\u0105czka zamka"
+    Connector: Connector.ChargingHandle.AR15
+    Accepts:
+      Any: []
+      None: []
+    Required: 1
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+  Anchors:
+  - Id: SightEye
+    Position: {x: 0, y: 0.094, z: -0.24}
+    Euler: {x: 0, y: 0, z: 0}
+  Models:
+  - Mesh: {fileID: -2432090755550338912, guid: e87a4d5f9b384dcca194ca754b809350, type: 3}
+    Position: {x: 0, y: 0, z: 0}
+    Euler: {x: 0, y: 0, z: 0}
+    Accent: 0
+  references:
+    version: 2
+    RefIds:
+    - rid: 508706838096642070
+      type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
+      data:
+        DirtPerUse: 0.001
+        WearPerUse: 0.0001
+        DirtWearBoost: 2
+    - rid: 508706838096642071
+      type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
+      data:
+        DirtChance: 0.004
+        DirtMalfunction: 6
+        WearChance: 0.006
+        WearMalfunction: 6

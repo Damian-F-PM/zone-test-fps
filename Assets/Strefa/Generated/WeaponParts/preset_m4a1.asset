@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8989605cac418ab441595d67172734, type: 3}
+  m_Name: preset_m4a1
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Devices.DevicePreset
+  DisplayName: M4A1
+  Root: {fileID: 11400000, guid: beca1f4f0b41b444089bdf28bb8b1ebd, type: 2}
+  Parts:
+  - Path: upper
+    Part: {fileID: 11400000, guid: 3c7379c9a8c18d14fa8fadf51b2dd491, type: 2}
+  - Path: upper/bolt
+    Part: {fileID: 11400000, guid: 68d8524d6ad41614b97a79c0c5c129eb, type: 2}
+  - Path: upper/bolt/firing_pin
+    Part: {fileID: 11400000, guid: 1ac052b62e2e7b14585df44be20b1872, type: 2}
+  - Path: upper/charge
+    Part: {fileID: 11400000, guid: b286805f8e93262479c4ebf0eeba280e, type: 2}
+  - Path: upper/top
+    Part: {fileID: 11400000, guid: 97d9d4e65a0c5044f997878616af547b, type: 2}
+  - Path: grip
+    Part: {fileID: 11400000, guid: e3d65f6650de5b44d8f5fa7866095c95, type: 2}
+  - Path: buffer
+    Part: {fileID: 11400000, guid: 10bf5f38db9d68747a3f414a77a95c2c, type: 2}
+  - Path: buffer/spring
+    Part: {fileID: 11400000, guid: ffaaad876ec0acb4187fd5295918a12e, type: 2}
+  - Path: buffer/stock
+    Part: {fileID: 11400000, guid: f2218b4c09ecf4e4a9e78f0a15cdee5d, type: 2}
+  - Path: upper/barrel
+    Part: {fileID: 11400000, guid: 6d7aff97df517744c9999f7feb653aef, type: 2}
+  - Path: upper/barrel/gas_block
+    Part: {fileID: 11400000, guid: 2f1edecc8f8058f4d85f0824fefe0651, type: 2}
+  - Path: upper/barrel/handguard
+    Part: {fileID: 11400000, guid: 6aadcb5349ebb624083e7b48b02c0d5f, type: 2}
+  - Path: upper/barrel/muzzle
+    Part: {fileID: 11400000, guid: 30dd9fdc2f2a2584b96a1d4a236a7335, type: 2}

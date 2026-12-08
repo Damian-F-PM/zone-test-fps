@@ -68,25 +68,27 @@ namespace Strefa.Devices
         public Quaternion Rotation => Quaternion.Euler(Euler);
     }
 
-    /// <summary>Klocek placeholdera (do czasu prawdziwych modeli). Położenie względem części.</summary>
+    /// <summary>Model części (siatka) i jego położenie względem początku części. Część może mieć kilka (np. dwie połówki łoża).</summary>
     [Serializable]
-    public struct PartVisualBox
+    public struct PartModel
     {
-        public Vector3 Center;
-        public Vector3 Size;
+        public Mesh Mesh;
+        public Vector3 Position;
         public Vector3 Euler;
         [Tooltip("Rysowany kolorem przyrządów celowniczych (żółty w greyboxie).")]
         public bool Accent;
 
-        public PartVisualBox(Vector3 center, Vector3 size, Vector3 euler = default, bool accent = false)
+        public PartModel(Mesh mesh, Vector3 position = default, Vector3 euler = default, bool accent = false)
         {
-            Center = center; Size = size; Euler = euler; Accent = accent;
+            Mesh = mesh; Position = position; Euler = euler; Accent = accent;
         }
+
+        public Quaternion Rotation => Quaternion.Euler(Euler);
     }
 
     /// <summary>
     /// Podzespół urządzenia (broni, detektora...). Jest zwykłym przedmiotem (masa, rozmiar, tagi, komponenty),
-    /// a dodatkowo ma złącze, którym wchodzi w slot, własne sloty na kolejne części, punkty i placeholder.
+    /// a dodatkowo ma złącze, którym wchodzi w slot, własne sloty na kolejne części, punkty i modele.
     /// Parametry (ergonomia, odrzut, niezawodność...) to <see cref="ItemDefinition.Properties"/>, łączone wg
     /// <see cref="PropertyAggregation"/> po całym drzewie; mechaniki (brud i zużycie, wpływ na zacięcia) to komponenty.
     /// </summary>
@@ -97,7 +99,8 @@ namespace Strefa.Devices
         public string Connector = "";
         public List<PartSlotSpec> Slots = new List<PartSlotSpec>();
         public List<PartAnchor> Anchors = new List<PartAnchor>();
-        public List<PartVisualBox> Visuals = new List<PartVisualBox>();
+        [Tooltip("Modele części (bez modelu część nie jest widoczna, np. zamek, sprężyna).")]
+        public List<PartModel> Models = new List<PartModel>();
 
         public PartSlotSpec FindSlot(string slotId)
         {

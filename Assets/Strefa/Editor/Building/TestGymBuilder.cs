@@ -756,11 +756,16 @@ namespace Strefa.Editor.Building
             Attached = e.Attached.ConvertAll(a => new LoadoutDefinition.Attach { PointId = a.PointId, Item = a.Item }),
         };
 
-        public const string CarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Carbine_Greybox.asset";
+        public const string CarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Rifle_AR15.asset";
+        private const string OldCarbineDefinitionPath = "Assets/Strefa/Generated/Weapons/Carbine_Greybox.asset";
 
-        /// <summary>Asset z danymi karabinka. Istniejący zostaje (żeby nie tracić strojenia z Inspectora), konfiguracje części są odświeżane.</summary>
+        /// <summary>Asset z danymi karabinu. Istniejący zostaje (żeby nie tracić strojenia z Inspectora), konfiguracje części,
+        /// nazwa i długość są odświeżane. Dawny asset karabinka z klocków jest przenoszony pod nową nazwę.</summary>
         private static WeaponDefinition GetOrCreateCarbineDefinition()
         {
+            if (AssetDatabase.LoadAssetAtPath<WeaponDefinition>(OldCarbineDefinitionPath) != null
+                && AssetDatabase.LoadAssetAtPath<WeaponDefinition>(CarbineDefinitionPath) == null)
+                AssetDatabase.MoveAsset(OldCarbineDefinitionPath, CarbineDefinitionPath);
             var def = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(CarbineDefinitionPath);
             if (def == null)
             {
@@ -769,6 +774,7 @@ namespace Strefa.Editor.Building
                 AssetDatabase.CreateAsset(def, CarbineDefinitionPath);
             }
             // Konfiguracje z podzespołów zawsze świeże (generowane); reszta strojenia z Inspectora zostaje.
+            WeaponBuilder.Describe(def);
             def.Builds = new List<Strefa.Devices.DevicePreset>(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate().Presets);
             EditorUtility.SetDirty(def);
             AssetDatabase.SaveAssets();

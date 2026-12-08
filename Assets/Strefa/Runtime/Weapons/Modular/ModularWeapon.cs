@@ -10,7 +10,7 @@ using UnityEngine.InputSystem;
 namespace Strefa.Weapons
 {
     /// <summary>
-    /// Broń złożona z podzespołów (<see cref="DeviceAssembly"/>). Z drzewa części buduje placeholdery,
+    /// Broń złożona z podzespołów (<see cref="DeviceAssembly"/>). Z drzewa części składa modele,
     /// ustawia punkty <see cref="WeaponRig"/> (wylot, oko, chwyty, magazynek) i przekazuje parametry
     /// (masa i jej rozkład, odrzut, ergonomia). Każdy strzał brudzi i zużywa podzespoły.
     /// Klawisze testowe: F4 następna konfiguracja, F5 czyszczenie, F2 brud +25%, Shift+F2 zużycie +20%.
@@ -161,27 +161,25 @@ namespace Strefa.Weapons
 
             foreach (var p in layout)
             {
-                if (p.Definition.Visuals.Count == 0) continue;
+                if (p.Definition.Models.Count == 0) continue;
                 var go = new GameObject(string.IsNullOrEmpty(p.Path) ? p.Definition.Id : p.Path.Replace('/', '.'));
                 go.transform.SetParent(parts, false);
                 go.transform.localPosition = p.Position + offset;
                 go.transform.localRotation = p.Rotation;
-                foreach (var v in p.Definition.Visuals) Box(go.transform, v);
+                foreach (var m in p.Definition.Models) Model(go.transform, m);
             }
         }
 
-        private void Box(Transform parent, PartVisualBox v)
+        private void Model(Transform parent, PartModel m)
         {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Box";
-            var col = go.GetComponent<Collider>();
-            if (Application.isPlaying) Destroy(col); else DestroyImmediate(col);
+            if (m.Mesh == null) return;
+            var go = new GameObject(m.Mesh.name);
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = v.Center;
-            go.transform.localRotation = Quaternion.Euler(v.Euler);
-            go.transform.localScale = v.Size;
-            var r = go.GetComponent<Renderer>();
-            var mat = v.Accent && accentMaterial != null ? accentMaterial : bodyMaterial;
+            go.transform.localPosition = m.Position;
+            go.transform.localRotation = m.Rotation;
+            go.AddComponent<MeshFilter>().sharedMesh = m.Mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            var mat = m.Accent && accentMaterial != null ? accentMaterial : bodyMaterial;
             if (mat != null) r.sharedMaterial = mat;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
         }
@@ -243,10 +241,15 @@ namespace Strefa.Weapons
 
         private static Vector3 PartCenter(PlacedPart p)
         {
-            if (p.Definition.Visuals.Count == 0) return p.Position;
             Vector3 sum = Vector3.zero;
-            foreach (var v in p.Definition.Visuals) sum += v.Center;
-            return p.TransformPoint(sum / p.Definition.Visuals.Count);
+            int n = 0;
+            foreach (var m in p.Definition.Models)
+            {
+                if (m.Mesh == null) continue;
+                sum += m.Position + m.Rotation * m.Mesh.bounds.center;
+                n++;
+            }
+            return n == 0 ? p.Position : p.TransformPoint(sum / n);
         }
 
         // ---------- Nakładka ----------
