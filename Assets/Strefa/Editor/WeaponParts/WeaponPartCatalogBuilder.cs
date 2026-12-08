@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace Strefa.Editor.WeaponParts
 {
-    /// <summary>Testowe podzespoły broni, właściwości broni i gotowe konfiguracje.</summary>
+    /// <summary>Podzespoły broni (AR-15), właściwości broni i gotowe konfiguracje.</summary>
     public sealed class WeaponPartCatalog
     {
         public TagRegistry Tags;
@@ -34,33 +34,44 @@ namespace Strefa.Editor.WeaponParts
     }
 
     /// <summary>
-    /// Buduje testowy zestaw części karabinka (placeholdery z klocków). <see cref="Build"/> tworzy obiekty w pamięci (testy),
-    /// <see cref="Generate"/> zapisuje je jako assety w <see cref="Folder"/>, aktualizując istniejące.
-    /// Układ części: początek komory zamkowej = jej tył (złącze kolby), +Z = lufa, wymiary jak w dawnym karabinku greybox.
+    /// Części AR-15 (M16A2, M16A1, M4A1) z modelami z rzutów (Kreator assetów FreeCAD → <see cref="ArtFolder"/>).
+    /// <see cref="Build"/> tworzy obiekty w pamięci (testy), <see cref="Generate"/> zapisuje je jako assety w <see cref="Folder"/>.
+    /// Układ części: wspólny układ AR (x prawo, y góra, +Z wylot, metry, początek = środek komory spustowej),
+    /// w nim leżą bez przesunięcia komory, chwyty, rury kolby, kolby, lufy, łoża i rączki. Muszka z blokiem gazowym
+    /// i urządzenia wylotowe zależą od długości lufy, więc mają własny początek (środek, tył) i slot na lufie.
+    /// Liczby z <c>ArtSource/Weapons/ar15_parts.json</c> (skrypt <c>ArtSource/Tools/ar15_parts.py</c>).
     /// </summary>
     public static class WeaponPartCatalogBuilder
     {
         public const string Folder = "Assets/Strefa/Generated/WeaponParts";
+        public const string ArtFolder = "Assets/Strefa/Art/Weapons/AR15";
 
         // Złącza (twarda kompatybilność) i rodzaje części.
-        public const string StockMount = "Connector.Stock.Buffer";
-        public const string GripMount = "Connector.Grip.Carbine";
-        public const string BarrelMount = "Connector.Barrel.Carbine";
-        public const string HandguardMount = "Connector.Handguard.Carbine";
-        public const string Picatinny = "Connector.Rail.Picatinny";
+        public const string UpperMount = "Connector.Upper.AR15";
+        public const string GripMount = "Connector.Grip.AR15";
+        public const string BufferTubeMount = "Connector.BufferTube.AR15";
+        public const string StockMount = "Connector.Stock.AR15";
+        public const string StockRifle = "Connector.Stock.AR15.Rifle";
+        public const string StockCarbine = "Connector.Stock.AR15.Carbine";
+        public const string BarrelMount = "Connector.Barrel.AR15";
+        public const string GasBlockMount = "Connector.GasBlock.AR15";
+        public const string HandguardMount = "Connector.Handguard.AR15";
+        public const string HandguardRifle = "Connector.Handguard.AR15.Rifle";
+        public const string HandguardCarbine = "Connector.Handguard.AR15.Carbine";
+        public const string ChargingHandleMount = "Connector.ChargingHandle.AR15";
+        public const string CarryHandleMount = "Connector.Rail.CarryHandle";
         public const string Thread556 = "Connector.Thread.556";
-        public const string Thread762 = "Connector.Thread.762";
-        public const string BoltMount = "Connector.Bolt.Carbine";
-        public const string FiringPinMount = "Connector.FiringPin.Carbine";
+        public const string Thread545 = "Connector.Thread.545";
+        public const string BoltMount = "Connector.Bolt.AR15";
+        public const string FiringPinMount = "Connector.FiringPin.AR15";
         public const string SpringMount = "Connector.Spring.Buffer";
 
         public const string Sight = "WeaponPart.Sight";
-        public const string Foregrip = "WeaponPart.Foregrip";
         public const string MuzzleDevice = "WeaponPart.Muzzle";
 
         private static bool _saveAssets;
 
-        [MenuItem("Strefa/Broń/Wygeneruj części testowe", priority = 30)]
+        [MenuItem("Strefa/Broń/Wygeneruj części broni", priority = 30)]
         public static void GenerateFromMenu()
         {
             var c = Generate();
@@ -84,6 +95,14 @@ namespace Strefa.Editor.WeaponParts
             finally { _saveAssets = false; }
         }
 
+        /// <summary>Siatka modelu części z <see cref="ArtFolder"/> (null, gdy brak pliku).</summary>
+        public static Mesh LoadMesh(string id)
+        {
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath($"{ArtFolder}/{id}.obj"))
+                if (o is Mesh m) return m;
+            return null;
+        }
+
         /// <param name="mass">Właściwość masy wspólna z ekwipunkiem; null = nowa (tylko w pamięci, do testów).</param>
         public static WeaponPartCatalog Build(PropertyDefinition mass = null)
         {
@@ -97,135 +116,198 @@ namespace Strefa.Editor.WeaponParts
             c.Tags = Make<TagRegistry>("WeaponPartTags");
             c.Tags.Tags = new List<string>
             {
-                StockMount, GripMount, BarrelMount, HandguardMount, Picatinny, Thread556, Thread762, BoltMount, FiringPinMount, SpringMount,
-                "WeaponPart.Receiver", "WeaponPart.Stock", "WeaponPart.Grip", "WeaponPart.Barrel", "WeaponPart.Handguard",
-                Sight, Foregrip, MuzzleDevice, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
+                UpperMount, GripMount, BufferTubeMount, StockMount, StockRifle, StockCarbine, BarrelMount, GasBlockMount,
+                HandguardMount, HandguardRifle, HandguardCarbine, ChargingHandleMount, CarryHandleMount, Thread556, Thread545,
+                BoltMount, FiringPinMount, SpringMount,
+                "WeaponPart.Lower", "WeaponPart.Upper", "WeaponPart.Stock", "WeaponPart.BufferTube", "WeaponPart.Grip",
+                "WeaponPart.Barrel", "WeaponPart.GasBlock", "WeaponPart.Handguard", "WeaponPart.ChargingHandle",
+                Sight, MuzzleDevice, "WeaponPart.Internal.Bolt", "WeaponPart.Internal.FiringPin", "WeaponPart.Internal.Spring",
             };
 
-            // ---------- Komora zamkowa (korzeń) ----------
-            var receiver = Part(c, "rcv_carbine", "Komora zamkowa karabinka", "Komora", "", 4, 2, 1.4f, "WeaponPart.Receiver");
-            Stats(c, receiver, ergonomics: 35f);
-            receiver.Visuals.Add(new PartVisualBox(new Vector3(0f, 0.02f, 0.12f), new Vector3(0.05f, 0.07f, 0.24f)));
             Quaternion palmRightFingersDown = Quaternion.LookRotation(Vector3.forward, Vector3.left);
-            receiver.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, Vector3.zero));
-            receiver.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.05f, -0.035f, 0.22f), new Vector3(0f, 0f, 180f)));
-            receiver.Anchors.Add(new PartAnchor(WeaponAnchors.Magazine, new Vector3(0f, -0.07f, 0.16f)));
-            receiver.Anchors.Add(new PartAnchor(WeaponAnchors.MagazineGrip, new Vector3(-0.035f, -0.06f, 0.16f), palmRightFingersDown.eulerAngles));
-            receiver.Anchors.Add(new PartAnchor(WeaponAnchors.MagazineOut, new Vector3(-0.035f, -0.22f, 0.16f), palmRightFingersDown.eulerAngles));
-            receiver.Anchors.Add(new PartAnchor(WeaponAnchors.BoltCatch, new Vector3(-0.04f, 0.01f, 0.03f),
-                Quaternion.LookRotation(Vector3.up, Vector3.left).eulerAngles));
-            receiver.Slots.Add(new PartSlotSpec("stock", "Kolba", StockMount));
-            receiver.Slots.Add(new PartSlotSpec("grip", "Chwyt pistoletowy", GripMount, required: true).At(0f, -0.06f, 0.06f));
-            receiver.Slots.Add(new PartSlotSpec("barrel", "Lufa", BarrelMount, required: true).At(0f, 0.03f, 0.24f));
-            receiver.Slots.Add(new PartSlotSpec("handguard", "Łoże", HandguardMount).At(0f, 0.02f, 0.23f));
-            receiver.Slots.Add(new PartSlotSpec("top", "Szyna górna (celownik)", Picatinny).Only(Sight).At(0f, 0.055f, 0.06f));
-            receiver.Slots.Add(new PartSlotSpec("bolt", "Zamek", BoltMount, required: true).At(0f, 0.02f, 0.10f));
-            receiver.Slots.Add(new PartSlotSpec("spring", "Sprężyna powrotna", SpringMount, required: true));
-            Condition(receiver, 0.001f, 0.0001f, MalfunctionType.DoubleFeed, 0.004f, MalfunctionType.DoubleFeed, 0.006f);
+            var leftHand = new Vector3(0f, 0f, 180f);
+            var rightHand = new Vector3(0f, 0f, -90f);
 
-            // ---------- Mechanizm (bez placeholdera, tylko stan) ----------
-            var bolt = Part(c, "bolt_carbine", "Zamek z wyciągiem", "Zamek", BoltMount, 2, 1, 0.3f, "WeaponPart.Internal.Bolt");
+            // ---------- Komora spustowa (korzeń): chwyt, rura kolby, komora zamkowa; gniazdo magazynka ----------
+            var lower = Part(c, "ar_lower", "Komora spustowa AR-15", "Kom. spustowa", "", 3, 2, 0.55f, "WeaponPart.Lower");
+            Stats(c, lower, ergonomics: 20f);
+            Models(lower, "ar_lower");
+            lower.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, new Vector3(0f, 0f, -0.0996f)));
+            lower.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.045f, -0.03f, 0.07f), leftHand));
+            lower.Anchors.Add(new PartAnchor(WeaponAnchors.Magazine, new Vector3(0f, 0.0251f, 0.0641f)));
+            lower.Anchors.Add(new PartAnchor(WeaponAnchors.MagazineGrip, new Vector3(-0.035f, -0.04f, 0.064f), palmRightFingersDown.eulerAngles));
+            lower.Anchors.Add(new PartAnchor(WeaponAnchors.MagazineOut, new Vector3(-0.035f, -0.20f, 0.064f), palmRightFingersDown.eulerAngles));
+            lower.Anchors.Add(new PartAnchor(WeaponAnchors.BoltCatch, new Vector3(-0.03f, 0.03f, 0.015f),
+                Quaternion.LookRotation(Vector3.up, Vector3.left).eulerAngles));
+            lower.Slots.Add(new PartSlotSpec("upper", "Komora zamkowa", UpperMount, required: true));
+            lower.Slots.Add(new PartSlotSpec("grip", "Chwyt pistoletowy", GripMount, required: true));
+            lower.Slots.Add(new PartSlotSpec("buffer", "Rura kolby (bufor)", BufferTubeMount, required: true));
+
+            // ---------- Komory zamkowe (zamek, rączka, lufa; M4A1: szyna na rączkę z celownikiem) ----------
+            var upperA2 = Upper(c, "ar_upper_m16a2", "Komora zamkowa M16A2", 0.75f, ergonomics: 15f);
+            upperA2.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f)));
+            var upperA1 = Upper(c, "ar_upper_m16a1", "Komora zamkowa M16A1", 0.72f, ergonomics: 14f);
+            upperA1.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f)));
+            var upperM4 = Upper(c, "ar_upper_m4a1", "Komora zamkowa M4A1 (płaska)", 0.55f, ergonomics: 16f);
+            upperM4.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.075f, -0.24f)));
+            upperM4.Slots.Add(new PartSlotSpec("top", "Szyna górna (celownik)", CarryHandleMount).Only(Sight));
+
+            var carryHandle = Part(c, "ar_carry_handle", "Rączka transportowa z przeziernikiem", "Rączka", CarryHandleMount, 2, 1, 0.17f, Sight);
+            Stats(c, carryHandle, ergonomics: -1f);
+            Models(carryHandle, "ar_carry_handle");
+            carryHandle.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.094f, -0.24f)));
+
+            var chargeEarly = Part(c, "ar_charge_early", "Rączka zamka (wczesna)", "Rączka zamka", ChargingHandleMount, 2, 1, 0.05f, "WeaponPart.ChargingHandle");
+            Models(chargeEarly, "ar_charge_early");
+            var chargeM4 = Part(c, "ar_charge_m4", "Rączka zamka M4", "Rączka zamka", ChargingHandleMount, 2, 1, 0.05f, "WeaponPart.ChargingHandle");
+            Stats(c, chargeM4, ergonomics: 1f);
+            Models(chargeM4, "ar_charge_m4");
+
+            // ---------- Mechanizm (bez modelu, tylko stan) ----------
+            var bolt = Part(c, "ar_bolt", "Zamek z suwadłem", "Zamek", BoltMount, 2, 1, 0.3f, "WeaponPart.Internal.Bolt");
             bolt.Slots.Add(new PartSlotSpec("firing_pin", "Iglica", FiringPinMount, required: true));
             Condition(bolt, 0.004f, 0.0004f, MalfunctionType.FailureToExtract, 0.02f, MalfunctionType.FailureToExtract, 0.03f);
-            var pin = Part(c, "firing_pin", "Iglica", "Iglica", FiringPinMount, 1, 1, 0.01f, "WeaponPart.Internal.FiringPin");
+            var pin = Part(c, "ar_firing_pin", "Iglica", "Iglica", FiringPinMount, 1, 1, 0.01f, "WeaponPart.Internal.FiringPin");
             Condition(pin, 0.002f, 0.0005f, MalfunctionType.FailureToFire, 0.006f, MalfunctionType.FailureToFire, 0.02f);
-            var spring = Part(c, "spring_buffer", "Sprężyna powrotna", "Sprężyna", SpringMount, 2, 1, 0.05f, "WeaponPart.Internal.Spring");
+            var spring = Part(c, "ar_buffer_spring", "Sprężyna powrotna z buforem", "Sprężyna", SpringMount, 2, 1, 0.1f, "WeaponPart.Internal.Spring");
             Condition(spring, 0.003f, 0.0003f, MalfunctionType.FailureToFeed, 0.015f, MalfunctionType.FailureToEject, 0.02f);
 
-            // ---------- Kolby ----------
-            var stock = Part(c, "stock_fixed", "Kolba stała", "Kolba", StockMount, 3, 1, 0.35f, "WeaponPart.Stock");
-            Stats(c, stock, ergonomics: 12f, recoil: 0.80f);
-            stock.Visuals.Add(new PartVisualBox(new Vector3(0f, -0.01f, -0.12f), new Vector3(0.04f, 0.09f, 0.24f)));
-            stock.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, new Vector3(0f, 0f, -0.24f)));
-            var stockShort = Part(c, "stock_short", "Kolba krótka", "Kolba kr.", StockMount, 2, 1, 0.22f, "WeaponPart.Stock");
-            Stats(c, stockShort, ergonomics: 16f, recoil: 0.90f);
-            stockShort.Visuals.Add(new PartVisualBox(new Vector3(0f, -0.01f, -0.08f), new Vector3(0.04f, 0.08f, 0.16f)));
-            stockShort.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, new Vector3(0f, 0f, -0.16f)));
-
             // ---------- Chwyty pistoletowe ----------
-            var grip = Part(c, "grip_standard", "Chwyt pistoletowy", "Chwyt", GripMount, 1, 1, 0.08f, "WeaponPart.Grip");
-            Stats(c, grip, ergonomics: 6f);
-            grip.Visuals.Add(new PartVisualBox(Vector3.zero, new Vector3(0.03f, 0.10f, 0.04f), new Vector3(15f, 0f, 0f)));
-            grip.Anchors.Add(new PartAnchor(WeaponAnchors.RightGrip, new Vector3(0.03f, 0.045f, -0.02f), new Vector3(0f, 0f, -90f)));
-            var gripErgo = Part(c, "grip_ergo", "Chwyt ergonomiczny", "Chwyt erg.", GripMount, 1, 1, 0.11f, "WeaponPart.Grip");
-            Stats(c, gripErgo, ergonomics: 10f);
-            gripErgo.Visuals.Add(new PartVisualBox(new Vector3(0f, -0.005f, 0f), new Vector3(0.035f, 0.11f, 0.05f), new Vector3(18f, 0f, 0f)));
-            gripErgo.Anchors.Add(new PartAnchor(WeaponAnchors.RightGrip, new Vector3(0.033f, 0.045f, -0.02f), new Vector3(0f, 0f, -90f)));
+            var gripA2 = Grip(c, "ar_grip_a2", "Chwyt A2", 0.07f, ergonomics: 6f);
+            var gripA1 = Grip(c, "ar_grip_a1", "Chwyt A1", 0.07f, ergonomics: 5f);
 
-            // ---------- Lufy (wylot na końcu, gwint na urządzenie wylotowe) ----------
-            var barrel = Barrel(c, "barrel_370", "Lufa 370 mm", 0.37f, 0.75f, ergonomics: 0f, recoil: 1f);
-            var barrelShort = Barrel(c, "barrel_260", "Lufa 260 mm", 0.26f, 0.55f, ergonomics: 4f, recoil: 1.08f);
+            // ---------- Rury kolby (karabinowa / karabinkowa) i kolby ----------
+            var tubeRifle = Tube(c, "ar_tube_rifle", "Rura kolby karabinowa", 0.15f, StockRifle);
+            var tubeCarbine = Tube(c, "ar_tube_carbine", "Rura kolby karabinkowa", 0.12f, StockCarbine);
+            var stockA2 = Stock(c, "ar_stock_a2", "Kolba A2", StockRifle, 0.45f, -0.3685f, ergonomics: 12f, recoil: 0.80f);
+            var stockA1 = Stock(c, "ar_stock_a1", "Kolba A1", StockRifle, 0.40f, -0.3504f, ergonomics: 11f, recoil: 0.82f);
+            var stockM4 = Stock(c, "ar_stock_m4", "Kolba M4 (składana)", StockCarbine, 0.30f, -0.2832f, ergonomics: 16f, recoil: 0.90f);
 
-            // ---------- Łoża (szyna dolna na chwyt przedni) ----------
-            var hgShort = Handguard(c, "hg_short", "Łoże krótkie", 0.22f, 0.25f, ergonomics: 6f);
-            var hgLong = Handguard(c, "hg_long", "Łoże długie", 0.30f, 0.38f, ergonomics: 3f);
+            // ---------- Lufy (muszka z blokiem gazowym, łoże, urządzenie wylotowe) ----------
+            var barrel508 = Barrel(c, "ar_barrel_508", "Lufa 508 mm (20\")", 0.90f, HandguardRifle,
+                gasBlock: new Vector3(0.0007f, 0.0511f, 0.4489f), muzzle: new Vector3(0.0004f, 0.0297f, 0.5941f), front: 0.6109f,
+                ergonomics: 0f, recoil: 1f);
+            var barrel370 = Barrel(c, "ar_barrel_370", "Lufa 370 mm (14,5\")", 0.70f, HandguardCarbine,
+                gasBlock: new Vector3(0.0007f, 0.0511f, 0.3127f), muzzle: new Vector3(0.0004f, 0.0297f, 0.4498f), front: 0.4654f,
+                ergonomics: 4f, recoil: 1.08f);
 
-            var foregrip = Part(c, "foregrip_vertical", "Chwyt przedni", "Chwyt przedni", Picatinny, 1, 1, 0.08f, Foregrip);
-            Stats(c, foregrip, ergonomics: 4f, recoil: 0.95f);
-            foregrip.Visuals.Add(new PartVisualBox(new Vector3(0f, -0.03f, 0f), new Vector3(0.025f, 0.06f, 0.025f)));
-            foregrip.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.045f, -0.04f, -0.01f), new Vector3(0f, 0f, 180f)));
+            var frontSight = Part(c, "ar_front_sight", "Muszka z blokiem gazowym", "Muszka", GasBlockMount, 1, 1, 0.20f, "WeaponPart.GasBlock");
+            Models(frontSight, "ar_front_sight");
 
-            // ---------- Celowniki (oko za celownikiem) ----------
-            var rearSight = Part(c, "sight_iron_rear", "Przeziernik", "Przeziernik", Picatinny, 1, 1, 0.04f, Sight);
-            rearSight.Visuals.Add(new PartVisualBox(new Vector3(0f, 0.0075f, 0f), new Vector3(0.02f, 0.025f, 0.02f), default, accent: true));
-            rearSight.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.02f, -0.18f)));
-            var redDot = Part(c, "sight_reddot", "Celownik kolimatorowy", "Kolimator", Picatinny, 1, 1, 0.22f, Sight);
-            Stats(c, redDot, ergonomics: -3f);
-            redDot.Visuals.Add(new PartVisualBox(new Vector3(0f, 0.025f, 0f), new Vector3(0.035f, 0.035f, 0.06f)));
-            redDot.Visuals.Add(new PartVisualBox(new Vector3(0f, 0.03f, 0.031f), new Vector3(0.02f, 0.02f, 0.004f), default, accent: true));
-            redDot.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, new Vector3(0f, 0.03f, -0.18f)));
+            // ---------- Łoża (karabinowe na lufę 508, karabinkowe na 370) ----------
+            var hgA2 = Handguard(c, "ar_hg_a2", "Łoże A2 (okrągłe)", HandguardRifle, 0.30f, 0.27f, ergonomics: 3f, "ar_hg_a2_top", "ar_hg_a2_bottom");
+            var hgA1 = Handguard(c, "ar_hg_a1", "Łoże A1 (trójkątne)", HandguardRifle, 0.25f, 0.27f, ergonomics: 2f, "ar_hg_a1");
+            var hgM4 = Handguard(c, "ar_hg_m4", "Łoże M4", HandguardCarbine, 0.22f, 0.21f, ergonomics: 6f, "ar_hg_m4_top", "ar_hg_m4_bottom");
 
             // ---------- Urządzenia wylotowe (nadpisują wylot lufy) ----------
-            var brake = Muzzle(c, "muzzle_brake", "Hamulec wylotowy", Thread556, 0.06f, 0.022f, 0.09f, ergonomics: -1f, recoil: 0.85f);
-            var suppressor = Muzzle(c, "suppressor_556", "Tłumik", Thread556, 0.15f, 0.035f, 0.5f, ergonomics: -6f, recoil: 0.90f);
-            Stats(c, suppressor, dirtRate: 2f);
-            Muzzle(c, "muzzle_brake_762", "Hamulec wylotowy 7,62", Thread762, 0.07f, 0.026f, 0.12f, ergonomics: -1f, recoil: 0.85f);
+            var muzzleA2 = Muzzle(c, "ar_muzzle_a2", "Tłumik płomienia A2", Thread556, 0.0443f, 0.05f, ergonomics: -1f, recoil: 0.90f);
+            var muzzleA1 = Muzzle(c, "ar_muzzle_a1", "Tłumik płomienia A1 (trójzębny)", Thread556, 0.0445f, 0.05f, ergonomics: -1f, recoil: 0.95f);
+            Muzzle(c, "ak74_muzzle", "Hamulec wylotowy AK-74", Thread545, 0.0812f, 0.08f, ergonomics: -1f, recoil: 0.80f);
 
             // ---------- Konfiguracje ----------
-            DevicePreset Carbine(string id, string name) =>
-                Preset(id, name, receiver).Add("bolt", bolt).Add("bolt/firing_pin", pin).Add("spring", spring);
-            c.Presets.Add(Carbine("preset_carbine_standard", "Karabinek standard")
-                .Add("stock", stock).Add("grip", grip).Add("barrel", barrel).Add("handguard", hgShort).Add("top", rearSight));
-            c.Presets.Add(Carbine("preset_carbine_short", "Krótki: kolimator, hamulec, chwyt przedni")
-                .Add("stock", stockShort).Add("grip", gripErgo).Add("barrel", barrelShort).Add("barrel/muzzle", brake)
-                .Add("handguard", hgShort).Add("handguard/rail_bottom", foregrip).Add("top", redDot));
-            c.Presets.Add(Carbine("preset_carbine_suppressed", "Z tłumikiem i długim łożem")
-                .Add("stock", stock).Add("grip", grip).Add("barrel", barrel).Add("barrel/muzzle", suppressor)
-                .Add("handguard", hgLong).Add("handguard/rail_bottom", foregrip).Add("top", redDot));
+            DevicePreset Rifle(string id, string name, PartDefinition upper, PartDefinition charge) =>
+                Preset(id, name, lower).Add("upper", upper).Add("upper/bolt", bolt).Add("upper/bolt/firing_pin", pin)
+                    .Add("upper/charge", charge);
+            c.Presets.Add(Rifle("preset_m16a2", "M16A2", upperA2, chargeEarly)
+                .Add("grip", gripA2).Add("buffer", tubeRifle).Add("buffer/spring", spring).Add("buffer/stock", stockA2)
+                .Add("upper/barrel", barrel508).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgA2)
+                .Add("upper/barrel/muzzle", muzzleA2));
+            c.Presets.Add(Rifle("preset_m4a1", "M4A1", upperM4, chargeM4)
+                .Add("upper/top", carryHandle)
+                .Add("grip", gripA2).Add("buffer", tubeCarbine).Add("buffer/spring", spring).Add("buffer/stock", stockM4)
+                .Add("upper/barrel", barrel370).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgM4)
+                .Add("upper/barrel/muzzle", muzzleA2));
+            c.Presets.Add(Rifle("preset_m16a1", "M16A1", upperA1, chargeEarly)
+                .Add("grip", gripA1).Add("buffer", tubeRifle).Add("buffer/spring", spring).Add("buffer/stock", stockA1)
+                .Add("upper/barrel", barrel508).Add("upper/barrel/gas_block", frontSight).Add("upper/barrel/handguard", hgA1)
+                .Add("upper/barrel/muzzle", muzzleA1));
             return c;
         }
 
         // ---------- Pomocnicze ----------
 
-        private static PartDefinition Barrel(WeaponPartCatalog c, string id, string name, float length, float mass, float ergonomics, float recoil)
+        private static void Models(PartDefinition p, params string[] meshIds)
         {
-            var b = Part(c, id, name, name, BarrelMount, Mathf.CeilToInt(length / 0.1f), 1, mass, "WeaponPart.Barrel");
+            foreach (var id in meshIds)
+            {
+                var mesh = LoadMesh(id);
+                if (mesh != null) p.Models.Add(new PartModel(mesh));
+                else Debug.LogWarning($"[Strefa] Brak modelu {ArtFolder}/{id}.obj");
+            }
+        }
+
+        private static PartDefinition Upper(WeaponPartCatalog c, string id, string name, float mass, float ergonomics)
+        {
+            var u = Part(c, id, name, "Kom. zamkowa", UpperMount, 3, 1, mass, "WeaponPart.Upper");
+            Stats(c, u, ergonomics: ergonomics);
+            Models(u, id);
+            u.Slots.Add(new PartSlotSpec("barrel", "Lufa", BarrelMount, required: true));
+            u.Slots.Add(new PartSlotSpec("bolt", "Zamek", BoltMount, required: true));
+            u.Slots.Add(new PartSlotSpec("charge", "Rączka zamka", ChargingHandleMount, required: true));
+            Condition(u, 0.001f, 0.0001f, MalfunctionType.DoubleFeed, 0.004f, MalfunctionType.DoubleFeed, 0.006f);
+            return u;
+        }
+
+        private static PartDefinition Grip(WeaponPartCatalog c, string id, string name, float mass, float ergonomics)
+        {
+            var g = Part(c, id, name, name, GripMount, 1, 1, mass, "WeaponPart.Grip");
+            Stats(c, g, ergonomics: ergonomics);
+            Models(g, id);
+            // Nadgarstek z prawej, nad środkiem chwytu (chwyt pochylony do tyłu).
+            g.Anchors.Add(new PartAnchor(WeaponAnchors.RightGrip, new Vector3(0.03f, -0.024f, -0.10f), new Vector3(0f, 0f, -90f)));
+            return g;
+        }
+
+        private static PartDefinition Tube(WeaponPartCatalog c, string id, string name, float mass, string stockConnector)
+        {
+            var t = Part(c, id, name, "Rura kolby", BufferTubeMount, 3, 1, mass, "WeaponPart.BufferTube");
+            Models(t, id);
+            t.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, new Vector3(0f, 0.03f, id == "ar_tube_rifle" ? -0.3389f : -0.2804f)));
+            t.Slots.Add(new PartSlotSpec("stock", "Kolba", stockConnector));
+            t.Slots.Add(new PartSlotSpec("spring", "Sprężyna powrotna", SpringMount, required: true));
+            return t;
+        }
+
+        private static PartDefinition Stock(WeaponPartCatalog c, string id, string name, string connector, float mass, float buttZ,
+            float ergonomics, float recoil)
+        {
+            var s = Part(c, id, name, name, connector, 3, 1, mass, "WeaponPart.Stock");
+            Stats(c, s, ergonomics: ergonomics, recoil: recoil);
+            Models(s, id);
+            s.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, new Vector3(0f, 0f, buttZ)));
+            return s;
+        }
+
+        private static PartDefinition Barrel(WeaponPartCatalog c, string id, string name, float mass, string handguardConnector,
+            Vector3 gasBlock, Vector3 muzzle, float front, float ergonomics, float recoil)
+        {
+            var b = Part(c, id, name, name, BarrelMount, Mathf.CeilToInt(front / 0.1f), 1, mass, "WeaponPart.Barrel");
             Stats(c, b, ergonomics: ergonomics, recoil: recoil);
-            b.Visuals.Add(new PartVisualBox(new Vector3(0f, 0f, length * 0.5f), new Vector3(0.015f, 0.015f, length)));
-            // Muszka na lufie (kolor przyrządów).
-            b.Visuals.Add(new PartVisualBox(new Vector3(0f, 0.03f, length - 0.19f), new Vector3(0.008f, 0.03f, 0.01f), default, accent: true));
-            b.Anchors.Add(new PartAnchor(WeaponAnchors.Muzzle, new Vector3(0f, 0f, length)));
-            b.Slots.Add(new PartSlotSpec("muzzle", "Urządzenie wylotowe", Thread556).Only(MuzzleDevice).At(0f, 0f, length));
+            Models(b, id);
+            b.Anchors.Add(new PartAnchor(WeaponAnchors.Muzzle, new Vector3(0f, 0.0333f, front)));
+            b.Slots.Add(new PartSlotSpec("gas_block", "Muszka z blokiem gazowym", GasBlockMount, required: true).At(gasBlock.x, gasBlock.y, gasBlock.z));
+            b.Slots.Add(new PartSlotSpec("handguard", "Łoże", handguardConnector));
+            b.Slots.Add(new PartSlotSpec("muzzle", "Urządzenie wylotowe", Thread556).Only(MuzzleDevice).At(muzzle.x, muzzle.y, muzzle.z));
             Condition(b, 0.003f, 0.0002f, MalfunctionType.FailureToExtract, 0.012f, MalfunctionType.FailureToExtract, 0.004f);
             return b;
         }
 
-        private static PartDefinition Handguard(WeaponPartCatalog c, string id, string name, float length, float mass, float ergonomics)
+        private static PartDefinition Handguard(WeaponPartCatalog c, string id, string name, string connector, float mass, float handZ,
+            float ergonomics, params string[] meshes)
         {
-            var h = Part(c, id, name, name, HandguardMount, Mathf.CeilToInt(length / 0.1f), 1, mass, "WeaponPart.Handguard");
+            var h = Part(c, id, name, name, connector, 3, 1, mass, "WeaponPart.Handguard");
             Stats(c, h, ergonomics: ergonomics);
-            float side = length > 0.25f ? 0.052f : 0.05f;
-            h.Visuals.Add(new PartVisualBox(new Vector3(0f, 0f, length * 0.5f), new Vector3(side, side, length)));
-            h.Slots.Add(new PartSlotSpec("rail_bottom", "Szyna dolna", Picatinny).Only(Foregrip).At(0f, -side * 0.5f, 0.12f));
+            Models(h, meshes);
+            h.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.055f, -0.025f, handZ), new Vector3(0f, 0f, 180f)));
             return h;
         }
 
-        private static PartDefinition Muzzle(WeaponPartCatalog c, string id, string name, string thread, float length, float diameter, float mass,
+        private static PartDefinition Muzzle(WeaponPartCatalog c, string id, string name, string thread, float length, float mass,
             float ergonomics, float recoil)
         {
-            var m = Part(c, id, name, name, thread, Mathf.Max(1, Mathf.CeilToInt(length / 0.1f)), 1, mass, MuzzleDevice);
+            var m = Part(c, id, name, name, thread, 1, 1, mass, MuzzleDevice);
             Stats(c, m, ergonomics: ergonomics, recoil: recoil);
-            m.Visuals.Add(new PartVisualBox(new Vector3(0f, 0f, length * 0.5f), new Vector3(diameter, diameter, length)));
+            Models(m, id);
             m.Anchors.Add(new PartAnchor(WeaponAnchors.Muzzle, new Vector3(0f, 0f, length)));
             return m;
         }
@@ -271,7 +353,7 @@ namespace Strefa.Editor.WeaponParts
             d.Components = new List<ItemComponent>();
             d.Slots = new List<PartSlotSpec>();
             d.Anchors = new List<PartAnchor>();
-            d.Visuals = new List<PartVisualBox>();
+            d.Models = new List<PartModel>();
             c.Parts.Add(d);
             return d;
         }

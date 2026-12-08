@@ -26,20 +26,18 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void Suppressor_IncreasesHoldMoment()
+        public void LongerConfiguration_IncreasesHoldMoment()
         {
             var def = ScriptableObject.CreateInstance<WeaponDefinition>();
             var rig = WeaponBuilder.BuildCarbine(def, null, null);
             try
             {
-                float bare = rig.HoldMoment, mass = rig.Mass;
-                Assert.AreEqual(rig.MassOverride * rig.CenterOfMassOverride, bare, 1e-4f, "Broń z podzespołów liczy moment z części");
-                var suppressor = WeaponPartCatalogBuilder.Build().Get("suppressor_556");
                 var modular = rig.GetComponent<ModularWeapon>();
-                Assert.IsTrue(modular.Assembly.TryInstallAt("barrel/muzzle", suppressor.CreateItem(), out string reason), reason);
-                modular.Rebuild();
-                Assert.Greater(rig.HoldMoment, bare + 0.3f, "Tłumik na końcu lufy mocno zwiększa moment");
-                Assert.AreEqual(mass + 0.5f, rig.Mass, 1e-4f);
+                Assert.IsTrue(modular.BuildPreset(1));
+                float carbine = rig.HoldMoment;
+                Assert.AreEqual(rig.MassOverride * rig.CenterOfMassOverride, carbine, 1e-4f, "Broń z podzespołów liczy moment z części");
+                Assert.IsTrue(modular.BuildPreset(0));
+                Assert.Greater(rig.HoldMoment, carbine + 0.2f, "M16A2 (lufa 508 mm) trzyma się ciężej niż M4A1");
             }
             finally { Object.DestroyImmediate(rig.gameObject); Object.DestroyImmediate(def); }
         }

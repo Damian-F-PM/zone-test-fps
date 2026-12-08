@@ -36,56 +36,81 @@ namespace Strefa.Tests
         [Test]
         public void Install_RejectsWrongConnector()
         {
+            // Hamulec AK-74 ma gwint 24×1,5 (5,45), lufa AR-15 1/2-28 (5,56).
             var a = Standard();
-            var barrel = a.Find("barrel");
-            Assert.IsFalse(a.CanInstall(barrel, "muzzle", New("muzzle_brake_762"), out string reason));
+            var barrel = a.Find("upper/barrel");
+            a.Remove(barrel, "muzzle");
+            Assert.IsFalse(a.CanInstall(barrel, "muzzle", New("ak74_muzzle"), out string reason));
             StringAssert.Contains("złącze", reason);
-            Assert.IsTrue(a.CanInstall(barrel, "muzzle", New("muzzle_brake"), out reason), reason);
+            Assert.IsTrue(a.CanInstall(barrel, "muzzle", New("ar_muzzle_a1"), out reason), reason);
         }
 
         [Test]
-        public void Install_RejectsWrongKindOnSameConnector()
+        public void Install_HandguardMustMatchBarrelLength()
         {
-            // Chwyt przedni ma złącze Picatinny jak celownik, ale szyna górna przyjmuje tylko celowniki.
+            // Łoże karabinkowe (M4) nie wejdzie na lufę 508 mm, karabinowe A1 tak.
             var a = Standard();
-            a.Remove(a.Root, "top");
-            Assert.IsFalse(a.CanInstall(a.Root, "top", New("foregrip_vertical"), out _));
-            Assert.IsTrue(a.CanInstall(a.Root, "top", New("sight_reddot"), out string reason), reason);
-            Assert.IsTrue(a.CanInstall(a.Find("handguard"), "rail_bottom", New("foregrip_vertical"), out reason), reason);
+            var barrel = a.Find("upper/barrel");
+            a.Remove(barrel, "handguard");
+            Assert.IsFalse(a.CanInstall(barrel, "handguard", New("ar_hg_m4"), out string reason));
+            StringAssert.Contains("złącze", reason);
+            Assert.IsTrue(a.CanInstall(barrel, "handguard", New("ar_hg_a1"), out reason), reason);
+        }
+
+        [Test]
+        public void Install_TopRailOnlyOnFlatTopUpper()
+        {
+            var m4 = _c.Presets[1].Build();
+            var handle = m4.Remove(m4.Find("upper"), "top");
+            Assert.IsNotNull(handle);
+            Assert.IsTrue(m4.CanInstall(m4.Find("upper"), "top", handle, out string reason), reason);
+            var a2 = Standard();
+            Assert.IsFalse(a2.CanInstall(a2.Find("upper"), "top", handle, out _), "M16A2 ma rączkę w komorze zamkowej");
         }
 
         [Test]
         public void Install_RejectsOccupiedSlotAndDuplicates()
         {
             var a = Standard();
-            Assert.IsFalse(a.CanInstall(a.Root, "barrel", New("barrel_260"), out string reason));
+            Assert.IsFalse(a.CanInstall(a.Find("upper"), "barrel", New("ar_barrel_370"), out string reason));
             StringAssert.Contains("zajęty", reason);
-            var grip = a.Find("handguard");
-            Assert.IsFalse(a.CanInstall(a.Root, "stock", grip, out _), "Część z urządzenia nie wejdzie drugi raz");
-            Assert.IsFalse(a.CanInstall(a.Root, "nope", New("stock_short"), out _));
+            var handguard = a.Find("upper/barrel/handguard");
+            Assert.IsFalse(a.CanInstall(a.Root, "grip", handguard, out _), "Część z urządzenia nie wejdzie drugi raz");
+            Assert.IsFalse(a.CanInstall(a.Root, "nope", New("ar_stock_m4"), out _));
         }
 
         [Test]
         public void Remove_TakesSubtreeWithIt()
         {
-            var a = _c.Presets[2].Build();
-            var foregrip = a.Find("handguard/rail_bottom");
-            Assert.IsNotNull(foregrip);
-            var handguard = a.Remove(a.Root, "handguard");
-            Assert.IsFalse(a.Contains(foregrip));
-            Assert.AreSame(foregrip, DeviceAssembly.InSlot(handguard, "rail_bottom"), "Chwyt zostaje na zdjętym łożu");
-            Assert.IsTrue(a.TryInstall(a.Root, "handguard", handguard, out string reason), reason);
-            Assert.IsTrue(a.Contains(foregrip));
+            var a = Standard();
+            var sight = a.Find("upper/barrel/gas_block");
+            Assert.IsNotNull(sight);
+            var barrel = a.Remove(a.Find("upper"), "barrel");
+            Assert.IsFalse(a.Contains(sight));
+            Assert.AreSame(sight, DeviceAssembly.InSlot(barrel, "gas_block"), "Muszka zostaje na zdjętej lufie");
+            Assert.IsTrue(a.TryInstall(a.Find("upper"), "barrel", barrel, out string reason), reason);
+            Assert.IsTrue(a.Contains(sight));
         }
 
         [Test]
         public void MissingRequired_ListsNestedPaths()
         {
             var a = Standard();
-            a.Remove(a.Find("bolt"), "firing_pin");
-            a.Remove(a.Root, "barrel");
-            CollectionAssert.AreEquivalent(new[] { "barrel", "bolt/firing_pin" }, a.MissingRequired());
+            a.Remove(a.Find("upper/bolt"), "firing_pin");
+            a.Remove(a.Find("upper"), "barrel");
+            CollectionAssert.AreEquivalent(new[] { "upper/barrel", "upper/bolt/firing_pin" }, a.MissingRequired());
             Assert.IsFalse(a.IsComplete);
+        }
+
+        [Test]
+        public void AllPartsWithShape_HaveModels()
+        {
+            foreach (var p in _c.Parts)
+            {
+                if (p.Id is "ar_bolt" or "ar_firing_pin" or "ar_buffer_spring") continue;
+                Assert.Greater(p.Models.Count, 0, p.Id);
+                foreach (var m in p.Models) Assert.IsNotNull(m.Mesh, p.Id);
+            }
         }
 
         // ---------- Parametry i punkty ----------
@@ -97,57 +122,60 @@ namespace Strefa.Tests
             float mass = WeaponStatIds.Get(a.Stats(), WeaponStatIds.Mass, 0f);
             float ergo = WeaponStatIds.Get(a.Stats(), WeaponStatIds.Ergonomics, 0f);
             float recoil = WeaponStatIds.Get(a.Stats(), WeaponStatIds.Recoil, 1f);
-            Assert.IsTrue(a.TryInstallAt("barrel/muzzle", New("suppressor_556"), out string reason), reason);
+            Assert.IsNotNull(a.Remove(a.Find("upper/barrel"), "muzzle"));
             var s = a.Stats();
-            Assert.AreEqual(mass + 0.5f, WeaponStatIds.Get(s, WeaponStatIds.Mass, 0f), 1e-4f, "masa: suma");
-            Assert.AreEqual(ergo - 6f, WeaponStatIds.Get(s, WeaponStatIds.Ergonomics, 0f), 1e-4f, "ergonomia: suma");
-            Assert.AreEqual(recoil * 0.9f, WeaponStatIds.Get(s, WeaponStatIds.Recoil, 1f), 1e-4f, "odrzut: iloczyn");
-            Assert.AreEqual(2f, WeaponStatIds.Get(s, WeaponStatIds.DirtRate, 1f), 1e-4f, "tłumik brudzi broń dwa razy szybciej");
+            Assert.AreEqual(mass - 0.05f, WeaponStatIds.Get(s, WeaponStatIds.Mass, 0f), 1e-4f, "masa: suma");
+            Assert.AreEqual(ergo + 1f, WeaponStatIds.Get(s, WeaponStatIds.Ergonomics, 0f), 1e-4f, "ergonomia: suma");
+            Assert.AreEqual(recoil / 0.9f, WeaponStatIds.Get(s, WeaponStatIds.Recoil, 1f), 1e-4f, "odrzut: iloczyn");
         }
 
         [Test]
         public void Anchor_DeepestPartWins()
         {
             var a = Standard();
+            Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.Muzzle, out var withDevice, out _));
+            a.Remove(a.Find("upper/barrel"), "muzzle");
             Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.Muzzle, out var bare, out _));
-            Assert.IsTrue(a.TryInstallAt("barrel/muzzle", New("suppressor_556"), out string reason), reason);
-            Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.Muzzle, out var suppressed, out _));
-            Assert.AreEqual(bare.z + 0.15f, suppressed.z, 1e-4f);
+            Assert.AreEqual(withDevice.z - 0.0275f, bare.z, 1e-3f, "Bez tłumika płomienia wylot na końcu lufy");
 
-            Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.LeftGrip, out var hand, out _));
-            Assert.IsTrue(a.TryInstallAt("handguard/rail_bottom", New("foregrip_vertical"), out reason), reason);
-            Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.LeftGrip, out var onGrip, out _));
-            Assert.Greater(onGrip.z, hand.z + 0.05f, "Chwyt przedni przesuwa lewą dłoń do przodu");
+            Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.LeftGrip, out var onHandguard, out _));
+            a.Remove(a.Find("upper/barrel"), "handguard");
+            Assert.IsTrue(a.TryGetAnchor(WeaponAnchors.LeftGrip, out var onLower, out _));
+            Assert.Greater(onHandguard.z, onLower.z + 0.1f, "Bez łoża lewa dłoń wraca na gniazdo magazynka");
         }
 
         [Test]
-        public void Builder_StandardMatchesOldGreybox()
+        public void Builder_M16A2_Dimensions()
         {
             var def = WeaponBuilder.CreateCarbineDefinition();
             var rig = WeaponBuilder.BuildCarbine(def, null, null);
             try
             {
-                Assert.That(Vector3.Distance(new Vector3(0f, 0.03f, 0.85f), rig.Muzzle.localPosition), Is.LessThan(1e-4f));
-                Assert.That(Vector3.Distance(new Vector3(0f, 0.075f, 0.12f), rig.SightEye.localPosition), Is.LessThan(1e-4f));
-                Assert.That(Vector3.Distance(new Vector3(0.03f, -0.015f, 0.28f), rig.RightGrip.localPosition), Is.LessThan(1e-4f));
-                Assert.That(Vector3.Distance(new Vector3(0f, -0.07f, 0.40f), rig.Magazine.localPosition), Is.LessThan(1e-4f));
-                Assert.That(rig.Mass, Is.InRange(2.8f, 3.6f));
-                Assert.That(rig.CenterOfMassOverride, Is.InRange(0.3f, 0.55f));
+                // Stopka kolby A2 (z = −0,3685 w układzie AR) → wylot tłumika płomienia (0,6384): 1,007 m.
+                Assert.AreEqual(1.007f, rig.Length, 0.002f);
+                Assert.AreEqual(def.Length, rig.Length, 0.002f);
+                Assert.That(Vector3.Distance(new Vector3(0f, 0.094f, 0.1285f), rig.SightEye.localPosition), Is.LessThan(1e-3f));
+                Assert.That(Vector3.Distance(new Vector3(0f, 0.0251f, 0.4326f), rig.Magazine.localPosition), Is.LessThan(1e-3f));
+                Assert.Less(rig.RightGrip.localPosition.z, rig.Magazine.localPosition.z, "Chwyt za gniazdem magazynka");
+                Assert.That(rig.Mass, Is.InRange(3.6f, 4.1f));
+                Assert.That(rig.CenterOfMassOverride, Is.InRange(0.35f, 0.6f));
             }
             finally { Object.DestroyImmediate(rig.gameObject); Object.DestroyImmediate(def); }
         }
 
         [Test]
-        public void Builder_ShortStockMovesWeaponBack_AndPresetsSwitch()
+        public void Builder_M4A1_IsShorter_AndPresetsSwitch()
         {
             var def = WeaponBuilder.CreateCarbineDefinition();
             var rig = WeaponBuilder.BuildCarbine(def, null, null);
             try
             {
                 var modular = rig.GetComponent<ModularWeapon>();
+                Assert.AreEqual("M16A2", modular.PresetName);
                 Assert.IsTrue(modular.BuildPreset(1));
-                // Kolba 16 cm zamiast 24 i lufa 26 cm z hamulcem 6 cm: 0,16 + 0,24 + 0,26 + 0,06.
-                Assert.AreEqual(0.72f, rig.Length, 1e-4f);
+                Assert.AreEqual("M4A1", modular.PresetName);
+                // Kolba M4 (stopka −0,2832) i lufa 370 mm z tłumikiem płomienia (wylot 0,4941).
+                Assert.AreEqual(0.7773f, rig.Length, 0.002f);
                 Assert.Less(rig.RecoilScale, 1f);
                 Assert.Greater(rig.AdsSpeedScale, 0.7f);
                 Assert.AreEqual(rig.transform, rig.Magazine.parent);
@@ -163,10 +191,10 @@ namespace Strefa.Tests
             try
             {
                 var parts = rig.transform.Find(ModularWeapon.PartsRootName);
-                int boxes = parts.GetComponentsInChildren<MeshRenderer>().Length;
-                Assert.Greater(boxes, 5);
+                int models = parts.GetComponentsInChildren<MeshRenderer>().Length;
+                Assert.Greater(models, 10);
                 rig.GetComponent<ModularWeapon>().Rebuild();
-                Assert.AreEqual(boxes, parts.GetComponentsInChildren<MeshRenderer>().Length);
+                Assert.AreEqual(models, parts.GetComponentsInChildren<MeshRenderer>().Length);
                 Assert.AreEqual(0, rig.GetComponentsInChildren<Collider>().Length);
             }
             finally { Object.DestroyImmediate(rig.gameObject); Object.DestroyImmediate(def); }
@@ -201,10 +229,10 @@ namespace Strefa.Tests
         {
             var a = Standard();
             for (int i = 0; i < 10; i++) a.ApplyUse();
-            Assert.Greater(a.Find("bolt/firing_pin").GetState<PartConditionState>().Dirt, 0f);
-            Assert.Greater(a.Find("bolt").GetState<PartConditionState>().Wear, 0f);
+            Assert.Greater(a.Find("upper/bolt/firing_pin").GetState<PartConditionState>().Dirt, 0f);
+            Assert.Greater(a.Find("upper/bolt").GetState<PartConditionState>().Wear, 0f);
             a.Clean();
-            Assert.AreEqual(0f, a.Find("bolt").GetState<PartConditionState>().Dirt);
+            Assert.AreEqual(0f, a.Find("upper/bolt").GetState<PartConditionState>().Dirt);
         }
 
         // ---------- Zacięcia ----------
@@ -222,7 +250,7 @@ namespace Strefa.Tests
         public void Reliability_DirtRaisesChance_AndPicksDirtyPart()
         {
             var a = Standard();
-            a.Find("bolt").GetState<PartConditionState>().Dirt = 1f;
+            a.Find("upper/bolt").GetState<PartConditionState>().Dirt = 1f;
             var r = new FirearmReliability();
             r.Evaluate(a);
             Assert.Greater(r.ChancePerShot, 0.015f);

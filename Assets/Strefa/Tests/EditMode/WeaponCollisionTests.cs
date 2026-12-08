@@ -83,7 +83,7 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void Suppressor_ExtendsWeaponLength()
+        public void MuzzleDevice_ChangesWeaponLength()
         {
             var def = WeaponBuilder.CreateCarbineDefinition();
             var rig = WeaponBuilder.BuildCarbine(def, null, null);
@@ -91,11 +91,11 @@ namespace Strefa.Tests
             {
                 float baseLength = rig.Length;
                 var modular = rig.GetComponent<ModularWeapon>();
-                var suppressor = WeaponPartCatalogBuilder.Build().Get("suppressor_556");
-                Assert.IsTrue(modular.Assembly.TryInstallAt("barrel/muzzle", suppressor.CreateItem(), out string reason), reason);
+                var barrel = modular.Assembly.Find("upper/barrel");
+                var device = modular.Assembly.Remove(barrel, "muzzle");
                 modular.Rebuild();
-                Assert.AreEqual(baseLength + 0.15f, rig.Length, 0.0001f);
-                modular.Assembly.Remove(modular.Assembly.Find("barrel"), "muzzle");
+                Assert.AreEqual(baseLength - 0.0275f, rig.Length, 0.001f);
+                Assert.IsTrue(modular.Assembly.TryInstall(barrel, "muzzle", device, out string reason), reason);
                 modular.Rebuild();
                 Assert.AreEqual(baseLength, rig.Length, 0.0001f);
             }

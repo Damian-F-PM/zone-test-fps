@@ -37,7 +37,7 @@ namespace Strefa.Tests
         [Test]
         public void Muzzle_AtDefinitionLength()
         {
-            Assert.AreEqual(_def.Length, _rig.Muzzle.localPosition.z, 0.0001f);
+            Assert.AreEqual(_def.Length, _rig.Muzzle.localPosition.z, 0.002f);
         }
 
         [Test]
