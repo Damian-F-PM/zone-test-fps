@@ -37,6 +37,8 @@ namespace Strefa.Weapons
         public float MassOverride = -1f;
         [Tooltip("Środek masy złożonej broni od stopki kolby (m), gdy MassOverride ≥ 0.")]
         public float CenterOfMassOverride = 0.4f;
+        [Tooltip("Lewa dłoń trzyma chwyt przedni (nie łoże): w chwycie wypoczętym nie sięga dalej.")]
+        public bool LeftGripIsForegrip;
         [Tooltip("Mnożnik odrzutu z części (kolba, hamulec, tłumik...).")]
         public float RecoilScale = 1f;
         [Tooltip("Mnożnik szybkości celowania z ergonomii części.")]

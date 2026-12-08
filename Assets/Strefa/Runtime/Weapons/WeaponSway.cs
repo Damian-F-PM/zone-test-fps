@@ -22,7 +22,7 @@ namespace Strefa.Weapons
 
         [Header("Zła pozycja strzelecka (przy pełnym zmęczeniu długim)")]
         [Tooltip("Przesunięcie kolby w dołku, układ celowania (m): na zewnątrz, w dół, do tyłu.")]
-        [SerializeField] private Vector3 posturePosition = new Vector3(0.02f, -0.03f, -0.01f);
+        [SerializeField] private Vector3 posturePosition = new Vector3(0.015f, 0f, -0.01f);
         [Tooltip("Obrót broni (°): lufa w dół, w lewo, przechył.")]
         [SerializeField] private Vector3 postureEuler = new Vector3(1.2f, -0.8f, 6f);
         [Tooltip("W ADS: przyrządy poza osią oka (m).")]
@@ -54,6 +54,10 @@ namespace Strefa.Weapons
                 if (layer == null) continue;
                 euler += layer.Evaluate(vitals, time, dt) * Mathf.Lerp(1f, layer.AdsScale, ads);
             }
+
+            var def = handler.Weapon != null ? handler.Weapon.Definition : null;
+            if (def != null) euler *= handler.GripScale(def.RestedSwayScale, def.TiredSwayScale);
+            handler.SetGripFatigue(vitals.Get(VitalChannels.GripFatigue));
 
             _posture += (vitals.Get(VitalChannels.PostureError) - _posture) * (1f - Mathf.Exp(-dt / 0.5f));
             euler += postureEuler * (_posture * Mathf.Lerp(1f, postureAdsScale, ads));

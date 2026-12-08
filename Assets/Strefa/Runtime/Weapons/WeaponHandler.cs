@@ -73,7 +73,7 @@ namespace Strefa.Weapons
         public Transform Holder => holder;
 
         /// <summary>Bieżąca poza z kolbą w dołku (układ celowania), z swayem.</summary>
-        public Vector3 ShoulderPosition => _smoother.Position + Vector3.back * _retract + _vitalsPosition;
+        public Vector3 ShoulderPosition => _smoother.Position + Vector3.back * _retract + _vitalsPosition + TiredStockOffset;
         public Quaternion ShoulderRotation => _smoother.Rotation * SwayRotation;
         /// <summary>Sway zmniejszony w celowaniu.</summary>
         public Quaternion SwayRotation
@@ -88,6 +88,21 @@ namespace Strefa.Weapons
         private Quaternion _vitalsRotation = Quaternion.identity;
         private Vector3 _vitalsPosition;
         private float _adsSpeedScale = 1f, _recoilRecoveryScale = 1f;
+        private float _gripFatigueTarget;
+
+        /// <summary>0 = chwyt wypoczęty (dłoń daleko na łożu, pochylenie), 1 = zmęczony (dłoń przy gnieździe, wyprostowany); wygładzone.</summary>
+        public float GripFatigue { get; private set; }
+        /// <summary>0..1: broń w górze przed sobą (nie low/high ready, nie na pasie, kolba w dołku, obie dłonie); wygładzone.</summary>
+        public float RaisedWeight { get; private set; }
+        /// <summary>Pochylenie tułowia do przodu przy strzelaniu (stopnie); stosuje je solver ciała.</summary>
+        public float ShootingLean => weapon != null && weapon.Definition != null ? weapon.Definition.RestedLean * (1f - GripFatigue) * RaisedWeight : 0f;
+        private Vector3 TiredStockOffset => weapon != null && weapon.Definition != null ? weapon.Definition.TiredStockOffset * GripFatigue : Vector3.zero;
+
+        /// <summary>Chwyt od zmęczenia (ustawia <see cref="WeaponSway"/> z kanału statusów).</summary>
+        public void SetGripFatigue(float value) => _gripFatigueTarget = Mathf.Clamp01(value);
+
+        /// <summary>Mnożnik z chwytu: płynnie między wartością wypoczętą a zmęczoną.</summary>
+        public float GripScale(float rested, float tired) => Mathf.Lerp(rested, tired, GripFatigue);
         /// <summary>W ADS: przesunięcie broni względem idealnego ustawienia przyrządów przed okiem (zła pozycja strzelecka).</summary>
         public Vector3 AdsEyeOffset { get; private set; }
 
@@ -123,8 +138,9 @@ namespace Strefa.Weapons
         {
             if (weapon == null || weapon.Definition == null) return;
             var def = weapon.Definition;
-            float k = weapon.RecoilScale;
-            _recoil.Kick(def.RecoilPitch * k, def.RecoilBack * k, Random.Range(-def.RecoilYawJitter, def.RecoilYawJitter) * k);
+            float k = weapon.RecoilScale * GripScale(def.RestedRecoilScale, def.TiredRecoilScale);
+            _recoil.Kick(def.RecoilPitch * k, def.RecoilBack * k, Random.Range(-def.RecoilYawJitter, def.RecoilYawJitter) * k,
+                GripScale(def.RestedRecoilRiseTime, def.RecoilRiseTime));
         }
 
         private void Update()
@@ -152,17 +168,23 @@ namespace Strefa.Weapons
             LeftHandWeight = Mathf.MoveTowards(LeftHandWeight, leftHandTarget, def.AnchorBlendSpeed * dt);
             RightHandWeight = Mathf.MoveTowards(RightHandWeight, _rightHandTarget, def.AnchorBlendSpeed * dt);
             SlingWeight = Mathf.MoveTowards(SlingWeight, _slingTarget, def.AnchorBlendSpeed * 0.6f * dt);
+            // Dłoń przesuwa się po łożu w ok. 0,6 s; pochylenie idzie za bronią w górze.
+            GripFatigue = Mathf.MoveTowards(GripFatigue, _gripFatigueTarget, dt / 0.6f);
+            bool raised = EffectiveStance == ReadyStance.Forward && SlingWeight < 0.05f && RightHandWeight > 0.95f && LeftHandWeight > 0.95f;
+            RaisedWeight = Mathf.MoveTowards(RaisedWeight, raised ? ShoulderWeight : 0f, 3f * dt);
 
             bool sprinting = input != null && input.Sprint && motor != null && motor.IsMoving;
             AimRequested = input != null && input.Aim;
             bool aiming = AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f
                           && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
-            AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale * dt);
+            AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale
+                * GripScale(def.RestedAdsSpeedScale, def.TiredAdsSpeedScale) * dt);
             _recoil.Step(dt, def.RecoilRecoverTime / _recoilRecoveryScale);
 
             DebugOverlay.SetLine("Broń", $"{def.DisplayName}, {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");
             DebugOverlay.SetLine("Lufa", $"długość {weapon.Length:0.00} m{(weapon.SuppressorAttached ? " z tłumikiem" : "")}, wnikanie {_penetration * 100f:0} cm, cofnięcie {_retract * 100f:0} cm");
             DebugOverlay.SetLine("Kolba w dołku / lewa dłoń", $"{ShoulderWeight:0.00} / {LeftHandWeight:0.00}, prawa {RightHandWeight:0.00}, pas {SlingWeight:0.00}");
+            DebugOverlay.SetLine("Chwyt", $"{(GripFatigue < 0.5f ? "wypoczęty, dłoń daleko na łożu" : "zmęczony, dłoń przy gnieździe")} ({GripFatigue:0.00}), pochylenie {ShootingLean:0.0}°");
             DebugOverlay.SetLine("Celowanie (ADS)", AimRequested && !aiming ? $"{AdsWeight:0.00}, zablokowane" : $"{AdsWeight:0.00}");
         }
     

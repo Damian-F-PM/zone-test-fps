@@ -134,7 +134,9 @@ namespace Strefa.Body
             // Leżenie: szkielet leży twarzą w dół (BodyRigController); tułów unosi się na łokciach i słabiej idzie za pochyleniem celowania.
             float prone = _motor != null ? Mathf.SmoothStep(0f, 1f, _motor.ProneAmount) : 0f;
             float pitchScale = TorsoPitchScale * Mathf.Lerp(1f, pronePitchShare, prone);
-            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * pitchScale, limits);
+            // Wypoczęty strzelec z bronią przed sobą pochyla się lekko do przodu (zmęczony stoi prosto).
+            float shootingLean = weapon != null ? weapon.ShootingLean * (1f - prone) : 0f;
+            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * pitchScale - shootingLean, limits);
             if (prone > 0f) torso = Quaternion.Euler(-proneArch * prone, 0f, 0f) * torso;
             Quaternion cameraRotation = state.CameraRotation;
             ApplySpineAndNeck(body, torso, cameraRotation);
@@ -255,7 +257,8 @@ namespace Strefa.Body
                 }
                 Vector3 lHint = leftElbowHint != null ? leftElbowHint.position : leftLowerArm.position + body * Vector3.down;
                 if (LeftElbowHintWeight > 0f) lHint = Vector3.Lerp(lHint, LeftElbowHintOverride, LeftElbowHintWeight);
-                TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, rig.LeftGrip.position, lw), lHint, 1f);
+                Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue);
+                TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, supportPos, lw), lHint, 1f);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, rig.LeftGrip.rotation, lw);
 
                 rightFingers.Apply(rightGrip, rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip);
@@ -263,7 +266,7 @@ namespace Strefa.Body
                 leftFingers.Apply(leftSupport, leftHasTask ? Mathf.Max(lw, 0.7f) : lw);
 
                 if (leftHand != null)
-                    DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, rig.LeftGrip.position) * 100f * lw:0.0} cm");
+                    DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, supportPos) * 100f * lw:0.0} cm");
                 if (rightHand != null)
                     DebugOverlay.SetLine("Prawa dłoń: brak do chwytu", $"{Vector3.Distance(rightHand.position, rig.RightGrip.position) * 100f:0.0} cm");
             }

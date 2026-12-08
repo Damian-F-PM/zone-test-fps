@@ -217,6 +217,7 @@ namespace Strefa.Weapons
             {
                 rig.LeftGrip.localPosition = grip + offset;
                 rig.LeftGrip.localRotation = gripRot;
+                rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout);
             }
             Place(layout, offset, WeaponAnchors.MagazineGrip, rig.MagazineGrip);
             Place(layout, offset, WeaponAnchors.MagazineOut, rig.MagazineOut);

@@ -65,6 +65,30 @@ namespace Strefa.Weapons
         public float RecoilYawJitter = 0.6f;
         public float RecoilRecoverTime = 0.09f;
 
+        [Tooltip("Narastanie impulsu odrzutu (s): 0 = natychmiastowe kopnięcie, więcej = łagodniejszy, rozciągnięty impuls.")]
+        public float RecoilRiseTime = 0.015f;
+
+        [Header("Chwyt wypoczęty (lewa dłoń daleko na łożu, pochylenie do przodu)")]
+        [Tooltip("O ile lewa dłoń sięga dalej po łożu niż punkt chwytu (m). Na chwycie przednim bez zmian.")]
+        public float RestedHandReach = 0.05f;
+        [Tooltip("Pochylenie tułowia do przodu z bronią przed sobą (stopnie).")]
+        public float RestedLean = 7f;
+        public float RestedSwayScale = 0.75f;
+        public float RestedRecoilScale = 0.8f;
+        [Tooltip("Narastanie impulsu odrzutu (s) w chwycie wypoczętym: łagodniejszy impuls.")]
+        public float RestedRecoilRiseTime = 0.035f;
+        public float RestedAdsSpeedScale = 1.1f;
+
+        [Header("Chwyt zmęczony (lewa dłoń przy gnieździe magazynka, wyprostowany)")]
+        [Tooltip("Lewa dłoń przy gnieździe magazynka: przesunięcie względem punktu MagazineGrip w układzie broni (m). Bez MagazineGrip dłoń idzie w TiredHandBack drogi od chwytu łoża do chwytu pistoletowego.")]
+        public Vector3 TiredHandOffset = new Vector3(0f, 0.05f, 0.03f);
+        [Range(0f, 1f)] public float TiredHandBack = 0.6f;
+        [Tooltip("Kolba trochę nad dołkiem i broń bliżej ciała (m, układ celowania).")]
+        public Vector3 TiredStockOffset = new Vector3(0.005f, 0.025f, -0.03f);
+        public float TiredSwayScale = 1.15f;
+        public float TiredRecoilScale = 1.15f;
+        public float TiredAdsSpeedScale = 1f;
+
         [Header("Przeładowanie (R)")]
         public int MagazineCapacity = 30;
         [Tooltip("Mnożnik czasu wszystkich faz przeładowania (1 = ok. 2,1 s z zatrzymaniem, 2,0 s z pustego).")]

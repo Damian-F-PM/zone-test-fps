@@ -16,6 +16,7 @@ namespace Strefa.Vitals
         public static readonly StatChannel Tremor = new StatChannel("tremor", "Drżenie (°)", ChannelAggregation.Sum);
         public static readonly StatChannel Sag = new StatChannel("sag", "Opadanie lufy (°)", ChannelAggregation.Sum);
         public static readonly StatChannel Drift = new StatChannel("drift", "Dryf (°)", ChannelAggregation.Sum);
+        public static readonly StatChannel GripFatigue = new StatChannel("grip_fatigue", "Chwyt zmęczony (0 = wypoczęty, daleko na łożu; 1 = przy gnieździe magazynka)", ChannelAggregation.Max);
         public static readonly StatChannel PostureError = new StatChannel("posture", "Zła pozycja strzelecka (0..1)", ChannelAggregation.Max);
         public static readonly StatChannel AdsSpeedScale = new StatChannel("ads_speed", "Mnożnik szybkości ADS", ChannelAggregation.Product);
         public static readonly StatChannel RecoilRecoveryScale = new StatChannel("recoil_recovery", "Mnożnik powrotu po odrzucie", ChannelAggregation.Product);
