@@ -5,11 +5,11 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | System | Notatka | Stan |
 | --- | --- | --- |
 | Sceny testowe: TestGym (wszystko), Strzelnica (broń), Tor przeszkód (ruch i ekwipunek); wspólne klocki | [sceny-testowe.md](sceny-testowe.md) | pierwsza wersja |
-| Statusy gracza, kołysanie broni | [statusy-gracza.md](statusy-gracza.md) | zrobione (etap 1) |
+| Statusy gracza, kołysanie broni; feeling broni (odrzut jako wymuszenie + PID, chwyt wypoczęty i zmęczony, strojenie pod F1) | [statusy-gracza.md](statusy-gracza.md) | etap 1 + feeling broni |
 | Ekwipunek, kieszenie, plecaki | [ekwipunek.md](ekwipunek.md) | zrobione (placeholdery) |
 | Ekwipunek: opis całości (jest / planowane) i recenzja | [ekwipunek-opis-systemu.md](ekwipunek-opis-systemu.md), [ekwipunek-recenzja.md](ekwipunek-recenzja.md) | opis na 2026-12-03 |
 | Modele placeholderów z Blendera (plecaki, ubrania, kamizelki, łom) | [modele-placeholdery.md](modele-placeholdery.md) | pierwsza wersja |
-| Broń z podzespołów, brud i zużycie | [bron-modulowa.md](bron-modulowa.md) | rdzeń, AR-15 z części |
+| Broń z podzespołów, brud i zużycie, tryby ognia (X) | [bron-modulowa.md](bron-modulowa.md) | rdzeń, AR-15 z części, tryby ognia |
 | Arsenał: 34 bronie z rzutów (modele z Kreatora FreeCAD), kaliber i pojemność magazynka | [arsenal.md](arsenal.md) | modele i amunicja, reszta statystyk później |
 | Rusznikarz: wymiana części z podglądem, szyny ustawiane na łożu i lufie, lasery, kolimator, luneta | [rusznikarz.md](rusznikarz.md) | druga wersja |
 | Montaż na opaski: latarka na łożu (trytytki, stalowe, ślimakowe, taśma), włącznik z tyłu albo pad żelowy, ciemna piwnica | [montaze-opaski.md](montaze-opaski.md) | pierwszy etap |
