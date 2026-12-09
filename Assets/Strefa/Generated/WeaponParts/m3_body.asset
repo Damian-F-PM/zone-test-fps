@@ -140,7 +140,7 @@ MonoBehaviour:
     Radius: 0.0224
   - Id: LeftGrip
     Position: {x: 0.0001, y: 0.005, z: 0.0844}
-    Euler: {x: 294.2301, y: 89.99999, z: 270}
+    Euler: {x: 284.03485, y: 89.999985, z: 270}
     Radius: 0.0144
   - Id: Magazine
     Position: {x: 0, y: 0.0213, z: 0.2766}

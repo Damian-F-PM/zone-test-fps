@@ -75,7 +75,7 @@ MonoBehaviour:
     Radius: 0.0212
   - Id: LeftGrip
     Position: {x: -0.02, y: 0.003, z: 0.3448}
-    Euler: {x: 294.2301, y: 89.99999, z: 270}
+    Euler: {x: 284.03485, y: 89.999985, z: 270}
     Radius: 0.02
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 29b958868c53210468a68f11403ff364, type: 3}
