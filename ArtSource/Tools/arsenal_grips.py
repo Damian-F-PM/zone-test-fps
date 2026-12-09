@@ -193,8 +193,8 @@ def weapon(w):
         p, m = min(grips, key=lambda pm: abs((pm[0]["min"][2] + pm[0]["max"][2]) / 2 - R[2]))
         top = p["max"][1] if p["max"][1] < BORE_Y else BORE_Y - 0.03
         height = top - p["min"][1]
-        # Karabin: knykieć wskazującego ok. 0,8 cm pod górą chwytu (palec na ściance komory nad kabłąkiem), pistolet 3 cm.
-        right = vertical_grip(m, top, min(0.085, height - 0.008), +1, drop=None if pistol else 0.008)
+        # Karabin: knykieć wskazującego ok. 0,3 cm pod górą chwytu (palec na ściance komory nad kabłąkiem), pistolet 3 cm.
+        right = vertical_grip(m, top, min(0.085, height - 0.008), +1, drop=None if pistol else 0.003)
     if right is None:
         # Chwyt w szyjce szkieletu / kolby: okno pod punktem prawej dłoni z arsenal_parts.py.
         top = R[1] + 0.005
