@@ -50,7 +50,9 @@ namespace Strefa.Tests
             var index = rig.Bones[3].position;
             Assert.AreEqual(0f, Vector3.Dot(index - gripPos, axis), 0.003f, "knykieć wskazującego w punkcie chwytu");
             // Wnętrze dłoni zwrócone do osi.
-            Assert.Greater(Vector3.Dot(hand.TransformDirection(rig.PalmNormal), gripRot * Vector3.forward), 0.97f);
+            // (normalna rzutowana na płaszczyznę prostopadłą do osi: knykcie nie leżą w płaszczyźnie dłoni)
+            Vector3 normal = Vector3.ProjectOnPlane(hand.TransformDirection(rig.PalmNormal), axis).normalized;
+            Assert.Greater(Vector3.Dot(normal, gripRot * Vector3.forward), 0.97f);
         }
 
         [Test]

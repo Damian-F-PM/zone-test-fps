@@ -27,6 +27,8 @@ namespace Strefa.Body
 
         /// <summary>Jaką część długości ręki może zająć wypoczęte sięgnięcie lewej dłoni po łożu (reszta to zapas, żeby IK nie prostowało ręki do końca).</summary>
         private const float SupportReachShare = 0.99f;
+        /// <summary>O tyle stopni tułów obraca się lewym barkiem do przodu z bronią z kolbą w ramieniu (postawa skośna strzelca).</summary>
+        public const float StanceBlade = 20f;
 
         [Header("Punkty")]
         [SerializeField] private Transform eyePoint;
@@ -175,6 +177,11 @@ namespace Strefa.Body
             // Wypoczęty strzelec z bronią przed sobą pochyla się lekko do przodu (zmęczony stoi prosto).
             float shootingLean = weapon != null ? weapon.ShootingLean * (1f - prone) : 0f;
             Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * pitchScale - shootingLean, limits);
+            // Postawa skośna: z bronią z kolbą w ramieniu tułów obraca się lewym barkiem do przodu (jak strzelec), głowa dalej patrzy w cel.
+            // Lewa ręka sięga wtedy dalej po łożu, a broń jest bliżej osi ciała.
+            var bladeRig = weapon != null ? weapon.Weapon : null;
+            float blade = bladeRig != null && !bladeRig.Stockless ? StanceBlade * weapon.ShoulderWeight * (1f - prone) : 0f;
+            if (blade > 0f) torso *= Quaternion.Euler(0f, blade, 0f); // skręt wokół kręgosłupa
             if (prone > 0f) torso = Quaternion.Euler(-proneArch * prone, 0f, 0f) * torso;
             Quaternion cameraRotation = state.CameraRotation;
             ApplySpineAndNeck(body, torso, cameraRotation);
@@ -304,7 +311,10 @@ namespace Strefa.Body
                 if (LeftElbowHintWeight > 0f) lHint = Vector3.Lerp(lHint, LeftElbowHintOverride, LeftElbowHintWeight);
                 // Wypoczęta dłoń sięga dalej po łożu, ale tylko na tyle, na ile pozwala długość ręki.
                 float leftArm = Vector3.Distance(leftUpperArm.position, leftLowerArm.position) + Vector3.Distance(leftLowerArm.position, leftHand.position);
-                Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position, leftArm * SupportReachShare);
+                // Zasięg liczony do nadgarstka: przesunięcie nadgarstek − punkt chwytu zależy tylko od obrotu chwytu, więc o tyle przesuwa się bark.
+                Vector3 wristFromGrip = HandGripMath.WristPose(leftFingers, leftHand, rig.LeftGrip.position, rig.LeftGrip.rotation, rig.SupportGripRadius).position
+                                        - rig.LeftGrip.position;
+                Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position - wristFromGrip, leftArm * SupportReachShare);
                 var (lWrist, lWristRot) = HandGripMath.WristPose(leftFingers, leftHand, supportPos, rig.LeftGrip.rotation, rig.SupportGripRadius);
                 LeftWristTarget = lWrist;
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, lWrist, lw), lHint, 1f, ElbowFlex);

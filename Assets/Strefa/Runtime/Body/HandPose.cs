@@ -172,14 +172,17 @@ namespace Strefa.Body
         /// Walec chwytu przyłożony do wnętrza dłoni: oś wzdłuż knykci (wskazujący → mały), powierzchnia na wnętrzu dłoni.
         /// IK kładzie dłoń na punkcie chwytu broni, więc promień chwytu broni wystarcza, żeby palce go objęły.
         /// </summary>
+        /// <summary>Gdzie wzdłuż linii nadgarstek → knykieć środkowego leży oś chwytu (0 = nadgarstek, 1 = knykieć).</summary>
+        public const float PalmGripAlong = 0.85f;
+
         public GripCylinder PalmGrip(Transform hand, float radius)
         {
             var index = Bones[3]; var middle = Bones[6]; var little = Bones[12];
             if (hand == null || index == null || middle == null || little == null) return new GripCylinder(Vector3.zero, Vector3.forward, radius);
             float size = Vector3.Distance(hand.position, middle.position) / ReferenceHandLength;
             var n = hand.TransformDirection(PalmNormal).normalized;
-            // Środek wnętrza dłoni w połowie drogi nadgarstek → knykcie, na powierzchni dłoni.
-            var palm = Vector3.Lerp(hand.position, middle.position, 0.5f) + n * (PalmHalfThickness * size);
+            // Chwyt leży w zgięciu dłoni tuż przed knykciami (tam palce zaczynają się owijać), na powierzchni dłoni.
+            var palm = Vector3.Lerp(hand.position, middle.position, PalmGripAlong) + n * (PalmHalfThickness * size);
             return new GripCylinder(palm + n * radius, little.position - index.position, radius);
         }
 

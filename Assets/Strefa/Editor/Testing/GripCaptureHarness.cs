@@ -253,12 +253,12 @@ namespace Strefa.Editor.Testing
             Vector3 lGrip = rig.LeftGrip != null ? rig.LeftGrip.position : weaponMid;
             bool thirdPerson = view != View.FirstPerson;
             foreach (var r in head) r.shadowCastingMode = thirdPerson ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
-            // Z trzeciej osoby: znaczniki chwytów widoczne, napisy w świecie schowane (zasłaniają dłonie).
+            // Napisy w świecie schowane (zasłaniają dłonie i broń); z trzeciej osoby widać znaczniki chwytów.
             var texts = new List<MeshRenderer>();
             foreach (var tm in UnityEngine.Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
             {
                 var mr = tm.GetComponent<MeshRenderer>();
-                if (mr != null && mr.enabled && thirdPerson) { mr.enabled = false; texts.Add(mr); }
+                if (mr != null && mr.enabled) { mr.enabled = false; texts.Add(mr); }
             }
             foreach (var m in GameObject.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (m.name == "ZrzutZnacznik") m.gameObject.SetActive(thirdPerson);

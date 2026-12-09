@@ -48,8 +48,10 @@ namespace Strefa.Weapons
         public static Vector3 WorldPosition(WeaponRig rig, float gripFatigue) => WorldPosition(rig, gripFatigue, Vector3.zero, 0f);
 
         /// <summary>
-        /// Cel lewego nadgarstka w świecie. Gdy <paramref name="armReach"/> &gt; 0, sięgnięcie wypoczęte skraca się tak,
-        /// żeby dłoń z barku <paramref name="shoulder"/> dosięgła (nie dalej niż zwykły chwyt).
+        /// Punkt chwytu lewej dłoni w świecie. Gdy <paramref name="armReach"/> &gt; 0, sięgnięcie wypoczęte skraca się tak,
+        /// żeby dłoń z barku <paramref name="shoulder"/> dosięgła (nie dalej niż zwykły chwyt), a gdy i zwykły chwyt jest
+        /// za daleko, dłoń cofa się po broni. Odległość mierzy się od punktu chwytu: żeby liczyć do nadgarstka,
+        /// podaj bark przesunięty o (nadgarstek − punkt chwytu).
         /// </summary>
         public static Vector3 WorldPosition(WeaponRig rig, float gripFatigue, Vector3 shoulder, float armReach)
         {
@@ -69,7 +71,22 @@ namespace Strefa.Weapons
                 float mid = 0.5f * (lo + hi);
                 if ((At(mid) - shoulder).sqrMagnitude <= r2) lo = mid; else hi = mid;
             }
-            return At(lo);
+            Vector3 best = At(lo);
+            if ((best - shoulder).sqrMagnitude <= r2) return best;
+
+            // Nawet zwykły chwyt jest poza zasięgiem (długie łoże, czółenko pompki): dłoń cofa się po broni w stronę
+            // chwytu pistoletowego, najwyżej do MinAheadOfRightGrip przed nim.
+            Vector3 local = t.InverseTransformPoint(best);
+            float maxBack = Mathf.Max(0f, local.z - (right.z + MinAheadOfRightGrip));
+            Vector3 Slid(float s) => t.TransformPoint(local + Vector3.back * s);
+            if ((Slid(maxBack) - shoulder).sqrMagnitude > r2) return Slid(maxBack);
+            lo = 0f; hi = maxBack;
+            for (int i = 0; i < 10; i++)
+            {
+                float mid = 0.5f * (lo + hi);
+                if ((Slid(mid) - shoulder).sqrMagnitude <= r2) hi = mid; else lo = mid;
+            }
+            return Slid(hi);
         }
     }
 }
