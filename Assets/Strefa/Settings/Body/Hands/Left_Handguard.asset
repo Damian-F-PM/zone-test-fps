@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Left_Handguard
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Body.HandPosePreset
   Pose:
-    Thumb: {x: 35, y: 30, z: 20}
+    Thumb: {x: 20, y: 15, z: 10}
     Index: {x: 65, y: 55, z: 35}
     Middle: {x: 65, y: 55, z: 35}
     Ring: {x: 65, y: 55, z: 35}
@@ -23,5 +23,5 @@ MonoBehaviour:
     MiddleSpread: 0
     RingSpread: 0
     LittleSpread: 4
-    ThumbOpposition: 45
-    Wrap: 0101010101y
+    ThumbOpposition: 30
+    Wrap: 0001010101y

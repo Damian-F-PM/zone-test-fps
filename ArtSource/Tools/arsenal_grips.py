@@ -127,7 +127,8 @@ def vertical_grip(mesh, top, depth_max, hand, z_window=None):
     b = math.tan(math.radians(rake))
     axis = unit([0.0, -1.0, -b])
     x0 = float(np.median(cx))
-    y_s = top - 0.015
+    # Knykieć wskazującego ok. 3 cm pod górą chwytu (między kciukiem a palcem wskazującym zostaje miejsce na kabłąk / komorę).
+    y_s = top - (0.03 if hand > 0 else 0.025)
     pos = np.array([x0, y_s, a + b * y_s])
     half_w = float(np.median(wx)) / 2
     half_d = float(np.median(wz)) / 2 * math.cos(math.radians(rake))
