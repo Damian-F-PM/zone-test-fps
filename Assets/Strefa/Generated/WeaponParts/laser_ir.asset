@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -1
   Components:
-  - rid: 508706867283755312
+  - rid: 508706867356631344
   Connector: Connector.Rail.Picatinny
   Description: "Laser podczerwieni: kropk\u0119 i wi\u0105zk\u0119 wida\u0107 tylko w podgl\u0105dzie IR (N), J w\u0142\u0105cza."
   RailFootprint: 0.03
@@ -48,7 +48,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706867283755312
+    - rid: 508706867356631344
       type: {class: LaserComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         Infrared: 1
