@@ -439,7 +439,7 @@ namespace Strefa.Editor.WeaponParts
 
         public const float RailLightAxis = 0.0245f, RailLightTail = -0.05f;
         /// <summary>Lewa dłoń pod łożem: od wnętrza dłoni (pod spodem z lewej) do osi łoża; palce owijają prawy bok, kciuk wzdłuż lewego.</summary>
-        public static readonly Vector3 HandguardPalm = new Vector3(0.45f, 1f, 0f);
+        public static readonly Vector3 HandguardPalm = new Vector3(0.25f, 1f, 0f);
         public const float ScopeEyepieceZ = -0.09f, ScopeObjectiveZ = 0.17f;
 
         private static void Laser(WeaponPartCatalog c, string id, string name, bool infrared, Color color)

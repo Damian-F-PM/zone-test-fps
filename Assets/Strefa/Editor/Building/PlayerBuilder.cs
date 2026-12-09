@@ -87,7 +87,7 @@ namespace Strefa.Editor.Building
             var eye = Point(EyePointName, Bone(HumanBodyBones.Head), EyeOffset);
             var pocket = Point(ShoulderPocketName, upperChest, ShoulderPocketOffset);
             var rightHint = Point("RightElbowHint", upperChest, new Vector3(0.45f, -0.35f, -0.10f));
-            var leftHint = Point("LeftElbowHint", upperChest, new Vector3(-0.35f, -0.40f, 0.20f));
+            var leftHint = Point("LeftElbowHint", upperChest, new Vector3(-0.18f, -0.45f, 0.25f));
             var leftRest = Point(LeftHandRestName, root, new Vector3(-0.22f, 0.95f * hipRatio, 0.08f), Quaternion.Euler(0f, 0f, 90f));
 
             var holder = new GameObject(WeaponHolderName).transform;

@@ -189,7 +189,7 @@ namespace Strefa.Editor.WeaponParts
                 root.Anchors.Add(new PartAnchor(WeaponAnchors.Muzzle, V(a.muzzle)));
                 root.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, V(a.eye)));
                 root.Anchors.Add(GripAnchor(WeaponAnchors.RightGrip, w.grips?.right, V(a.rightGrip), new Vector3(0f, -1f, -0.3f), new Vector3(-1f, 0f, 0.35f), 0.016f));
-                root.Anchors.Add(GripAnchor(WeaponAnchors.LeftGrip, w.grips?.left, V(a.leftGrip), Vector3.back, new Vector3(0.45f, 1f, 0f), 0.021f));
+                root.Anchors.Add(GripAnchor(WeaponAnchors.LeftGrip, w.grips?.left, V(a.leftGrip), Vector3.back, WeaponPartCatalogBuilder.HandguardPalm, 0.021f));
                 if (w.grips != null && Has(w.grips.shoulder)) root.Anchors.Add(new PartAnchor(WeaponAnchors.Shoulder, V(w.grips.shoulder)));
                 if (w.HasMagazine)
                 {

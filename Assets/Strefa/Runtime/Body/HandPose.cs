@@ -173,7 +173,7 @@ namespace Strefa.Body
         /// IK kładzie dłoń na punkcie chwytu broni, więc promień chwytu broni wystarcza, żeby palce go objęły.
         /// </summary>
         /// <summary>Gdzie wzdłuż linii nadgarstek → knykieć środkowego leży oś chwytu (0 = nadgarstek, 1 = knykieć).</summary>
-        public const float PalmGripAlong = 0.85f;
+        public const float PalmGripAlong = 0.7f;
 
         public GripCylinder PalmGrip(Transform hand, float radius)
         {
