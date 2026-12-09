@@ -25,8 +25,8 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.1
   Components:
-  - rid: 508706867356631358
-  - rid: 508706867356631359
+  - rid: 508706867426885950
+  - rid: 508706867426885951
   Connector: Connector.Spring.Buffer
   Description: 
   RailFootprint: 0
@@ -39,13 +39,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706867356631358
+    - rid: 508706867426885950
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.003
         WearPerUse: 0.0003
         DirtWearBoost: 2
-    - rid: 508706867356631359
+    - rid: 508706867426885951
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.015
