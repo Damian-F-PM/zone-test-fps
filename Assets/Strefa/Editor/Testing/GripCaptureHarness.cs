@@ -177,7 +177,7 @@ namespace Strefa.Editor.Testing
         {
             float r = solver.RightHand != null ? Vector3.Distance(solver.RightHand.position, solver.RightWristTarget) : -1f;
             float l = solver.LeftHand != null ? Vector3.Distance(solver.LeftHand.position, solver.LeftWristTarget) : -1f;
-            return $"prawa {r * 100f:0.0} cm, lewa {l * 100f:0.0} cm";
+            return $"prawa {r * 100f:0.0} cm, lewa {l * 100f:0.0} cm (zasięg lewej na zwykłym chwycie: brak {solver.LeftReachDeficit * 100f:0.0} cm)";
         }
 
         /// <summary>

@@ -72,7 +72,8 @@ namespace Strefa.Weapons
                 if ((At(mid) - shoulder).sqrMagnitude <= r2) lo = mid; else hi = mid;
             }
             Vector3 best = At(lo);
-            if ((best - shoulder).sqrMagnitude <= r2) return best;
+            // Chwyt przedni trzyma się zawsze na chwycie (dłoń zsunięta z niego w powietrze wygląda gorzej niż wyprostowana ręka).
+            if ((best - shoulder).sqrMagnitude <= r2 || rig.LeftGripIsForegrip) return best;
 
             // Nawet zwykły chwyt jest poza zasięgiem (długie łoże, czółenko pompki): dłoń cofa się po broni w stronę
             // chwytu pistoletowego, najwyżej do MinAheadOfRightGrip przed nim.

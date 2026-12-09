@@ -62,6 +62,8 @@ namespace Strefa.Body
         /// <summary>Cele nadgarstków z ostatniej klatki (dłonie na chwytach broni), do narzędzi i diagnostyki.</summary>
         public Vector3 RightWristTarget { get; private set; }
         public Vector3 LeftWristTarget { get; private set; }
+        /// <summary>O ile (m) nadgarstek na zwykłym chwycie lewej dłoni jest dalej niż zasięg ręki (ujemne = zapas). Diagnostyka zrzutów.</summary>
+        public float LeftReachDeficit { get; private set; }
         public FingerRig LeftFingers => leftFingers;
 
         public void ConfigureHandPoses(HandPosePreset rightGripAsset, HandPosePreset leftSupportAsset, HandPosePreset leftForegripAsset)
@@ -314,6 +316,7 @@ namespace Strefa.Body
                 // Zasięg liczony do nadgarstka: przesunięcie nadgarstek − punkt chwytu zależy tylko od obrotu chwytu, więc o tyle przesuwa się bark.
                 Vector3 wristFromGrip = HandGripMath.WristPose(leftFingers, leftHand, rig.LeftGrip.position, rig.LeftGrip.rotation, rig.SupportGripRadius).position
                                         - rig.LeftGrip.position;
+                LeftReachDeficit = Vector3.Distance(rig.LeftGrip.position + wristFromGrip, leftUpperArm.position) - leftArm * SupportReachShare;
                 Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position - wristFromGrip, leftArm * SupportReachShare);
                 var (lWrist, lWristRot) = HandGripMath.WristPose(leftFingers, leftHand, supportPos, rig.LeftGrip.rotation, rig.SupportGripRadius);
                 LeftWristTarget = lWrist;

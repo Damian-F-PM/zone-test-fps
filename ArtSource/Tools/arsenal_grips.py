@@ -237,7 +237,9 @@ def weapon(w):
 
     if pistol:
         rp = np.array(out["right"]["pos"])
-        out["shoulder"] = [round(float(x), 4) for x in (0.15, rp[1], rp[2] - 0.42)]
+        # Lewa dłoń daleko przed prawą (MP5K na chwycie przednim): broń bliżej ciała, żeby lewa ręka sięgnęła.
+        lz = out["left"]["pos"][2]
+        out["shoulder"] = [round(float(x), 4) for x in (0.15, rp[1], max(rp[2] - 0.42, lz - 0.50))]
     return out
 
 
