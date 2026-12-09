@@ -76,7 +76,7 @@ namespace Strefa.Body
         /// <summary>
         /// Chwyt pistoletowy leży w dłoni ukośnie (od nasady wskazującego do kłębu małego palca): dłoń prostuje się o tę część
         /// pochylenia chwytu, więc grzbiet dłoni i wskazujący idą prawie równolegle do lufy, a nadgarstek nie zadziera się w górę.
-        /// Palce owijają prawdziwy walec chwytu.
+        /// Palce owijają walec przy wnętrzu dłoni (prawdziwy walec przy dole dłoni jest za daleko i palce wchodziły w dłoń).
         /// </summary>
         public const float RightGripDiagonal = 0.85f;
         /// <summary>Od knykcia wskazującego do środka chwytu w dłoni wzdłuż osi knykci (m).</summary>
@@ -357,7 +357,7 @@ namespace Strefa.Body
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, lWristRot, lw);
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
-                GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? HandGripMath.WeaponCylinder(rig.RightGrip.position, rig.RightGrip.rotation, rig.RightGripRadius) : (GripCylinder?)null;
+                GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;
                 rightFingers.Apply(RightPoseFor(rig), rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
                 // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
                 GripCylinder? lCyl = wrapGrips && lw > 0.5f && !leftHasTask ? leftFingers.PalmGrip(leftHand, rig.SupportGripRadius) : (GripCylinder?)null;

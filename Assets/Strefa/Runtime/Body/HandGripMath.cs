@@ -50,7 +50,7 @@ namespace Strefa.Body
         {
             Vector3 axis = gripRotation * Vector3.up, palm = gripRotation * Vector3.forward;
             Vector3 vertical = Vector3.ProjectOnPlane(-weaponUp, palm);
-            if (share <= 0f || vertical.sqrMagnitude < 1e-6f || Vector3.Dot(axis, -weaponUp) < 0.3f) return gripRotation;
+            if (share <= 0f || vertical.sqrMagnitude < 1e-6f || Vector3.Dot(axis, -weaponUp) < 0.8f) return gripRotation; // szyjka kolby (ok. 45°) zostaje
             Vector3 target = Vector3.Slerp(axis, vertical.normalized, Mathf.Clamp01(share));
             return Quaternion.FromToRotation(axis, target) * gripRotation;
         }
