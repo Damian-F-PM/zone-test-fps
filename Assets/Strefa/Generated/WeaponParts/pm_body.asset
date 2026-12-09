@@ -83,15 +83,15 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
     Radius: 0
   - Id: RightGrip
-    Position: {x: 0, y: -0.0057, z: -0.0401}
+    Position: {x: 0, y: -0.0207, z: -0.0436}
     Euler: {x: 4.3554106, y: 288.80865, z: 167.43034}
     Radius: 0.0174
   - Id: LeftGrip
-    Position: {x: 0, y: -0.0192, z: -0.0351}
+    Position: {x: 0, y: -0.0342, z: -0.0386}
     Euler: {x: 356.80377, y: 103.673584, z: 192.90807}
     Radius: 0.0294
   - Id: Shoulder
-    Position: {x: 0.15, y: -0.0057, z: -0.4601}
+    Position: {x: 0.15, y: -0.0207, z: -0.4636}
     Euler: {x: 0, y: 0, z: 0}
     Radius: 0
   - Id: Magazine
