@@ -182,14 +182,16 @@ def weapon(w):
     out = {}
 
     # ---- Prawa dłoń.
-    grips = [(p, m) for p, m in parts.values() if p["kind"] == "grip" and p["max"][1] < BORE_Y]
+    # Chwyt pod linią lufy (środek części; M3 ma chwyt z kolbą sięgającą wyżej).
+    grips = [(p, m) for p, m in parts.values() if p["kind"] == "grip" and (p["min"][1] + p["max"][1]) / 2 < 0]
     right = None
     if key in WRIST:
         right = wrist_grip(structural, R[2] + 0.01, R[1] + 0.02)
     elif grips:
         p, m = min(grips, key=lambda pm: abs((pm[0]["min"][2] + pm[0]["max"][2]) / 2 - R[2]))
-        height = p["max"][1] - p["min"][1]
-        right = vertical_grip(m, p["max"][1], min(0.085, height - 0.008), +1)
+        top = p["max"][1] if p["max"][1] < BORE_Y else BORE_Y - 0.03
+        height = top - p["min"][1]
+        right = vertical_grip(m, top, min(0.085, height - 0.008), +1)
     if right is None:
         # Chwyt w szyjce szkieletu / kolby: okno pod punktem prawej dłoni z arsenal_parts.py.
         top = R[1] + 0.005
@@ -206,8 +208,8 @@ def weapon(w):
     # ---- Lewa dłoń.
     left = None
     fg = [(p, m) for p, m in parts.values() if p["kind"] == "foregrip"]
-    # Łoże wyższe niż 10 cm to nie łoże (M3: pionowy klocek nad lufą w modelu), wtedy chwyt z przekroju pod lufą.
-    hg = [(p, m) for p, m in parts.values() if p["kind"] == "handguard" and p["max"][1] - p["min"][1] < 0.10]
+    # Łoże sięgające wysoko nad lufę to nie łoże (M3: pionowy klocek w modelu), wtedy chwyt z przekroju pod lufą.
+    hg = [(p, m) for p, m in parts.values() if p["kind"] == "handguard" and p["max"][1] < 0.10]
     if fg:
         p, m = fg[0]
         left = vertical_grip(m, p["max"][1], min(0.08, p["max"][1] - p["min"][1] - 0.008), -1)
@@ -231,7 +233,7 @@ def weapon(w):
     else:
         # Bez łoża (Mosin, M14, PPSz, P90...): przekrój tego, co jest pod lufą przed prawą dłonią.
         z = L[2] + 0.03
-        tall = [p for p in w["parts"] if p["kind"] == "handguard" and p["max"][1] - p["min"][1] >= 0.10]
+        tall = [p for p in w["parts"] if p["kind"] == "handguard" and p["max"][1] >= 0.10]
         if tall:
             z = min(z, min(p["min"][2] for p in tall) - 0.04)
         left = handguard_grip(crop(structural, np.array([-0.2, -0.3, z - 0.03]), np.array([0.2, BORE_Y + 0.02, z + 0.03])), z, "przod")
