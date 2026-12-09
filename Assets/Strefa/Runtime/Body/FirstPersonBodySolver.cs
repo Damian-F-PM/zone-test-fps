@@ -99,7 +99,9 @@ namespace Strefa.Body
             p.Thumb = pose.Thumb; p.Index = pose.Index; p.Middle = pose.Middle; p.Ring = pose.Ring; p.Little = pose.Little;
             p.ThumbSpread = pose.ThumbSpread; p.MiddleSpread = pose.MiddleSpread; p.RingSpread = pose.RingSpread; p.LittleSpread = pose.LittleSpread;
             p.ThumbOpposition = pose.ThumbOpposition; p.Wrap = pose.Wrap;
-            p.IndexSpread = pose.IndexSpread + Mathf.Clamp(rake * (1f - RightGripDiagonal) - RightIndexRestRaise, -20f, 35f);
+            // Ukos dłoni (DiagonalPistolGrip) jest tylko na chwycie pistoletowym; na szyjce kolby (ok. 45°) całe pochylenie odrabia palec.
+            float diagonal = -axis.y >= HandGripMath.DiagonalMinCos ? RightGripDiagonal : 0f;
+            p.IndexSpread = pose.IndexSpread + Mathf.Clamp(rake * (1f - diagonal) - RightIndexRestRaise, -20f, 50f);
             return p;
         }
         private HandPose LeftSupportPose(WeaponRig rig) =>

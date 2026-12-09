@@ -46,11 +46,14 @@ namespace Strefa.Body
         /// Obrót chwytu, do którego układa się dłoń przy chwycie ukośnym: oś knykci obrócona wokół kierunku wnętrza dłoni
         /// o część <paramref name="share"/> kąta między osią chwytu a pionem broni (<paramref name="weaponUp"/>).
         /// </summary>
+        /// <summary>Ukos tylko dla chwytów pochylonych mniej niż ok. 37° od pionu (chwyt pistoletowy, nie szyjka kolby).</summary>
+        public const float DiagonalMinCos = 0.8f;
+
         public static Quaternion DiagonalPistolGrip(Quaternion gripRotation, Vector3 weaponUp, float share)
         {
             Vector3 axis = gripRotation * Vector3.up, palm = gripRotation * Vector3.forward;
             Vector3 vertical = Vector3.ProjectOnPlane(-weaponUp, palm);
-            if (share <= 0f || vertical.sqrMagnitude < 1e-6f || Vector3.Dot(axis, -weaponUp) < 0.8f) return gripRotation; // szyjka kolby (ok. 45°) zostaje
+            if (share <= 0f || vertical.sqrMagnitude < 1e-6f || Vector3.Dot(axis, -weaponUp) < DiagonalMinCos) return gripRotation; // szyjka kolby (ok. 45°) zostaje
             Vector3 target = Vector3.Slerp(axis, vertical.normalized, Mathf.Clamp01(share));
             return Quaternion.FromToRotation(axis, target) * gripRotation;
         }
