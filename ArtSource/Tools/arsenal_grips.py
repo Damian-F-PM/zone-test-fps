@@ -157,7 +157,7 @@ def wrist_grip(mesh, z_center, below_y):
 
 def handguard_grip(mesh, z_station, kind):
     """Łoże od spodu: oś wzdłuż lufy (wskazujący z przodu), wnętrze dłoni pod spodem z lewej, palce po prawej."""
-    p = section(mesh, 2, z_station)
+    p = np.concatenate([section(mesh, 2, z_station + dz) for dz in (-0.015, 0.0, 0.015)])  # trzy przekroje: dziury i krawędzie siatki
     if len(p) < 3:
         return None
     xc, yc = (p[:, 0].min() + p[:, 0].max()) / 2, (p[:, 1].min() + p[:, 1].max()) / 2
