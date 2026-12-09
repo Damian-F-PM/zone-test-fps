@@ -73,6 +73,8 @@ namespace Strefa.Body
 
         private HandPose RightGripPose => rightGripPreset != null ? rightGripPreset.Pose : rightGrip;
         private HandPose _rightPoseScratch;
+        /// <summary>Wyprostowany wskazujący dłoni MPFB przy chwycie pionowym celuje o tyle stopni w górę (rozstaw palców w spoczynku).</summary>
+        private const float RightIndexRestRaise = 8f;
 
         /// <summary>
         /// Poza prawej dłoni dla tej broni: wskazujący leży poziomo wzdłuż szkieletu, więc odchyla się w stronę kciuka o tyle,
@@ -89,7 +91,7 @@ namespace Strefa.Body
             p.Thumb = pose.Thumb; p.Index = pose.Index; p.Middle = pose.Middle; p.Ring = pose.Ring; p.Little = pose.Little;
             p.ThumbSpread = pose.ThumbSpread; p.MiddleSpread = pose.MiddleSpread; p.RingSpread = pose.RingSpread; p.LittleSpread = pose.LittleSpread;
             p.ThumbOpposition = pose.ThumbOpposition; p.Wrap = pose.Wrap;
-            p.IndexSpread = pose.IndexSpread + Mathf.Clamp(rake, 0f, 35f);
+            p.IndexSpread = pose.IndexSpread + Mathf.Clamp(rake - RightIndexRestRaise, -20f, 35f);
             return p;
         }
         private HandPose LeftSupportPose(WeaponRig rig) =>

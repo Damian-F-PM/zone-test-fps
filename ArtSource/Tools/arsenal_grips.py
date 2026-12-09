@@ -150,7 +150,7 @@ def wrist_grip(mesh, z_center, below_y):
     tilt = math.radians(45.0)
     axis = unit([0.0, -math.cos(tilt), -math.sin(tilt)])
     center = np.array([xc, yc, z_center])
-    pos = center - axis * 0.03  # knykieć wskazującego nad środkiem dłoni
+    pos = center - axis * 0.045  # knykieć wskazującego wysoko na szyjce (wskazujący na wysokości kabłąka)
     fwd = perp(np.array([0, 0, 1.0]), axis)
     palm = np.array([-1.0, 0, 0]) + 0.35 * fwd
     r = (w / 2 + h / 2 * math.cos(tilt)) / 2
@@ -193,8 +193,8 @@ def weapon(w):
         p, m = min(grips, key=lambda pm: abs((pm[0]["min"][2] + pm[0]["max"][2]) / 2 - R[2]))
         top = p["max"][1] if p["max"][1] < BORE_Y else BORE_Y - 0.03
         height = top - p["min"][1]
-        # Karabin: knykieć wskazującego ok. 2,2 cm pod górą chwytu (palec na ściance komory nad kabłąkiem), pistolet 3 cm.
-        right = vertical_grip(m, top, min(0.085, height - 0.008), +1, drop=None if pistol else 0.022)
+        # Karabin: knykieć wskazującego ok. 0,8 cm pod górą chwytu (palec na ściance komory nad kabłąkiem), pistolet 3 cm.
+        right = vertical_grip(m, top, min(0.085, height - 0.008), +1, drop=None if pistol else 0.008)
     if right is None:
         # Chwyt w szyjce szkieletu / kolby: okno pod punktem prawej dłoni z arsenal_parts.py.
         top = R[1] + 0.005

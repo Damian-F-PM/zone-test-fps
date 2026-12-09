@@ -49,7 +49,7 @@ namespace Strefa.Editor.Building
             rig.Definition = definition;
             // Punkty: początkowe położenia jak w dawnym greyboxie, ModularWeapon ustawia je z punktów części.
             // Chwyty jako walce (+Y = oś od wskazującego do małego, +Z = od wnętrza dłoni do osi); nadgarstek dobiera HandGripMath.
-            rig.RightGrip = Point("RightGrip", t, new Vector3(0f, -0.0413f, 0.2959f), Quaternion.LookRotation(new Vector3(-1f, 0f, 0.35f), new Vector3(0f, -0.84f, -0.54f)));
+            rig.RightGrip = Point("RightGrip", t, new Vector3(0f, -0.0295f, 0.3035f), Quaternion.LookRotation(new Vector3(-1f, 0f, 0.35f), new Vector3(0f, -0.84f, -0.54f)));
             rig.LeftGrip = Point("LeftGrip", t, new Vector3(0f, 0.029f, 0.52f), Quaternion.LookRotation(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.HandguardPalm, Vector3.back));
             rig.Muzzle = Point("Muzzle", t, new Vector3(0f, 0.03f, definition != null ? definition.Length : 1.007f));
             rig.SightEye = Point("SightEye", t, new Vector3(0f, 0.075f, 0.12f));

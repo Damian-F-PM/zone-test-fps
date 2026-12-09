@@ -567,7 +567,7 @@ namespace Strefa.Editor.WeaponParts
             Models(g, id);
             // Walec chwytu z przekrojów modelu (ArtSource/Tools/arsenal_grips.py, vertical_grip): pochylenie 33°, przekrój 2,8 × 4,3 cm;
             // punkt = knykieć wskazującego 1,5 cm pod górą chwytu.
-            g.Anchors.Add(PartAnchor.Grip(WeaponAnchors.RightGrip, new Vector3(0f, -0.041f, -0.059f), new Vector3(0f, -0.839f, -0.544f),
+            g.Anchors.Add(PartAnchor.Grip(WeaponAnchors.RightGrip, new Vector3(0f, -0.0293f, -0.0514f), new Vector3(0f, -0.839f, -0.544f),
                 new Vector3(-1f, 0f, 0.35f), 0.0176f));
             return g;
         }
