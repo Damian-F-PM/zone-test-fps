@@ -30,3 +30,6 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Zrzuty z narzędzi edytora (GripCaptureHarness)
+/Zrzuty/
