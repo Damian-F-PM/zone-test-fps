@@ -140,6 +140,9 @@ namespace Strefa.Editor.Testing
                 if (!modular.BuildPreset(i)) { Log($"BŁĄD {name}: nie składa się"); continue; }
                 handler.ForceAim = false;
                 yield return 45;
+                // Czas, nie klatki: w trybie batch klatki są krótkie, więc wagi rąk i barku dochodzą wolniej w klatkach.
+                for (int k = 0; k < 900 && (handler.ShoulderWeight < 0.99f || handler.LeftHandWeight < 0.99f || handler.RightHandWeight < 0.99f); k++)
+                    yield return 1;
 
                 var rig = handler.Weapon;
                 var markers = Markers(solver, rig);
@@ -151,14 +154,17 @@ namespace Strefa.Editor.Testing
                 string reach = Reach(solver) + "; " + Fit(solver, rig);
                 foreach (var m in markers) UnityEngine.Object.Destroy(m);
                 handler.ForceAim = true;
-                yield return 60;
+                yield return 10;
+                for (int k = 0; k < 900 && handler.AdsWeight < 0.995f; k++) yield return 1;
+                yield return 10;
+                float ads = handler.AdsWeight;
                 Render(cam, solver, rig, View.FirstPerson, rt, sheet, 0, 0, head);
                 handler.ForceAim = false;
 
                 sheet.Apply();
                 string file = Path.Combine(outDir, $"{i:00}_{Safe(preset != null ? preset.name : name)}.png");
                 File.WriteAllBytes(file, sheet.EncodeToPNG());
-                string line = $"{name}: {reach}, promień P {rig.RightGripRadius * 1000f:0} mm, L {rig.SupportGripRadius * 1000f:0} mm{(rig.Stockless ? ", bez kolby" : "")}";
+                string line = $"{name}: {reach}, promień P {rig.RightGripRadius * 1000f:0} mm, L {rig.SupportGripRadius * 1000f:0} mm{(rig.Stockless ? ", bez kolby" : "")}, celowanie {ads:0.00}";
                 report.Add(line);
                 Log(line);
             }
