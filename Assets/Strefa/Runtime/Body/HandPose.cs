@@ -71,8 +71,8 @@ namespace Strefa.Body
         public static HandPose RightGrip() => new HandPose
         {
             Thumb = new Vector3(20f, 25f, 15f), ThumbSpread = 10f, ThumbOpposition = 35f,
-            // Wskazujący wzdłuż szkieletu nad kabłąkiem: odchylony w stronę kciuka o pochylenie chwytu (inaczej celuje w magazynek).
-            Index = new Vector3(10f, 8f, 4f), IndexSpread = 25f,
+            // Wskazujący wzdłuż szkieletu nad kabłąkiem, lekko zgięty; solver dokłada odchylenie o pochylenie chwytu.
+            Index = new Vector3(12f, 12f, 8f), IndexSpread = 0f,
             Middle = new Vector3(70f, 65f, 40f), Ring = new Vector3(70f, 65f, 40f), Little = new Vector3(70f, 65f, 40f),
             RingSpread = 2f, LittleSpread = 5f,
             Wrap = new[] { true, false, true, true, true },

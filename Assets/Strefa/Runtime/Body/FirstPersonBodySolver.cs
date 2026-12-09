@@ -72,6 +72,26 @@ namespace Strefa.Body
         }
 
         private HandPose RightGripPose => rightGripPreset != null ? rightGripPreset.Pose : rightGrip;
+        private HandPose _rightPoseScratch;
+
+        /// <summary>
+        /// Poza prawej dłoni dla tej broni: wskazujący leży poziomo wzdłuż szkieletu, więc odchyla się w stronę kciuka o tyle,
+        /// o ile chwyt pistoletowy jest pochylony do tyłu (AR ok. 30°, pistolet ok. 15°, AUG prawie 0°).
+        /// </summary>
+        private HandPose RightPoseFor(WeaponRig rig)
+        {
+            var pose = RightGripPose;
+            if (rig == null || rig.RightGrip == null) return pose;
+            Vector3 axis = rig.transform.InverseTransformDirection(rig.RightGrip.up);
+            float rake = Mathf.Atan2(-axis.z, -axis.y) * Mathf.Rad2Deg; // 0 = pionowo w dół, + = dolny koniec chwytu z tyłu
+            _rightPoseScratch ??= pose.Clone();
+            var p = _rightPoseScratch;
+            p.Thumb = pose.Thumb; p.Index = pose.Index; p.Middle = pose.Middle; p.Ring = pose.Ring; p.Little = pose.Little;
+            p.ThumbSpread = pose.ThumbSpread; p.MiddleSpread = pose.MiddleSpread; p.RingSpread = pose.RingSpread; p.LittleSpread = pose.LittleSpread;
+            p.ThumbOpposition = pose.ThumbOpposition; p.Wrap = pose.Wrap;
+            p.IndexSpread = pose.IndexSpread + Mathf.Clamp(rake, 0f, 35f);
+            return p;
+        }
         private HandPose LeftSupportPose(WeaponRig rig) =>
             rig != null && rig.LeftGripIsForegrip && leftForegripPreset != null ? leftForegripPreset.Pose
             : leftSupportPreset != null ? leftSupportPreset.Pose : leftSupport;
@@ -325,7 +345,7 @@ namespace Strefa.Body
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
                 GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;
-                rightFingers.Apply(RightGripPose, rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
+                rightFingers.Apply(RightPoseFor(rig), rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
                 // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
                 GripCylinder? lCyl = wrapGrips && lw > 0.5f && !leftHasTask ? leftFingers.PalmGrip(leftHand, rig.SupportGripRadius) : (GripCylinder?)null;
                 leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? Mathf.Max(lw, 0.7f) : lw, lCyl);
