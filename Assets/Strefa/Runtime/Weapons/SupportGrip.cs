@@ -51,9 +51,10 @@ namespace Strefa.Weapons
         /// Punkt chwytu lewej dłoni w świecie. Gdy <paramref name="armReach"/> &gt; 0, sięgnięcie wypoczęte skraca się tak,
         /// żeby dłoń z barku <paramref name="shoulder"/> dosięgła (nie dalej niż zwykły chwyt), a gdy i zwykły chwyt jest
         /// za daleko, dłoń cofa się po broni. Odległość mierzy się od punktu chwytu: żeby liczyć do nadgarstka,
-        /// podaj bark przesunięty o (nadgarstek − punkt chwytu).
+        /// podaj bark przesunięty o (nadgarstek − punkt chwytu). <paramref name="slideReach"/> (większy od armReach) = od jakiej
+        /// odległości dłoń cofa się po broni (domyślnie armReach).
         /// </summary>
-        public static Vector3 WorldPosition(WeaponRig rig, float gripFatigue, Vector3 shoulder, float armReach)
+        public static Vector3 WorldPosition(WeaponRig rig, float gripFatigue, Vector3 shoulder, float armReach, float slideReach = 0f)
         {
             if (rig == null || rig.LeftGrip == null) return Vector3.zero;
             var t = rig.transform;
@@ -72,6 +73,8 @@ namespace Strefa.Weapons
                 if ((At(mid) - shoulder).sqrMagnitude <= r2) lo = mid; else hi = mid;
             }
             Vector3 best = At(lo);
+            // Cofanie po broni dopiero poza zasięgiem slideReach (ręka wyprostowana prawie do końca), sięgnięcie wypoczęte już przy armReach.
+            if (slideReach > armReach) r2 = slideReach * slideReach;
             // Chwyt przedni trzyma się zawsze na chwycie (dłoń zsunięta z niego w powietrze wygląda gorzej niż wyprostowana ręka).
             if ((best - shoulder).sqrMagnitude <= r2 || rig.LeftGripIsForegrip) return best;
 

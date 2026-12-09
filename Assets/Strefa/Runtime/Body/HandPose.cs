@@ -163,8 +163,9 @@ namespace Strefa.Body
 
         [Tooltip("Normalna wnętrza dłoni w układzie kości dłoni.")]
         public Vector3 PalmNormal = new Vector3(0f, -1f, 0f);
-        [Tooltip("Odległość wnętrza dłoni od osi kości dłoni (m) przy rozmiarze 1 (dłoń MPFB: ok. 3,5 cm, kość biegnie bliżej grzbietu).")]
-        public float PalmHalfThickness = 0.035f;
+        [Tooltip("Odległość wnętrza dłoni od osi kości dłoni (m) przy rozmiarze 1 w zgłębieniu chwytu (dłoń MPFB: ok. 3,5 cm w środku dłoni, "
+                 + "przy fałdzie pod knykciami i ściśnięta na chwycie mniej; przy 3,5 cm palce sięgały tylko do boku walca).")]
+        public float PalmHalfThickness = 0.025f;
         /// <summary>Odległość nadgarstek → knykieć środkowego przy rozmiarze dłoni 1 (dłoń MPFB, 1,85 m).</summary>
         public const float ReferenceHandLength = 0.12f;
 
