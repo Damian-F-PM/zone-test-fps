@@ -27,8 +27,8 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 16
   Components:
-  - rid: 508706867833471292
-  - rid: 508706867833471293
+  - rid: 508706867885637948
+  - rid: 508706867885637949
   Connector: Connector.Upper.AR15
   Description: "P\u0142aska, z szyn\u0105 na wierzchu: celownik albo r\u0105czka transportowa do wyboru. L\u017Cejsza."
   RailFootprint: 0
@@ -102,13 +102,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706867833471292
+    - rid: 508706867885637948
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.001
         WearPerUse: 0.0001
         DirtWearBoost: 2
-    - rid: 508706867833471293
+    - rid: 508706867885637949
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.004
