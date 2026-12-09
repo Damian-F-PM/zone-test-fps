@@ -87,9 +87,19 @@ namespace Strefa.Devices
         public string Id;
         public Vector3 Position;
         public Vector3 Euler;
+        [Tooltip("Chwyt dłoni: promień walca chwytu (m), do którego zginają się palce; 0 = punkt bez walca.")]
+        public float Radius;
 
-        public PartAnchor(string id, Vector3 position, Vector3 euler = default) { Id = id; Position = position; Euler = euler; }
+        public PartAnchor(string id, Vector3 position, Vector3 euler = default) { Id = id; Position = position; Euler = euler; Radius = 0f; }
         public Quaternion Rotation => Quaternion.Euler(Euler);
+
+        /// <summary>
+        /// Chwyt dłoni jako walec: <paramref name="position"/> = punkt na osi na wysokości knykcia palca wskazującego,
+        /// <paramref name="axis"/> = oś od wskazującego do małego (lokalne +Y punktu), <paramref name="palm"/> = od wnętrza dłoni
+        /// do osi (lokalne +Z, prostopadle do osi). Dłoń dobiera nadgarstek sama (<c>HandGripMath</c>).
+        /// </summary>
+        public static PartAnchor Grip(string id, Vector3 position, Vector3 axis, Vector3 palm, float radius) =>
+            new PartAnchor(id, position, Quaternion.LookRotation(palm, axis).eulerAngles) { Radius = radius };
     }
 
     /// <summary>Model części (siatka) i jego położenie względem początku części. Część może mieć kilka (np. dwie połówki łoża).</summary>

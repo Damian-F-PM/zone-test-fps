@@ -242,13 +242,19 @@ namespace Strefa.Weapons
             Place(layout, offset, WeaponAnchors.Muzzle, rig.Muzzle);
             Place(layout, offset, WeaponAnchors.SightEye, rig.SightEye);
             Place(layout, offset, WeaponAnchors.RightGrip, rig.RightGrip);
+            if (DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.RightGrip, null, out _, out _, out float rightRadius, out _) && rightRadius > 0f)
+                rig.RightGripRadius = rightRadius;
             // Lewa dłoń: chwyt przedni tylko w rozsądnym miejscu (godz. 6–9, w zasięgu), inaczej łoże.
-            if (rig.LeftGrip != null && WeaponGrips.TryGetLeftGrip(layout, out var grip, out var gripRot))
+            if (rig.LeftGrip != null && WeaponGrips.TryGetLeftGrip(layout, out var grip, out var gripRot, out float leftRadius))
             {
                 rig.LeftGrip.localPosition = grip + offset;
                 rig.LeftGrip.localRotation = gripRot;
                 rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout);
+                if (leftRadius > 0f) rig.LeftGripRadius = leftRadius;
             }
+            // Broń bez kolby: wirtualny punkt barku (pistolet w wyciągniętych rękach).
+            rig.Stockless = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.Shoulder, out var shoulder, out _);
+            rig.ShoulderPoint = rig.Stockless ? shoulder + offset : Vector3.zero;
             Place(layout, offset, WeaponAnchors.MagazineGrip, rig.MagazineGrip);
             // Gniazdo magazynka: punkt chwytu z części i magazynek z siatką (broń bez magazynka nie zostawia starego punktu).
             var magRenderer = rig.Magazine != null ? rig.Magazine.GetComponent<MeshRenderer>() : null;

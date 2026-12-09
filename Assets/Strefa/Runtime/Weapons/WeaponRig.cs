@@ -2,13 +2,17 @@ using UnityEngine;
 
 namespace Strefa.Weapons
 {
-    /// <summary>Punkty na modelu broni. Początek układu = stopka kolby, +Z = kierunek lufy.</summary>
+    /// <summary>
+    /// Punkty na modelu broni. Początek układu = stopka kolby, +Z = kierunek lufy.
+    /// Chwyty dłoni (<see cref="RightGrip"/>, <see cref="LeftGrip"/>) to walce: lokalne +Y = oś od palca wskazującego do małego,
+    /// +Z = od wnętrza dłoni do osi, położenie = knykieć wskazującego na osi; nadgarstek dobiera <c>HandGripMath</c>.
+    /// </summary>
     public sealed class WeaponRig : MonoBehaviour
     {
         public WeaponDefinition Definition;
-        [Tooltip("Cel prawego nadgarstka (chwyt pistoletowy).")]
+        [Tooltip("Chwyt prawej dłoni (walec: +Y oś od wskazującego do małego, +Z od wnętrza dłoni do osi, punkt = knykieć wskazującego).")]
         public Transform RightGrip;
-        [Tooltip("Cel lewego nadgarstka (łoże).")]
+        [Tooltip("Chwyt lewej dłoni (łoże, chwyt przedni, pompka albo druga dłoń na pistolecie); jak RightGrip.")]
         public Transform LeftGrip;
         public Transform Muzzle;
         [Tooltip("Punkt oka za przyrządami (etap 4, ADS).")]
@@ -41,14 +45,16 @@ namespace Strefa.Weapons
         public float CenterOfMassOverride = 0.4f;
         [Tooltip("Lewa dłoń trzyma chwyt przedni (nie łoże): w chwycie wypoczętym nie sięga dalej.")]
         public bool LeftGripIsForegrip;
-        [Tooltip("Promień chwytu pistoletowego (m): do niego zginają się palce prawej dłoni.")]
+        [Tooltip("Promień chwytu pistoletowego (m): do niego zginają się palce prawej dłoni. Z punktu chwytu części.")]
         public float RightGripRadius = 0.016f;
-        [Tooltip("Promień łoża w miejscu lewej dłoni (m).")]
-        public float HandguardRadius = 0.021f;
-        [Tooltip("Promień chwytu przedniego (m).")]
-        public float ForegripRadius = 0.015f;
-        /// <summary>Promień chwytu lewej dłoni: chwyt przedni albo łoże.</summary>
-        public float SupportGripRadius => LeftGripIsForegrip ? ForegripRadius : HandguardRadius;
+        [Tooltip("Promień chwytu lewej dłoni (m): łoże, chwyt przedni albo pistolet oburącz. Z punktu chwytu części.")]
+        public float LeftGripRadius = 0.021f;
+        /// <summary>Promień chwytu lewej dłoni.</summary>
+        public float SupportGripRadius => LeftGripRadius;
+        [Tooltip("Broń bez kolby (pistolet, MP5K): punkt broni, który trafia w dołek strzelecki (wirtualny, za chwytem). Zero = stopka kolby.")]
+        public Vector3 ShoulderPoint;
+        [Tooltip("Broń bez kolby: w celowaniu oko nie przykłada się do kolby (bez przesunięcia policzka).")]
+        public bool Stockless;
         [Tooltip("Mnożnik odrzutu z części (kolba, hamulec, tłumik...).")]
         public float RecoilScale = 1f;
         [Tooltip("Mnożnik szybkości celowania z ergonomii części.")]

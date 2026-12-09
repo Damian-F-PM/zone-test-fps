@@ -55,6 +55,11 @@ namespace Strefa.Body
         [SerializeField] private bool wrapGrips = true;
 
         public FingerRig RightFingers => rightFingers;
+        public Transform RightHand => rightHand;
+        public Transform LeftHand => leftHand;
+        /// <summary>Cele nadgarstków z ostatniej klatki (dłonie na chwytach broni), do narzędzi i diagnostyki.</summary>
+        public Vector3 RightWristTarget { get; private set; }
+        public Vector3 LeftWristTarget { get; private set; }
         public FingerRig LeftFingers => leftFingers;
 
         public void ConfigureHandPoses(HandPosePreset rightGripAsset, HandPosePreset leftSupportAsset, HandPosePreset leftForegripAsset)
@@ -205,7 +210,9 @@ namespace Strefa.Body
             // 3) Kamera w oczach; w celowaniu oko idzie do kolby (policzek przy kolbie).
             if (cameraTransform != null && eyePoint != null)
             {
-                Vector3 eyeTarget = eyeUnleaned + (def != null ? aim * (def.AdsCheekOffset * ads) : Vector3.zero) + body * ViewOffset;
+                // Broń bez kolby: oko zostaje na miejscu (nie ma do czego przyłożyć policzka).
+                float cheek = rig != null && rig.Stockless ? 0f : ads;
+                Vector3 eyeTarget = eyeUnleaned + (def != null ? aim * (def.AdsCheekOffset * cheek) : Vector3.zero) + body * ViewOffset;
                 if (!_cameraInitialized) { _cameraPosition = eyeTarget; _cameraInitialized = true; }
                 _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyeTarget, ref _cameraVelocity, cameraSmoothTime);
                 // Wygładzane jest oko bez wychylenia; ruch głowy z wychylenia (wygładzony już w modelu) dochodzi bez opóźnienia,
@@ -223,6 +230,8 @@ namespace Strefa.Body
             {
                 var holder = weapon.Holder;
                 var (shoulderPos, shoulderRot) = WeaponPoseMath.Compose(shoulderPocket.position, aim, weapon.ShoulderPosition, weapon.ShoulderRotation);
+                // Broń bez kolby: w dołku jest wirtualny punkt za chwytem, więc broń jest przed ciałem w wyciągniętych rękach.
+                shoulderPos -= shoulderRot * rig.ShoulderPoint;
                 if (ads > 0f && rig.SightEye != null)
                 {
                     // Punkt oka przyrządów względem uchwytu (stały, niezależny od bieżącej pozy).
@@ -272,8 +281,11 @@ namespace Strefa.Body
                 Quaternion rGoalRot = Quaternion.identity;
                 bool rightHasTask = rGrip < 1f && weapon.RightHandGoal != null && weapon.RightHandGoal.TryGetRightHandGoal(out rGoalPos, out rGoalRot);
                 if (rightHasTask) { rFreePos = rGoalPos; rFreeRot = rGoalRot; }
-                TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, Vector3.Lerp(rFreePos, rig.RightGrip.position, rGrip), rHint, 1f, ElbowFlex);
-                if (rightHand != null) rightHand.rotation = Quaternion.Slerp(rFreeRot, rig.RightGrip.rotation, rGrip);
+                // Nadgarstek tam, gdzie wnętrze dłoni obejmuje walec chwytu (knykieć wskazującego w punkcie chwytu).
+                var (rWrist, rWristRot) = HandGripMath.WristPose(rightFingers, rightHand, rig.RightGrip.position, rig.RightGrip.rotation, rig.RightGripRadius);
+                RightWristTarget = rWrist;
+                TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, Vector3.Lerp(rFreePos, rWrist, rGrip), rHint, 1f, ElbowFlex);
+                if (rightHand != null) rightHand.rotation = Quaternion.Slerp(rFreeRot, rWristRot, rGrip);
 
                 // Bez prawej dłoni broń trzyma lewa (chyba że broń jest na pasie).
                 float lw = Mathf.Max(weapon.LeftHandWeight, 1f - rw) * (1f - sling);
@@ -293,8 +305,10 @@ namespace Strefa.Body
                 // Wypoczęta dłoń sięga dalej po łożu, ale tylko na tyle, na ile pozwala długość ręki.
                 float leftArm = Vector3.Distance(leftUpperArm.position, leftLowerArm.position) + Vector3.Distance(leftLowerArm.position, leftHand.position);
                 Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position, leftArm * SupportReachShare);
-                TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, supportPos, lw), lHint, 1f, ElbowFlex);
-                if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, rig.LeftGrip.rotation, lw);
+                var (lWrist, lWristRot) = HandGripMath.WristPose(leftFingers, leftHand, supportPos, rig.LeftGrip.rotation, rig.SupportGripRadius);
+                LeftWristTarget = lWrist;
+                TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, lWrist, lw), lHint, 1f, ElbowFlex);
+                if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, lWristRot, lw);
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
                 GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;
@@ -304,9 +318,9 @@ namespace Strefa.Body
                 leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? Mathf.Max(lw, 0.7f) : lw, lCyl);
 
                 if (leftHand != null)
-                    DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, supportPos) * 100f * lw:0.0} cm");
+                    DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, lWrist) * 100f * lw:0.0} cm");
                 if (rightHand != null)
-                    DebugOverlay.SetLine("Prawa dłoń: brak do chwytu", $"{Vector3.Distance(rightHand.position, rig.RightGrip.position) * 100f:0.0} cm");
+                    DebugOverlay.SetLine("Prawa dłoń: brak do chwytu", $"{Vector3.Distance(rightHand.position, rWrist) * 100f:0.0} cm");
             }
 
             var (ty, tp) = SpineSolver.ToYawPitch(torso);

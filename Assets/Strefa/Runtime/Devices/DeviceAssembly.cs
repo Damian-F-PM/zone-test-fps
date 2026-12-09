@@ -309,9 +309,13 @@ namespace Strefa.Devices
 
         /// <summary>Jak wyżej, ale tylko z części, które przepuszcza <paramref name="accept"/> (np. chwyt w zasięgu ręki).</summary>
         public static bool TryGetAnchor(List<PlacedPart> layout, string id, System.Func<PlacedPart, bool> accept,
-            out Vector3 position, out Quaternion rotation)
+            out Vector3 position, out Quaternion rotation) => TryGetAnchor(layout, id, accept, out position, out rotation, out _, out _);
+
+        /// <summary>Jak wyżej, z promieniem chwytu (<see cref="PartAnchor.Radius"/>) i częścią, która dała punkt.</summary>
+        public static bool TryGetAnchor(List<PlacedPart> layout, string id, System.Func<PlacedPart, bool> accept,
+            out Vector3 position, out Quaternion rotation, out float radius, out PlacedPart source)
         {
-            position = default; rotation = Quaternion.identity;
+            position = default; rotation = Quaternion.identity; radius = 0f; source = default;
             int bestDepth = -1;
             foreach (var p in layout)
             {
@@ -320,6 +324,8 @@ namespace Strefa.Devices
                 bestDepth = p.Depth;
                 position = p.TransformPoint(a.Position);
                 rotation = p.Rotation * a.Rotation;
+                radius = a.Radius;
+                source = p;
             }
             return bestDepth >= 0;
         }

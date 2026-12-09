@@ -25,6 +25,7 @@ namespace Strefa.Editor.WeaponParts
         public List<ArsenalPart> parts = new List<ArsenalPart>();
         public ArsenalMagazine magazine;
         public ArsenalAnchors anchors;
+        public ArsenalGrips grips;
 
         public bool HasMagazine => magazine != null && !string.IsNullOrEmpty(magazine.mesh);
     }
@@ -42,6 +43,24 @@ namespace Strefa.Editor.WeaponParts
     {
         public string mesh;
         public float[] anchor, min, max;
+    }
+
+    /// <summary>Walce chwytów z <c>ArtSource/Tools/arsenal_grips.py</c> (opis pól tam).</summary>
+    [Serializable]
+    public sealed class ArsenalGrip
+    {
+        public float[] pos, axis, palm;
+        public float radius;
+        public string kind;
+
+        public bool Valid => pos != null && pos.Length >= 3 && axis != null && axis.Length >= 3 && palm != null && palm.Length >= 3 && radius > 0f;
+    }
+
+    [Serializable]
+    public sealed class ArsenalGrips
+    {
+        public ArsenalGrip right, left;
+        public float[] shoulder;
     }
 
     [Serializable]
@@ -142,6 +161,10 @@ namespace Strefa.Editor.WeaponParts
             return null;
         }
 
+        /// <summary>Chwyt z danych (walec), a bez nich punkt z arsenal_parts.py z domyślną osią.</summary>
+        private static PartAnchor GripAnchor(string id, ArsenalGrip g, Vector3 fallback, Vector3 axis, Vector3 palm, float radius) =>
+            g != null && g.Valid ? PartAnchor.Grip(id, V(g.pos), V(g.axis), V(g.palm), g.radius) : PartAnchor.Grip(id, fallback, axis, palm, radius);
+
         private static Vector3 V(float[] a) => a != null && a.Length >= 3 ? new Vector3(a[0], a[1], a[2]) : Vector3.zero;
         private static bool Has(float[] a) => a != null && a.Length >= 3;
 
@@ -165,8 +188,9 @@ namespace Strefa.Editor.WeaponParts
                 root.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, V(a.butt)));
                 root.Anchors.Add(new PartAnchor(WeaponAnchors.Muzzle, V(a.muzzle)));
                 root.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, V(a.eye)));
-                root.Anchors.Add(new PartAnchor(WeaponAnchors.RightGrip, V(a.rightGrip), new Vector3(0f, 0f, -90f)));
-                root.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, V(a.leftGrip), new Vector3(0f, 0f, 180f)));
+                root.Anchors.Add(GripAnchor(WeaponAnchors.RightGrip, w.grips?.right, V(a.rightGrip), new Vector3(0f, -1f, -0.3f), new Vector3(-1f, 0f, 0.35f), 0.016f));
+                root.Anchors.Add(GripAnchor(WeaponAnchors.LeftGrip, w.grips?.left, V(a.leftGrip), Vector3.back, new Vector3(0.45f, 1f, 0f), 0.021f));
+                if (w.grips != null && Has(w.grips.shoulder)) root.Anchors.Add(new PartAnchor(WeaponAnchors.Shoulder, V(w.grips.shoulder)));
                 if (w.HasMagazine)
                 {
                     root.Anchors.Add(new PartAnchor(WeaponAnchors.Magazine, V(w.magazine.anchor)));

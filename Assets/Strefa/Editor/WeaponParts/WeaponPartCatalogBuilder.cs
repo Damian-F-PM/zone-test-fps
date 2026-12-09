@@ -146,15 +146,14 @@ namespace Strefa.Editor.WeaponParts
                 if (!c.Tags.Tags.Contains(t)) c.Tags.Tags.Add(t);
 
             Quaternion palmRightFingersDown = Quaternion.LookRotation(Vector3.forward, Vector3.left);
-            var leftHand = new Vector3(0f, 0f, 180f);
-            var rightHand = new Vector3(0f, 0f, -90f);
 
             // ---------- Komora spustowa (korzeń): chwyt, rura kolby, komora zamkowa; gniazdo magazynka ----------
             var lower = Part(c, "ar_lower", "Komora spustowa AR-15", "Kom. spustowa", "", 3, 2, 0.55f, "WeaponPart.Lower");
             Stats(c, lower, ergonomics: 20f);
             Models(lower, "ar_lower");
             lower.Anchors.Add(new PartAnchor(WeaponAnchors.Butt, new Vector3(0f, 0f, -0.0996f)));
-            lower.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.045f, -0.03f, 0.0f), leftHand));
+            // Bez łoża lewa dłoń obejmuje gniazdo magazynka od spodu (wskazujący przy przedniej krawędzi).
+            lower.Anchors.Add(PartAnchor.Grip(WeaponAnchors.LeftGrip, new Vector3(0f, -0.005f, 0.10f), Vector3.back, HandguardPalm, 0.02f));
             lower.Anchors.Add(new PartAnchor(WeaponAnchors.Magazine, new Vector3(0f, 0.0251f, 0.0641f)));
             lower.Anchors.Add(new PartAnchor(WeaponAnchors.MagazineGrip, new Vector3(-0.035f, -0.04f, 0.064f), palmRightFingersDown.eulerAngles));
             lower.Anchors.Add(new PartAnchor(WeaponAnchors.MagazineOut, new Vector3(-0.035f, -0.20f, 0.064f), palmRightFingersDown.eulerAngles));
@@ -258,8 +257,9 @@ namespace Strefa.Editor.WeaponParts
             foregrip.RailFootprint = 0.03f;
             foregrip.UniqueKind = "foregrip";
             foregrip.Models.Add(new PartModel(GeneratedMesh("foregrip_vertical", ForegripMesh())));
-            // Dłoń obejmuje chwyt w połowie wysokości (oś +Y chwytu = od szyny na zewnątrz).
-            foregrip.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(0.03f, 0.05f, 0.015f)));
+            // Walec chwytu wzdłuż bryły (oś +Y chwytu = od szyny na zewnątrz), wskazujący tuż przy szynie; wnętrze dłoni z boku
+            // i z tyłu (na szynie od spodu: lewy bok broni). Promień jak bryła obrotowa.
+            foregrip.Anchors.Add(PartAnchor.Grip(WeaponAnchors.LeftGrip, new Vector3(0f, 0.022f, 0.015f), Vector3.up, new Vector3(-1f, 0f, 0.35f), 0.013f));
             var railLight = Part(c, "light_rail", "Latarka na szynę", "Latarka", Picatinny, 1, 1, 0.14f, LightPart);
             Stats(c, railLight, ergonomics: -1f);
             railLight.RailFootprint = 0.02f;
@@ -304,6 +304,7 @@ namespace Strefa.Editor.WeaponParts
             // ---------- Arsenał: pozostałe bronie z rzutów (po jednej konfiguracji) ----------
             WeaponArsenalCatalog.AddTo(c, (id, name, shortName, connector, w, h, mass, tags) => Part(c, id, name, shortName, connector, w, h, mass, tags), Preset);
             Describe(c);
+            GripCalibration.ApplyTo(c.Parts);
             return c;
         }
 
@@ -437,6 +438,8 @@ namespace Strefa.Editor.WeaponParts
         }
 
         public const float RailLightAxis = 0.0245f, RailLightTail = -0.05f;
+        /// <summary>Lewa dłoń pod łożem: od wnętrza dłoni (pod spodem z lewej) do osi łoża; palce owijają prawy bok, kciuk wzdłuż lewego.</summary>
+        public static readonly Vector3 HandguardPalm = new Vector3(0.45f, 1f, 0f);
         public const float ScopeEyepieceZ = -0.09f, ScopeObjectiveZ = 0.17f;
 
         private static void Laser(WeaponPartCatalog c, string id, string name, bool infrared, Color color)
@@ -562,8 +565,10 @@ namespace Strefa.Editor.WeaponParts
             var g = Part(c, id, name, name, GripMount, 1, 1, mass, "WeaponPart.Grip");
             Stats(c, g, ergonomics: ergonomics);
             Models(g, id);
-            // Nadgarstek z prawej, nad środkiem chwytu (chwyt pochylony do tyłu).
-            g.Anchors.Add(new PartAnchor(WeaponAnchors.RightGrip, new Vector3(0.03f, -0.024f, -0.10f), new Vector3(0f, 0f, -90f)));
+            // Walec chwytu z przekrojów modelu (ArtSource/Tools/arsenal_grips.py, vertical_grip): pochylenie 33°, przekrój 2,8 × 4,3 cm;
+            // punkt = knykieć wskazującego 1,5 cm pod górą chwytu.
+            g.Anchors.Add(PartAnchor.Grip(WeaponAnchors.RightGrip, new Vector3(0f, -0.0347f, -0.0551f), new Vector3(0f, -0.839f, -0.544f),
+                new Vector3(-1f, 0f, 0.35f), 0.0176f));
             return g;
         }
 
@@ -612,7 +617,9 @@ namespace Strefa.Editor.WeaponParts
             {
                 new StrapZone("handguard", "Łoże", new Vector3(0f, BoreY, zoneStart), new Vector3(0f, BoreY, zoneEnd), 45f, 315f),
             };
-            h.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGrip, new Vector3(-0.055f, -0.025f, handZ), new Vector3(0f, 0f, 180f)));
+            // Dłoń pod łożem: knykieć wskazującego 6 cm przed dawnym punktem nadgarstka, oś łoża (środek przekroju ok. 2,9 cm nad osią
+            // układu), przekrój ok. 6 cm, palce owijają do 2,8 cm.
+            h.Anchors.Add(PartAnchor.Grip(WeaponAnchors.LeftGrip, new Vector3(0f, 0.029f, handZ + 0.06f), Vector3.back, HandguardPalm, 0.028f));
             return h;
         }
 

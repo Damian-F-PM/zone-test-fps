@@ -10,8 +10,11 @@ namespace Strefa.Weapons
     {
         /// <summary>Lewa dłoń bliżej niż tyle przed prawą (m) = chwyt pistoletowy oburącz: dłoń zostaje na miejscu.</summary>
         public const float PistolSpan = 0.12f;
-        /// <summary>Zmęczona dłoń zostaje co najmniej tyle przed chwytem pistoletowym (m).</summary>
-        public const float MinAheadOfRightGrip = 0.06f;
+        /// <summary>
+        /// Zmęczona lewa dłoń zostaje co najmniej tyle przed chwytem pistoletowym (m). Punkty chwytów to knykcie wskazujących,
+        /// a mały palec lewej dłoni jest ok. 7 cm za jej wskazującym, więc odstęp musi zmieścić lewą dłoń przed spustem.
+        /// </summary>
+        public const float MinAheadOfRightGrip = 0.10f;
         /// <summary>Gniazdo magazynka liczy się tylko pod bronią: tyle w bok od linii lewej dłoni (m), dalej to np. skrzynka z taśmą z boku.</summary>
         public const float MagazineWellSide = 0.06f;
         /// <summary>Zmęczona dłoń najwyżej tyle niżej / wyżej niż chwyt na łożu (m).</summary>
