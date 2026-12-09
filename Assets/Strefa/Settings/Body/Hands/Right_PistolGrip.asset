@@ -14,12 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Body.HandPosePreset
   Pose:
     Thumb: {x: 20, y: 25, z: 15}
-    Index: {x: 15, y: 10, z: 5}
+    Index: {x: 10, y: 8, z: 4}
     Middle: {x: 70, y: 65, z: 40}
     Ring: {x: 70, y: 65, z: 40}
     Little: {x: 70, y: 65, z: 40}
     ThumbSpread: 10
-    IndexSpread: 4
+    IndexSpread: 25
     MiddleSpread: 0
     RingSpread: 2
     LittleSpread: 5
