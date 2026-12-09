@@ -30,7 +30,7 @@ BORE_Y = 0.033
 
 # Szyjka kolby zamiast chwytu pistoletowego.
 WRIST = {"mts255", "mp43", "mosin", "m14", "r870", "m590", "ks23", "ppsh", "marlin"}
-# Pompki: lewa dłoń na środku czółenka.
+# Pompki: lewa dłoń na tylnej części czółenka.
 PUMP = {"r870", "m590", "mts255", "ks23"}
 # Lewa dłoń na chwycie przednim z części innej niż "foregrip" (MP5K: chwyt w łożu).
 FOREGRIP_IN_HANDGUARD = {"mp5k"}
@@ -217,7 +217,8 @@ def weapon(w):
     elif hg and not pistol:
         p, m = hg[0]
         z0, z1 = p["min"][2], p["max"][2]
-        z = (z0 + z1) / 2 + 0.035 if key in PUMP else min(z0 + 0.085, z1 - 0.01)
+        # Wskazujący 7–8 cm przed tylną krawędzią: dłoń na tylnej części łoża / czółenka (dalej ręka nie sięga przy długich broniach).
+        z = min(z0 + 0.08, (z0 + z1) / 2) if key in PUMP else min(z0 + 0.07, z1 - 0.01)
         left = handguard_grip(m, z, "pompka" if key in PUMP else "loze")
     elif pistol:
         r = out["right"]
