@@ -72,19 +72,19 @@ namespace Strefa.Body
         {
             Thumb = new Vector3(20f, 25f, 15f), ThumbSpread = 10f, ThumbOpposition = 35f,
             Index = new Vector3(15f, 10f, 5f), IndexSpread = 4f,
-            Middle = new Vector3(60f, 70f, 45f), Ring = new Vector3(60f, 70f, 45f), Little = new Vector3(60f, 70f, 45f),
+            Middle = new Vector3(70f, 65f, 40f), Ring = new Vector3(70f, 65f, 40f), Little = new Vector3(70f, 65f, 40f),
             RingSpread = 2f, LittleSpread = 5f,
             Wrap = new[] { true, false, true, true, true },
         };
 
-        /// <summary>Podparcie łoża: wszystkie palce owijają łoże od spodu, kciuk wzdłuż boku.</summary>
+        /// <summary>Podparcie łoża: łoże leży we wnętrzu dłoni, palce owijają je od spodu na prawą stronę, kciuk obejmuje lewy bok.</summary>
         public static HandPose LeftSupport() => new HandPose
         {
-            Thumb = new Vector3(25f, 10f, 5f), ThumbSpread = 15f, ThumbOpposition = 20f,
-            Index = new Vector3(50f, 50f, 30f), Middle = new Vector3(50f, 50f, 30f),
-            Ring = new Vector3(50f, 50f, 30f), Little = new Vector3(50f, 50f, 30f),
+            Thumb = new Vector3(35f, 30f, 20f), ThumbSpread = 10f, ThumbOpposition = 45f,
+            Index = new Vector3(65f, 55f, 35f), Middle = new Vector3(65f, 55f, 35f),
+            Ring = new Vector3(65f, 55f, 35f), Little = new Vector3(65f, 55f, 35f),
             IndexSpread = 3f, LittleSpread = 4f,
-            Wrap = new[] { false, true, true, true, true },
+            Wrap = new[] { true, true, true, true, true },
         };
 
         /// <summary>Dłoń otwarta, palce lekko zgięte (bez chwytu).</summary>

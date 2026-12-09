@@ -163,7 +163,7 @@ def handguard_grip(mesh, z_station, kind):
     xc, yc = (p[:, 0].min() + p[:, 0].max()) / 2, (p[:, 1].min() + p[:, 1].max()) / 2
     hw, hh = (p[:, 0].max() - p[:, 0].min()) / 2, (p[:, 1].max() - p[:, 1].min()) / 2
     axis = np.array([0.0, 0.0, -1.0])
-    palm = np.array([0.25, 1.0, 0.0])  # dłoń pod łożem (jak na zdjęciu referencyjnym), palce w górę po prawej
+    palm = np.array([0.1, 1.0, 0.0])  # dłoń pod łożem (jak na zdjęciu referencyjnym), palce w górę po prawej
     return frame([xc, yc, z_station], axis, palm, min(0.026, (hw + hh) / 2), kind, f"przekrój {2 * hw * 100:.1f} x {2 * hh * 100:.1f} cm")
 
 
@@ -238,7 +238,7 @@ def weapon(w):
             z = min(z, min(p["min"][2] for p in tall) - 0.04)
         left = handguard_grip(crop(structural, np.array([-0.2, -0.3, z - 0.03]), np.array([0.2, BORE_Y + 0.02, z + 0.03])), z, "przod")
     if left is None:
-        left = frame(L + np.array([0.03, 0.03, 0.05]), [0, 0, -1], [0.25, 1, 0], 0.02, "domyslny", "brak geometrii")
+        left = frame(L + np.array([0.03, 0.03, 0.05]), [0, 0, -1], [0.1, 1, 0], 0.02, "domyslny", "brak geometrii")
     out["left"] = left
 
     if pistol:
