@@ -110,11 +110,11 @@ MonoBehaviour:
     Radius: 0
   - Id: RightGrip
     Position: {x: 0, y: -0.027, z: 0.0702}
-    Euler: {x: 358.10324, y: 289.19995, z: 185.42966}
+    Euler: {x: 358.10318, y: 289.19995, z: 185.42966}
     Radius: 0.0214
   - Id: LeftGrip
     Position: {x: -0, y: 0.0063, z: 0.2757}
-    Euler: {x: 359.30673, y: 70.72428, z: 178.02548}
+    Euler: {x: 359.30917, y: 70.7242, z: 178.02548}
     Radius: 0.0165
   - Id: Magazine
     Position: {x: 0, y: 0.0275, z: -0.0427}

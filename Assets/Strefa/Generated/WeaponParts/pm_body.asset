@@ -84,11 +84,11 @@ MonoBehaviour:
     Radius: 0
   - Id: RightGrip
     Position: {x: 0, y: -0.0057, z: -0.0401}
-    Euler: {x: 4.3527837, y: 288.80927, z: 167.43039}
+    Euler: {x: 4.3554106, y: 288.80865, z: 167.43034}
     Radius: 0.0174
   - Id: LeftGrip
     Position: {x: 0, y: -0.0192, z: -0.0351}
-    Euler: {x: 356.8011, y: 103.67297, z: 192.9081}
+    Euler: {x: 356.80377, y: 103.673584, z: 192.90807}
     Radius: 0.0294
   - Id: Shoulder
     Position: {x: 0.15, y: -0.0057, z: -0.4601}

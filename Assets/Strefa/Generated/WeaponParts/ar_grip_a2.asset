@@ -35,7 +35,7 @@ MonoBehaviour:
   Anchors:
   - Id: RightGrip
     Position: {x: 0, y: -0.0347, z: -0.0551}
-    Euler: {x: -0, y: 289.29004, z: 148.53381}
+    Euler: {x: 8.817915, y: 283.84235, z: 148.11348}
     Radius: 0.0176
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 47fde6cef08d484bbb7697ee2c12b533, type: 3}
