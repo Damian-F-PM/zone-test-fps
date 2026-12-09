@@ -42,6 +42,19 @@ namespace Strefa.Body
         }
 
         /// <summary>Walec chwytu broni w świecie (do owijania palców), z punktu chwytu i promienia.</summary>
+        /// <summary>
+        /// Obrót chwytu, do którego układa się dłoń przy chwycie ukośnym: oś knykci obrócona wokół kierunku wnętrza dłoni
+        /// o część <paramref name="share"/> kąta między osią chwytu a pionem broni (<paramref name="weaponUp"/>).
+        /// </summary>
+        public static Quaternion DiagonalPistolGrip(Quaternion gripRotation, Vector3 weaponUp, float share)
+        {
+            Vector3 axis = gripRotation * Vector3.up, palm = gripRotation * Vector3.forward;
+            Vector3 vertical = Vector3.ProjectOnPlane(-weaponUp, palm);
+            if (share <= 0f || vertical.sqrMagnitude < 1e-6f || Vector3.Dot(axis, -weaponUp) < 0.3f) return gripRotation;
+            Vector3 target = Vector3.Slerp(axis, vertical.normalized, Mathf.Clamp01(share));
+            return Quaternion.FromToRotation(axis, target) * gripRotation;
+        }
+
         public static GripCylinder WeaponCylinder(Vector3 gripPosition, Quaternion gripRotation, float radius) =>
             new GripCylinder(gripPosition, gripRotation * Vector3.up, radius);
     }

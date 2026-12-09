@@ -73,6 +73,14 @@ namespace Strefa.Body
 
         private HandPose RightGripPose => rightGripPreset != null ? rightGripPreset.Pose : rightGrip;
         private HandPose _rightPoseScratch;
+        /// <summary>
+        /// Chwyt pistoletowy leży w dłoni ukośnie (od nasady wskazującego do kłębu małego palca): dłoń prostuje się o tę część
+        /// pochylenia chwytu, więc grzbiet dłoni i wskazujący idą prawie równolegle do lufy, a nadgarstek nie zadziera się w górę.
+        /// Palce owijają prawdziwy walec chwytu.
+        /// </summary>
+        public const float RightGripDiagonal = 0.85f;
+        /// <summary>Od knykcia wskazującego do środka chwytu w dłoni wzdłuż osi knykci (m).</summary>
+        private const float RightGripMidSpan = 0.035f;
         /// <summary>Wyprostowany wskazujący dłoni MPFB przy chwycie pionowym celuje o tyle stopni w górę (rozstaw palców w spoczynku).</summary>
         private const float RightIndexRestRaise = 8f;
 
@@ -91,7 +99,7 @@ namespace Strefa.Body
             p.Thumb = pose.Thumb; p.Index = pose.Index; p.Middle = pose.Middle; p.Ring = pose.Ring; p.Little = pose.Little;
             p.ThumbSpread = pose.ThumbSpread; p.MiddleSpread = pose.MiddleSpread; p.RingSpread = pose.RingSpread; p.LittleSpread = pose.LittleSpread;
             p.ThumbOpposition = pose.ThumbOpposition; p.Wrap = pose.Wrap;
-            p.IndexSpread = pose.IndexSpread + Mathf.Clamp(rake - RightIndexRestRaise, -20f, 35f);
+            p.IndexSpread = pose.IndexSpread + Mathf.Clamp(rake * (1f - RightGripDiagonal) - RightIndexRestRaise, -20f, 35f);
             return p;
         }
         private HandPose LeftSupportPose(WeaponRig rig) =>
@@ -313,7 +321,10 @@ namespace Strefa.Body
                 bool rightHasTask = rGrip < 1f && weapon.RightHandGoal != null && weapon.RightHandGoal.TryGetRightHandGoal(out rGoalPos, out rGoalRot);
                 if (rightHasTask) { rFreePos = rGoalPos; rFreeRot = rGoalRot; }
                 // Nadgarstek tam, gdzie wnętrze dłoni obejmuje walec chwytu (knykieć wskazującego w punkcie chwytu).
-                var (rWrist, rWristRot) = HandGripMath.WristPose(rightFingers, rightHand, rig.RightGrip.position, rig.RightGrip.rotation, rig.RightGripRadius);
+                Quaternion rHandGrip = HandGripMath.DiagonalPistolGrip(rig.RightGrip.rotation, rig.transform.up, RightGripDiagonal);
+                // Obrót wokół środka chwytu w dłoni (palec środkowy), nie knykcia wskazującego: dół dłoni nie ucieka przed chwyt.
+                Vector3 rHandPoint = rig.RightGrip.position + (rig.RightGrip.up - rHandGrip * Vector3.up) * RightGripMidSpan;
+                var (rWrist, rWristRot) = HandGripMath.WristPose(rightFingers, rightHand, rHandPoint, rHandGrip, rig.RightGripRadius);
                 RightWristTarget = rWrist;
                 TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, Vector3.Lerp(rFreePos, rWrist, rGrip), rHint, 1f, ElbowFlex);
                 if (rightHand != null) rightHand.rotation = Quaternion.Slerp(rFreeRot, rWristRot, rGrip);
@@ -346,7 +357,7 @@ namespace Strefa.Body
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, lWristRot, lw);
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
-                GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;
+                GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? HandGripMath.WeaponCylinder(rig.RightGrip.position, rig.RightGrip.rotation, rig.RightGripRadius) : (GripCylinder?)null;
                 rightFingers.Apply(RightPoseFor(rig), rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
                 // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
                 GripCylinder? lCyl = wrapGrips && lw > 0.5f && !leftHasTask ? leftFingers.PalmGrip(leftHand, rig.SupportGripRadius) : (GripCylinder?)null;
