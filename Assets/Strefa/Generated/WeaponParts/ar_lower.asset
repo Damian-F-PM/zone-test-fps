@@ -75,21 +75,27 @@ MonoBehaviour:
   - Id: Butt
     Position: {x: 0, y: 0, z: -0.0996}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: LeftGrip
-    Position: {x: -0.045, y: -0.03, z: 0}
-    Euler: {x: 0, y: 0, z: 180}
+    Position: {x: 0, y: -0.005, z: 0.1}
+    Euler: {x: 294.22775, y: 90, z: 270}
+    Radius: 0.02
   - Id: Magazine
     Position: {x: 0, y: 0.0251, z: 0.0641}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: MagazineGrip
     Position: {x: -0.035, y: -0.04, z: 0.064}
     Euler: {x: -0, y: 0, z: 90}
+    Radius: 0
   - Id: MagazineOut
     Position: {x: -0.035, y: -0.2, z: 0.064}
     Euler: {x: -0, y: 0, z: 90}
+    Radius: 0
   - Id: BoltCatch
     Position: {x: -0.03, y: 0.03, z: 0.015}
     Euler: {x: 270, y: 90, z: 0}
+    Radius: 0
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 5fe55168a5ca478abb16121fc3d3c474, type: 3}
     Position: {x: 0, y: 0, z: 0}

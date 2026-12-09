@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -1
   Components:
-  - rid: 508706850434449722
+  - rid: 508706866931171642
   Connector: Connector.Rail.Picatinny
   Description: "Kolimator na szyn\u0119 g\xF3rn\u0105: kropka na osi, cel wida\u0107 przez otwarty tubus."
   RailFootprint: 0.05
@@ -37,9 +37,11 @@ MonoBehaviour:
   - Id: Reticle
     Position: {x: 0, y: 0.03, z: 0.044}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: SightEye
     Position: {x: 0, y: 0.03, z: -0.2}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   Models:
   - Mesh: {fileID: 4300000, guid: 3eafc0d8bd253d1498965757050f32fd, type: 2}
     Position: {x: 0, y: 0, z: 0}
@@ -50,7 +52,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706850434449722
+    - rid: 508706866931171642
       type: {class: ReflexSightComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DotColor: {r: 1, g: 0.08, b: 0.05, a: 1}

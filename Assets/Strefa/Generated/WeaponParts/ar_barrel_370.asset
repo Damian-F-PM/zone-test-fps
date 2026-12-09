@@ -29,8 +29,8 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 1.08
   Components:
-  - rid: 508706850434449715
-  - rid: 508706850434449716
+  - rid: 508706866931171635
+  - rid: 508706866931171636
   Connector: Connector.Barrel.AR15
   Description: "Kr\xF3tka lufa: \u0142o\u017Ce karabinkowe, bro\u0144 zwrotna, mocniej podbija."
   RailFootprint: 0
@@ -108,6 +108,7 @@ MonoBehaviour:
   - Id: Muzzle
     Position: {x: 0, y: 0.0333, z: 0.4654}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: af6948c44b134a3d83356b0947c450bd, type: 3}
     Position: {x: 0, y: 0, z: 0}
@@ -356,13 +357,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706850434449715
+    - rid: 508706866931171635
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.003
         WearPerUse: 0.0002
         DirtWearBoost: 2
-    - rid: 508706850434449716
+    - rid: 508706866931171636
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.012

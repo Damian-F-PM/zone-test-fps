@@ -76,8 +76,9 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
   Anchors:
   - Id: LeftGrip
-    Position: {x: -0.055, y: -0.025, z: 0.11}
-    Euler: {x: 0, y: 0, z: 180}
+    Position: {x: 0, y: 0.029, z: 0.17}
+    Euler: {x: 294.22775, y: 90, z: 270}
+    Radius: 0.028
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 7b0b4ef692124f97b4ddc759104022cb, type: 3}
     Position: {x: 0, y: 0, z: 0}

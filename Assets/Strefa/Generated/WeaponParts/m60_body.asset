@@ -151,30 +151,39 @@ MonoBehaviour:
   - Id: Butt
     Position: {x: 0, y: 0, z: -0.3992}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: Muzzle
     Position: {x: 0, y: 0.033, z: 0.5588}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: SightEye
     Position: {x: 0, y: 0.1369, z: -0.2692}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: RightGrip
-    Position: {x: 0.03, y: -0.0118, z: -0.0891}
-    Euler: {x: 0, y: 0, z: -90}
+    Position: {x: 0, y: -0.0442, z: -0.0631}
+    Euler: {x: 8.974432, y: 287.1454, z: 153.17854}
+    Radius: 0.0167
   - Id: LeftGrip
-    Position: {x: -0.0632, y: -0.0651, z: 0.1458}
-    Euler: {x: 0, y: 0, z: 180}
+    Position: {x: 0, y: 0.0121, z: 0.1908}
+    Euler: {x: 294.2301, y: 89.99999, z: 270}
+    Radius: 0.026
   - Id: Magazine
     Position: {x: -0.1051, y: 0.0674, z: -0.0164}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: MagazineGrip
     Position: {x: -0.1401, y: 0.0024, z: -0.0164}
     Euler: {x: -0, y: 0, z: 90}
+    Radius: 0
   - Id: MagazineOut
     Position: {x: -0.1401, y: -0.1576, z: -0.0164}
     Euler: {x: -0, y: 0, z: 90}
+    Radius: 0
   - Id: BoltCatch
     Position: {x: -0.03, y: 0.03, z: -0.0664}
     Euler: {x: 270, y: 90, z: 0}
+    Radius: 0
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: e93ad8332f43f6f4297c5b71dfd9df07, type: 3}
     Position: {x: 0, y: 0, z: 0}

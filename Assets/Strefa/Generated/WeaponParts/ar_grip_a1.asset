@@ -34,8 +34,9 @@ MonoBehaviour:
   Slots: []
   Anchors:
   - Id: RightGrip
-    Position: {x: 0.03, y: -0.024, z: -0.1}
-    Euler: {x: 0, y: 0, z: -90}
+    Position: {x: 0, y: -0.0347, z: -0.0551}
+    Euler: {x: -0, y: 289.29004, z: 148.53381}
+    Radius: 0.0176
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: d2d390540bac4f5f8344cc2f5aff6e44, type: 3}
     Position: {x: 0, y: 0, z: 0}

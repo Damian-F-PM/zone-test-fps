@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -1
   Components:
-  - rid: 508706850434449712
+  - rid: 508706866931171632
   Connector: Connector.Rail.Picatinny
   Description: "Laser podczerwieni: kropk\u0119 i wi\u0105zk\u0119 wida\u0107 tylko w podgl\u0105dzie IR (N), J w\u0142\u0105cza."
   RailFootprint: 0.03
@@ -37,6 +37,7 @@ MonoBehaviour:
   - Id: LaserEmitter
     Position: {x: 0, y: 0.013, z: 0.034}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   Models:
   - Mesh: {fileID: 4300000, guid: a3fbe47b92bd3f54984a8eb7ea2aad27, type: 2}
     Position: {x: 0, y: 0, z: 0}
@@ -47,7 +48,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706850434449712
+    - rid: 508706866931171632
       type: {class: LaserComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         Infrared: 1
