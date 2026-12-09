@@ -103,7 +103,7 @@ def frame(pos, axis, palm, radius, kind, note=""):
             "kind": kind, "note": note}
 
 
-def vertical_grip(mesh, top, depth_max, hand, z_window=None):
+def vertical_grip(mesh, top, depth_max, hand, z_window=None, drop=None):
     """
     Chwyt pionowy (pistoletowy albo przedni) z przekrojów poziomych: środek przekroju na kilku wysokościach pod górą chwytu,
     prosta przez środki = oś. hand = +1 prawa (dłoń z prawej, z tyłu), -1 lewa (chwyt przedni: dłoń z lewej, z tyłu).
@@ -128,7 +128,8 @@ def vertical_grip(mesh, top, depth_max, hand, z_window=None):
     axis = unit([0.0, -1.0, -b])
     x0 = float(np.median(cx))
     # Knykieć wskazującego ok. 3 cm pod górą chwytu (między kciukiem a palcem wskazującym zostaje miejsce na kabłąk / komorę).
-    y_s = top - (0.03 if hand > 0 else 0.04)
+    # Chwyt przedni: domyślnie 4 cm (kciuk pod obudową AUG), krótki chwyt w łożu MP5K: 2,5 cm.
+    y_s = top - (drop if drop is not None else (0.03 if hand > 0 else 0.04))
     pos = np.array([x0, y_s, a + b * y_s])
     half_w = float(np.median(wx)) / 2
     half_d = float(np.median(wz)) / 2 * math.cos(math.radians(rake))
@@ -217,7 +218,7 @@ def weapon(w):
     elif key in FOREGRIP_IN_HANDGUARD and hg:
         p, m = hg[0]
         top = L[1] + 0.03
-        left = vertical_grip(m, top, 0.08, -1, z_window=(L[2] - 0.04, L[2] + 0.04))
+        left = vertical_grip(m, top, 0.08, -1, z_window=(L[2] - 0.04, L[2] + 0.04), drop=0.025)
     elif hg and not pistol:
         p, m = hg[0]
         z0, z1 = p["min"][2], p["max"][2]
