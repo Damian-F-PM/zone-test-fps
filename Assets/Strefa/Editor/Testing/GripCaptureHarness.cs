@@ -142,12 +142,14 @@ namespace Strefa.Editor.Testing
                 yield return 45;
 
                 var rig = handler.Weapon;
+                var markers = Markers(solver, rig);
                 Render(cam, solver, rig, View.FirstPerson, rt, sheet, 0, 1, head);
                 Render(cam, solver, rig, View.Side, rt, sheet, 1, 1, head);
                 Render(cam, solver, rig, View.FrontLeft, rt, sheet, 2, 1, head);
                 Render(cam, solver, rig, View.RightHand, rt, sheet, 1, 0, head);
                 Render(cam, solver, rig, View.LeftHand, rt, sheet, 2, 0, head);
-                string reach = Reach(solver);
+                string reach = Reach(solver) + "; " + Fit(solver, rig);
+                foreach (var m in markers) UnityEngine.Object.Destroy(m);
                 handler.ForceAim = true;
                 yield return 60;
                 Render(cam, solver, rig, View.FirstPerson, rt, sheet, 0, 0, head);
@@ -178,6 +180,58 @@ namespace Strefa.Editor.Testing
             return $"prawa {r * 100f:0.0} cm, lewa {l * 100f:0.0} cm";
         }
 
+        /// <summary>
+        /// Dopasowanie dłoni do walców w układzie punktu chwytu (cm): knykieć wskazującego (x, y = wzdłuż osi, z = od dłoni do osi),
+        /// odległość środka walca dłoni od osi chwytu i kąt osi knykci do osi chwytu.
+        /// </summary>
+        private static string Fit(FirstPersonBodySolver solver, WeaponRig rig)
+        {
+            string One(string label, FingerRig fingers, Transform hand, Transform grip, float radius)
+            {
+                if (fingers == null || hand == null || grip == null) return label + " -";
+                var cyl = HandGripMath.PalmCylinder(fingers, hand, radius, out _);
+                Vector3 idx = grip.InverseTransformPoint(fingers.Bones[3].position) * 100f;
+                Vector3 d = cyl.Center - grip.position;
+                float off = (d - Vector3.Dot(d, grip.up) * grip.up).magnitude * 100f;
+                float ang = Vector3.Angle(cyl.Axis, grip.up);
+                return $"{label} knykieć ({idx.x:0.0}; {idx.y:0.0}; {idx.z:0.0}) walec od osi {off:0.0} cm, kąt {ang:0}°, zgięcie {fingers.LastWrap[2]:0.00}/{fingers.LastWrap[4]:0.00}";
+            }
+            return One("P:", solver.RightFingers, solver.RightHand, rig.RightGrip, rig.RightGripRadius) + " | "
+                   + One("L:", solver.LeftFingers, solver.LeftHand, rig.LeftGrip, rig.SupportGripRadius);
+        }
+
+        /// <summary>Znaczniki na zrzutach z trzeciej osoby: punkt i oś chwytu (czerwony prawy, niebieski lewy), knykcie wskazujących (żółte).</summary>
+        private static List<GameObject> Markers(FirstPersonBodySolver solver, WeaponRig rig)
+        {
+            var list = new List<GameObject>();
+            void Add(PrimitiveType type, Transform parent, Vector3 pos, Quaternion rot, Vector3 scale, Color color)
+            {
+                var go = GameObject.CreatePrimitive(type);
+                UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.name = "ZrzutZnacznik";
+                go.transform.SetParent(parent, false);
+                go.transform.SetPositionAndRotation(pos, rot);
+                go.transform.localScale = scale;
+                var shader = Shader.Find("Universal Render Pipeline/Unlit");
+                var mat = new Material(shader != null ? shader : Shader.Find("Unlit/Color"));
+                mat.SetColor("_BaseColor", color); mat.color = color;
+                go.GetComponent<Renderer>().sharedMaterial = mat;
+                go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+                go.SetActive(false);
+                list.Add(go);
+            }
+            foreach (var (grip, color) in new[] { (rig.RightGrip, Color.red), (rig.LeftGrip, Color.blue) })
+            {
+                if (grip == null) continue;
+                Add(PrimitiveType.Sphere, grip, grip.position, grip.rotation, Vector3.one * 0.008f, color);
+                Add(PrimitiveType.Cylinder, grip, grip.position + grip.up * 0.045f, grip.rotation, new Vector3(0.003f, 0.045f, 0.003f), color);
+            }
+            foreach (var fingers in new[] { solver.RightFingers, solver.LeftFingers })
+                if (fingers?.Bones != null && fingers.Bones[3] != null)
+                    Add(PrimitiveType.Sphere, fingers.Bones[3], fingers.Bones[3].position, Quaternion.identity, Vector3.one * 0.008f, Color.yellow);
+            return list;
+        }
+
         private enum View { FirstPerson, Side, FrontLeft, RightHand, LeftHand }
 
         private static List<Renderer> FindHeadRenderers(Transform player)
@@ -199,6 +253,15 @@ namespace Strefa.Editor.Testing
             Vector3 lGrip = rig.LeftGrip != null ? rig.LeftGrip.position : weaponMid;
             bool thirdPerson = view != View.FirstPerson;
             foreach (var r in head) r.shadowCastingMode = thirdPerson ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly;
+            // Z trzeciej osoby: znaczniki chwytów widoczne, napisy w świecie schowane (zasłaniają dłonie).
+            var texts = new List<MeshRenderer>();
+            foreach (var tm in UnityEngine.Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
+            {
+                var mr = tm.GetComponent<MeshRenderer>();
+                if (mr != null && mr.enabled && thirdPerson) { mr.enabled = false; texts.Add(mr); }
+            }
+            foreach (var m in GameObject.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (m.name == "ZrzutZnacznik") m.gameObject.SetActive(thirdPerson);
 
             switch (view)
             {
@@ -227,6 +290,7 @@ namespace Strefa.Editor.Testing
             RenderTexture.active = prev;
             cam.targetTexture = null;
             foreach (var r in head) r.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            foreach (var mr in texts) mr.enabled = true;
         }
 
         private static void Look(Camera cam, Vector3 from, Vector3 at, float fov)

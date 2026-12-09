@@ -99,7 +99,7 @@ namespace Strefa.Devices
         /// do osi (lokalne +Z, prostopadle do osi). Dłoń dobiera nadgarstek sama (<c>HandGripMath</c>).
         /// </summary>
         public static PartAnchor Grip(string id, Vector3 position, Vector3 axis, Vector3 palm, float radius) =>
-            new PartAnchor(id, position, Quaternion.LookRotation(palm, axis).eulerAngles) { Radius = radius };
+            new PartAnchor(id, position, Quaternion.LookRotation(Vector3.ProjectOnPlane(palm, axis), axis).eulerAngles) { Radius = radius };
     }
 
     /// <summary>Model części (siatka) i jego położenie względem początku części. Część może mieć kilka (np. dwie połówki łoża).</summary>

@@ -31,11 +31,12 @@ namespace Strefa.Body
             if (fingers == null || hand == null) return (gripPosition, gripRotation);
             var cyl = PalmCylinder(fingers, hand, radius, out float indexAlong);
             Vector3 palmNormal = hand.TransformDirection(fingers.PalmNormal).normalized;
-            Quaternion current = Quaternion.LookRotation(palmNormal, cyl.Axis);
-            Quaternion wanted = gripRotation; // +Z = od dłoni do osi, +Y = oś
+            // Oś knykci jest dokładna (wzdłuż niej leży chwyt), normalna dłoni rzutowana prostopadle do niej.
+            Quaternion current = Quaternion.LookRotation(Vector3.ProjectOnPlane(palmNormal, cyl.Axis), cyl.Axis);
+            Vector3 gripAxis = gripRotation * Vector3.up;
+            Quaternion wanted = Quaternion.LookRotation(Vector3.ProjectOnPlane(gripRotation * Vector3.forward, gripAxis), gripAxis);
             Quaternion delta = wanted * Quaternion.Inverse(current);
-            Vector3 axis = gripRotation * Vector3.up;
-            Vector3 center = gripPosition - axis * indexAlong;
+            Vector3 center = gripPosition - gripAxis * indexAlong;
             Vector3 wrist = center + delta * (hand.position - cyl.Center);
             return (wrist, delta * hand.rotation);
         }

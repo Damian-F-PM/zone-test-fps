@@ -163,8 +163,10 @@ namespace Strefa.Body
 
         [Tooltip("Normalna wnętrza dłoni w układzie kości dłoni.")]
         public Vector3 PalmNormal = new Vector3(0f, -1f, 0f);
-        [Tooltip("Połowa grubości dłoni (m) przy rozmiarze 1: wnętrze dłoni leży na chwycie.")]
-        public float PalmHalfThickness = 0.02f;
+        [Tooltip("Odległość wnętrza dłoni od osi kości dłoni (m) przy rozmiarze 1 (dłoń MPFB: ok. 3,5 cm, kość biegnie bliżej grzbietu).")]
+        public float PalmHalfThickness = 0.035f;
+        /// <summary>Odległość nadgarstek → knykieć środkowego przy rozmiarze dłoni 1 (dłoń MPFB, 1,85 m).</summary>
+        public const float ReferenceHandLength = 0.12f;
 
         /// <summary>
         /// Walec chwytu przyłożony do wnętrza dłoni: oś wzdłuż knykci (wskazujący → mały), powierzchnia na wnętrzu dłoni.
@@ -174,9 +176,10 @@ namespace Strefa.Body
         {
             var index = Bones[3]; var middle = Bones[6]; var little = Bones[12];
             if (hand == null || index == null || middle == null || little == null) return new GripCylinder(Vector3.zero, Vector3.forward, radius);
-            float size = Vector3.Distance(hand.position, middle.position) / 0.095f;
+            float size = Vector3.Distance(hand.position, middle.position) / ReferenceHandLength;
             var n = hand.TransformDirection(PalmNormal).normalized;
-            var palm = Vector3.Lerp(hand.position, middle.position, 0.6f) + n * (PalmHalfThickness * size);
+            // Środek wnętrza dłoni w połowie drogi nadgarstek → knykcie, na powierzchni dłoni.
+            var palm = Vector3.Lerp(hand.position, middle.position, 0.5f) + n * (PalmHalfThickness * size);
             return new GripCylinder(palm + n * radius, little.position - index.position, radius);
         }
 

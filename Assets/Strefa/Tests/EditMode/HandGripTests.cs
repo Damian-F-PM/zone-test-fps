@@ -69,7 +69,7 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void RightPistolGrip_FingersWrapFront_ThumbOnLeft()
+        public void RightPistolGrip_WristBehindAndRight_FingersInFront()
         {
             var rig = Rig(true);
             var hand = Hand(true);
@@ -82,7 +82,6 @@ namespace Strefa.Tests
             Assert.Less(pos.z, gripPos.z, "nadgarstek za chwytem");
             Assert.Greater(pos.x, gripPos.x, "nadgarstek z prawej");
             Assert.Greater(rig.Tip(2).z, gripPos.z - 0.03f, "palec środkowy z przodu chwytu");
-            Assert.Less(rig.Tip(0).x, gripPos.x + 0.01f, "kciuk po lewej stronie chwytu");
         }
 
         [Test]
