@@ -96,7 +96,7 @@ MonoBehaviour:
     Euler: {x: 0, y: 0, z: 0}
     Radius: 0
   - Id: RightGrip
-    Position: {x: 0.0003, y: -0.0151, z: -0.1454}
+    Position: {x: 0.0003, y: -0.0045, z: -0.1348}
     Euler: {x: 13.50853, y: 283.90048, z: 136.65428}
     Radius: 0.0136
   - Id: LeftGrip
