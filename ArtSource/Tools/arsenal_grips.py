@@ -206,7 +206,8 @@ def weapon(w):
     # ---- Lewa dłoń.
     left = None
     fg = [(p, m) for p, m in parts.values() if p["kind"] == "foregrip"]
-    hg = [(p, m) for p, m in parts.values() if p["kind"] == "handguard"]
+    # Łoże wyższe niż 10 cm to nie łoże (M3: pionowy klocek nad lufą w modelu), wtedy chwyt z przekroju pod lufą.
+    hg = [(p, m) for p, m in parts.values() if p["kind"] == "handguard" and p["max"][1] - p["min"][1] < 0.10]
     if fg:
         p, m = fg[0]
         left = vertical_grip(m, p["max"][1], min(0.08, p["max"][1] - p["min"][1] - 0.008), -1)
@@ -230,6 +231,9 @@ def weapon(w):
     else:
         # Bez łoża (Mosin, M14, PPSz, P90...): przekrój tego, co jest pod lufą przed prawą dłonią.
         z = L[2] + 0.03
+        tall = [p for p in w["parts"] if p["kind"] == "handguard" and p["max"][1] - p["min"][1] >= 0.10]
+        if tall:
+            z = min(z, min(p["min"][2] for p in tall) - 0.04)
         left = handguard_grip(crop(structural, np.array([-0.2, -0.3, z - 0.03]), np.array([0.2, BORE_Y + 0.02, z + 0.03])), z, "przod")
     if left is None:
         left = frame(L + np.array([0.03, 0.03, 0.05]), [0, 0, -1], [0.45, 1, 0], 0.02, "domyslny", "brak geometrii")

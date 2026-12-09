@@ -249,7 +249,10 @@ namespace Strefa.Weapons
             {
                 rig.LeftGrip.localPosition = grip + offset;
                 rig.LeftGrip.localRotation = gripRot;
-                rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout);
+                // Chwyt przedni: z części na szynie albo pionowy walec chwytu przed prawą dłonią (AUG, MP5K). Pistolet oburącz się nie liczy.
+                bool vertical = Mathf.Abs(Vector3.Dot(gripRot * Vector3.up, Vector3.up)) > 0.7f;
+                bool ahead = rig.RightGrip == null || grip.z + offset.z - rig.RightGrip.localPosition.z >= SupportGrip.PistolSpan;
+                rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout) || (vertical && ahead && leftRadius > 0f);
                 if (leftRadius > 0f) rig.LeftGripRadius = leftRadius;
             }
             // Broń bez kolby: wirtualny punkt barku (pistolet w wyciągniętych rękach).
