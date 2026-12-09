@@ -117,7 +117,7 @@ MonoBehaviour:
     Euler: {x: -0.0037858954, y: 70.70807, z: 179.98918}
     Radius: 0.0138
   - Id: Shoulder
-    Position: {x: 0.15, y: -0.035, z: -0.4235}
+    Position: {x: 0.15, y: -0.035, z: -0.3671}
     Euler: {x: 0, y: 0, z: 0}
     Radius: 0
   - Id: Magazine
