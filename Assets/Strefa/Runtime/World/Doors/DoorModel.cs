@@ -17,6 +17,8 @@ namespace Strefa.World
     public sealed class DoorSpec
     {
         public bool StartsLocked = true;
+        [Tooltip("Id klucza, który otwiera zamek od razu i cicho (pusty: drzwi bez klucza w grze).")]
+        public string KeyId = "";
 
         [Header("Wytrych (cicho, wolno)")]
         [Tooltip("Czas otwierania wytrychem dobrej jakości, bez drżenia rąk (s).")]
@@ -84,6 +86,15 @@ namespace Strefa.World
             if (!CanOpen) return false;
             IsOpen = !IsOpen;
             return true;
+        }
+
+        /// <summary>Klucz: pasujący otwiera zamek od razu i cicho, inny nie robi nic.</summary>
+        public DoorStep UseKey(string keyId)
+        {
+            if (Lock != DoorLock.Locked) return DoorStep.None;
+            if (string.IsNullOrEmpty(Spec.KeyId) || keyId != Spec.KeyId) return new DoorStep(false, 0f, "Klucz nie pasuje");
+            Lock = DoorLock.Unlocked;
+            return new DoorStep(true, 0f, "Zamek otwarty kluczem");
         }
 
         /// <summary>Krok otwierania wytrychem. <paramref name="quality"/> 0..1+, <paramref name="tremor"/> drżenie rąk (°).</summary>

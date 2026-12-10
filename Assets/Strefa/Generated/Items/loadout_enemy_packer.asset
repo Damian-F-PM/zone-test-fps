@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1d1619502738ac48accfa61348ebf4c, type: 3}
+  m_Name: loadout_enemy_packer
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.LoadoutDefinition
+  Entries:
+  - Wearable: {fileID: 11400000, guid: 8534c5221cf4dc44d899ad27a37d4b9d, type: 2}
+    Mounts: []
+    Contents: []
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 56c1878e1524ff6499571f6de3072729, type: 2}
+    Mounts: []
+    Contents:
+    - {fileID: 11400000, guid: 88b8b253c193cbd42a9c097ce17bde11, type: 2}
+    - {fileID: 11400000, guid: a53c576de88e2ed449a5fedf8d6c395e, type: 2}
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 41b971176ff4160449832ff7b009f1fe, type: 2}
+    Mounts: []
+    Contents:
+    - {fileID: 11400000, guid: 798d449aa26807c45b74da86e16f1710, type: 2}
+    - {fileID: 11400000, guid: 1d1f8fb8a9dc5ed4f9a7e7a975c75b84, type: 2}
+    - {fileID: 11400000, guid: 1d1f8fb8a9dc5ed4f9a7e7a975c75b84, type: 2}
+    - {fileID: 11400000, guid: 9f193cbca4fb16f49abcc3a9fbff85ed, type: 2}
+    - {fileID: 11400000, guid: e2d42c652cf9d554f85ed53fb429eab4, type: 2}
+    - {fileID: 11400000, guid: 0a3e5871baa95c249bb4519c6bc6f52b, type: 2}
+    - {fileID: 11400000, guid: bc1670ac8ed437744b6185e55a380993, type: 2}
+    - {fileID: 11400000, guid: 239bc0ee02329724ea0afc0b3f182bcb, type: 2}
+    Attached: []
