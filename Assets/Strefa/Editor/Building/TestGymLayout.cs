@@ -89,6 +89,10 @@ namespace Strefa.Editor.Building
         public const float SquareDepth = 18f;
         public const float SquareFenceHeight = 2.0f;
 
+        // Pole starcia (oddziały, etap 4): wojsko przeciw bandytom, x ≈ -57..-31, z ≈ 54..86 (obóz od x -23, tunel do z 48).
+        // Układ w środku: Strefa.Editor.Enemies.SkirmishLayout (wspólny z symulacją scenariuszy).
+        public static readonly Vector3 SkirmishOrigin = new Vector3(-44f, 0f, 54f);
+
         // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
         public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
 

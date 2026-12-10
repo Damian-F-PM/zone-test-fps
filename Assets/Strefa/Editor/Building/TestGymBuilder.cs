@@ -401,6 +401,7 @@ namespace Strefa.Editor.Building
             BuildCamp();
             BuildYard(catalog);
             BuildSquare(catalog);
+            BuildSkirmish(catalog);
             return player;
         }
 
@@ -530,6 +531,75 @@ namespace Strefa.Editor.Building
             body.transform.localPosition = new Vector3(1.5f, 0f, d - 3f);
             body.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             EnemyBuilder.AddSoldier(body, Strefa.Editor.Enemies.SoldierProfileBuilder.Generate(), cover, "g36", metal);
+        }
+
+        /// <summary>
+        /// Pole starcia (oddziały, etap 4) z zadaniem: dwa oddziały, wojsko (4, dowódca, klin, G36) i bandyci (4, herszt, luźna
+        /// gromada, AKM od biodra), patrolują i trafiają na siebie za murkiem w środku. Decyzja: przeczekać i dobić resztę
+        /// zwycięzców (łup z obu), czy najpierw zdjąć dowódcę wojska (chaos, potem słabsza koordynacja następcy) i ryzykować,
+        /// że oba oddziały wezmą na cel gracza. Układ wspólny z symulacją scenariuszy (<see cref="Strefa.Editor.Enemies.SkirmishLayout"/>).
+        /// NavMesh i osłony wypiekane w obszarze pola.
+        /// </summary>
+        private static void BuildSkirmish(Strefa.Editor.Inventory.ItemCatalog catalog)
+        {
+            var root = new GameObject("Skirmish").transform;
+            root.position = L.SkirmishOrigin;
+            var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            var fireMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
+            float w = Strefa.Editor.Enemies.SkirmishLayout.Width, d = Strefa.Editor.Enemies.SkirmishLayout.Depth;
+
+            CreateLabel(root, "POLE STARCIA. ZADANIE: dwa oddziały (wojsko z dowódcą i bandyci) patrolują i zaraz na siebie wpadną.\n" +
+                "Przeczekaj i dobij zwycięzców albo najpierw zdejmij dowódcę wojska (bez niego chaos, potem słabszy następca).\n" +
+                "Okrzyki widać jako napisy nad głowami. F3: plan, koordynacja i role oddziałów.", new Vector3(0f, 3.2f, -2.5f));
+
+            foreach (var b in Strefa.Editor.Enemies.SkirmishLayout.Fence()) GreyboxFactory.Box(b.Name, root, b.Center, b.Size, plank);
+            foreach (var b in Strefa.Editor.Enemies.SkirmishLayout.Cover())
+                GreyboxFactory.Box(b.Name, root, b.Center, b.Size, b.Name.StartsWith("Wall") ? _wall : crate);
+            GreyboxFactory.VisualBox("Campfire", root, Strefa.Editor.Enemies.SkirmishLayout.Campfire + Vector3.up * 0.15f, new Vector3(0.8f, 0.3f, 0.8f),
+                Quaternion.identity, fireMat);
+            CreateLabel(root, "Brama", new Vector3(0f, Strefa.Editor.Enemies.SkirmishLayout.FenceHeight + 0.4f, -0.2f));
+
+            // NavMesh i osłony w obszarze pola (przed żołnierzami; oni sami nie są przeszkodami).
+            var volumeCenter = new Vector3(0f, 1.5f, d / 2f);
+            NavigationBaker.Bake(root, volumeCenter, new Vector3(w + 2f, 4f, d + 2f), "Skirmish");
+            var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
+            cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w, 4f, d));
+
+            var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var army = Strefa.Editor.Enemies.SquadDoctrineBuilder.GenerateArmy();
+            var bandits = Strefa.Editor.Enemies.SquadDoctrineBuilder.GenerateBandits();
+            BuildSquad(root, "Army", "Dowódca", "Żołnierz", army, catalog.EnemyLoadout("loadout_enemy_soldier"), "g36",
+                Strefa.Editor.Enemies.SkirmishLayout.ArmySpawn, Strefa.Editor.Enemies.SkirmishLayout.ArmyYaw, Strefa.Editor.Enemies.SkirmishLayout.ArmyLeader,
+                Strefa.Editor.Enemies.SkirmishLayout.ArmyRoute, cover, catalog, wounds, gear, metal);
+            BuildSquad(root, "Bandits", "Herszt", "Bandyta", bandits, catalog.EnemyLoadout("loadout_enemy_bandit_gunman"), "akm",
+                Strefa.Editor.Enemies.SkirmishLayout.BanditSpawn, Strefa.Editor.Enemies.SkirmishLayout.BanditYaw, Strefa.Editor.Enemies.SkirmishLayout.BanditLeader,
+                Strefa.Editor.Enemies.SkirmishLayout.BanditRoute, cover, catalog, wounds, gear, metal);
+        }
+
+        /// <summary>Oddział: żołnierze z manekina (<see cref="EnemyBuilder.AddSoldier"/>) z profilem doktryny, <see cref="Strefa.Enemies.EnemySquad"/> z trasą.</summary>
+        private static void BuildSquad(Transform root, string id, string leaderName, string memberName, Strefa.Enemies.SquadDoctrine doctrine,
+            LoadoutDefinition loadout, string weapon, Vector3[] spawn, float yaw, int leader, Vector3[] route, Strefa.Enemies.CoverSet cover,
+            Strefa.Editor.Inventory.ItemCatalog catalog, Strefa.Vitals.WoundCatalog wounds, Material gear, Material weaponMaterial)
+        {
+            var group = new GameObject($"Squad_{id}").transform;
+            group.SetParent(root, false);
+            var soldiers = new List<Strefa.Enemies.EnemySoldier>();
+            for (int i = 0; i < spawn.Length; i++)
+            {
+                string display = i == leader ? leaderName : $"{memberName} {i}";
+                var body = EnemyBuilder.Build($"Enemy_{id}_{i}", display, loadout, catalog, wounds, _mannequin, gear, GetOrCreateAvatar());
+                body.transform.SetParent(group, false);
+                body.transform.localPosition = spawn[i];
+                body.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                soldiers.Add(EnemyBuilder.AddSoldier(body, doctrine.Profile, cover, weapon, weaponMaterial));
+            }
+            var worldRoute = new List<Vector3>();
+            foreach (var p in route) worldRoute.Add(root.TransformPoint(p));
+            var squad = group.gameObject.AddComponent<Strefa.Enemies.EnemySquad>();
+            squad.Configure(doctrine, soldiers, leader, worldRoute, cover);
         }
 
         /// <summary>

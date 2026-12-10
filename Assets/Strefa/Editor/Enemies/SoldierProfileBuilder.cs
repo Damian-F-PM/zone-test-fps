@@ -8,23 +8,27 @@ namespace Strefa.Editor.Enemies
     /// <summary>
     /// Profil żołnierza (percepcja, wagi mózgu, osłony, ogień) jako asset w <see cref="Folder"/>; istniejący jest nadpisywany
     /// wartościami z generatora (GUID zostaje). <see cref="Build"/> bez zapisu tworzy profil w pamięci (testy).
-    /// W etapie 4 z tego wyrosną doktryny frakcji (bandyci / wojsko).
+    /// Profil bandyty (<see cref="BanditPath"/>) to ten sam kod z gorszymi liczbami; doktryny oddziałów: <see cref="SquadDoctrineBuilder"/>.
     /// </summary>
     public static class SoldierProfileBuilder
     {
         public const string Folder = "Assets/Strefa/Generated/Enemies";
         public const string RegularPath = Folder + "/SoldierProfile_Regular.asset";
+        public const string BanditPath = Folder + "/SoldierProfile_Bandit.asset";
 
-        public static SoldierProfile Generate()
+        public static SoldierProfile Generate() => Generate(RegularPath, Fill);
+        public static SoldierProfile GenerateBandit() => Generate(BanditPath, FillBandit);
+
+        private static SoldierProfile Generate(string path, System.Action<SoldierProfile> fill)
         {
             Directory.CreateDirectory(Folder);
-            var asset = AssetDatabase.LoadAssetAtPath<SoldierProfile>(RegularPath);
+            var asset = AssetDatabase.LoadAssetAtPath<SoldierProfile>(path);
             if (asset == null)
             {
                 asset = ScriptableObject.CreateInstance<SoldierProfile>();
-                AssetDatabase.CreateAsset(asset, RegularPath);
+                AssetDatabase.CreateAsset(asset, path);
             }
-            Fill(asset);
+            fill(asset);
             EditorUtility.SetDirty(asset);
             AssetDatabase.SaveAssets();
             return asset;
@@ -35,6 +39,35 @@ namespace Strefa.Editor.Enemies
             var p = ScriptableObject.CreateInstance<SoldierProfile>();
             Fill(p);
             return p;
+        }
+
+        public static SoldierProfile BuildBandit()
+        {
+            var p = ScriptableObject.CreateInstance<SoldierProfile>();
+            FillBandit(p);
+            return p;
+        }
+
+        /// <summary>Bandyta: wolniej zauważa, rzadziej szuka osłony, dłuższe serie, słabiej trafia.</summary>
+        private static void FillBandit(SoldierProfile p)
+        {
+            Fill(p);
+            p.DisplayName = "Bandyta";
+            p.WalkSpeed = 1.3f;
+            p.RunSpeed = 3.8f;
+            p.Perception.NoticeSecondsNear = 1.1f;
+            p.Perception.NoticeSecondsFar = 6.5f;
+            p.Perception.CombatMemorySeconds = 10f;
+            p.Weights.TakeCover = 0.5f;
+            p.Weights.CoverUnderFire = 0.3f;
+            p.Weights.Shoot = 0.9f;
+            p.Weights.ShootExposedUnderFire = 0.1f;
+            p.Fire.AimDelay = 0.5f;
+            p.Fire.BurstMin = 3;
+            p.Fire.BurstMax = 6;
+            p.Fire.BurstPauseMin = 0.5f;
+            p.Fire.BurstPauseMax = 1.2f;
+            p.Fire.NpcHitChance = 0.1f;
         }
 
         /// <summary>Żołnierz regularny: ostrożny, chętnie za osłoną, krótkie serie.</summary>

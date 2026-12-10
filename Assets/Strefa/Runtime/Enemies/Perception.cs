@@ -109,7 +109,12 @@ namespace Strefa.Enemies
         public bool HasContact { get; private set; }
         public Vector3 AssumedPosition { get; private set; }
         public float LastContactTime { get; private set; } = float.NegativeInfinity;
+        /// <summary>Mnożnik tempa zauważania (czujność z doktryny oddziału; 1 bez oddziału).</summary>
+        public float NoticeScale = 1f;
         private float _uncertaintyAtContact;
+
+        /// <summary>Niepewność w chwili ostatniego kontaktu (bez przyrostu z czasem).</summary>
+        public float ContactUncertainty => _uncertaintyAtContact;
 
         /// <summary>Promień niepewności zakładanej pozycji (m): rośnie z czasem od ostatniego kontaktu.</summary>
         public float Uncertainty(float now) => HasContact
@@ -144,7 +149,7 @@ namespace Strefa.Enemies
                 float range = SightRange(input.PlayerLow);
                 float distance = Vector3.Distance(input.Eye, input.PlayerCenter);
                 float seconds = Mathf.Lerp(Settings.NoticeSecondsNear, Settings.NoticeSecondsFar, Mathf.Clamp01(distance / Mathf.Max(0.01f, range)));
-                float rate = (input.PlayerSpeed > Settings.FastSpeed ? Settings.FastNoticeScale : 1f) / seconds;
+                float rate = (input.PlayerSpeed > Settings.FastSpeed ? Settings.FastNoticeScale : 1f) * NoticeScale / seconds;
                 Awareness = Alertness == Alertness.Combat ? 1f : Mathf.Min(1f, Awareness + rate * dt);
                 if (Awareness >= Settings.SuspiciousAt) Contact(input.PlayerFeet, Settings.UncertaintyBase, now);
             }
@@ -179,6 +184,19 @@ namespace Strefa.Enemies
         {
             Awareness = 1f;
             if (!SeesPlayer) Contact(position, uncertainty, now);
+            UpdateAlertness();
+        }
+
+        /// <summary>
+        /// Wiedza od oddziału: wróg widziany w <paramref name="position"/> o czasie <paramref name="seenAt"/>. Nadpisuje własną
+        /// wiedzę tylko, gdy jest nowsza; czujność co najmniej podejrzenie (walka, gdy oddział walczy). Nie zmienia tego, co sam widzi.
+        /// </summary>
+        public void Inform(Vector3 position, float uncertainty, float seenAt, bool combat)
+        {
+            if (SeesPlayer) return;
+            if (!HasContact || seenAt > LastContactTime) Contact(position, uncertainty, seenAt);
+            float floor = combat ? 1f : Settings.SuspiciousAt;
+            if (Awareness < floor) Awareness = floor;
             UpdateAlertness();
         }
 

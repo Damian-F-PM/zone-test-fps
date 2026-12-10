@@ -486,6 +486,16 @@ namespace Strefa.Editor.Inventory
                 Entry(W("pants_cargo"), I("knife_folding"), I("lighter"), I("bandage"), I("water_bottle")),
             };
 
+            // Bandyta z AKM (pole starcia, etap 4): dwa magazynki w kurtce, więc ma czym przeładować, a łup się zgadza.
+            var akMag = I(MagazineId("Ammo.762x39", 30));
+            var gunman = Make<LoadoutDefinition>("loadout_enemy_bandit_gunman");
+            gunman.Entries = new List<LoadoutDefinition.Entry>
+            {
+                Entry(W("cap")),
+                Entry(W("jacket"), akMag, akMag, I("matches")),
+                Entry(W("pants_cargo"), I("knife_folding"), I("bandage"), I("lighter")),
+            };
+
             var soldier = Make<LoadoutDefinition>("loadout_enemy_soldier");
             var mag = I("mag_stanag30");
             soldier.Entries = new List<LoadoutDefinition.Entry>
@@ -511,7 +521,7 @@ namespace Strefa.Editor.Inventory
             };
 
             c.EnemyLoadouts.Clear();
-            c.EnemyLoadouts.AddRange(new[] { bandit, soldier, packer });
+            c.EnemyLoadouts.AddRange(new[] { bandit, gunman, soldier, packer });
         }
 
         private static ZoneCoverage Armor(ItemCatalog c, BodyZone zone, float protection)
