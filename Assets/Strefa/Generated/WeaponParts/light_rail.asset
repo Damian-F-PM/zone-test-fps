@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -1
   Components:
-  - rid: 508706886178308395
+  - rid: 508706886760005931
   Connector: Connector.Rail.Picatinny
   Description: "Latarka na szyn\u0119 (L w\u0142\u0105cza, r\u0119ka si\u0119ga do w\u0142\u0105cznika z ty\u0142u)."
   RailFootprint: 0.02
@@ -52,7 +52,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706886178308395
+    - rid: 508706886760005931
       type: {class: FlashlightComponent, ns: Strefa.Mounting, asm: Strefa.Runtime}
       data:
         Profile:
