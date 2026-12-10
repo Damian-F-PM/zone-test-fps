@@ -25,7 +25,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.12
   Components:
-  - rid: 508706886178308407
+  - rid: 508706886357090615
   Connector: 
   Description: 
   RailFootprint: 0
@@ -38,7 +38,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706886178308407
+    - rid: 508706886357090615
       type: {class: FlashlightComponent, ns: Strefa.Mounting, asm: Strefa.Runtime}
       data:
         Profile:
