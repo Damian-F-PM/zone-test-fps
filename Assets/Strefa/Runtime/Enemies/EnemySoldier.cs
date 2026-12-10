@@ -18,6 +18,9 @@ namespace Strefa.Enemies
     /// <see cref="CoverSet"/>. Myśli kilka razy na sekundę z przesunięciem fazy. Śmierć (<see cref="EnemyBody"/>) zatrzymuje mózg.
     /// Etap 4: frakcja i cel = najbliższy wrogi aktor (gracz albo żołnierz wrogiej frakcji, <see cref="Factions.Hostile"/>);
     /// w oddziale (<see cref="EnemySquad"/>) raportuje swoją wiedzę i dostaje rolę, rozkaz ruchu i wspólną wiedzę.
+    /// Etap 5: raportuje rany (ciężkość, ranny na ziemi), czyta morale z oddziału (ostrożny, ucieczka, poddanie). Ranny na ziemi
+    /// nie myśli (ciało leży, agent wyłączony, broń wypada); poddany rzuca broń, klęka z rękami w górze i nie jest już celem.
+    /// Kule przelatujące obok (<see cref="ShotTraces"/>) to ostrzał.
     /// </summary>
     [RequireComponent(typeof(EnemyBody))]
     public sealed class EnemySoldier : MonoBehaviour
@@ -52,6 +55,8 @@ namespace Strefa.Enemies
         public float HighReadyPitch = -50f;
         public LayerMask Mask = ~0;
         public int MaxMarks = 24;
+        [Tooltip("Kula bliżej niż tyle od tułowia (m) to ostrzał.")]
+        public float NearMissRadius = 2f;
 
         private static int _spawned;
         /// <summary>Żywi żołnierze w scenie (kandydaci na cel dla wrogich frakcji).</summary>
@@ -60,7 +65,10 @@ namespace Strefa.Enemies
         public const string ShotNoisePrefix = "Strzał przeciwnika:";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetActive() => Active.Clear();
+        private static void ResetActive() { Active.Clear(); WentDown = null; }
+
+        /// <summary>Żołnierz wypadł z walki (ranny na ziemi albo zabity, raz): oddziały wrogich frakcji liczą to w morale.</summary>
+        public static event System.Action<EnemySoldier> WentDown;
 
         private PerceptionModel _perception;
         private SoldierBrain _brain;
@@ -88,6 +96,8 @@ namespace Strefa.Enemies
         private readonly MuzzleFlash _flash = new MuzzleFlash();
         private ImpactMarks _marks;
         private readonly RaycastHit[] _hits = new RaycastHit[16];
+        private bool _outReported, _weaponDropped, _surrendered;
+        private PrisonerFate _fate;
 
         private string OverlayKey => $"Żołnierz: {(body != null ? body.DisplayName : name)}";
         public PerceptionModel Perception => _perception;
@@ -95,6 +105,13 @@ namespace Strefa.Enemies
         public FactionId Faction { get => faction; set => faction = value; }
         public bool IsAlive => Alive;
         public bool Crouched => _crouched;
+        public bool IsDowned => body != null && body.Downed;
+        public bool IsSurrendered => _surrendered && Alive;
+        /// <summary>Walczy (żywy, nie leży, nie poddał się): tylko taki jest celem dla innych.</summary>
+        public bool IsThreat => Alive && !IsDowned && !_surrendered;
+        public PrisonerFate Fate => _fate;
+        public EnemyBody Body => body;
+        public string DisplayName => body != null ? body.DisplayName : name;
 
         /// <summary>Dołącza do oddziału: model członka (raport i rozkazy) i doktryna (frakcja, czujność, ogień).</summary>
         public void JoinSquad(SquadMember member, SquadDoctrine doctrine)
@@ -153,14 +170,16 @@ namespace Strefa.Enemies
         {
             if (!Active.Contains(this)) Active.Add(this);
             NoiseBus.Emitted += OnNoise;
-            if (body != null) { body.Died += OnDied; body.Hurt += OnHurt; }
+            ShotTraces.Fired += OnShotTrace;
+            if (body != null) { body.Died += OnDied; body.Hurt += OnHurt; body.WentDown += OnWentDown; }
         }
 
         private void OnDisable()
         {
             Active.Remove(this);
             NoiseBus.Emitted -= OnNoise;
-            if (body != null) { body.Died -= OnDied; body.Hurt -= OnHurt; }
+            ShotTraces.Fired -= OnShotTrace;
+            if (body != null) { body.Died -= OnDied; body.Hurt -= OnHurt; body.WentDown -= OnWentDown; }
             if (_id != 0) CombatDirector.Shared.Release(_id);
         }
 
@@ -177,7 +196,8 @@ namespace Strefa.Enemies
         {
             float now = Time.time;
             _flash.Tick(now);
-            if (!Alive) return;
+            if (!Alive || IsDowned) return;
+            if (_fate == PrisonerFate.Released) { ActReleased(); return; }
             FindPlayer();
             if (_timer.Due(now)) Think(now, _timer.Elapsed);
             Act(now, Time.deltaTime);
@@ -258,6 +278,8 @@ namespace Strefa.Enemies
                 _member.ContactPosition = _perception.AssumedPosition;
                 _member.ContactUncertainty = _perception.ContactUncertainty;
                 _member.ContactTime = _perception.LastContactTime;
+                _member.Downed = false;
+                _member.Wounded = body.Vitals.Severity;
                 if (_member.Informed)
                     _perception.Inform(_member.InformedPosition, _member.InformedUncertainty, _member.InformedTime,
                         now - _member.InformedTime < profile.Perception.CombatMemorySeconds);
@@ -281,7 +303,10 @@ namespace Strefa.Enemies
                 Role = _member != null ? _member.Role : SquadRole.None,
                 HasOrder = hasOrder,
                 DistanceToOrder = hasOrder ? Flat(_member.MoveTo - transform.position) : 0f,
+                Shaken = _member != null && _member.MoraleState >= MoraleState.Shaken && _member.MoraleState < MoraleState.Broken,
+                Break = _member != null ? _member.Break : BreakKind.None,
             };
+            if (_surrendered) context.Break = BreakKind.Surrender;
             var previous = _brain.Current;
             var action = _brain.Decide(context, now);
             if (action != previous) Enter(previous, action, now);
@@ -334,7 +359,11 @@ namespace Strefa.Enemies
                     Stop();
                     break;
                 case SoldierAction.FollowOrder:
+                case SoldierAction.Flee:
                     if (_member != null && _member.HasMove) GoTo(_member.MoveTo, _member.Run ? profile.RunSpeed : profile.WalkSpeed);
+                    break;
+                case SoldierAction.Surrender:
+                    Surrender();
                     break;
                 default:
                     if (_perception.Alertness == Alertness.Combat) Stop();
@@ -391,9 +420,16 @@ namespace Strefa.Enemies
                     if (now >= _aimReadyAt) ShootTick(now);
                     break;
                 case SoldierAction.FollowOrder:
+                case SoldierAction.Flee:
                     if (_member != null && _member.HasMove && (!_hasDestination || Flat(_destination - _member.MoveTo) > 0.75f))
                         GoTo(_member.MoveTo, _member.Run ? profile.RunSpeed : profile.WalkSpeed);
-                    if (Moving) face = null;
+                    if (Moving || action == SoldierAction.Flee) face = null;
+                    break;
+                case SoldierAction.Surrender:
+                    // Klęczy z rękami w górze, nie obraca się.
+                    Stop();
+                    crouch = true;
+                    face = null;
                     break;
                 case SoldierAction.Reload:
                     stance = ReadyStance.LowReady;
@@ -457,7 +493,9 @@ namespace Strefa.Enemies
             {
                 (_marks ??= new ImpactMarks(MaxMarks, 0.04f)).Place(hit.point, hit.normal);
                 Debug.DrawLine(origin, hit.point, Color.yellow, 1f);
+                ShotTraces.Emit(origin, hit.point, ShotNoisePrefix + (int)faction);
             }
+            else ShotTraces.Emit(origin, origin + missDir * fire.Range, ShotNoisePrefix + (int)faction);
         }
 
         /// <summary>Tłumienie: seria w zakładaną pozycję (z rozrzutem niepewności), bez trafień, tylko ślady.</summary>
@@ -470,7 +508,9 @@ namespace Strefa.Enemies
             {
                 (_marks ??= new ImpactMarks(MaxMarks, 0.04f)).Place(hit.point, hit.normal);
                 Debug.DrawLine(origin, hit.point, new Color(1f, 0.6f, 0.1f), 1f);
+                ShotTraces.Emit(origin, hit.point, ShotNoisePrefix + (int)faction);
             }
+            else ShotTraces.Emit(origin, origin + dir * profile.Fire.Range, ShotNoisePrefix + (int)faction);
         }
 
         /// <summary>Strzał do wrogiego żołnierza: szansa z profilu i doktryny, potem prawdziwy promień (trafia to, co na drodze).</summary>
@@ -482,7 +522,8 @@ namespace Strefa.Enemies
                 * Mathf.Lerp(1f, 0.4f, Mathf.InverseLerp(10f, 50f, distance)) * (_targetSoldier._crouched ? 0.6f : 1f);
             Vector3 point = Random.value < chance ? aim : NearMiss.Point(aim, Random.insideUnitSphere * fire.MissSpread, fire.MissMinOffset);
             Vector3 dir = (point - origin).normalized;
-            if (!FirstHit(origin, dir, fire.Range, false, out var hit)) return;
+            if (!FirstHit(origin, dir, fire.Range, false, out var hit)) { ShotTraces.Emit(origin, origin + dir * fire.Range, ShotNoisePrefix + (int)faction); return; }
+            ShotTraces.Emit(origin, hit.point, ShotNoisePrefix + (int)faction);
             var receiver = hit.collider.GetComponentInParent<IBulletReceiver>();
             if (receiver != null && !hit.collider.transform.IsChildOf(transform))
             {
@@ -505,7 +546,7 @@ namespace Strefa.Enemies
             float bestScore = float.MaxValue;
             if (_player != null) Consider(_player.transform, null, ref best, ref bestSoldier, ref bestScore);
             foreach (var other in Active)
-                if (other != null && other != this && other.IsAlive && Factions.Hostile(faction, other.faction))
+                if (other != null && other != this && other.IsThreat && Factions.Hostile(faction, other.faction))
                     Consider(other.transform, other, ref best, ref bestSoldier, ref bestScore);
             _target = best;
             _targetSoldier = bestSoldier;
@@ -585,7 +626,7 @@ namespace Strefa.Enemies
         /// <summary>Broń przy barku: low ready w dół, high ready w górę, przed siebie wycelowana w gracza.</summary>
         private void AimWeapon(ReadyStance stance, float dt)
         {
-            if (weaponPivot == null) return;
+            if (weaponPivot == null || _weaponDropped) return;
             Vector3 local = _crouched ? PivotCrouch : HipFire && stance == ReadyStance.Forward ? PivotHip : PivotStand;
             weaponPivot.localPosition = Vector3.Lerp(weaponPivot.localPosition, local, Mathf.Clamp01(dt * 8f));
             Quaternion target;
@@ -612,6 +653,15 @@ namespace Strefa.Enemies
             if (!_perception.Hear(Eye, e.Position, e.Radius, now, shot ? 2.5f : 1f)) return;
             if (shot && Vector3.Distance(e.Position, transform.position) < profile.Fire.UnderFireRadius
                 && _perception.Alertness == Alertness.Combat) _lastUnderFire = now;
+        }
+
+        /// <summary>Kula przeleciała obok (gracza albo wrogiej frakcji): ostrzał, nawet bez trafienia.</summary>
+        private void OnShotTrace(ShotTrace trace)
+        {
+            if (!Alive || IsDowned) return;
+            bool enemyShot = TryShotFaction(trace.Source, out var shooter);
+            if (enemyShot ? !Factions.Hostile(faction, shooter) : trace.Source != WeaponShooter.ShotNoiseSource) return;
+            if (trace.PassesNear(transform.position + Vector3.up * 1.1f, NearMissRadius)) _lastUnderFire = Time.time;
         }
 
         private static bool TryShotFaction(string source, out FactionId shooter)
@@ -642,17 +692,72 @@ namespace Strefa.Enemies
             if (agent != null) agent.enabled = false;
             foreach (var rb in body.Bodies) if (rb != null) rb.interpolation = RigidbodyInterpolation.Interpolate;
             DebugOverlay.SetLine(OverlayKey, "nie żyje");
-            // Broń wypada z rąk.
-            if (weaponPivot != null)
-            {
-                weaponPivot.SetParent(null, true);
-                var box = weaponPivot.gameObject.AddComponent<BoxCollider>();
-                box.center = new Vector3(0f, 0f, 0.3f);
-                box.size = new Vector3(0.06f, 0.2f, 0.9f);
-                var weaponBody = weaponPivot.gameObject.AddComponent<Rigidbody>();
-                weaponBody.mass = 3.5f;
-            }
+            DropWeapon();
+            ReportOut();
             enabled = false;
+        }
+
+        /// <summary>Padł ranny: przed ułożeniem ciała agent stop (inaczej NavMeshAgent przestawia korzeń), broń wypada.</summary>
+        private void OnWentDown(EnemyBody enemy)
+        {
+            if (_id != 0) CombatDirector.Shared.Release(_id);
+            if (agent != null) agent.enabled = false;
+            SetCrouch(false);
+            DropWeapon();
+            if (_member != null) { _member.Downed = true; _member.Wounded = body.Vitals.Severity; }
+            DebugOverlay.SetLine(OverlayKey, "ranny na ziemi");
+            ReportOut();
+        }
+
+        private void ReportOut()
+        {
+            if (_outReported) return;
+            _outReported = true;
+            WentDown?.Invoke(this);
+        }
+
+        /// <summary>Broń wypada z rąk (luźny przedmiot z fizyką; jeszcze nie przedmiot ekwipunku).</summary>
+        private void DropWeapon()
+        {
+            if (_weaponDropped || weaponPivot == null) return;
+            _weaponDropped = true;
+            weaponPivot.SetParent(null, true);
+            var box = weaponPivot.gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, 0f, 0.3f);
+            box.size = new Vector3(0.06f, 0.2f, 0.9f);
+            var weaponBody = weaponPivot.gameObject.AddComponent<Rigidbody>();
+            weaponBody.mass = 3.5f;
+        }
+
+        /// <summary>Poddanie: broń na ziemię, ręce do góry, klęka; nie jest już celem ani strzelcem.</summary>
+        private void Surrender()
+        {
+            if (_surrendered) return;
+            _surrendered = true;
+            if (_id != 0) CombatDirector.Shared.Release(_id);
+            Stop();
+            DropWeapon();
+            body.HandsUp();
+            DebugOverlay.SetLine(OverlayKey, "poddał się");
+        }
+
+        /// <summary>Gracz zdecydował o jeńcu (plansza przy F). Na razie tylko stan; zdarzenia fabularne później.</summary>
+        public void SetFate(PrisonerFate fate, Vector3 player)
+        {
+            if (!IsSurrendered || _fate != PrisonerFate.None) return;
+            _fate = fate;
+            if (fate != PrisonerFate.Released) return;
+            // Puszczony: odchodzi spokojnie od gracza.
+            Vector3 away = transform.position - player;
+            away.y = 0f;
+            away = away.sqrMagnitude > 0.01f ? away.normalized : transform.forward;
+            SetCrouch(false);
+            GoTo(transform.position + away * 40f, profile.WalkSpeed);
+        }
+
+        private void ActReleased()
+        {
+            if (Arrived()) Stop();
         }
 
         // ---------- fizyka ----------

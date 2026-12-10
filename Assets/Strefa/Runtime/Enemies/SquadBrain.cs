@@ -24,6 +24,18 @@ namespace Strefa.Enemies
         public Vector3 ContactPosition;
         public float ContactUncertainty;
         public float ContactTime = float.NegativeInfinity;
+        /// <summary>Ranny na ziemi: żyje, nie walczy, woła o pomoc, wykrwawia się.</summary>
+        public bool Downed;
+        /// <summary>Ciężkość ran 0–1 (ból, utrata krwi); przyrost obniża morale.</summary>
+        public float Wounded;
+
+        // ---------- morale (stan w mózgu oddziału) ----------
+        /// <summary>Jedna ukryta liczba morale (tworzy ją mózg oddziału z doktryny).</summary>
+        public MoraleModel Morale { get; internal set; }
+        public MoraleState MoraleState => Morale != null ? Morale.State : MoraleState.Steady;
+        public BreakKind Break => Morale != null ? Morale.Break : BreakKind.None;
+        /// <summary>Żyje, nie leży i nie jest złamany: bierze udział w planie oddziału.</summary>
+        public bool Able => Alive && !Downed && (Morale == null || !Morale.Broken);
 
         // ---------- wyjście ----------
         public bool IsLeader { get; internal set; }
@@ -40,8 +52,16 @@ namespace Strefa.Enemies
         public float InformedUncertainty { get; internal set; }
         /// <summary>Kiedy widziano wroga w <see cref="InformedPosition"/>.</summary>
         public float InformedTime { get; internal set; }
+        /// <summary>Ranny: indeks ciągnącego go ratownika (-1: nikt). Świat przesuwa ciało za ratownikiem.</summary>
+        public int DraggedBy { get; internal set; } = -1;
+        /// <summary>Ratownik: indeks ciągniętego rannego (-1: nikogo).</summary>
+        public int Dragging { get; internal set; } = -1;
+        /// <summary>Ranny już odciągnięty do osłony.</summary>
+        public bool Rescued { get; internal set; }
 
         internal float LastBark = float.NegativeInfinity;
+        internal float LastHelp = float.NegativeInfinity;
+        internal Vector3 FleePoint;
 
         internal void ClearOrder()
         {
@@ -148,6 +168,53 @@ namespace Strefa.Enemies
             return best;
         }
 
+        /// <summary>
+        /// Punkt z dala od zagrożenia: osłona najdalej od <paramref name="threat"/>, najdalej <paramref name="maxDistance"/> od
+        /// <paramref name="from"/> i dalej od zagrożenia niż <paramref name="from"/> (chroniąca od zagrożenia ma 3 m przewagi). -1: brak.
+        /// </summary>
+        public static int FallbackPoint(IReadOnlyList<CoverPoint> points, Vector3 from, Vector3 threat, float maxDistance, ICoverProbe probe, CoverSettings s)
+        {
+            if (points == null) return -1;
+            float myDistance = Flat(threat - from);
+            int best = -1;
+            float bestScore = float.NegativeInfinity;
+            for (int i = 0; i < points.Count; i++)
+            {
+                var p = points[i];
+                if (Flat(p.Position - from) > maxDistance) continue;
+                float distance = Flat(threat - p.Position);
+                if (distance < myDistance + 2f) continue;
+                float score = distance + (CoverScorer.Protects(p, threat, probe, s) ? 3f : 0f);
+                if (score > bestScore) { bestScore = score; best = i; }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Skok w odwrocie: osłona dalej od zagrożenia (o co najmniej 1,5 m) i bliżej punktu odwrotu niż żołnierz, najdalej
+        /// <paramref name="step"/> od niego. -1: brak.
+        /// </summary>
+        public static int RetreatCover(IReadOnlyList<CoverPoint> points, Vector3 me, Vector3 threat, Vector3 goal, ICoverProbe probe, CoverSettings s,
+            float step, ICollection<int> taken)
+        {
+            if (points == null) return -1;
+            float myThreat = Flat(threat - me), myGoal = Flat(goal - me);
+            int best = -1;
+            float bestScore = float.NegativeInfinity;
+            for (int i = 0; i < points.Count; i++)
+            {
+                if (taken != null && taken.Contains(i)) continue;
+                var p = points[i];
+                if (Flat(p.Position - me) > step) continue;
+                if (Flat(threat - p.Position) < myThreat + 1.5f) continue;
+                float toGoal = Flat(goal - p.Position);
+                if (toGoal >= myGoal) continue;
+                float score = CoverScorer.Score(p, me, threat, probe, s) + (1f - toGoal / Mathf.Max(1f, myGoal));
+                if (score > bestScore) { bestScore = score; best = i; }
+            }
+            return best;
+        }
+
         /// <summary>Skok: osłona bliżej zagrożenia (o co najmniej 1,5 m), najdalej <paramref name="step"/> od żołnierza. -1: brak.</summary>
         public static int BoundCover(IReadOnlyList<CoverPoint> points, Vector3 me, Vector3 threat, ICoverProbe probe, CoverSettings s, float step, ICollection<int> taken)
         {
@@ -172,10 +239,13 @@ namespace Strefa.Enemies
     /// Mózg oddziału (czysty C#, 2–4 Hz): wspólna wiedza (zakładana pozycja wroga z promieniem; kontakt jednego dociera do reszty
     /// z opóźnieniem zależnym od koordynacji), dowódca jako źródło koordynacji (po jego śmierci chaos, potem następca ze słabszą
     /// koordynacją), wybór planu z tabeli wierszy doktryny (utility) i rozdanie ról oraz rozkazów ruchu. Okrzyki po decyzjach.
+    /// Etap 5: morale członków (<see cref="MoraleModel"/>: straty, dowódca, rany, ostrzał, bilans strat, spokój), złamani uciekają
+    /// albo się poddają, plan odwrotu z wiersza doktryny, ranni na ziemi wołają o pomoc, a zadanie ratunku (wiersze
+    /// <see cref="SquadPlan.Rescue"/>) wysyła ratownika, który ciągnie rannego do osłony.
     /// </summary>
     public sealed class SquadBrain
     {
-        public const int PlanCount = 7;
+        public const int PlanCount = 8;
         private const float ForgetSeconds = 60f;
 
         public readonly SquadDoctrine Doctrine;
@@ -207,6 +277,19 @@ namespace Strefa.Enemies
         private bool _flankFact;
         private float _boundSince;
 
+        // Morale, odwrót, ratunek.
+        private readonly System.Random _random;
+        private readonly bool[] _lost, _rescueRolled;
+        private readonly float[] _wound;
+        private readonly int[] _retreatCover;
+        private readonly Vector3[] _retreatStep;
+        private readonly bool[] _retreatHasStep;
+        private float _lastTick = float.NaN;
+        private Vector3 _retreatPoint, _safePoint;
+        private int _retreatTeam;
+        private float _retreatSince;
+        private int _rescuer = -1, _rescued = -1;
+
         public SquadBrain(SquadDoctrine doctrine, int memberCount, int leader = 0, IReadOnlyList<Vector3> route = null,
             IReadOnlyList<CoverPoint> cover = null, ICoverProbe probe = null, CoverSettings coverSettings = null, int seed = 0)
         {
@@ -224,6 +307,14 @@ namespace Strefa.Enemies
             if (_leader >= 0) _members[_leader].IsLeader = true;
             _baseCoordination = Doctrine.Coordination;
             Coordination = _leader >= 0 ? _baseCoordination : 0f;
+            _random = new System.Random(seed * 7919 + 13);
+            _lost = new bool[memberCount];
+            _rescueRolled = new bool[memberCount];
+            _wound = new float[memberCount];
+            _retreatCover = new int[memberCount];
+            _retreatStep = new Vector3[memberCount];
+            _retreatHasStep = new bool[memberCount];
+            foreach (var m in _members) m.Morale = new MoraleModel(Doctrine.Morale);
         }
 
         // ---------- stan ----------
@@ -234,6 +325,10 @@ namespace Strefa.Enemies
         public int Leader => _leader;
         public bool InChaos => !float.IsNegativeInfinity(_chaosUntil);
         public int AliveCount { get; private set; }
+        /// <summary>Żywi, nie leżą i nie są złamani.</summary>
+        public int AbleCount => _alive.Count;
+        public Vector3 RetreatPoint => _retreatPoint;
+        public int RescuerIndex => _rescuer;
 
         // Wspólna wiedza.
         public bool HasContact { get; private set; }
@@ -253,6 +348,17 @@ namespace Strefa.Enemies
         public float CommanderDeathTime { get; private set; } = -1f;
         public float CoordinationBeforeLoss { get; private set; } = -1f;
         public int Successions { get; private set; }
+        public int Retreats { get; private set; }
+        public float FirstRetreatTime { get; private set; } = -1f;
+        public int Surrenders { get; private set; }
+        public int Flights { get; private set; }
+        public float FirstBreakTime { get; private set; } = -1f;
+        public int DownedCount { get; private set; }
+        public int RescuesStarted { get; private set; }
+        public int RescuesCompleted { get; private set; }
+        /// <summary>Straty własne (zabici i ranni na ziemi) i wroga (<see cref="NoteEnemyDown"/>) do bilansu morale.</summary>
+        public int OwnLosses { get; private set; }
+        public int EnemyLosses { get; private set; }
         public int FlankerIndex => Plan == SquadPlan.SuppressAndFlank && !_flankDone ? _flanker : -1;
         public int FlankPointIndex => _flankPoint;
 
@@ -263,9 +369,10 @@ namespace Strefa.Enemies
 
         public void Tick(float now)
         {
-            _alive.Clear();
-            foreach (var m in _members) if (m.Alive) _alive.Add(m);
-            AliveCount = _alive.Count;
+            float dt = float.IsNaN(_lastTick) ? 0f : Mathf.Clamp(now - _lastTick, 0f, 1f);
+            _lastTick = now;
+            RebuildAble();
+            UpdateMorale(now, dt);
             UpdateCommand(now);
             UpdateKnowledge(now);
             var previous = Plan;
@@ -273,11 +380,88 @@ namespace Strefa.Enemies
             Assign(now, Plan != previous);
         }
 
+        /// <summary>Wróg padł (zabity albo ranny na ziemi): otucha dla zdolnych do walki i bilans strat.</summary>
+        public void NoteEnemyDown(float now)
+        {
+            EnemyLosses++;
+            foreach (var m in _members) if (m.Able) m.Morale.Shift(Doctrine.Morale.EnemyDown, now);
+        }
+
+        private void RebuildAble()
+        {
+            _alive.Clear();
+            int alive = 0;
+            foreach (var m in _members)
+            {
+                if (m.Alive) alive++;
+                if (m.Able) _alive.Add(m);
+            }
+            AliveCount = alive;
+        }
+
+        // ---------- morale ----------
+
+        private void UpdateMorale(float now, float dt)
+        {
+            var s = Doctrine.Morale;
+            for (int i = 0; i < _members.Count; i++)
+            {
+                var m = _members[i];
+                if (m.Alive && m.Wounded > _wound[i] + 0.01f)
+                {
+                    m.Morale.Shift(-(m.Wounded - _wound[i]) * s.WoundScale, now);
+                    _wound[i] = m.Wounded;
+                }
+                bool lost = !m.Alive || m.Downed;
+                if (!lost || _lost[i]) continue;
+                _lost[i] = true;
+                OwnLosses++;
+                if (m.Alive) DownedCount++;
+                foreach (var o in _alive)
+                    if (o != m) o.Morale.Shift(-(Flat(o.Position - m.Position) <= s.NearDistance ? s.SquadmateDownNear : s.SquadmateDownFar), now);
+            }
+            RebuildAble();
+
+            float balance = Fact(SquadFact.Combat, now) > 0.5f ? EnemyLosses - OwnLosses : 0f;
+            foreach (var m in _alive) m.Morale.Tick(dt, now, m.UnderFire, balance);
+
+            // Złamani: ucieczka albo poddanie (raz), okrzyk i zła wiadomość dla reszty.
+            foreach (var m in _members)
+            {
+                if (!m.Alive || m.Downed || !m.Morale.Broken || m.Break != BreakKind.None) continue;
+                bool wounded = m.Wounded >= s.WoundedFrom;
+                bool alone = true;
+                foreach (var o in _alive)
+                    if (o != m && !o.Morale.Broken && Flat(o.Position - m.Position) <= s.AloneDistance) { alone = false; break; }
+                bool cornered = HasContact && Flat(AssumedPosition - m.Position) <= s.CorneredDistance;
+                var kind = MoraleRules.ChooseBreak(s, wounded, alone, cornered, (float)_random.NextDouble());
+                m.Morale.SetBreak(kind);
+                if (FirstBreakTime < 0f) FirstBreakTime = now;
+                if (kind == BreakKind.Surrender) { Surrenders++; Bark(m, BarkKind.Surrender, now, force: true); }
+                else
+                {
+                    Flights++;
+                    m.FleePoint = FleePoint(m);
+                    Bark(m, BarkKind.Fleeing, now, force: true);
+                }
+                foreach (var o in _alive) if (o != m) o.Morale.Shift(-s.SquadmateBroke, now);
+            }
+            RebuildAble();
+        }
+
+        private Vector3 FleePoint(SquadMember m)
+        {
+            Vector3 threat = HasContact ? AssumedPosition : m.Position - _heading * 10f;
+            int index = SquadTactics.FallbackPoint(_cover, m.Position, threat, Doctrine.FleeDistance, _probe, _coverSettings);
+            return index >= 0 ? _cover[index].Position : m.Position + FlatDir(m.Position - threat) * Doctrine.FleeDistance;
+        }
+
         private void UpdateCommand(float now)
         {
-            if (_leader >= 0 && !_members[_leader].Alive)
+            if (_leader >= 0 && !_members[_leader].Able)
             {
                 var dead = _members[_leader];
+                foreach (var m in _alive) m.Morale.Shift(-Doctrine.Morale.CommanderDown, now);
                 dead.IsLeader = false;
                 _leader = -1;
                 if (CommanderDeathTime < 0f) { CommanderDeathTime = now; CoordinationBeforeLoss = Coordination; }
@@ -298,7 +482,7 @@ namespace Strefa.Enemies
                     Bark(next, BarkKind.TakingCommand, now, force: true);
                 }
             }
-            Coordination = _leader >= 0 && _members[_leader].Alive ? _baseCoordination : 0f;
+            Coordination = _leader >= 0 && _members[_leader].Able ? _baseCoordination : 0f;
         }
 
         private void UpdateKnowledge(float now)
@@ -360,6 +544,19 @@ namespace Strefa.Enemies
                     int seeing = 0;
                     foreach (var m in _alive) if (m.SeesEnemy) seeing++;
                     return seeing / (float)_alive.Count;
+                case SquadFact.Morale:
+                    if (_alive.Count == 0) return 0f;
+                    float sum = 0f;
+                    foreach (var m in _alive) sum += m.Morale.Value;
+                    return sum / _alive.Count;
+                case SquadFact.WantsRetreat:
+                    if (_alive.Count == 0) return 0f;
+                    int wants = 0;
+                    foreach (var m in _alive) if (m.MoraleState >= MoraleState.Retreat) wants++;
+                    return wants / (float)_alive.Count;
+                case SquadFact.Downed:
+                    foreach (var m in _members) if (m.Alive && m.Downed && !m.Rescued) return 1f;
+                    return 0f;
                 default: return 1f;
             }
         }
@@ -409,6 +606,13 @@ namespace Strefa.Enemies
             {
                 Plan = next;
                 PlanSince = now;
+                if (next == SquadPlan.Retreat)
+                {
+                    Retreats++;
+                    if (FirstRetreatTime < 0f) FirstRetreatTime = now;
+                    PickRetreatPoint();
+                    _retreatTeam = 0; _retreatSince = float.NegativeInfinity;
+                }
                 _flanker = -1; _flankPoint = -1; _flankDone = false;
                 _boundTeam = 0; _boundSince = now;
                 for (int i = 0; i < _boundCover.Length; i++) _boundCover[i] = -1;
@@ -433,15 +637,19 @@ namespace Strefa.Enemies
                 case SquadPlan.Hold:
                     foreach (var m in _alive) m.Role = SquadRole.Overwatch;
                     break;
-                case SquadPlan.Retreat:
+                case SquadPlan.Retreat: AssignRetreat(now, planChanged); break;
+                case SquadPlan.Individual:
+                    // Bez planu: kto chce się wycofać, cofa się sam.
                     foreach (var m in _alive)
                     {
+                        if (m.MoraleState < MoraleState.Retreat || !HasContact) continue;
                         m.Role = SquadRole.Mover;
-                        Vector3 away = FlatDir(m.Position - AssumedPosition);
-                        Order(m, m.Position + away * 10f, run: true);
+                        Order(m, m.Position + FlatDir(m.Position - AssumedPosition) * 10f, run: true);
                     }
                     break;
             }
+            AssignBroken(now);
+            AssignRescue(now);
 
             // Okrzyki po decyzji: nowa rola = zapowiedź zamiaru.
             if (Plan == SquadPlan.Patrol || Plan == SquadPlan.Individual) return;
@@ -530,7 +738,7 @@ namespace Strefa.Enemies
 
         private void AssignSuppressAndFlank(float now)
         {
-            if (_flanker < 0 || !_members[_flanker].Alive)
+            if (_flanker < 0 || !_members[_flanker].Able)
             {
                 _flankDone = false;
                 if (!PickFlank(out _flanker, out _flankPoint, out _flankSide))
@@ -611,6 +819,189 @@ namespace Strefa.Enemies
             }
         }
 
+        // ---------- odwrót ----------
+
+        /// <summary>Punkt odwrotu: najdalsza od zagrożenia osłona w zasięgu <see cref="SquadDoctrine.RetreatDistance"/> (bez osłon: prosto w tył).</summary>
+        private void PickRetreatPoint()
+        {
+            Vector3 center = Center();
+            Vector3 threat = HasContact ? AssumedPosition : center + _heading * 10f;
+            int index = SquadTactics.FallbackPoint(_cover, center, threat, Doctrine.RetreatDistance, _probe, _coverSettings);
+            _retreatPoint = index >= 0 ? _cover[index].Position : center + FlatDir(center - threat) * Doctrine.RetreatDistance;
+            for (int i = 0; i < _retreatHasStep.Length; i++) _retreatHasStep[i] = false;
+        }
+
+        /// <summary>
+        /// Odwrót: skokami (dwie grupy na zmianę, jedna osłania, druga cofa się do osłony bliżej punktu odwrotu) albo
+        /// biegiem wszyscy naraz (<see cref="SquadDoctrine.RetreatByBounds"/>). Na miejscu: osłaniają.
+        /// </summary>
+        private void AssignRetreat(float now, bool planChanged)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, FlatDir(_retreatPoint - AssumedPosition)).normalized;
+            if (!Doctrine.RetreatByBounds)
+            {
+                for (int k = 0; k < _alive.Count; k++)
+                {
+                    var m = _alive[k];
+                    Vector3 spot = _retreatPoint + right * ((k - (_alive.Count - 1) * 0.5f) * 1.5f);
+                    if (Flat(spot - m.Position) <= 2f) { m.Role = SquadRole.Overwatch; continue; }
+                    m.Role = SquadRole.Mover;
+                    Order(m, spot, run: true);
+                }
+                return;
+            }
+            bool swap = planChanged || now - _retreatSince >= Doctrine.BoundSeconds;
+            if (!swap)
+            {
+                bool allArrived = true;
+                for (int k = 0; k < _alive.Count; k++)
+                {
+                    var m = _alive[k];
+                    if (k % 2 != _retreatTeam || !_retreatHasStep[m.Index]) continue;
+                    if (Flat(_retreatStep[m.Index] - m.Position) > 1f) { allArrived = false; break; }
+                }
+                swap = allArrived;
+            }
+            if (swap)
+            {
+                if (!planChanged) _retreatTeam ^= 1;
+                _retreatSince = now;
+                _taken.Clear();
+                for (int k = 0; k < _alive.Count; k++)
+                {
+                    var m = _alive[k];
+                    _retreatHasStep[m.Index] = false;
+                    if (k % 2 != _retreatTeam) continue;
+                    float toGoal = Flat(_retreatPoint - m.Position);
+                    if (toGoal <= 2f) continue;
+                    int index = SquadTactics.RetreatCover(_cover, m.Position, AssumedPosition, _retreatPoint, _probe, _coverSettings, Doctrine.BoundStep, _taken);
+                    if (index >= 0) { _taken.Add(index); _retreatStep[m.Index] = _cover[index].Position; }
+                    else
+                    {
+                        Vector3 side = right * ((k - (_alive.Count - 1) * 0.5f) * 1.5f);
+                        _retreatStep[m.Index] = toGoal <= Doctrine.BoundStep ? _retreatPoint + side
+                            : m.Position + FlatDir(_retreatPoint - m.Position) * Doctrine.BoundStep;
+                    }
+                    _retreatHasStep[m.Index] = true;
+                }
+            }
+            for (int k = 0; k < _alive.Count; k++)
+            {
+                var m = _alive[k];
+                if (k % 2 == _retreatTeam && _retreatHasStep[m.Index])
+                {
+                    m.Role = SquadRole.Mover;
+                    Order(m, _retreatStep[m.Index], run: true);
+                }
+                else m.Role = SquadRole.Overwatch;
+            }
+        }
+
+        // ---------- złamani, ranni, ratunek ----------
+
+        /// <summary>Złamani: uciekający biegnie do swojego punktu, poddany stoi. Ranni na ziemi wołają o pomoc.</summary>
+        private void AssignBroken(float now)
+        {
+            foreach (var m in _members)
+            {
+                if (!m.Alive) continue;
+                if (m.Downed)
+                {
+                    m.Role = SquadRole.Downed;
+                    if (!m.Rescued && m.DraggedBy < 0 && now - m.LastHelp >= Doctrine.HelpBarkSeconds)
+                    {
+                        m.LastHelp = now;
+                        Bark(m, BarkKind.Help, now, force: true);
+                    }
+                    continue;
+                }
+                if (m.Break == BreakKind.Surrender) m.Role = SquadRole.Surrendered;
+                else if (m.Break == BreakKind.Flee)
+                {
+                    m.Role = SquadRole.Fleeing;
+                    Order(m, m.FleePoint, run: true);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Ratunek: raz dla każdego rannego los z wierszy <see cref="SquadPlan.Rescue"/> (wojsko często, bandyci rzadko). Ratownik
+        /// (najbliższy zdolny, raczej nie dowódca) biegnie do rannego, łapie go i idzie z nim do osłony z dala od zagrożenia
+        /// (w odwrocie: do punktu odwrotu). Świat przesuwa ciało rannego za ratownikiem (<see cref="SquadMember.DraggedBy"/>).
+        /// </summary>
+        private void AssignRescue(float now)
+        {
+            if (_rescuer >= 0)
+            {
+                var r = _members[_rescuer];
+                var d = _members[_rescued];
+                if (!r.Able || !d.Alive || !d.Downed) EndRescue(false);
+            }
+            if (_rescuer < 0)
+            {
+                foreach (var d in _members)
+                {
+                    if (!d.Alive || !d.Downed || d.Rescued || _rescueRolled[d.Index] || _alive.Count == 0) continue;
+                    _rescueRolled[d.Index] = true;
+                    float chance = ScorePlan(SquadPlan.Rescue, now);
+                    _planScores[(int)SquadPlan.Rescue] = chance;
+                    if ((float)_random.NextDouble() >= chance) continue;
+                    SquadMember best = null;
+                    float bestDistance = float.MaxValue;
+                    foreach (var m in _alive)
+                    {
+                        float distance = Flat(m.Position - d.Position) + (m.IsLeader && _alive.Count > 1 ? 100f : 0f);
+                        if (distance < bestDistance) { bestDistance = distance; best = m; }
+                    }
+                    if (best == null) continue;
+                    _rescuer = best.Index;
+                    _rescued = d.Index;
+                    RescuesStarted++;
+                    break;
+                }
+            }
+            if (_rescuer < 0) return;
+
+            var rescuer = _members[_rescuer];
+            var downed = _members[_rescued];
+            rescuer.ClearOrder();
+            rescuer.Role = SquadRole.Rescuer;
+            if (downed.DraggedBy != rescuer.Index)
+            {
+                if (Flat(downed.Position - rescuer.Position) > Doctrine.RescueReach) { Order(rescuer, downed.Position, run: true); return; }
+                downed.DraggedBy = rescuer.Index;
+                rescuer.Dragging = downed.Index;
+                _safePoint = SafePoint(downed.Position);
+                Bark(rescuer, BarkKind.Dragging, now, force: true);
+            }
+            if (Flat(_safePoint - rescuer.Position) <= 1.2f) { EndRescue(true); return; }
+            Order(rescuer, _safePoint, run: false);
+        }
+
+        private void EndRescue(bool done)
+        {
+            var r = _members[_rescuer];
+            var d = _members[_rescued];
+            r.Dragging = -1;
+            d.DraggedBy = -1;
+            if (done)
+            {
+                d.Rescued = true;
+                RescuesCompleted++;
+            }
+            else _rescueRolled[d.Index] = false; // ktoś inny może jeszcze spróbować
+            _rescuer = -1;
+            _rescued = -1;
+        }
+
+        private Vector3 SafePoint(Vector3 from)
+        {
+            if (Plan == SquadPlan.Retreat) return _retreatPoint;
+            if (!HasContact) return from;
+            int index = SquadTactics.FallbackPoint(_cover, from, AssumedPosition, 12f, _probe, _coverSettings);
+            return index >= 0 ? _cover[index].Position : from + FlatDir(from - AssumedPosition) * 6f;
+        }
+
         // ---------- pomocnicze ----------
 
         private static void Order(SquadMember m, Vector3 to, bool run)
@@ -680,6 +1071,7 @@ namespace Strefa.Enemies
             SquadPlan.Bound => "skoki",
             SquadPlan.Hold => "trzymać pozycje",
             SquadPlan.Retreat => "odwrót",
+            SquadPlan.Rescue => "ratunek",
             _ => "każdy sam",
         };
 
@@ -689,6 +1081,10 @@ namespace Strefa.Enemies
             SquadRole.Overwatch => "osłania",
             SquadRole.Suppressor => "tłumi",
             SquadRole.Flanker => "flankuje",
+            SquadRole.Rescuer => "ratuje",
+            SquadRole.Fleeing => "ucieka",
+            SquadRole.Surrendered => "poddał się",
+            SquadRole.Downed => "ranny",
             _ => "sam",
         };
 
@@ -698,7 +1094,7 @@ namespace Strefa.Enemies
             var sb = new StringBuilder();
             sb.Append(DisplayName(Plan)).Append(", koordynacja ").Append(Coordination.ToString("0.00"));
             sb.Append(InChaos ? ", CHAOS" : _leader >= 0 ? $", dowódca #{_leader}" : ", bez dowódcy");
-            sb.Append(", żywi ").Append(AliveCount).Append('/').Append(_members.Count);
+            sb.Append(", żywi ").Append(AliveCount).Append('/').Append(_members.Count).Append(", zdolni ").Append(_alive.Count);
             sb.Append(" | wiedza: ").Append(HasContact ? $"±{Uncertainty(now):0.0} m" : "brak");
             sb.Append(" | role: ");
             for (int i = 0; i < _members.Count; i++)
@@ -706,6 +1102,7 @@ namespace Strefa.Enemies
                 if (i > 0) sb.Append(", ");
                 var m = _members[i];
                 sb.Append('#').Append(i).Append(' ').Append(m.Alive ? DisplayName(m.Role) : "†");
+                if (m.Alive && !m.Downed) sb.Append(" (").Append(m.Morale.Value.ToString("0.00")).Append(')');
             }
             return sb.ToString();
         }

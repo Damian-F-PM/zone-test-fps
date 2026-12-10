@@ -8,6 +8,8 @@ namespace Strefa.Enemies
     /// Oddział w scenie: spina mózg oddziału (<see cref="SquadBrain"/>) z żołnierzami (<see cref="EnemySoldier"/>), trasą patrolu
     /// i osłonami. Myśli kilka razy na sekundę (doktryna), żołnierze sami wpisują raport do swoich <see cref="SquadMember"/>
     /// i czytają z nich rolę i rozkazy. Okrzyki: napisy nad mówiącym (IMGUI, bez dźwięku). Linia F3 „Oddział: …”.
+    /// Etap 5: ranni na ziemi i ciężkość ran do morale, ciało ciągniętego rannego idzie za ratownikiem, padnięcie wrogiego
+    /// żołnierza w pobliżu (<see cref="EnemySoldier.WentDown"/>) dodaje otuchy.
     /// </summary>
     public sealed class EnemySquad : MonoBehaviour
     {
@@ -21,6 +23,10 @@ namespace Strefa.Enemies
         [Tooltip("Jak długo widać napis okrzyku (s).")]
         public float BarkSeconds = 2.5f;
         public int BarkFontSize = 16;
+        [Tooltip("Padnięcie wrogiego żołnierza bliżej niż tyle od oddziału (m) liczy się w morale.")]
+        public float EnemyDownRadius = 60f;
+        [Tooltip("Ciągnięty ranny: biodra tyle za ratownikiem (m).")]
+        public float DragOffset = 0.9f;
 
         private SquadBrain _brain;
         private StaggeredTimer _timer;
@@ -54,6 +60,35 @@ namespace Strefa.Enemies
             }
             float interval = 1f / Mathf.Max(0.5f, _brain.Doctrine.ThinkRate);
             _timer = new StaggeredTimer(interval, Time.time + interval * 0.5f);
+            EnemySoldier.WentDown += OnSoldierDown;
+        }
+
+        private void OnSoldierDown(EnemySoldier soldier)
+        {
+            if (_brain == null || soldier == null || members.Contains(soldier)) return;
+            if (!Factions.Hostile(_brain.Doctrine.Faction, soldier.Faction)) return;
+            var center = _brain.Center();
+            if (_brain.AbleCount > 0 && Vector3.Distance(center, soldier.transform.position) > EnemyDownRadius) return;
+            _brain.NoteEnemyDown(Time.time);
+        }
+
+        /// <summary>Ciągnięty ranny idzie za ratownikiem (kinematycznie, co klatkę).</summary>
+        private void LateUpdate()
+        {
+            if (_brain == null) return;
+            for (int i = 0; i < members.Count; i++)
+            {
+                var m = _brain.Members[i];
+                if (m.DraggedBy < 0 || members[i] == null || members[m.DraggedBy] == null || !members[i].IsDowned) continue;
+                var rescuer = members[m.DraggedBy].transform;
+                Vector3 back = -rescuer.forward;
+                back.y = 0f;
+                back = back.sqrMagnitude > 1e-4f ? back.normalized : Vector3.back;
+                Vector3 hips = rescuer.position + back * DragOffset;
+                var body = members[i].Body;
+                body.DragTo(hips, rescuer.position);
+                m.Position = body.Hips != null ? body.Hips.position : members[i].transform.position;
+            }
         }
 
         private void Update()
@@ -66,13 +101,20 @@ namespace Strefa.Enemies
                 var m = _brain.Members[i];
                 var soldier = members[i];
                 m.Alive = soldier != null && soldier.IsAlive;
-                if (m.Alive) m.Position = soldier.transform.position;
+                if (!m.Alive) continue;
+                m.Position = soldier.IsDowned && soldier.Body.Hips != null ? soldier.Body.Hips.position : soldier.transform.position;
+                m.Downed = soldier.IsDowned;
+                m.Wounded = soldier.Body.Vitals.Severity;
             }
             _brain.Tick(now);
             DebugOverlay.SetLine(OverlayKey, _brain.Describe(now));
         }
 
-        private void OnDestroy() => DebugOverlay.RemoveLine(OverlayKey);
+        private void OnDestroy()
+        {
+            EnemySoldier.WentDown -= OnSoldierDown;
+            DebugOverlay.RemoveLine(OverlayKey);
+        }
 
         private void OnGUI()
         {

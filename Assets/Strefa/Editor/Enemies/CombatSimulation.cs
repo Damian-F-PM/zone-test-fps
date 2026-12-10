@@ -180,6 +180,14 @@ namespace Strefa.Editor.Enemies
         public Vector3 Position, Forward = Vector3.forward, Post;
         public float Hp = 100f;
         public bool Alive => Hp > 0f;
+        /// <summary>Ranny na ziemi: nie myśli, wykrwawia się, może go odciągnąć kolega.</summary>
+        public bool Downed;
+        public bool Surrendered;
+        /// <summary>Walczy albo ucieka (cel dla wroga); ranny i poddany nie są celem.</summary>
+        public bool Threat => Alive && !Downed && !Surrendered;
+        /// <summary>Zdolny do walki (oddział: plan, zwycięstwo).</summary>
+        public bool Able => Alive && !Downed && Member.Break == BreakKind.None;
+        public bool OutReported;
         public bool Crouched, InCover, SawLast;
         public SimSoldier Target;
         public float LastUnderFire = float.NegativeInfinity, AimReadyAt, NextShot, ReloadDoneAt = -1f, LastShot = float.NegativeInfinity;
@@ -216,6 +224,13 @@ namespace Strefa.Editor.Enemies
         public float CoordinationAfterSuccession = -1f;
         public float CoordinationEnd;
         public int Barks;
+        public int Retreats;
+        public float FirstRetreatTime = -1f;
+        public int Surrenders, Flights;
+        public float FirstBreakTime = -1f;
+        public int Downed;
+        public int RescuesStarted, Rescues;
+        public float MoraleEnd;
         public readonly float[] PlanSeconds = new float[SquadBrain.PlanCount];
         public float MeanShooters => ShooterSamples > 0 ? ShooterSum / ShooterSamples : 0f;
     }
@@ -235,12 +250,22 @@ namespace Strefa.Editor.Enemies
     /// Symulacja starcia dwóch oddziałów bez gracza i bez Play Mode (czysty C# na modelach z <c>Strefa.Enemies</c>):
     /// <see cref="SquadBrain"/> i <see cref="SoldierBrain"/> jak w scenie, świat z <see cref="GridWorld"/>. Ogień między przeciwnikami
     /// z szansy profilu i doktryny (zasłona przez siatkę), trafienie = 34 punkty z 100 (trzy zabijają). Krok 0,1 s.
+    /// Etap 5: trafiony do <see cref="DownHp"/> pada ranny z szansą <see cref="DownChance"/> (leży, wykrwawia się, kolega może go
+    /// odciągnąć), morale z <see cref="SquadBrain"/> (ucieczka, poddanie, odwrót). Zasadzka (<see cref="Ambush"/>): oddział na trasie,
+    /// „gracz” (jeden twardy strzelec) zabija dwóch szybko, potem walczy zwyczajnie.
     /// </summary>
     public sealed class CombatSimulation
     {
         public const float Step = 0.1f;
         public const float Damage = 34f;
         public const float NoiseRadius = 60f;
+        public const float DownHp = 40f;
+        public const float DownChance = 0.6f;
+        /// <summary>Wykrwawianie rannego na ziemi (punkty na sekundę): ok. 2 min.</summary>
+        public const float DownedBleed = 0.25f;
+        public const float DragOffset = 0.9f;
+        /// <summary>Zasadzka: miejsce „gracza” (za niską skrzynią przy wschodnim płocie, na trasie bandytów).</summary>
+        public static readonly Vector3 AmbushPosition = new Vector3(10f, 0f, 12f);
 
         public readonly GridWorld World;
         public readonly List<CoverPoint> Cover;
@@ -250,6 +275,9 @@ namespace Strefa.Editor.Enemies
         private readonly List<StaggeredTimer> _squadTimers = new List<StaggeredTimer>();
         private readonly System.Random _random;
         private float _lastTimeline = -1f;
+        private SimSoldier _ambusher;
+        private int _ambushKills;
+        private float _nextAmbushKill = -1f;
 
         public float Time { get; private set; }
         public readonly CombatMetrics Metrics = new CombatMetrics();
@@ -272,6 +300,30 @@ namespace Strefa.Editor.Enemies
             var sim = new CombatSimulation(world, seed);
             sim.AddSquad(army ?? SquadDoctrineBuilder.BuildArmy(), SkirmishLayout.ArmySpawn, SkirmishLayout.ArmyYaw, SkirmishLayout.ArmyLeader, SkirmishLayout.ArmyRoute);
             sim.AddSquad(bandits ?? SquadDoctrineBuilder.BuildBandits(), SkirmishLayout.BanditSpawn, SkirmishLayout.BanditYaw, SkirmishLayout.BanditLeader, SkirmishLayout.BanditRoute);
+            return sim;
+        }
+
+        /// <summary>
+        /// Zasadzka (pokój testowy morale): oddział <paramref name="squad"/> (4, dowódca) idzie trasą bandytów; „gracz” stoi przy
+        /// <see cref="AmbushPosition"/> (twardy, bez morale), po wypatrzeniu zabija dwóch w ok. 2 s, potem strzela zwyczajnie.
+        /// Sprawdza, czy oddział się łamie (bandyci) albo wycofuje w porządku (wojsko).
+        /// </summary>
+        public static CombatSimulation Ambush(int seed, SquadDoctrine squad, int kills = 2)
+        {
+            float hw = SkirmishLayout.Width / 2f;
+            var world = new GridWorld(new Vector3(-hw - 0.5f, 0f, -0.5f), new Vector3(hw + 0.5f, 0f, SkirmishLayout.Depth + 0.5f));
+            foreach (var b in SkirmishLayout.Fence()) world.AddBox(b.Center, b.Size);
+            foreach (var b in SkirmishLayout.Cover()) world.AddBox(b.Center, b.Size);
+            var sim = new CombatSimulation(world, seed);
+            sim.AddSquad(squad, SkirmishLayout.BanditSpawn, SkirmishLayout.BanditYaw, SkirmishLayout.BanditLeader, SkirmishLayout.BanditRoute);
+            var player = SquadDoctrineBuilder.BuildArmy();
+            player.DisplayName = "Gracz";
+            player.Faction = FactionId.Player;
+            player.Morale.ShakenBelow = player.Morale.RetreatBelow = player.Morale.BreakBelow = 0f;
+            sim.AddSquad(player, new[] { AmbushPosition }, 0f, 0, null);
+            sim._ambusher = sim.Soldiers[sim.Soldiers.Count - 1];
+            sim._ambusher.Hp = 1000f;
+            sim._ambushKills = kills;
             return sim;
         }
 
@@ -318,7 +370,7 @@ namespace Strefa.Editor.Enemies
             {
                 int sidesAlive = 0;
                 foreach (var members in _squadMembers)
-                    foreach (var s in members) if (s.Alive) { sidesAlive++; break; }
+                    foreach (var s in members) if (s.Able) { sidesAlive++; break; }
                 return sidesAlive < 2;
             }
         }
@@ -340,17 +392,69 @@ namespace Strefa.Editor.Enemies
                 foreach (var s in _squadMembers[q])
                 {
                     s.Member.Alive = s.Alive;
-                    if (s.Alive) s.Member.Position = s.Position;
+                    if (!s.Alive) continue;
+                    s.Member.Position = s.Position;
+                    s.Member.Downed = s.Downed;
+                    s.Member.Wounded = Mathf.Clamp01(1f - s.Hp / 100f);
                 }
                 Squads[q].Tick(Time);
             }
             foreach (var s in Soldiers)
             {
                 if (!s.Alive) continue;
+                if (s.Downed)
+                {
+                    s.Hp -= DownedBleed * Step;
+                    if (!s.Alive) { s.DeathTime = Time; s.Member.Alive = false; }
+                    continue;
+                }
                 if (s.Timer.Due(Time)) Think(s, s.Timer.Elapsed);
                 Act(s, Step);
             }
+            Drag();
+            AmbushTick();
             Sample();
+        }
+
+        /// <summary>Ciągnięty ranny idzie za ratownikiem.</summary>
+        private void Drag()
+        {
+            for (int q = 0; q < _squadMembers.Count; q++)
+                foreach (var s in _squadMembers[q])
+                {
+                    if (!s.Alive || !s.Downed || s.Member.DraggedBy < 0) continue;
+                    var r = _squadMembers[q][s.Member.DraggedBy];
+                    s.Position = r.Position - r.Forward * DragOffset;
+                }
+        }
+
+        /// <summary>Zasadzka: „gracz” po wypatrzeniu zabija kolejnych widocznych co 1,5 s (najpierw po 0,5 s).</summary>
+        private void AmbushTick()
+        {
+            if (_ambusher == null || _ambushKills <= 0) return;
+            if (!_ambusher.SawLast || _ambusher.Target == null || !_ambusher.Target.Threat) return;
+            if (_nextAmbushKill < 0f) { _nextAmbushKill = Time + 0.5f; return; }
+            if (Time < _nextAmbushKill) return;
+            var t = _ambusher.Target;
+            _ambusher.Shots++;
+            _ambusher.Hits++;
+            Metrics.Sides[_ambusher.Side].Shots++;
+            Metrics.Sides[_ambusher.Side].Hits++;
+            t.LastUnderFire = Time;
+            t.Hp = 0f;
+            Out(t);
+            _ambushKills--;
+            _nextAmbushKill = Time + 1.5f;
+        }
+
+        /// <summary>Wypadł z walki (zabity albo ranny na ziemi): strata strony, otucha dla wrogich oddziałów (raz).</summary>
+        private void Out(SimSoldier t)
+        {
+            if (!t.Alive) { t.DeathTime = Time; t.Member.Alive = false; }
+            if (t.OutReported) return;
+            t.OutReported = true;
+            Metrics.Sides[t.Side].Losses++;
+            for (int q = 0; q < Squads.Count; q++) if (q != t.Side) Squads[q].NoteEnemyDown(Time);
         }
 
         // ---------- myślenie ----------
@@ -372,7 +476,7 @@ namespace Strefa.Editor.Enemies
             float bestScore = float.MaxValue;
             foreach (var t in Soldiers)
             {
-                if (!t.Alive || t.Side == s.Side) continue;
+                if (!t.Threat || t.Side == s.Side) continue;
                 bool visible = s.Perception.CanSee(Sight(s, t), World);
                 float score = Flat(t.Position - s.Position) - (visible ? 1000f : 0f) - (t == s.Target ? 5f : 0f);
                 if (score < bestScore) { bestScore = score; best = t; }
@@ -420,6 +524,8 @@ namespace Strefa.Editor.Enemies
                 Role = m.Role,
                 HasOrder = m.HasMove,
                 DistanceToOrder = m.HasMove ? Flat(m.MoveTo - s.Position) : 0f,
+                Shaken = m.MoraleState >= MoraleState.Shaken && m.MoraleState < MoraleState.Broken,
+                Break = m.Break,
             };
             var previous = s.Brain.Current;
             var action = s.Brain.Decide(context, Time);
@@ -465,7 +571,12 @@ namespace Strefa.Editor.Enemies
                     Stop(s);
                     break;
                 case SoldierAction.FollowOrder:
+                case SoldierAction.Flee:
                     if (s.Member.HasMove) GoTo(s, s.Member.MoveTo, s.Member.Run ? profile.RunSpeed : profile.WalkSpeed);
+                    break;
+                case SoldierAction.Surrender:
+                    s.Surrendered = true;
+                    Stop(s);
                     break;
                 default:
                     if (s.Perception.Alertness == Alertness.Combat) Stop(s);
@@ -506,8 +617,14 @@ namespace Strefa.Editor.Enemies
                     if (s.ReloadDoneAt > 0f && Time >= s.ReloadDoneAt) { s.ReloadDoneAt = -1f; s.Ammo.Reload(); }
                     break;
                 case SoldierAction.FollowOrder:
+                case SoldierAction.Flee:
                     if (s.Member.HasMove && (!s.HasDestination || Flat(s.Destination - s.Member.MoveTo) > 0.75f))
                         GoTo(s, s.Member.MoveTo, s.Member.Run ? profile.RunSpeed : profile.WalkSpeed);
+                    break;
+                case SoldierAction.Surrender:
+                    Stop(s);
+                    crouch = true;
+                    face = null;
                     break;
             }
             Move(s, dt);
@@ -579,7 +696,7 @@ namespace Strefa.Editor.Enemies
                 if (Flat(o.Position - s.Position) < o.Profile.Fire.UnderFireRadius && o.Perception.Alertness == Alertness.Combat) o.LastUnderFire = Time;
             }
             var t = s.Target;
-            if (!s.SawLast || t == null || !t.Alive)
+            if (!s.SawLast || t == null || !t.Threat)
             {
                 // Tłumienie: kto stoi przy zakładanej pozycji, jest pod ostrzałem.
                 foreach (var o in Soldiers)
@@ -596,11 +713,13 @@ namespace Strefa.Editor.Enemies
             Metrics.Sides[s.Side].Hits++;
             t.Hp -= Damage;
             t.Perception.Alert(s.Position, t.Profile.Perception.HeardUncertainty, Time);
-            if (!t.Alive)
+            if (!t.Alive) Out(t);
+            else if (!t.Downed && t.Hp <= DownHp && _random.NextDouble() < DownChance)
             {
-                t.DeathTime = Time;
-                t.Member.Alive = false;
-                Metrics.Sides[t.Side].Losses++;
+                t.Downed = true;
+                t.Member.Downed = true;
+                Stop(t);
+                Out(t);
             }
         }
 
@@ -630,10 +749,19 @@ namespace Strefa.Editor.Enemies
                 side.CoordinationBefore = brain.CoordinationBeforeLoss;
                 if (side.SuccessionTime < 0f && brain.Successions > 0) { side.SuccessionTime = Time; side.CoordinationAfterSuccession = brain.Coordination; }
                 side.CoordinationEnd = brain.Coordination;
+                side.Retreats = brain.Retreats;
+                side.FirstRetreatTime = brain.FirstRetreatTime;
+                side.Surrenders = brain.Surrenders;
+                side.Flights = brain.Flights;
+                side.FirstBreakTime = brain.FirstBreakTime;
+                side.Downed = brain.DownedCount;
+                side.RescuesStarted = brain.RescuesStarted;
+                side.Rescues = brain.RescuesCompleted;
+                side.MoraleEnd = brain.Fact(SquadFact.Morale, Time);
                 if (timeline)
-                    Metrics.Timeline.Add(string.Format(CultureInfo.InvariantCulture, "{0:0.0};{1};{2};{3};{4:0.00};{5};{6};{7};{8:0.0}",
+                    Metrics.Timeline.Add(string.Format(CultureInfo.InvariantCulture, "{0:0.0};{1};{2};{3};{4:0.00};{5};{6};{7};{8:0.0};{9};{10:0.00}",
                         Time, side.Name, alive, SquadBrain.DisplayName(brain.Plan), brain.Coordination, brain.InChaos ? "chaos" : brain.Leader.ToString(),
-                        shooters, brain.HasContact ? 1 : 0, brain.Uncertainty(Time)));
+                        shooters, brain.HasContact ? 1 : 0, brain.Uncertainty(Time), brain.AbleCount, brain.Fact(SquadFact.Morale, Time)));
             }
         }
 
@@ -642,7 +770,7 @@ namespace Strefa.Editor.Enemies
             Metrics.Duration = Time;
             var alive = new int[Squads.Count];
             for (int q = 0; q < Squads.Count; q++)
-                foreach (var s in _squadMembers[q]) if (s.Alive) alive[q]++;
+                foreach (var s in _squadMembers[q]) if (s.Able) alive[q]++;
             int winners = 0, winner = -1;
             for (int q = 0; q < alive.Length; q++) if (alive[q] > 0) { winners++; winner = q; }
             Metrics.Winner = winners == 1 ? Metrics.Sides[winner].Name : "remis";
@@ -655,7 +783,7 @@ namespace Strefa.Editor.Enemies
 
         // ---------- zapis ----------
 
-        public static string TimelineHeader => "czas;strona;zywi;plan;koordynacja;dowodca;strzelajacy;kontakt;niepewnosc";
+        public static string TimelineHeader => "czas;strona;zywi;plan;koordynacja;dowodca;strzelajacy;kontakt;niepewnosc;zdolni;morale";
 
         /// <summary>Podsumowanie przebiegów jako JSON (ręcznie, z kropką dziesiętną).</summary>
         public static string ToJson(IReadOnlyList<CombatMetrics> runs)
@@ -677,6 +805,8 @@ namespace Strefa.Editor.Enemies
                         s.Shots, s.Hits, s.Flanks, s.FirstFlankTime));
                     sb.Append(F("\"smierc_dowodcy\": {0:0.0}, \"koordynacja_przed\": {1:0.00}, \"nastepca_o\": {2:0.0}, \"koordynacja_nastepcy\": {3:0.00}, \"koordynacja_koniec\": {4:0.00}, \"okrzyki\": {5}, ",
                         s.CommanderDeathTime, s.CoordinationBefore, s.SuccessionTime, s.CoordinationAfterSuccession, s.CoordinationEnd, s.Barks));
+                    sb.Append(F("\"odwroty\": {0}, \"pierwszy_odwrot\": {1:0.0}, \"poddania\": {2}, \"ucieczki\": {3}, \"zlamanie\": {4:0.0}, \"ranni_na_ziemi\": {5}, \"ratunki_proby\": {6}, \"ratunki\": {7}, \"morale_koniec\": {8:0.00}, ",
+                        s.Retreats, s.FirstRetreatTime, s.Surrenders, s.Flights, s.FirstBreakTime, s.Downed, s.RescuesStarted, s.Rescues, s.MoraleEnd));
                     sb.Append("\"plany_s\": {");
                     for (int p = 0; p < s.PlanSeconds.Length; p++)
                     {

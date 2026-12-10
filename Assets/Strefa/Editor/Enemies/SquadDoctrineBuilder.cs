@@ -10,7 +10,8 @@ namespace Strefa.Editor.Enemies
     /// <summary>
     /// Doktryny oddziałów jako assety w <see cref="SoldierProfileBuilder.Folder"/>: <see cref="BanditsPath"/> (słaba koordynacja,
     /// luźny łuk, broń nisko, ogień od biodra, każdy prawie sam) i <see cref="ArmyPath"/> (klin, szpica w high ready, skoki,
-    /// ogień i oskrzydlenie). Istniejące są nadpisywane (GUID zostaje). <see cref="BuildBandits"/> / <see cref="BuildArmy"/> bez zapisu
+    /// ogień i oskrzydlenie). Etap 5: morale (bandyci łamią się po ok. dwóch stratach i częściej uciekają; wojsko trzyma się dłużej,
+    /// traci ducha po śmierci dowódcy i wycofuje się skokami), wiersze odwrotu i ratunku. Istniejące są nadpisywane (GUID zostaje). <see cref="BuildBandits"/> / <see cref="BuildArmy"/> bez zapisu
     /// (testy i symulacja) z profilami w pamięci.
     /// </summary>
     public static class SquadDoctrineBuilder
@@ -95,9 +96,25 @@ namespace Strefa.Editor.Enemies
                 new PlanRow(SquadPlan.Bound, 0.8f, C.Is(SquadFact.Combat), new C(SquadFact.MembersSeeing, 0f, 0.5f, invert: true),
                     new C(SquadFact.Coordination, 0.3f, 0.6f), new C(SquadFact.Distance, 0.1f, 0.3f)),
                 new PlanRow(SquadPlan.Hold, 0.5f, C.Is(SquadFact.Combat)),
-                // Odwrót: szkic pod etap 5 (morale), na razie wyłączony wagą 0.
-                new PlanRow(SquadPlan.Retreat, 0f, C.Is(SquadFact.Combat), new C(SquadFact.Strength, 0.2f, 0.4f, invert: true)),
+                // Odwrót w porządku (skokami): kontakt i część oddziału chce się wycofać (morale poniżej progu).
+                new PlanRow(SquadPlan.Retreat, 1.5f, C.Is(SquadFact.Contact), new C(SquadFact.WantsRetreat, 0.25f, 0.6f)),
+                // Ratunek: szansa wysłania kogoś po rannego (często, gdy oddział trzyma się i jest zgrany).
+                new PlanRow(SquadPlan.Rescue, 0.7f, C.Is(SquadFact.Downed), new C(SquadFact.Morale, 0.35f, 0.6f), new C(SquadFact.Coordination, 0.2f, 0.5f)),
             };
+            d.Morale = new MoraleSettings
+            {
+                Start = 0.8f, ShakenBelow = 0.6f, RetreatBelow = 0.45f, BreakBelow = 0.2f, Hysteresis = 0.05f,
+                SquadmateDownNear = 0.1f, SquadmateDownFar = 0.06f, NearDistance = 12f, CommanderDown = 0.2f, SquadmateBroke = 0.04f,
+                WoundScale = 0.25f, SuppressionPerSecond = 0.006f, BalancePerSecond = 0.004f,
+                EnemyDown = 0.05f, RecoveryPerSecond = 0.01f, CalmSeconds = 10f,
+                SurrenderBase = 0.1f, SurrenderWounded = 0.3f, SurrenderAlone = 0.2f, SurrenderCornered = 0.25f,
+                WoundedFrom = 0.3f, AloneDistance = 15f, CorneredDistance = 10f,
+            };
+            d.RetreatDistance = 20f;
+            d.RetreatByBounds = true;
+            d.FleeDistance = 35f;
+            d.RescueReach = 1.3f;
+            d.HelpBarkSeconds = 6f;
             d.Barks = DefaultBarks();
         }
 
@@ -144,8 +161,26 @@ namespace Strefa.Editor.Enemies
                 new PlanRow(SquadPlan.Investigate, 0.65f, C.Is(SquadFact.Combat), new C(SquadFact.MembersSeeing, 0f, 0.25f, invert: true)),
                 // Oskrzydlenie tylko wyjątkowo (przy słabej koordynacji wynik spada do zera).
                 new PlanRow(SquadPlan.SuppressAndFlank, 0.7f, C.Is(SquadFact.Combat), C.Is(SquadFact.FlankAvailable), new C(SquadFact.Coordination, 0.3f, 0.8f)),
-                new PlanRow(SquadPlan.Retreat, 0f, C.Is(SquadFact.Combat), new C(SquadFact.Strength, 0.3f, 0.5f, invert: true)),
+                // Odwrót bezładny (wszyscy biegiem), ale zwykle wcześniej się łamią i uciekają pojedynczo.
+                new PlanRow(SquadPlan.Retreat, 1.2f, C.Is(SquadFact.Contact), new C(SquadFact.WantsRetreat, 0.25f, 0.6f)),
+                // Ratunek rzadko.
+                new PlanRow(SquadPlan.Rescue, 0.25f, C.Is(SquadFact.Downed), new C(SquadFact.Morale, 0.4f, 0.6f)),
             };
+            // Łamią się po ok. dwóch stratach; częściej uciekają, niż się poddają.
+            d.Morale = new MoraleSettings
+            {
+                Start = 0.6f, ShakenBelow = 0.45f, RetreatBelow = 0.38f, BreakBelow = 0.3f, Hysteresis = 0.05f,
+                SquadmateDownNear = 0.18f, SquadmateDownFar = 0.12f, NearDistance = 12f, CommanderDown = 0.12f, SquadmateBroke = 0.06f,
+                WoundScale = 0.35f, SuppressionPerSecond = 0.012f, BalancePerSecond = 0.006f,
+                EnemyDown = 0.06f, RecoveryPerSecond = 0.008f, CalmSeconds = 12f,
+                SurrenderBase = 0.05f, SurrenderWounded = 0.3f, SurrenderAlone = 0.15f, SurrenderCornered = 0.3f,
+                WoundedFrom = 0.3f, AloneDistance = 15f, CorneredDistance = 10f,
+            };
+            d.RetreatDistance = 18f;
+            d.RetreatByBounds = false;
+            d.FleeDistance = 35f;
+            d.RescueReach = 1.3f;
+            d.HelpBarkSeconds = 5f;
             d.Barks = new List<BarkLine>
             {
                 new BarkLine(BarkKind.Contact, "Tam jest!"),
@@ -158,8 +193,12 @@ namespace Strefa.Editor.Enemies
                 new BarkLine(BarkKind.CommanderDown, "Szefa trafili!"),
                 new BarkLine(BarkKind.TakingCommand, "Teraz ja tu rządzę!"),
                 new BarkLine(BarkKind.Flanked, "Mam go z boku!"),
-                new BarkLine(BarkKind.Retreating, "Spadamy!"),
+                new BarkLine(BarkKind.Retreating, "Wycofujemy się!"),
                 new BarkLine(BarkKind.Covering, "Kryję cię!"),
+                new BarkLine(BarkKind.Help, "Pomocy! Nie zostawiajcie mnie!"),
+                new BarkLine(BarkKind.Surrender, "Nie strzelaj! Poddaję się!"),
+                new BarkLine(BarkKind.Dragging, "Ciągnę go!"),
+                new BarkLine(BarkKind.Fleeing, "Spadam stąd!"),
             };
         }
 

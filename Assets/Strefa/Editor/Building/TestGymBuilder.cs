@@ -537,7 +537,8 @@ namespace Strefa.Editor.Building
         /// Pole starcia (oddziały, etap 4) z zadaniem: dwa oddziały, wojsko (4, dowódca, klin, G36) i bandyci (4, herszt, luźna
         /// gromada, AKM od biodra), patrolują i trafiają na siebie za murkiem w środku. Decyzja: przeczekać i dobić resztę
         /// zwycięzców (łup z obu), czy najpierw zdjąć dowódcę wojska (chaos, potem słabsza koordynacja następcy) i ryzykować,
-        /// że oba oddziały wezmą na cel gracza. Układ wspólny z symulacją scenariuszy (<see cref="Strefa.Editor.Enemies.SkirmishLayout"/>).
+        /// że oba oddziały wezmą na cel gracza. Etap 5 (morale): dwie szybkie straty łamią bandytów (ucieczka, poddanie), wojsko
+        /// wycofuje się w porządku; decyzja: gonić, puścić czy wziąć jeńca. Układ wspólny z symulacją scenariuszy (<see cref="Strefa.Editor.Enemies.SkirmishLayout"/>).
         /// NavMesh i osłony wypiekane w obszarze pola.
         /// </summary>
         private static void BuildSkirmish(Strefa.Editor.Inventory.ItemCatalog catalog)
@@ -552,7 +553,8 @@ namespace Strefa.Editor.Building
 
             CreateLabel(root, "POLE STARCIA. ZADANIE: dwa oddziały (wojsko z dowódcą i bandyci) patrolują i zaraz na siebie wpadną.\n" +
                 "Przeczekaj i dobij zwycięzców albo najpierw zdejmij dowódcę wojska (bez niego chaos, potem słabszy następca).\n" +
-                "Okrzyki widać jako napisy nad głowami. F3: plan, koordynacja i role oddziałów.", new Vector3(0f, 3.2f, -2.5f));
+                "Zabij szybko dwóch bandytów: reszta ucieka albo się poddaje. Wojsko cofa się skokami i ciąga rannych.\n" +
+                "Gonić, puścić czy wziąć jeńca (F przy poddanym)? Okrzyki nad głowami, F3: plan, role i morale.", new Vector3(0f, 3.4f, -2.5f));
 
             foreach (var b in Strefa.Editor.Enemies.SkirmishLayout.Fence()) GreyboxFactory.Box(b.Name, root, b.Center, b.Size, plank);
             foreach (var b in Strefa.Editor.Enemies.SkirmishLayout.Cover())

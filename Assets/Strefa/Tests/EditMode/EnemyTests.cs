@@ -129,18 +129,31 @@ namespace Strefa.Tests
         [Test]
         public void Vitals_TwoTorsoGunshotsKnockDown_OneLegGunshotNot()
         {
-            Assert.IsFalse(Hit(("gunshot", BodyPart.LeftLeg)).Dead, "jeden postrzał nogi nie powala");
+            Assert.IsFalse(Hit(("gunshot", BodyPart.LeftLeg)).Down, "jeden postrzał nogi nie powala");
             var two = Hit(("gunshot", BodyPart.Torso), ("gunshot", BodyPart.Torso));
-            Assert.IsTrue(two.Dead);
-            Assert.AreEqual("padł z bólu", two.Cause);
+            Assert.IsTrue(two.Downed, "padł z bólu: ranny na ziemi, nie martwy");
+            Assert.IsFalse(two.Dead);
+            Assert.Greater(two.Severity, 0.8f);
             Assert.AreEqual(2, two.Wounds.Wounds.Count, "te same rany co u gracza");
+            for (int i = 0; i < 2000 && !two.Dead; i++) two.Tick(0.5f);
+            Assert.IsTrue(two.Dead, "ranny na ziemi wykrwawia się w kilka minut");
+            Assert.AreEqual("wykrwawienie", two.Cause);
+        }
+
+        [Test]
+        public void Vitals_BloodLossDowns()
+        {
+            var v = Hit(("gunshot", BodyPart.LeftLeg));
+            for (int i = 0; i < 2000 && !v.Downed; i++) v.Tick(0.5f);
+            Assert.IsTrue(v.Downed, "utrata krwi powala, zanim zabije");
+            Assert.IsFalse(v.Dead);
         }
 
         [Test]
         public void Vitals_ArmorBruisesNeedMany()
         {
-            Assert.IsFalse(Hit(("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso)).Dead);
-            Assert.IsTrue(Hit(("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso)).Dead);
+            Assert.IsFalse(Hit(("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso)).Down);
+            Assert.IsTrue(Hit(("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso), ("bruise", BodyPart.Torso)).Downed);
         }
 
         [Test]

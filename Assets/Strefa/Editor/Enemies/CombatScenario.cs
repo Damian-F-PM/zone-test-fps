@@ -12,7 +12,8 @@ namespace Strefa.Editor.Enemies
     /// Scenariusz walki bez gracza: wojsko przeciw bandytom na polu starcia (<see cref="SkirmishLayout"/>), symulowane bez Play Mode
     /// (<see cref="CombatSimulation"/>), kilka przebiegów z różnymi ziarnami. Wynik w <c>Temp/Scenariusze/</c> (względem projektu):
     /// <c>starcie_&lt;czas&gt;.json</c> (podsumowanie przebiegów), <c>..._przebieg.csv</c> (oś czasu pierwszego przebiegu co 1 s)
-    /// i <c>..._okrzyki.csv</c>. Tryb batch:
+    /// i <c>..._okrzyki.csv</c>. Etap 5: do tego zasadzka (<see cref="CombatSimulation.Ambush"/>: bandyci i wojsko na tej samej trasie,
+    /// „gracz” zabija dwóch szybko) w <c>zasadzka_&lt;czas&gt;.json</c>; w logu odwroty, ucieczki, poddania, ratunki i czas złamania. Tryb batch:
     /// <c>Unity.exe -batchmode -quit -projectPath C:\claude\test_fps -executeMethod Strefa.Editor.Enemies.CombatScenario.Run -czas 180 -przebiegi 5 -logFile log.txt</c>.
     /// </summary>
     public static class CombatScenario
@@ -57,13 +58,29 @@ namespace Strefa.Editor.Enemies
             foreach (var line in results[0].BarkLog) barks.AppendLine(line);
             File.WriteAllText(Path.Combine(folder, $"starcie_{stamp}_okrzyki.csv"), barks.ToString(), Encoding.UTF8);
 
+            var ambush = new List<CombatMetrics>();
+            for (int r = 0; r < runs; r++)
+            {
+                ambush.Add(CombatSimulation.Ambush(firstSeed + r, SquadDoctrineBuilder.BuildBandits()).Run(Mathf.Min(seconds, 120f)));
+                ambush.Add(CombatSimulation.Ambush(firstSeed + r, SquadDoctrineBuilder.BuildArmy()).Run(Mathf.Min(seconds, 120f)));
+            }
+            File.WriteAllText(Path.Combine(folder, $"zasadzka_{stamp}.json"), CombatSimulation.ToJson(ambush), Encoding.UTF8);
+
+            foreach (var m in ambush)
+            {
+                var s = m.Sides[0];
+                Debug.Log(string.Format(CultureInfo.InvariantCulture,
+                    "[Zasadzka] ziarno {0}, {1}: straty {2}/{3}, odwrót {4} (od {5:0.0} s), ucieczki {6}, poddania {7}, złamanie {8:0.0} s, ratunki {9}/{10}",
+                    m.Seed, s.Name, s.Losses, s.Start, s.Retreats, s.FirstRetreatTime, s.Flights, s.Surrenders, s.FirstBreakTime, s.Rescues, s.RescuesStarted));
+            }
+
             foreach (var m in results)
             {
                 var sb = new StringBuilder();
                 sb.Append(string.Format(CultureInfo.InvariantCulture, "[Scenariusz] ziarno {0}: {1:0.0} s, pierwszy kontakt {2:0.0} s, wygrywa: {3}", m.Seed, m.Duration, m.FirstContact, m.Winner));
                 foreach (var s in m.Sides)
-                    sb.Append(string.Format(CultureInfo.InvariantCulture, " | {0}: straty {1}/{2}, strzelających max {3} (śr. {4:0.0}), oskrzydlenia {5}, dowódca padł {6:0.0} s",
-                        s.Name, s.Losses, s.Start, s.MaxShooters, s.MeanShooters, s.Flanks, s.CommanderDeathTime));
+                    sb.Append(string.Format(CultureInfo.InvariantCulture, " | {0}: straty {1}/{2} (ranni {3}), strzelających max {4} (śr. {5:0.0}), oskrzydlenia {6}, dowódca padł {7:0.0} s, odwrót {8}, ucieczki {9}, poddania {10}, złamanie {11:0.0} s, ratunki {12}/{13}",
+                        s.Name, s.Losses, s.Start, s.Downed, s.MaxShooters, s.MeanShooters, s.Flanks, s.CommanderDeathTime, s.Retreats, s.Flights, s.Surrenders, s.FirstBreakTime, s.Rescues, s.RescuesStarted));
                 Debug.Log(sb.ToString());
             }
             Debug.Log($"[Scenariusz] Zapisano: {json}");
