@@ -6,7 +6,7 @@ namespace Strefa.Weapons
 {
     /// <summary>
     /// Strzał LPM według trybu ognia (X przełącza: pojedynczy, seria, ciągły; tryby i szybkostrzelność z konfiguracji broni): promień z wylotu lufy (lufa przystrzelana na WeaponDefinition.ZeroDistance), ślad trafienia,
-    /// zapis trafienia w tarczy, odrzut i błysk. Działa po FirstPersonBodySolver, więc lufa jest już na miejscu.
+    /// zapis trafienia w tarczy, trafienie przeciwnika (<see cref="IBulletReceiver"/>), odrzut i błysk. Działa po FirstPersonBodySolver, więc lufa jest już na miejscu.
     /// </summary>
     [DefaultExecutionOrder(110)]
     public sealed class WeaponShooter : MonoBehaviour
@@ -146,6 +146,9 @@ namespace Strefa.Weapons
                 PlaceMark(hit.point, hit.normal);
                 var target = hit.collider.GetComponentInParent<RangeTarget>();
                 if (target != null && target.Accepts(hit.collider)) target.RegisterHit(hit.point);
+                // Przeciwnik (i w przyszłości każdy inny cel z ranami): trafienie z kalibrem broni.
+                var receiver = hit.collider.GetComponentInParent<IBulletReceiver>();
+                receiver?.ReceiveBullet(new BulletHit(hit.point, dir.normalized, hit.collider, hit.rigidbody, rig.Caliber));
                 Debug.DrawLine(origin, hit.point, Color.yellow, 1f);
                 DebugOverlay.SetLine("Strzał", $"#{ShotsFired}: {hit.collider.name}, {hit.distance:0.0} m");
             }

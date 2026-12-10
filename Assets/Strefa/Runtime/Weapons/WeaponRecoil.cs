@@ -191,14 +191,28 @@ namespace Strefa.Weapons
         public static bool TryMomentum(string caliberTag, float gasFactor, out float momentum)
         {
             momentum = 0f;
+            if (!TryEntry(caliberTag, out var e)) return false;
+            momentum = RecoilForcing.Momentum(e.bullet, e.velocity, e.powder, gasFactor);
+            return true;
+        }
+
+        /// <summary>Energia pocisku u wylotu (J) dla tagu amunicji (trafienia, pancerz); false, gdy kaliber nieznany.</summary>
+        public static bool TryMuzzleEnergy(string caliberTag, out float joules)
+        {
+            joules = 0f;
+            if (!TryEntry(caliberTag, out var e)) return false;
+            float kg = e.bullet / 1000f;
+            joules = 0.5f * kg * e.velocity * e.velocity;
+            return true;
+        }
+
+        private static bool TryEntry(string caliberTag, out (float bullet, float velocity, float powder) entry)
+        {
+            entry = default;
             if (string.IsNullOrEmpty(caliberTag)) return false;
             string key = caliberTag.ToLowerInvariant().Replace("ammo.", "").Replace(".", "").Replace("×", "x").Replace(" ", "");
             foreach (var kv in Table)
-                if (key.Contains(kv.Key))
-                {
-                    momentum = RecoilForcing.Momentum(kv.Value.bullet, kv.Value.velocity, kv.Value.powder, gasFactor);
-                    return true;
-                }
+                if (key.Contains(kv.Key)) { entry = kv.Value; return true; }
             return false;
         }
     }
