@@ -31,3 +31,4 @@
 - Z audytu riga do zrobienia: kości korekcyjne łokcia i kolana (zapadanie przy zgięciu ponad 90°, przenikanie przedramienia w biceps od ok. 100°), 2–3 kości skrętu przedramienia, obojczyk do przodu przy ręce wysuniętej (pacha), kręgosłup i obojczyk ze stawów MPFB.
 - Krok nie gra jeszcze dźwięku (`FootstepNoise` liczy kroki osobno); `GaitModel.Steps` może go zasilić.
 - Dalej: nagrania póz z Questa 3.
+- Na później, multiplayer: osobna postawa FPP i TPP. Jeden szkielet liczony dwa razy: dla kamery gracza jak teraz (kamera na linii przyrządów, głowa niewidoczna), dla widoku z zewnątrz (inni gracze, cień, lustra) realistyczna postawa z głową przy kolbie i prawym okiem na linii przyrządów. W solverze przełącznik „dla kogo liczę”. Prototyp postawy TPP: lokalna gałąź `backup/postawa-celowanie` (10.12.2026).
