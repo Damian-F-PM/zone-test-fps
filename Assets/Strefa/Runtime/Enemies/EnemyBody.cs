@@ -55,7 +55,12 @@ namespace Strefa.Enemies
         /// <summary>Ciało ułożone do przeszukania (po mrugnięciu).</summary>
         public bool LaidOut { get; private set; }
         public Transform Hips => hips;
+        public Transform Head => head;
+        /// <summary>Ciała ragdolla (kinematyczne za życia).</summary>
+        public IReadOnlyList<Rigidbody> Bodies => bodies;
         public event System.Action<EnemyBody> Died;
+        /// <summary>Żywy przeciwnik dostał kulą (po rozstrzygnięciu rany, przed ewentualną śmiercią).</summary>
+        public event System.Action<EnemyBody, BulletHit> Hurt;
 
         public void Configure(Animator humanoid, Equipment gear, WoundCatalog woundCatalog, PropertyDefinition protection,
             Transform hipsBone, Transform headBone, Transform leftArm, Transform rightArm, Rigidbody[] ragdoll)
@@ -111,6 +116,7 @@ namespace Strefa.Enemies
             var outcome = HitResolver.Resolve(segment.Part, critical, energy, protection);
             vitals.Apply(outcome, wounds);
             DebugOverlay.SetLine(OverlayKey, $"{outcome.Describe()} | {vitals.Describe()}");
+            Hurt?.Invoke(this, hit);
             if (Dead) Die(hit.Body, hit.Point, hit.Direction);
         }
 

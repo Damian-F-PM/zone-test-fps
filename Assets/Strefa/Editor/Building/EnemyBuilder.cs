@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using Strefa.Editor.Inventory;
+using Strefa.Editor.WeaponParts;
 using Strefa.Enemies;
 using Strefa.Inventory;
 using Strefa.Vitals;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Strefa.Editor.Building
 {
@@ -115,6 +117,70 @@ namespace Strefa.Editor.Building
                 Bone(HumanBodyBones.LeftUpperArm), Bone(HumanBodyBones.RightUpperArm), bodies);
             return body;
         }
+
+        /// <summary>
+        /// Żołnierz z manekina (etap 2): NavMeshAgent, model broni z arsenału (<paramref name="weaponKey"/>, bez danych: klocek)
+        /// z wylotem przy barku, <see cref="EnemySoldier"/> z profilem i osłonami. Przeciwnik nie jest przeszkodą w NavMeshu.
+        /// </summary>
+        public static EnemySoldier AddSoldier(EnemyBody body, SoldierProfile profile, CoverSet cover, string weaponKey, Material weaponMaterial)
+        {
+            var go = body.gameObject;
+            Transform Bone(HumanBodyBones b) => MannequinBuilder.FindBone(go, b);
+
+            var agent = go.AddComponent<NavMeshAgent>();
+            agent.radius = 0.35f;
+            agent.height = 1.8f;
+            agent.speed = profile != null ? profile.WalkSpeed : 1.4f;
+            agent.angularSpeed = 240f;
+            agent.acceleration = 10f;
+            agent.stoppingDistance = 0.2f;
+            NavigationBaker.Exclude(go);
+
+            var pivot = new GameObject("WeaponPivot").transform;
+            pivot.SetParent(go.transform, false);
+            pivot.localPosition = new Vector3(0.14f, 1.42f, 0.12f);
+            var muzzle = BuildWeaponModel(weaponKey, pivot, weaponMaterial, out string caliber, out int capacity);
+
+            var soldier = go.AddComponent<EnemySoldier>();
+            soldier.Configure(body, agent, profile, cover, pivot, muzzle, caliber, capacity, Bone(HumanBodyBones.Hips),
+                Bone(HumanBodyBones.LeftUpperLeg), Bone(HumanBodyBones.RightUpperLeg), Bone(HumanBodyBones.LeftLowerLeg), Bone(HumanBodyBones.RightLowerLeg));
+            return soldier;
+        }
+
+        /// <summary>Model broni z części arsenału (stopka kolby w punkcie obrotu, oś lufy wzdłuż +Z). Zwraca wylot.</summary>
+        private static Transform BuildWeaponModel(string key, Transform pivot, Material material, out string caliber, out int capacity)
+        {
+            var data = WeaponArsenalCatalog.Load().weapons.Find(w => w.key == key);
+            var model = new GameObject($"Weapon_{key}").transform;
+            model.SetParent(pivot, false);
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(model, false);
+            caliber = data != null && !string.IsNullOrEmpty(data.caliber) ? data.caliber : "Ammo.556x45";
+            capacity = data != null && data.capacity > 0 ? data.capacity : 30;
+            if (data == null)
+            {
+                GreyboxFactory.VisualBox("Greybox", model, new Vector3(0f, 0f, 0.4f), new Vector3(0.06f, 0.12f, 0.9f), Quaternion.identity, material);
+                muzzle.localPosition = new Vector3(0f, 0.02f, 0.86f);
+                return muzzle;
+            }
+            foreach (var part in data.parts) AddMesh(model, part.id, WeaponArsenalCatalog.LoadMesh(key, part.id), Vector3.zero, material);
+            if (data.HasMagazine) AddMesh(model, data.magazine.mesh, WeaponArsenalCatalog.LoadMesh(key, data.magazine.mesh), V(data.magazine.anchor), material);
+            model.localPosition = data.anchors != null ? -V(data.anchors.butt) : Vector3.zero;
+            muzzle.localPosition = data.anchors != null ? V(data.anchors.muzzle) : new Vector3(0f, 0f, data.length);
+            return muzzle;
+        }
+
+        private static void AddMesh(Transform parent, string name, Mesh mesh, Vector3 position, Material material)
+        {
+            if (mesh == null) return;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        private static Vector3 V(float[] a) => a != null && a.Length >= 3 ? new Vector3(a[0], a[1], a[2]) : Vector3.zero;
 
         /// <summary>Collidery segmentów z <see cref="HitSegment"/>, kinematyczne ciała i stawy CharacterJoint (wyłączone do śmierci).</summary>
         private static Rigidbody[] BuildRagdoll(GameObject enemy)

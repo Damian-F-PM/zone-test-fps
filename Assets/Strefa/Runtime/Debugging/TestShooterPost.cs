@@ -1,3 +1,4 @@
+using Strefa.Enemies;
 using Strefa.Vitals;
 using Strefa.Weapons;
 using UnityEngine;
@@ -6,9 +7,10 @@ namespace Strefa.Debugging
 {
     /// <summary>
     /// Stanowisko strzelca testowego (placeholder przeciwnika): gdy widzi gracza (barki albo środek postaci), strzela co
-    /// <see cref="Interval"/> s. Pierwszy strzał po wypatrzeniu zawsze pudłuje (ostrzeżenie), kolejne trafiają z szansą
-    /// <see cref="HitChance"/>; o miejscu i skutku trafienia decyduje <see cref="PlayerHitModel"/> w <see cref="PlayerHitReceiver"/>.
-    /// Błysk wylotu i ślady na ścianach jak w <c>WeaponShooter</c> (kopia, bo tamten trzyma je prywatnie). Bez dźwięków.
+    /// <see cref="Interval"/> s. Czy kula trafia, rozstrzyga dyrektor walki (<see cref="CombatDirector"/>: pierwszy strzał po
+    /// wypatrzeniu chybia, oddech po trafieniu, celność rośnie z czasem odsłonięcia, żetony ataku); o miejscu i skutku trafienia
+    /// decyduje <see cref="PlayerHitModel"/> w <see cref="PlayerHitReceiver"/>. Błysk i ślady: <see cref="MuzzleFlash"/>,
+    /// <see cref="ImpactMarks"/> (wspólne z żołnierzem). Bez dźwięków.
     /// </summary>
     public sealed class TestShooterPost : MonoBehaviour
     {
@@ -19,8 +21,6 @@ namespace Strefa.Debugging
         [Tooltip("Czas od wypatrzenia gracza do pierwszego strzału (s).")]
         [Min(0f)] public float AimDelay = 0.8f;
         [Min(1f)] public float Range = 30f;
-        [Tooltip("Szansa trafienia po pierwszym (zawsze chybionym) strzale.")]
-        [Range(0f, 1f)] public float HitChance = 0.6f;
         [Tooltip("Kaliber (tag amunicji); energia kuli z AmmoRecoilTable (7,62×39 ok. 2000 J).")]
         public string Caliber = "Ammo.762x39";
         [Tooltip("Rozrzut chybionego strzału wokół gracza (m).")]
@@ -31,25 +31,30 @@ namespace Strefa.Debugging
         private PlayerHitReceiver _player;
         private CharacterController _body;
         private float _seen, _nextShot;
-        private bool _warned;
-        private Light _flash;
-        private float _flashUntil;
-        private GameObject[] _marks;
-        private int _nextMark;
-        private MaterialPropertyBlock _markBlock;
+        private int _id;
+        private readonly MuzzleFlash _flash = new MuzzleFlash();
+        private ImpactMarks _marks;
 
         private Vector3 Origin => (Muzzle != null ? Muzzle : transform).position;
 
         private void Update()
         {
-            if (_flash != null && _flash.enabled && Time.time >= _flashUntil) _flash.enabled = false;
+            _flash.Tick(Time.time);
             if (_player == null)
             {
                 _player = FindAnyObjectByType<PlayerHitReceiver>();
                 _body = _player != null ? _player.GetComponent<CharacterController>() : null;
                 if (_player == null) return;
             }
-            if (!TryAim(out var aim)) { _seen = 0f; _warned = false; return; }
+            if (_id == 0) _id = CombatDirector.Shared.Register();
+            if (!TryAim(out var aim))
+            {
+                if (_seen > 0f) CombatDirector.Shared.Release(_id);
+                _seen = 0f;
+                return;
+            }
+            if (_seen <= 0f) CombatDirector.Shared.Spotted(_id);
+            CombatDirector.Shared.NoteSeen(Time.time);
             _seen += Time.deltaTime;
             if (_seen < AimDelay || Time.time < _nextShot) return;
             _nextShot = Time.time + Interval;
@@ -78,70 +83,35 @@ namespace Strefa.Debugging
         private void Fire(Vector3 aim)
         {
             Vector3 origin = Origin;
-            Flash();
-            bool hits = _warned && Random.value < HitChance;
-            _warned = true;
-            if (hits)
+            _flash.Fire(Muzzle != null ? Muzzle : transform, Time.time);
+            var director = CombatDirector.Shared;
+            var decision = director.Decide(_id, Time.time, Vector3.Distance(origin, aim));
+            if (decision.IsHit)
             {
                 Vector3 dir = (aim - origin).normalized;
                 Debug.DrawLine(origin, aim, Color.red, 1f);
                 _player.ReceiveBullet(new BulletHit(aim, dir, null, null, Caliber));
+                director.ReportHit(Time.time);
                 DebugOverlay.SetLine("Strzelec", "trafienie");
                 return;
             }
             // Pudło: obok gracza, ślad tam, gdzie kula trafi (ściana, osłona, podłoga).
-            Vector3 miss = aim + Random.insideUnitSphere * MissSpread;
+            Vector3 miss = NearMiss.Point(aim, Random.insideUnitSphere * MissSpread, 0.35f);
             Vector3 missDir = (miss - origin).normalized;
-            if (Vector3.Distance(miss, aim) < 0.35f) missDir = (aim + Vector3.up * 0.5f - origin).normalized;
             if (Physics.Raycast(origin, missDir, out var hit, Range * 2f, Mask, QueryTriggerInteraction.Ignore)
                 && !hit.collider.transform.IsChildOf(_player.transform))
             {
-                PlaceMark(hit.point, hit.normal);
+                (_marks ??= new ImpactMarks(MaxMarks, 0.05f)).Place(hit.point, hit.normal);
                 Debug.DrawLine(origin, hit.point, Color.yellow, 1f);
             }
-            DebugOverlay.SetLine("Strzelec", "pudło");
+            DebugOverlay.SetLine("Strzelec", CombatDirector.DisplayName(decision.Outcome));
+        }
+
+        private void OnDisable()
+        {
+            if (_id != 0) CombatDirector.Shared.Release(_id);
         }
 
         private void OnDestroy() => DebugOverlay.RemoveLine("Strzelec");
-
-        private void Flash()
-        {
-            if (_flash == null)
-            {
-                var go = new GameObject("MuzzleFlash");
-                go.transform.SetParent(Muzzle != null ? Muzzle : transform, false);
-                go.transform.localPosition = new Vector3(0f, 0f, 0.05f);
-                _flash = go.AddComponent<Light>();
-                _flash.type = LightType.Point;
-                _flash.range = 4f;
-                _flash.intensity = 3f;
-                _flash.color = new Color(1f, 0.8f, 0.45f);
-                _flash.shadows = LightShadows.None;
-            }
-            _flash.enabled = true;
-            _flashUntil = Time.time + 0.05f;
-        }
-
-        private void PlaceMark(Vector3 point, Vector3 normal)
-        {
-            _marks ??= new GameObject[Mathf.Max(1, MaxMarks)];
-            var mark = _marks[_nextMark];
-            if (mark == null)
-            {
-                mark = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                mark.name = "ImpactMark";
-                Destroy(mark.GetComponent<Collider>());
-                var r = mark.GetComponent<Renderer>();
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                _markBlock ??= new MaterialPropertyBlock();
-                _markBlock.SetColor("_BaseColor", new Color(0.05f, 0.05f, 0.05f));
-                _markBlock.SetColor("_Color", new Color(0.05f, 0.05f, 0.05f));
-                r.SetPropertyBlock(_markBlock);
-                mark.transform.localScale = Vector3.one * 0.05f;
-                _marks[_nextMark] = mark;
-            }
-            mark.transform.SetPositionAndRotation(point + normal * 0.002f, Quaternion.LookRotation(-normal));
-            _nextMark = (_nextMark + 1) % _marks.Length;
-        }
     }
 }
