@@ -416,10 +416,8 @@ namespace Strefa.Editor.Building
             var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
             float h = 2.6f, t = L.WallThickness, w = 3f, d = 3f, dw = L.DoorRoomDoorWidth;
 
-            CreateLabel(root, "PODWÓRKO. ZADANIE: wejdź do szopy (drzwi stalowe na klucz; wytrych: około minuty). Klucz ma jeden z trzech.
-" +
-                "Płyta w kamizelce zatrzymuje kulę (stłuczenie): celuj w głowę albo nogi. Martwego przeszukasz w kucaniu (C) klawiszem F;
-" +
+            CreateLabel(root, "PODWÓRKO. ZADANIE: wejdź do szopy (drzwi stalowe na klucz; wytrych: około minuty). Klucz ma jeden z trzech.\n" +
+                "Płyta w kamizelce zatrzymuje kulę (stłuczenie): celuj w głowę albo nogi. Martwego przeszukasz w kucaniu (C) klawiszem F;\n" +
                 "kieszenie pod ciałem (na plecach) przeszukuje się 3× wolniej, plecak ląduje obok.", new Vector3(0f, 3.2f, -3f));
 
             // Szopa za manekinami: ściana frontowa z drzwiami od strony gracza (-Z).
@@ -434,8 +432,7 @@ namespace Strefa.Editor.Building
             {
                 KeyId = Strefa.Editor.Inventory.ItemCatalogBuilder.ShedKeyId, PickSeconds = 60f, CanPry = false, KickStrength = 100f,
             }, w / 2f, dw, steelMat);
-            CreateLabel(shed, "Szopa
-na klucz", new Vector3(w / 2f, L.DoorHeight + 0.35f, -0.15f));
+            CreateLabel(shed, "Szopa\nna klucz", new Vector3(w / 2f, L.DoorHeight + 0.35f, -0.15f));
 
             var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
             var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
