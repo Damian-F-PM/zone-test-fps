@@ -202,18 +202,18 @@ namespace Strefa.Editor.Testing
                 Vector3 d = cyl.Center - grip.position;
                 float off = (d - Vector3.Dot(d, grip.up) * grip.up).magnitude * 100f;
                 float ang = Vector3.Angle(cyl.Axis, grip.up);
-                // Opuszki palców 3–5 nad powierzchnią walca chwytu broni (cm; ok. promień opuszki = dotyka) i ich kąt wokół osi
+                // Opuszki palców (kciuk … mały) nad powierzchnią walca chwytu broni (cm; ok. promień opuszki = dotyka) i ich kąt wokół osi
                 // od strony dłoni (0° = przy wnętrzu dłoni, 180° = naprzeciw: palce owinięte do połowy obwodu).
                 var gaps = new System.Text.StringBuilder();
-                for (int f = 2; f <= 4; f++)
+                for (int f = 0; f <= 4; f++)
                 {
                     Vector3 tip = grip.InverseTransformPoint(fingers.Tip(f));
                     var radial = new Vector2(tip.x, tip.z);
                     float gap = (radial.magnitude - radius) * 100f;
                     float around = Vector2.Angle(new Vector2(0f, -1f), radial);
-                    gaps.Append($"{(f > 2 ? " " : "")}{gap:0.0}/{around:0}°");
+                    gaps.Append($"{(f > 0 ? " " : "")}{gap:0.0}/{around:0}°");
                 }
-                return $"{label} knykieć ({idx.x:0.0}; {idx.y:0.0}; {idx.z:0.0}) walec od osi {off:0.0} cm, kąt {ang:0}°, zgięcie {fingers.LastWrap[2]:0.00}/{fingers.LastWrap[4]:0.00}, opuszki 3–5 {gaps}";
+                return $"{label} knykieć ({idx.x:0.0}; {idx.y:0.0}; {idx.z:0.0}) walec od osi {off:0.0} cm, kąt {ang:0}°, zgięcie {fingers.LastWrap[2]:0.00}/{fingers.LastWrap[4]:0.00}, opuszki 1–5 {gaps}";
             }
             return One("P:", solver.RightFingers, solver.RightHand, rig.RightGrip, rig.RightGripRadius) + " | "
                    + One("L:", solver.LeftFingers, solver.LeftHand, rig.LeftGrip, rig.SupportGripRadius);

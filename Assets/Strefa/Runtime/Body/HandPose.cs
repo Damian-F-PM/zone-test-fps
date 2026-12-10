@@ -81,7 +81,7 @@ namespace Strefa.Body
         /// <summary>Podparcie łoża: łoże leży ukośnie we wnętrzu dłoni, palce owijają je od spodu na prawą stronę, kciuk wyprostowany do przodu wzdłuż lewego boku.</summary>
         public static HandPose LeftSupport() => new HandPose
         {
-            Thumb = new Vector3(15f, 10f, 5f), ThumbSpread = 0f, ThumbOpposition = 40f,
+            Thumb = new Vector3(20f, 25f, 20f), ThumbSpread = 0f, ThumbOpposition = 40f,
             Index = new Vector3(65f, 55f, 35f), Middle = new Vector3(65f, 55f, 35f),
             Ring = new Vector3(65f, 55f, 35f), Little = new Vector3(65f, 55f, 35f),
             IndexSpread = 3f, LittleSpread = 4f,
@@ -214,6 +214,87 @@ namespace Strefa.Body
                 }
                 bone.localRotation = r * Quaternion.AngleAxis(curl[j], CurlAxis);
             }
+        }
+
+        /// <summary>
+        /// Domyka wybrane palce opuszką na powierzchni <paramref name="surface"/> (np. prawdziwego łoża): dla każdego palca najmniejsza
+        /// skala zgięcia (0 – <see cref="MaxWrap"/>), przy której opuszka dotyka powierzchni; gdy nie dotyka nigdy, skala z najmniejszą
+        /// odległością. Liczy się tylko opuszka: człony mogą już leżeć na chwycie, a palec i tak ma się owinąć.
+        /// </summary>
+        public void WrapTipsTo(HandPose pose, float weight, GripCylinder surface, params int[] fingers)
+        {
+            if (_rest == null) CaptureRest();
+            foreach (int f in fingers)
+            {
+                float Clearance(float sc)
+                {
+                    Set(pose, f, sc, 1f);
+                    return surface.DistanceToSurface(Tip(f)) - FingerRadius;
+                }
+                const int samples = 36;
+                float best = 0f, bestGap = float.PositiveInfinity, prev = 0f;
+                float s = -1f;
+                for (int i = 0; i <= samples; i++)
+                {
+                    float sc = MaxWrap * i / samples;
+                    float gap = Clearance(sc);
+                    if (gap <= 0f)
+                    {
+                        // Kontakt między poprzednią a tą próbką: bisekcja do powierzchni.
+                        float lo = prev, hi = sc;
+                        for (int k = 0; k < 10 && i > 0; k++)
+                        {
+                            float mid = 0.5f * (lo + hi);
+                            if (Clearance(mid) > 0f) lo = mid; else hi = mid;
+                        }
+                        s = hi;
+                        break;
+                    }
+                    if (gap < bestGap) { bestGap = gap; best = sc; }
+                    prev = sc;
+                }
+                if (s < 0f) s = best;
+                LastWrap[f] = s;
+                Set(pose, f, s * weight, weight);
+            }
+        }
+
+        private HandPose _thumbScratch;
+
+        /// <summary>
+        /// Domyka kciuk opuszką na powierzchni <paramref name="surface"/>: oprócz zgięcia dobiera przywiedzenie (rozstaw, do ±40°)
+        /// i opozycję (0–80°), najbliżej pozy. Opuszka nie wychodzi ponad <paramref name="top"/> (np. wierzch łoża):
+        /// najwyżej <paramref name="maxAbove"/> (m) nad osią w tym kierunku, a gdy zakres ruchu kciuka na to nie pozwala, najniżej jak się da.
+        /// </summary>
+        public void WrapThumbTo(HandPose pose, float weight, GripCylinder surface, Vector3 top, float maxAbove)
+        {
+            if (_rest == null) CaptureRest();
+            _thumbScratch ??= pose.Clone();
+            var t = _thumbScratch;
+            t.Thumb = pose.Thumb;
+            float bestSpread = pose.ThumbSpread, bestOpp = pose.ThumbOpposition, bestCurl = 1f, bestScore = float.PositiveInfinity;
+            for (float spread = -40f; spread <= 40.1f; spread += 10f)
+            for (float opp = 0f; opp <= 80.1f; opp += 20f)
+            {
+                t.ThumbSpread = spread;
+                t.ThumbOpposition = opp;
+                for (int i = 0; i <= 12; i++)
+                {
+                    float sc = MaxWrap * i / 12f;
+                    Set(t, 0, sc, 1f);
+                    Vector3 tip = Tip(0);
+                    float above = Vector3.Dot(tip - surface.Center, top) - maxAbove;
+                    float gap = surface.DistanceToSurface(tip) - FingerRadius;
+                    // Najpierw nie ponad wierzch, potem kontakt bez wbicia, potem jak najbliżej pozy (rozstaw, opozycja, zgięcie 1).
+                    float score = (above > 0f ? 1000f + above * 1000f : 0f) + Mathf.Abs(gap) * 100f + (gap < -0.004f ? 10f : 0f)
+                                  + 0.01f * (Mathf.Abs(spread - pose.ThumbSpread) + Mathf.Abs(opp - pose.ThumbOpposition)) + 0.2f * Mathf.Abs(sc - 1f);
+                    if (score < bestScore) { bestScore = score; bestSpread = spread; bestOpp = opp; bestCurl = sc; }
+                }
+            }
+            t.ThumbSpread = bestSpread;
+            t.ThumbOpposition = bestOpp;
+            LastWrap[0] = bestCurl;
+            Set(t, 0, bestCurl * weight, weight);
         }
 
         /// <summary>Najmniejsza skala zgięcia, przy której palec dotyka chwytu (bisekcja po kontakcie opuszki lub członu).</summary>

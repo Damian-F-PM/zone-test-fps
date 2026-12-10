@@ -41,6 +41,8 @@ namespace Strefa.Body
         private const float LeftGripMidSpan = 0.05f;
         /// <summary>Jaka część ukosu lewej dłoni wraca w walcu owijania palców (0 = walec wzdłuż knykci, 1 = oś łoża).</summary>
         private const float LeftWrapTowardGuard = 0.7f;
+        /// <summary>Opuszka lewego kciuka najwyżej tyle promieni łoża nad jego osią (nie wychodzi na wierzch łoża).</summary>
+        private const float LeftThumbMaxAbove = 0.5f;
         /// <summary>O tyle stopni tułów obraca się lewym barkiem do przodu z bronią z kolbą w ramieniu (postawa skośna strzelca).</summary>
         public const float StanceBlade = 20f;
 
@@ -453,6 +455,14 @@ namespace Strefa.Body
                     lCyl = new GripCylinder(c.Center, Vector3.Slerp(c.Axis, guard, LeftWrapTowardGuard), c.Radius);
                 }
                 leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? Mathf.Max(lw, 0.7f) : lw, lCyl);
+                // Kciuk i wskazujący domykają się opuszką na prawdziwym łożu (oś punktu chwytu, promień łoża): przy ukosie dłoni
+                // wskazujący leży najdalej od walca przy wnętrzu dłoni, a kciuk leży wzdłuż lewego boku.
+                if (lCyl.HasValue && !rig.LeftGripIsForegrip)
+                {
+                    var guardSurface = new GripCylinder(rig.LeftGrip.position, rig.LeftGrip.up, rig.SupportGripRadius);
+                    leftFingers.WrapTipsTo(LeftSupportPose(rig), lw, guardSurface, 1, 2, 3, 4);
+                    leftFingers.WrapThumbTo(LeftSupportPose(rig), lw, guardSurface, rig.transform.up, rig.SupportGripRadius * LeftThumbMaxAbove);
+                }
 
                 if (leftHand != null)
                     DebugOverlay.SetLine("Lewa dłoń: brak do chwytu", $"{Vector3.Distance(leftHand.position, lWrist) * 100f * lw:0.0} cm");

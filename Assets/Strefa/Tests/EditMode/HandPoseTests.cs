@@ -37,6 +37,32 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void WrapTipsTo_ClosesEachFingertipOnSurface()
+        {
+            var rig = Rig(false);
+            var grip = rig.PalmGrip(Hand(false), 0.025f);
+            rig.WrapTipsTo(HandPose.LeftSupport(), 1f, grip, 1, 2, 3, 4);
+            for (int f = 1; f < 5; f++)
+                Assert.AreEqual(rig.FingerRadius, grip.DistanceToSurface(rig.Tip(f)), 0.004f, $"palec {f}");
+        }
+
+        [Test]
+        public void WrapThumbTo_ClosesThumbOnSurface_NotAboveTop()
+        {
+            var rig = Rig(false);
+            var hand = Hand(false);
+            var grip = rig.PalmGrip(hand, 0.025f);
+            rig.WrapThumbTo(HandPose.LeftSupport(), 1f, grip, Vector3.up, 1f);
+            Assert.AreEqual(rig.FingerRadius, grip.DistanceToSurface(rig.Tip(0)), 0.005f, "kciuk dotyka");
+
+            // Z ograniczeniem: opuszka schodzi z „góry” (najniżej, jak pozwala zakres ruchu kciuka).
+            Vector3 top = (rig.Tip(0) - grip.Center).normalized;
+            float before = Vector3.Dot(rig.Tip(0) - grip.Center, top);
+            rig.WrapThumbTo(HandPose.LeftSupport(), 1f, grip, top, 0.5f * before);
+            Assert.Less(Vector3.Dot(rig.Tip(0) - grip.Center, top), 0.7f * before);
+        }
+
+        [Test]
         public void ThickerGrip_LessCurl()
         {
             var rig = Rig(true);
