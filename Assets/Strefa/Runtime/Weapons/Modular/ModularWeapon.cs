@@ -254,6 +254,14 @@ namespace Strefa.Weapons
                 bool ahead = rig.RightGrip == null || grip.z + offset.z - rig.RightGrip.localPosition.z >= SupportGrip.PistolSpan;
                 rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout) || (vertical && ahead && leftRadius > 0f);
                 if (leftRadius > 0f) rig.LeftGripRadius = leftRadius;
+                // Przód łoża z tej samej części co chwyt (chwyt przedni i dłoń przy gnieździe magazynka nie sięgają dalej).
+                rig.LeftGripFrontReach = -1f;
+                if (!rig.LeftGripIsForegrip
+                    && DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.LeftGripFront, null, out var front, out _, out _, out var frontPart)
+                    && frontPart.Definition.TryGetAnchor(WeaponAnchors.LeftGrip, out _)
+                    && DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.LeftGrip, p => p.Definition == frontPart.Definition, out var own, out _)
+                    && (own - grip).sqrMagnitude < 1e-6f)
+                    rig.LeftGripFrontReach = Mathf.Max(0f, front.z - grip.z);
             }
             // Broń bez kolby: wirtualny punkt barku (pistolet w wyciągniętych rękach).
             rig.Stockless = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.Shoulder, out var shoulder, out _);

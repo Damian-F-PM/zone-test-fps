@@ -983,7 +983,12 @@
      ],
      "radius": 0.026,
      "kind": "loze",
-     "note": "przekrój 4.5 x 7.0 cm"
+     "note": "przekrój 4.5 x 7.0 cm",
+     "front": [
+      0.0,
+      0.0411,
+      0.0827
+     ]
     }
    }
   },
@@ -1237,7 +1242,12 @@
      ],
      "radius": 0.026,
      "kind": "loze",
-     "note": "przekrój 4.7 x 7.0 cm"
+     "note": "przekrój 4.7 x 7.0 cm",
+     "front": [
+      0.0,
+      0.0405,
+      0.1323
+     ]
     }
    }
   },
@@ -1510,7 +1520,12 @@
      ],
      "radius": 0.026,
      "kind": "loze",
-     "note": "przekrój 4.6 x 7.1 cm"
+     "note": "przekrój 4.6 x 7.1 cm",
+     "front": [
+      0.0007,
+      0.0437,
+      0.0859
+     ]
     }
    }
   },
@@ -3087,7 +3102,12 @@
      ],
      "radius": 0.0206,
      "kind": "loze",
-     "note": "przekrój 4.2 x 4.1 cm"
+     "note": "przekrój 4.2 x 4.1 cm",
+     "front": [
+      -0.0002,
+      0.0304,
+      0.1992
+     ]
     }
    }
   },
@@ -4305,7 +4325,12 @@
      ],
      "radius": 0.0256,
      "kind": "loze",
-     "note": "przekrój 4.3 x 5.9 cm"
+     "note": "przekrój 4.3 x 5.9 cm",
+     "front": [
+      -0.0001,
+      0.0139,
+      0.1631
+     ]
     }
    }
   },
@@ -4616,7 +4641,12 @@
      ],
      "radius": 0.026,
      "kind": "loze",
-     "note": "przekrój 7.6 x 8.8 cm"
+     "note": "przekrój 7.6 x 8.8 cm",
+     "front": [
+      0.0,
+      0.0071,
+      0.3181
+     ]
     }
    }
   },
@@ -5886,7 +5916,12 @@
      ],
      "radius": 0.0249,
      "kind": "loze",
-     "note": "przekrój 5.2 x 4.8 cm"
+     "note": "przekrój 5.2 x 4.8 cm",
+     "front": [
+      0.0,
+      0.0314,
+      0.3637
+     ]
     }
    }
   },
@@ -6140,7 +6175,12 @@
      ],
      "radius": 0.0254,
      "kind": "loze",
-     "note": "przekrój 4.6 x 5.5 cm"
+     "note": "przekrój 4.6 x 5.5 cm",
+     "front": [
+      0.0001,
+      0.0337,
+      0.1161
+     ]
     }
    }
   },
@@ -6413,7 +6453,12 @@
      ],
      "radius": 0.026,
      "kind": "loze",
-     "note": "przekrój 4.6 x 7.1 cm"
+     "note": "przekrój 4.6 x 7.1 cm",
+     "front": [
+      0.0007,
+      0.0437,
+      0.0859
+     ]
     }
    }
   },
@@ -7137,7 +7182,12 @@
      ],
      "radius": 0.026,
      "kind": "loze",
-     "note": "przekrój 5.0 x 5.8 cm"
+     "note": "przekrój 5.0 x 5.8 cm",
+     "front": [
+      -0.0001,
+      0.036,
+      0.4121
+     ]
     }
    }
   },
@@ -8308,7 +8358,12 @@
      ],
      "radius": 0.0218,
      "kind": "loze",
-     "note": "przekrój 4.7 x 4.0 cm"
+     "note": "przekrój 4.7 x 4.0 cm",
+     "front": [
+      0.0,
+      0.0124,
+      0.3462
+     ]
     }
    }
   }

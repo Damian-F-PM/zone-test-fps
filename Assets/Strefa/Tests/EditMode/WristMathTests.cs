@@ -59,6 +59,26 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Strain_ZeroInsideHalfRange_GrowsBeyondLimit()
+        {
+            Assert.AreEqual(0f, WristMath.Strain(new Vector2(10f, -20f)));
+            float near = WristMath.Strain(new Vector2(25f, 0f)), over = WristMath.Strain(new Vector2(40f, 0f));
+            Assert.Greater(near, 0f);
+            Assert.Greater(over, 3f * near, "poza granicą (30° łokciowo) koszt rośnie szybciej");
+            Assert.Greater(WristMath.Strain(new Vector2(-25f, 0f)), WristMath.Strain(new Vector2(25f, 0f)), "promieniowo granica mniejsza (20°)");
+        }
+
+        [Test]
+        public void Elbow_MatchesBoneLengths()
+        {
+            Vector3 s = new Vector3(-0.18f, 1.45f, 0f), w = new Vector3(-0.05f, 1.30f, 0.45f);
+            Vector3 e = WristMath.Elbow(s, w, s + Vector3.down, 0.3f, 0.27f);
+            Assert.AreEqual(0.3f, Vector3.Distance(s, e), 1e-4f);
+            Assert.AreEqual(0.27f, Vector3.Distance(e, w), 1e-4f);
+            Assert.Less(e.y, s.y);
+        }
+
+        [Test]
         public void WristAngles_StraightIsZero_SignsMatchAnatomy()
         {
             Vector3 h = Vector3.forward, n = Vector3.down, k = Vector3.right; // dłoń do przodu, wnętrze w dół, mały palec w prawo

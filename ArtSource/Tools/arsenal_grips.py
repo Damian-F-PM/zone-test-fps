@@ -95,6 +95,10 @@ def perp(v, axis):
     return unit(v - np.dot(v, axis) * axis)
 
 
+# Knykieć wskazującego lewej dłoni tyle za przednią krawędzią łoża, gdy dłoń trzyma przód łoża (m).
+FRONT_BACK = 0.03
+
+
 def frame(pos, axis, palm, radius, kind, note=""):
     axis = unit(axis)
     palm = perp(palm, axis)
@@ -226,6 +230,9 @@ def weapon(w):
         # Wskazujący 7–8 cm przed tylną krawędzią: dłoń na tylnej części łoża / czółenka (dalej ręka nie sięga przy długich broniach).
         z = min(z0 + 0.08, (z0 + z1) / 2) if key in PUMP else min(z0 + 0.07, z1 - 0.01)
         left = handguard_grip(m, z, "pompka" if key in PUMP else "loze")
+        # Wypoczęta dłoń trzyma przód łoża: knykieć wskazującego FRONT_BACK za przednią krawędzią (pompka trzyma czółenko).
+        if left is not None and key not in PUMP and z1 - FRONT_BACK > z:
+            left["front"] = [left["pos"][0], left["pos"][1], round(float(z1 - FRONT_BACK), 4)]
     elif pistol:
         r = out["right"]
         axis = np.array(r["axis"])

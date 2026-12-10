@@ -47,6 +47,21 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void WrapTipsTo_StraightFingerInsideSurface_CurlsOutAndBackOnto()
+        {
+            var rig = Rig(false);
+            var hand = Hand(false);
+            rig.Apply(HandPose.LeftSupport(), 0f);
+            // Walec przez prosty wskazujący (opuszka w środku), oś w poprzek palca.
+            Vector3 tip = rig.Tip(1), knuckle = rig.Bones[3].position;
+            Vector3 along = (tip - knuckle).normalized;
+            var surface = new GripCylinder(tip - along * 0.01f, Vector3.Cross(along, hand.TransformDirection(rig.PalmNormal)), 0.02f);
+            Assert.Less(surface.DistanceToSurface(rig.Tip(1)), 0f, "prosty palec w walcu");
+            rig.WrapTipsTo(HandPose.LeftSupport(), 1f, surface, 1);
+            Assert.GreaterOrEqual(surface.DistanceToSurface(rig.Tip(1)), rig.FingerRadius - 0.004f, "opuszka nie zostaje w walcu");
+        }
+
+        [Test]
         public void WrapThumbTo_ClosesThumbOnSurface_NotAboveTop()
         {
             var rig = Rig(false);

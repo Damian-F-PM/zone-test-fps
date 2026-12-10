@@ -45,6 +45,8 @@ namespace Strefa.Weapons
         public float CenterOfMassOverride = 0.4f;
         [Tooltip("Lewa dłoń trzyma chwyt przedni (nie łoże): w chwycie wypoczętym nie sięga dalej.")]
         public bool LeftGripIsForegrip;
+        /// <summary>Jak daleko (m, wzdłuż broni) przed punktem lewej dłoni jest przód łoża, do którego sięga wypoczęta dłoń; ujemne = nie wiadomo (wtedy <see cref="WeaponDefinition.RestedHandReach"/>).</summary>
+        public float LeftGripFrontReach = -1f;
         [Tooltip("Promień chwytu pistoletowego (m): do niego zginają się palce prawej dłoni. Z punktu chwytu części.")]
         public float RightGripRadius = 0.016f;
         [Tooltip("Promień chwytu lewej dłoni (m): łoże, chwyt przedni albo pistolet oburącz. Z punktu chwytu części.")]

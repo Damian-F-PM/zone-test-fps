@@ -70,6 +70,36 @@ namespace Strefa.Body
             return best == Vector3.zero ? fallbackHint : shoulder + best * 0.3f;
         }
 
+        /// <summary>Łokieć z dwukostnego IK (jak <see cref="TwoBoneIK"/>): bark, cel nadgarstka, biegun, długości ramienia i przedramienia.</summary>
+        public static Vector3 Elbow(Vector3 shoulder, Vector3 wrist, Vector3 hint, float upper, float lower)
+        {
+            Vector3 dir = wrist - shoulder;
+            float d = dir.magnitude;
+            if (d < 1e-5f || upper <= 0f || lower <= 0f) return shoulder;
+            dir /= d;
+            d = Mathf.Clamp(d, Mathf.Abs(upper - lower) + 1e-4f, (upper + lower) * 0.9999f);
+            Vector3 perp = Vector3.ProjectOnPlane(hint - shoulder, dir);
+            if (perp.sqrMagnitude < 1e-8f) perp = Vector3.Cross(dir, Vector3.up);
+            perp.Normalize();
+            float cosA = Mathf.Clamp((upper * upper + d * d - lower * lower) / (2f * upper * d), -1f, 1f);
+            return shoulder + (dir * cosA + perp * Mathf.Sqrt(1f - cosA * cosA)) * upper;
+        }
+
+        /// <summary>Granice ruchu nadgarstka (stopnie): odchylenie łokciowe / promieniowe, zgięcie dłoniowe / grzbietowe.</summary>
+        public const float MaxUlnar = 30f, MaxRadial = 20f, MaxPalmar = 60f, MaxDorsal = 60f;
+
+        /// <summary>
+        /// Wygięcie nadgarstka (stopnie, ważone): ile kąty <paramref name="angles"/> (<see cref="WristAngles"/>) wychodzą poza połowę
+        /// granic ruchu, odchylenie liczone mocniej niż zgięcie (bardziej widać), poza granicami jeszcze mocniej.
+        /// </summary>
+        public static float Strain(Vector2 angles)
+        {
+            float dev = angles.x >= 0f ? angles.x / MaxUlnar : -angles.x / MaxRadial;
+            float flex = angles.y >= 0f ? angles.y / MaxPalmar : -angles.y / MaxDorsal;
+            float Over(float v) => Mathf.Max(0f, v - 0.5f) + 3f * Mathf.Max(0f, v - 1f);
+            return 30f * Over(dev) + 15f * Over(flex);
+        }
+
         /// <summary>
         /// Kąty nadgarstka (stopnie) z kierunku przedramienia i układu dłoni: x = odchylenie (+ łokciowe, w stronę małego palca;
         /// − promieniowe), y = zgięcie (+ dłoniowe, w stronę wnętrza dłoni; − grzbietowe).

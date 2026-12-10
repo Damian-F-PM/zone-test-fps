@@ -25,10 +25,12 @@ namespace Strefa.Weapons
         /// (null, gdy broń nie ma gniazda pod spodem). <paramref name="reachScale"/> skraca sięgnięcie wypoczęte (zasięg ręki).
         /// </summary>
         public static Vector3 LocalPosition(Vector3 leftGrip, Vector3 rightGrip, Vector3? magazineGrip, bool foregrip, WeaponDefinition def,
-            float gripFatigue, float reachScale = 1f)
+            float gripFatigue, float reachScale = 1f, float frontReach = -1f)
         {
             if (def == null || leftGrip.z - rightGrip.z < PistolSpan) return leftGrip;
-            Vector3 rested = leftGrip + (foregrip ? Vector3.zero : Vector3.forward * (def.RestedHandReach * Mathf.Clamp01(reachScale)));
+            // Wypoczęta dłoń sięga do przodu łoża (gdy część go podaje), inaczej o RestedHandReach.
+            float restedReach = frontReach >= 0f ? frontReach : def.RestedHandReach;
+            Vector3 rested = leftGrip + (foregrip ? Vector3.zero : Vector3.forward * (restedReach * Mathf.Clamp01(reachScale)));
             // Gniazdo tylko między chwytami i pod bronią (nie magazynek rurowy pod lufą ani skrzynka z boku).
             bool well = magazineGrip.HasValue
                         && Mathf.Abs(magazineGrip.Value.x - leftGrip.x) < MagazineWellSide
@@ -61,7 +63,7 @@ namespace Strefa.Weapons
             Vector3 left = t.InverseTransformPoint(rig.LeftGrip.position);
             Vector3 right = rig.RightGrip != null ? t.InverseTransformPoint(rig.RightGrip.position) : left + Vector3.back * 0.3f;
             Vector3? mag = rig.MagazineGrip != null && rig.HasMagazineWell ? t.InverseTransformPoint(rig.MagazineGrip.position) : (Vector3?)null;
-            Vector3 At(float reach) => t.TransformPoint(LocalPosition(left, right, mag, rig.LeftGripIsForegrip, rig.Definition, gripFatigue, reach));
+            Vector3 At(float reach) => t.TransformPoint(LocalPosition(left, right, mag, rig.LeftGripIsForegrip, rig.Definition, gripFatigue, reach, rig.LeftGripFrontReach));
 
             Vector3 full = At(1f);
             float r2 = armReach * armReach;

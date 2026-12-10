@@ -606,6 +606,9 @@ namespace Strefa.Editor.WeaponParts
             return b;
         }
 
+        /// <summary>Knykieć wskazującego lewej dłoni tyle za przednią krawędzią łoża, gdy dłoń trzyma przód łoża (m).</summary>
+        public const float HandguardFrontBack = 0.03f;
+
         private static PartDefinition Handguard(WeaponPartCatalog c, string id, string name, string connector, float mass, float handZ,
             float ergonomics, float zoneStart, float zoneEnd, params string[] meshes)
         {
@@ -620,6 +623,8 @@ namespace Strefa.Editor.WeaponParts
             // Dłoń pod łożem: knykieć wskazującego 6 cm przed dawnym punktem nadgarstka, oś łoża (środek przekroju ok. 2,9 cm nad osią
             // układu), przekrój ok. 6 cm, palce owijają do 2,8 cm.
             h.Anchors.Add(PartAnchor.Grip(WeaponAnchors.LeftGrip, new Vector3(0f, 0.029f, handZ + 0.06f), Vector3.back, HandguardPalm, 0.028f));
+            // Wypoczęta dłoń trzyma przód łoża (jak strzelec z M16): knykieć wskazującego 3 cm za przednią krawędzią.
+            h.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGripFront, new Vector3(0f, 0.029f, zoneEnd - HandguardFrontBack)));
             return h;
         }
 

@@ -231,18 +231,19 @@ namespace Strefa.Body
                     Set(pose, f, sc, 1f);
                     return surface.DistanceToSurface(Tip(f)) - FingerRadius;
                 }
+                // Pierwsze wejście opuszki w powierzchnię z zewnątrz (gdy prosty palec już jest w chwycie, szuka dalej, aż wyjdzie
+                // i znów dotknie); bez takiego wejścia: najmniejsza dodatnia odległość, a gdy palec jest cały czas w chwycie, największa.
                 const int samples = 36;
-                float best = 0f, bestGap = float.PositiveInfinity, prev = 0f;
+                float best = 0f, bestGap = float.PositiveInfinity, deepest = 0f, deepestGap = float.NegativeInfinity, prevGap = 0f;
                 float s = -1f;
                 for (int i = 0; i <= samples; i++)
                 {
                     float sc = MaxWrap * i / samples;
                     float gap = Clearance(sc);
-                    if (gap <= 0f)
+                    if (i > 0 && prevGap > 0f && gap <= 0f)
                     {
-                        // Kontakt między poprzednią a tą próbką: bisekcja do powierzchni.
-                        float lo = prev, hi = sc;
-                        for (int k = 0; k < 10 && i > 0; k++)
+                        float lo = MaxWrap * (i - 1) / samples, hi = sc;
+                        for (int k = 0; k < 10; k++)
                         {
                             float mid = 0.5f * (lo + hi);
                             if (Clearance(mid) > 0f) lo = mid; else hi = mid;
@@ -250,9 +251,11 @@ namespace Strefa.Body
                         s = hi;
                         break;
                     }
-                    if (gap < bestGap) { bestGap = gap; best = sc; }
-                    prev = sc;
+                    if (gap > 0f && gap < bestGap) { bestGap = gap; best = sc; }
+                    if (gap > deepestGap) { deepestGap = gap; deepest = sc; }
+                    prevGap = gap;
                 }
+                if (s < 0f && bestGap == float.PositiveInfinity) s = deepest;
                 if (s < 0f) s = best;
                 LastWrap[f] = s;
                 Set(pose, f, s * weight, weight);

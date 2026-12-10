@@ -50,6 +50,8 @@ namespace Strefa.Editor.WeaponParts
     public sealed class ArsenalGrip
     {
         public float[] pos, axis, palm;
+        /// <summary>Przód łoża (lewa dłoń, <see cref="WeaponAnchors.LeftGripFront"/>); brak = dłoń nie wysuwa się dalej po łożu.</summary>
+        public float[] front;
         public float radius;
         public string kind;
 
@@ -190,6 +192,7 @@ namespace Strefa.Editor.WeaponParts
                 root.Anchors.Add(new PartAnchor(WeaponAnchors.SightEye, V(a.eye)));
                 root.Anchors.Add(GripAnchor(WeaponAnchors.RightGrip, w.grips?.right, V(a.rightGrip), new Vector3(0f, -1f, -0.3f), new Vector3(-1f, 0f, 0.35f), 0.016f));
                 root.Anchors.Add(GripAnchor(WeaponAnchors.LeftGrip, w.grips?.left, V(a.leftGrip), Vector3.back, WeaponPartCatalogBuilder.HandguardPalm, 0.021f));
+                if (w.grips?.left != null && Has(w.grips.left.front)) root.Anchors.Add(new PartAnchor(WeaponAnchors.LeftGripFront, V(w.grips.left.front)));
                 if (w.grips != null && Has(w.grips.shoulder)) root.Anchors.Add(new PartAnchor(WeaponAnchors.Shoulder, V(w.grips.shoulder)));
                 if (w.HasMagazine)
                 {
