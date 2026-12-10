@@ -10,7 +10,7 @@ namespace Strefa.Editor.Enemies
 {
     /// <summary>
     /// Scenariusz walki bez gracza: wojsko przeciw bandytom na polu starcia (<see cref="SkirmishLayout"/>), symulowane bez Play Mode
-    /// (<see cref="CombatSimulation"/>), kilka przebiegów z różnymi ziarnami. Wynik w <c>Temp/Scenariusze/</c> (względem projektu):
+    /// (<see cref="CombatSimulation"/>), kilka przebiegów z różnymi ziarnami. Wynik w <c>Logs/Scenariusze/</c> w katalogu projektu (nie w <c>Temp</c>, który Unity kasuje po wyjściu z trybu batch; <c>Logs/</c> jest w .gitignore):
     /// <c>starcie_&lt;czas&gt;.json</c> (podsumowanie przebiegów), <c>..._przebieg.csv</c> (oś czasu pierwszego przebiegu co 1 s)
     /// i <c>..._okrzyki.csv</c>. Etap 5: do tego zasadzka (<see cref="CombatSimulation.Ambush"/>: bandyci i wojsko na tej samej trasie,
     /// „gracz” zabija dwóch szybko) w <c>zasadzka_&lt;czas&gt;.json</c>; w logu odwroty, ucieczki, poddania, ratunki i czas złamania. Tryb batch:
@@ -18,7 +18,10 @@ namespace Strefa.Editor.Enemies
     /// </summary>
     public static class CombatScenario
     {
-        public const string Folder = "Temp/Scenariusze";
+        public const string Folder = "Logs/Scenariusze";
+
+        /// <summary>Pełna ścieżka folderu wyników: względem katalogu projektu (rodzic <c>Assets</c>), nie bieżącego katalogu procesu.</summary>
+        public static string FolderPath => Path.GetFullPath(Path.Combine(Application.dataPath, "..", Folder));
 
         [MenuItem("Strefa/Scenariusz walki", priority = 30)]
         public static void RunFromMenu()
@@ -42,7 +45,7 @@ namespace Strefa.Editor.Enemies
             var results = new List<CombatMetrics>();
             for (int r = 0; r < runs; r++) results.Add(CombatSimulation.Skirmish(firstSeed + r).Run(seconds));
 
-            string folder = Path.GetFullPath(Folder);
+            string folder = FolderPath;
             Directory.CreateDirectory(folder);
             string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
             string json = Path.Combine(folder, $"starcie_{stamp}.json");
@@ -83,7 +86,7 @@ namespace Strefa.Editor.Enemies
                         s.Name, s.Losses, s.Start, s.Downed, s.MaxShooters, s.MeanShooters, s.Flanks, s.CommanderDeathTime, s.Retreats, s.Flights, s.Surrenders, s.FirstBreakTime, s.Rescues, s.RescuesStarted));
                 Debug.Log(sb.ToString());
             }
-            Debug.Log($"[Scenariusz] Zapisano: {json}");
+            Debug.Log($"[Scenariusz] Zapisano wyniki w folderze: {folder} (podsumowanie: {json})");
             return json;
         }
 

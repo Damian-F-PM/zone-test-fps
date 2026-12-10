@@ -92,9 +92,15 @@ namespace Strefa.Editor.Enemies
                 // Ogień i oskrzydlenie: walka, jest punkt z boku, oddział zgrany i w sile.
                 new PlanRow(SquadPlan.SuppressAndFlank, 1.0f, C.Is(SquadFact.Combat), C.Is(SquadFact.FlankAvailable),
                     new C(SquadFact.Coordination, 0.3f, 0.7f), new C(SquadFact.Strength, 0.3f, 0.6f), new C(SquadFact.Certainty, 0f, 0.4f)),
-                // Skoki: walka, nikt nie widzi wroga (zbliżamy się do zakładanej pozycji), oddział zgrany.
-                new PlanRow(SquadPlan.Bound, 0.8f, C.Is(SquadFact.Combat), new C(SquadFact.MembersSeeing, 0f, 0.5f, invert: true),
-                    new C(SquadFact.Coordination, 0.3f, 0.6f), new C(SquadFact.Distance, 0.1f, 0.3f)),
+                // Skoki: walka, nikt nie widzi wroga (podejście do znanej, niewidocznej pozycji), oddział zgrany, wróg dalej niż kilka
+                // metrów. Ponad trzymaniem pozycji; z oskrzydleniem wygrywa, gdy wiedza o wrogu jest już nieświeża (pewność spada).
+                // Dawniej 0,8 z rampą odległości do 15 m: przegrywało prawie zawsze, w scenariuszu skoki nie zdarzały się wcale.
+                new PlanRow(SquadPlan.Bound, 0.9f, C.Is(SquadFact.Combat), new C(SquadFact.MembersSeeing, 0f, 0.5f, invert: true),
+                    new C(SquadFact.Coordination, 0.3f, 0.6f), new C(SquadFact.Distance, 0.1f, 0.2f)),
+                // Skoki pod ogniem: wróg daleko (od ok. 12 m), oddział ostrzeliwany i w sile; zamiast stać, zbliża się parami
+                // (jedna para osłania ogniem, druga biegnie do osłony bliżej). Przegrywa z oskrzydleniem, wygrywa z trzymaniem pozycji.
+                new PlanRow(SquadPlan.Bound, 0.75f, C.Is(SquadFact.Combat), C.Is(SquadFact.UnderFire),
+                    new C(SquadFact.Coordination, 0.3f, 0.6f), new C(SquadFact.Strength, 0.4f, 0.7f), new C(SquadFact.Distance, 0.2f, 0.3f)),
                 new PlanRow(SquadPlan.Hold, 0.5f, C.Is(SquadFact.Combat)),
                 // Odwrót w porządku (skokami): kontakt i część oddziału chce się wycofać (morale poniżej progu).
                 new PlanRow(SquadPlan.Retreat, 1.5f, C.Is(SquadFact.Contact), new C(SquadFact.WantsRetreat, 0.25f, 0.6f)),

@@ -89,6 +89,41 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Plan_ArmyBoundsTowardHiddenThreat_AndUnderFireFromAfar()
+        {
+            // Wróg znany sprzed 8 s, nikt go nie widzi: skoki, mimo punktu do oskrzydlenia (wiedza nieświeża).
+            var hidden = Squad(SquadDoctrineBuilder.BuildArmy(), FlankCover());
+            Fight(hidden, 0f);
+            foreach (var m in hidden.Members) m.SeesEnemy = false;
+            hidden.Tick(8f);
+            Assert.AreEqual(SquadPlan.Bound, hidden.Plan, "wróg za zasłoną: podejście skokami");
+            Assert.Greater(hidden.PlanScores[(int)SquadPlan.Bound], hidden.PlanScores[(int)SquadPlan.SuppressAndFlank]);
+
+            // Ostrzał z 20 m, wszyscy widzą, brak punktu z boku: skoki zamiast stania w miejscu.
+            var fire = Squad(SquadDoctrineBuilder.BuildArmy());
+            Fight(fire, 0f);
+            foreach (var m in fire.Members) m.UnderFire = true;
+            fire.Tick(0f);
+            Assert.AreEqual(SquadPlan.Bound, fire.Plan, "pod ogniem z daleka: zbliżanie skokami");
+
+            // Bandyci w tej samej sytuacji nie skaczą (nie mają wiersza skoków).
+            var bandits = Squad(SquadDoctrineBuilder.BuildBandits());
+            Fight(bandits, 0f);
+            foreach (var m in bandits.Members) m.UnderFire = true;
+            bandits.Tick(0f);
+            Assert.AreNotEqual(SquadPlan.Bound, bandits.Plan);
+        }
+
+        [Test]
+        public void Plan_ArmyBoundsInSimulatedSkirmish()
+        {
+            float bound = 0f;
+            for (int seed = 1; seed <= 5; seed++)
+                bound += CombatSimulation.Skirmish(seed).Run(180f).Sides[0].PlanSeconds[(int)SquadPlan.Bound];
+            Assert.Greater(bound, 0f, "wojsko choć raz podchodzi skokami");
+        }
+
+        [Test]
         public void Plan_RowsAreData_NewRowChangesChoice()
         {
             var doctrine = SquadDoctrineBuilder.BuildBandits();

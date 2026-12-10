@@ -298,9 +298,46 @@ namespace Strefa.Editor.Enemies
             foreach (var b in SkirmishLayout.Fence()) world.AddBox(b.Center, b.Size);
             foreach (var b in SkirmishLayout.Cover()) world.AddBox(b.Center, b.Size);
             var sim = new CombatSimulation(world, seed);
-            sim.AddSquad(army ?? SquadDoctrineBuilder.BuildArmy(), SkirmishLayout.ArmySpawn, SkirmishLayout.ArmyYaw, SkirmishLayout.ArmyLeader, SkirmishLayout.ArmyRoute);
-            sim.AddSquad(bandits ?? SquadDoctrineBuilder.BuildBandits(), SkirmishLayout.BanditSpawn, SkirmishLayout.BanditYaw, SkirmishLayout.BanditLeader, SkirmishLayout.BanditRoute);
+            // Rozrzut z ziarna (osobny generator, żeby nie zmieniać losowań walki): bez niego każdy przebieg miał to samo podejście
+            // i pierwszy kontakt zawsze w tej samej chwili.
+            var jitter = new System.Random(unchecked(seed * 7919 + 17));
+            sim.AddSquad(army ?? SquadDoctrineBuilder.BuildArmy(), sim.JitterSpawn(SkirmishLayout.ArmySpawn, jitter), SkirmishLayout.ArmyYaw + Range(jitter, -YawJitter, YawJitter),
+                SkirmishLayout.ArmyLeader, sim.JitterRoute(SkirmishLayout.ArmyRoute, jitter), Range(jitter, 0f, StartDelayJitter));
+            sim.AddSquad(bandits ?? SquadDoctrineBuilder.BuildBandits(), sim.JitterSpawn(SkirmishLayout.BanditSpawn, jitter), SkirmishLayout.BanditYaw + Range(jitter, -YawJitter, YawJitter),
+                SkirmishLayout.BanditLeader, sim.JitterRoute(SkirmishLayout.BanditRoute, jitter), Range(jitter, 0f, StartDelayJitter));
             return sim;
+        }
+
+        /// <summary>Rozrzut startu w <see cref="Skirmish"/>: przesunięcie całego oddziału (m), każdego z osobna (m), kierunek (°), punkty trasy (m), opóźnienie wymarszu (s).</summary>
+        public const float SquadShiftJitter = 1.5f, MemberJitter = 0.4f, YawJitter = 20f, RouteJitter = 1.2f, StartDelayJitter = 4f;
+
+        private static float Range(System.Random r, float min, float max) => min + (float)r.NextDouble() * (max - min);
+
+        /// <summary>Punkt przesunięty o <paramref name="offset"/>, jeśli wolny i w granicach pola (z zapasem 0,8 m); inaczej bez zmian.</summary>
+        private Vector3 Nudge(Vector3 p, Vector3 offset)
+        {
+            float hw = SkirmishLayout.Width / 2f - 0.8f;
+            Vector3 q = p + offset;
+            q.x = Mathf.Clamp(q.x, -hw, hw);
+            q.z = Mathf.Clamp(q.z, 0.8f, SkirmishLayout.Depth - 0.8f);
+            return World.Walkable(World.CellX(q.x), World.CellZ(q.z)) ? q : p;
+        }
+
+        private Vector3[] JitterSpawn(IReadOnlyList<Vector3> spawn, System.Random r)
+        {
+            var shift = new Vector3(Range(r, -SquadShiftJitter, SquadShiftJitter), 0f, Range(r, -SquadShiftJitter, SquadShiftJitter));
+            var result = new Vector3[spawn.Count];
+            for (int i = 0; i < spawn.Count; i++)
+                result[i] = Nudge(spawn[i], shift + new Vector3(Range(r, -MemberJitter, MemberJitter), 0f, Range(r, -MemberJitter, MemberJitter)));
+            return result;
+        }
+
+        private Vector3[] JitterRoute(IReadOnlyList<Vector3> route, System.Random r)
+        {
+            var result = new Vector3[route.Count];
+            for (int i = 0; i < route.Count; i++)
+                result[i] = Nudge(route[i], new Vector3(Range(r, -RouteJitter, RouteJitter), 0f, Range(r, -RouteJitter, RouteJitter)));
+            return result;
         }
 
         /// <summary>
@@ -327,7 +364,8 @@ namespace Strefa.Editor.Enemies
             return sim;
         }
 
-        public SquadBrain AddSquad(SquadDoctrine doctrine, IReadOnlyList<Vector3> spawn, float yaw, int leader, IReadOnlyList<Vector3> route)
+        /// <param name="startDelay">Opóźnienie pierwszej decyzji oddziału (s): do tej chwili stoi na miejscu startu.</param>
+        public SquadBrain AddSquad(SquadDoctrine doctrine, IReadOnlyList<Vector3> spawn, float yaw, int leader, IReadOnlyList<Vector3> route, float startDelay = 0f)
         {
             int side = Squads.Count;
             var profile = doctrine.Profile != null ? doctrine.Profile : ScriptableObject.CreateInstance<SoldierProfile>();
@@ -358,7 +396,7 @@ namespace Strefa.Editor.Enemies
             }
             Squads.Add(brain);
             _squadMembers.Add(members);
-            _squadTimers.Add(new StaggeredTimer(1f / Mathf.Max(0.5f, doctrine.ThinkRate), interval * 0.5f));
+            _squadTimers.Add(new StaggeredTimer(1f / Mathf.Max(0.5f, doctrine.ThinkRate), interval * 0.5f + Mathf.Max(0f, startDelay)));
             var list = new List<SideMetrics>(Metrics.Sides ?? new SideMetrics[0]) { new SideMetrics { Name = doctrine.DisplayName, Start = spawn.Count } };
             Metrics.Sides = list.ToArray();
             return brain;
