@@ -161,7 +161,7 @@ namespace Strefa.Editor.Testing
                 float ads = handler.AdsWeight;
                 Vector3 eyeCam = solver.EyeFromCamera * 100f;
                 string aimLine = $"celowanie: łokieć L {solver.LeftElbowAboveWrist * 100f:0.0} cm nad nadgarstkiem, przedramię L do lufy {solver.LeftForearmToBarrel:0}° (wznios {solver.LeftForearmRise:0}°), "
-                                 + $"nadgarstek L odchylenie {solver.LeftWristAngles.x:0}° zgięcie {solver.LeftWristAngles.y:0}°, łokieć P {solver.RightElbowBelowShoulder * 100f:0.0} cm pod barkiem, "
+                                 + $"nadgarstek L odchylenie {solver.LeftWristAngles.x:0}° zgięcie {solver.LeftWristAngles.y:0}°, ukos {solver.LeftDiagonalUsed:0}° obrót {solver.LeftCantUsed:0}°, łokieć P {solver.RightElbowBelowShoulder * 100f:0.0} cm pod barkiem, "
                                  + $"oko głowy względem kamery ({eyeCam.x:0.0}; {eyeCam.y:0.0}; {eyeCam.z:0.0}) cm";
                 Render(cam, solver, rig, View.FirstPerson, rt, sheet, 0, 0, head);
                 // Przy celowaniu dodatkowo z boku (jak zdjęcie strzelca) i z przodu, do osobnego pliku.
@@ -197,7 +197,7 @@ namespace Strefa.Editor.Testing
             return $"prawa {r * 100f:0.0} cm, lewa {l * 100f:0.0} cm (zasięg lewej na zwykłym chwycie: brak {solver.LeftReachDeficit * 100f:0.0} cm), "
                    + $"nadgarstek L odchylenie {lw.x:0}° zgięcie {lw.y:0}°, P odchylenie {rw.x:0}° zgięcie {rw.y:0}° (+ łokciowe / + dłoniowe), "
                    + $"łokieć L {solver.LeftElbowAboveWrist * 100f:0.0} cm nad nadgarstkiem, {solver.LeftElbowOut * 100f:0.0} cm w lewo od niego, "
-                   + $"dłoń L {solver.LeftGripAhead * 100f:0.0} cm przed punktem chwytu, ukos L {solver.LeftDiagonalUsed:0}°";
+                   + $"dłoń L {solver.LeftGripAhead * 100f:0.0} cm przed punktem chwytu, ukos L {solver.LeftDiagonalUsed:0}°, obrót L {solver.LeftCantUsed:0}°";
         }
 
         /// <summary>
