@@ -323,7 +323,9 @@ namespace Strefa.Body
             float pitchScale = TorsoPitchScale * Mathf.Lerp(1f, pronePitchShare, prone);
             // Wypoczęty strzelec z bronią przed sobą pochyla się lekko do przodu (zmęczony stoi prosto).
             float shootingLean = weapon != null ? weapon.ShootingLean * (1f - prone) : 0f;
-            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, state.AimYaw) * TorsoYawScale, state.AimPitch * pitchScale - shootingLean, limits);
+            // Swobodne celowanie: tułów (barki, dołek strzelecki) idzie za bronią, głowa i kamera za osią widoku.
+            float torsoYaw = state.AimYaw + state.WeaponOffset.x, torsoPitch = state.AimPitch + state.WeaponOffset.y;
+            Quaternion torso = SpineSolver.TorsoRotation(Mathf.DeltaAngle(state.BodyYaw, torsoYaw) * TorsoYawScale, torsoPitch * pitchScale - shootingLean, limits);
             // Postawa skośna: z bronią z kolbą w ramieniu tułów obraca się lewym barkiem do przodu (jak strzelec), głowa dalej patrzy w cel.
             // Lewa ręka sięga wtedy dalej po łożu, a broń jest bliżej osi ciała.
             var bladeRig = weapon != null ? weapon.Weapon : null;
@@ -359,7 +361,8 @@ namespace Strefa.Body
             var rig = weapon != null ? weapon.Weapon : null;
             var def = rig != null ? rig.Definition : null;
             float ads = weapon != null ? weapon.AdsWeight : 0f;
-            Quaternion aim = state.AimRotation * aimLean;
+            // Kierunek broni: oś widoku z odchyłką swobodnego celowania (zero w zwykłym trybie).
+            Quaternion aim = state.WeaponRotation * aimLean;
 
             // 3) Kamera w oczach; w celowaniu oko idzie do kolby (policzek przy kolbie).
             if (cameraTransform != null && eyePoint != null)

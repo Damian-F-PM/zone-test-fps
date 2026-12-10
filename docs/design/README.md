@@ -27,6 +27,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Lustro przy szafie (przebieranie, opisy kieszeni) | [lustro.md](lustro.md) | pierwsza wersja |
 | Rany, krew, ból, hałas kroków | [rany.md](rany.md) | pierwsza wersja |
 | Ruch: inercja z obciążeniem, skok, leżenie, przeskoki i wspinanie, obrys postaci ze sprzętem (przeciskanie, plecak przed sobą), upadki | [ruch.md](ruch.md) | pierwsza wersja |
+| Swobodne celowanie (O): broń nie w środku ekranu, martwa strefa, bezwładność (jak w Bodycam) | [swobodne-celowanie.md](swobodne-celowanie.md) | wariant do porównania |
 | Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
 | Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | pierwsza wersja |
 | Obraz retro i efekty stanu na pikselach | (brak) | wycofany (PR #47 cofnięty w PR #50), wróci później |

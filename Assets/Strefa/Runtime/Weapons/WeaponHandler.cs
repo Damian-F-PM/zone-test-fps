@@ -173,7 +173,7 @@ namespace Strefa.Weapons
 
         private void Update()
         {
-            if (weapon == null || weapon.Definition == null) return;
+            if (weapon == null || weapon.Definition == null) { if (look != null) look.FreeAimActive = 0f; return; }
             var def = weapon.Definition;
             float dt = Time.deltaTime;
 
@@ -189,7 +189,9 @@ namespace Strefa.Weapons
 
             float sensitivity = look != null ? look.Settings.Sensitivity * look.SensitivityScale : 0.1f;
             Vector2 lookDeg = input != null && !input.Freelook ? input.LookDelta * sensitivity : Vector2.zero;
-            Vector2 swayTarget = Vector2.ClampMagnitude(-lookDeg * def.SwayPerDegree, def.MaxSwayDegrees);
+            // Swobodne celowanie ma własną bezwładność broni względem kamery, więc kołysanie od myszy wtedy odpada.
+            bool freeAim = look != null && look.FreeAimEnabled;
+            Vector2 swayTarget = freeAim ? Vector2.zero : Vector2.ClampMagnitude(-lookDeg * def.SwayPerDegree, def.MaxSwayDegrees);
             _sway = Vector2.SmoothDamp(_sway, swayTarget, ref _swayVelocity, def.SwaySmoothTime, Mathf.Infinity, dt);
 
             ShoulderWeight = Mathf.MoveTowards(ShoulderWeight, shoulderTarget, def.AnchorBlendSpeed * dt);
@@ -207,6 +209,12 @@ namespace Strefa.Weapons
                           && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
             AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale
                 * GripScale(def.RestedAdsSpeedScale, def.TiredAdsSpeedScale) * dt);
+            if (look != null)
+            {
+                look.FreeAimAds = AdsWeight;
+                look.FreeAimActive = RaisedWeight;
+                look.FreeAimMass = weapon.Mass;
+            }
             UpdateRecoilPlant(def);
             _recoil.Step(dt);
 
@@ -217,12 +225,17 @@ namespace Strefa.Weapons
             DebugOverlay.SetLine("Celowanie (ADS)", AimRequested && !aiming ? $"{AdsWeight:0.00}, zablokowane" : $"{AdsWeight:0.00}");
         }
     
+        private void OnDisable()
+        {
+            if (look != null) look.FreeAimActive = 0f;
+        }
+
         /// <summary>Sprawdza drogę lufy w pozie „przed siebie” i decyduje o cofnięciu lub wymuszonej pozycji.</summary>
         private void UpdateCollision(WeaponDefinition def, float dt)
         {
             if (shoulderPocket == null || look == null) { _penetration = 0f; _forced = null; _retract = Mathf.MoveTowards(_retract, 0f, collision.RetractSpeed * dt); return; }
 
-            Quaternion aim = look.State.AimRotation;
+            Quaternion aim = look.State.WeaponRotation;
             Vector3 pocket = shoulderPocket.position;
             float length = weapon.Length;
             Transform ignore = transform;
