@@ -55,7 +55,7 @@ namespace Strefa.Tests
             float plate = ItemCatalogBuilder.PlateProtection;
             var rifle = HitResolver.Resolve(BodyPart.Torso, CriticalKind.Heart, Energy("Ammo.556x45"), plate);
             Assert.IsTrue(rifle.Stopped);
-            Assert.AreEqual(HitResolver.Bruise, rifle.WoundId);
+            Assert.AreEqual(Ballistics.Bruise, rifle.WoundId);
             Assert.IsFalse(rifle.Lethal, "płyta zatrzymała kulę przed sercem");
             Assert.IsTrue(HitResolver.Resolve(BodyPart.Torso, CriticalKind.None, Energy("Ammo.762x39"), plate).Stopped);
             Assert.IsTrue(HitResolver.Resolve(BodyPart.Torso, CriticalKind.None, Energy("Ammo.9x19"), plate).Stopped);
@@ -68,36 +68,37 @@ namespace Strefa.Tests
         public void SoftArmor_StopsPistolOnly()
         {
             float soft = ItemCatalogBuilder.SoftProtection;
-            Assert.AreEqual(HitResolver.Bruise, HitResolver.Resolve(BodyPart.Torso, CriticalKind.None, Energy("Ammo.9x19"), soft).WoundId);
-            Assert.AreEqual(HitResolver.Bruise, HitResolver.Resolve(BodyPart.Torso, CriticalKind.None, Energy("Ammo.45acp"), soft).WoundId);
+            Assert.AreEqual(Ballistics.Bruise, HitResolver.Resolve(BodyPart.Torso, CriticalKind.None, Energy("Ammo.9x19"), soft).WoundId);
+            Assert.AreEqual(Ballistics.Bruise, HitResolver.Resolve(BodyPart.Torso, CriticalKind.None, Energy("Ammo.45acp"), soft).WoundId);
             var rifle = HitResolver.Resolve(BodyPart.Torso, CriticalKind.None, Energy("Ammo.545x39"), soft);
             Assert.IsFalse(rifle.Stopped);
-            Assert.AreEqual(HitResolver.Gunshot, rifle.WoundId);
+            Assert.AreEqual(Ballistics.Gunshot, rifle.WoundId);
         }
 
         [Test]
         public void Criticals_BrainHeartKill_LungNeckBleed_NoArmorGunshot()
         {
-            float e = HitResolver.DefaultEnergy;
+            float e = Ballistics.DefaultEnergy;
             Assert.IsTrue(HitResolver.Resolve(BodyPart.Head, CriticalKind.Brain, e, 0f).Lethal);
             Assert.IsTrue(HitResolver.Resolve(BodyPart.Torso, CriticalKind.Heart, e, 0f).Lethal);
             var lung = HitResolver.Resolve(BodyPart.Torso, CriticalKind.Lung, e, 0f);
-            Assert.AreEqual(HitResolver.Artery, lung.WoundId);
+            Assert.AreEqual(Ballistics.Artery, lung.WoundId);
             Assert.IsFalse(lung.Lethal);
-            Assert.AreEqual(HitResolver.Artery, HitResolver.Resolve(BodyPart.Head, CriticalKind.Neck, e, 0f).WoundId);
+            Assert.AreEqual(Ballistics.Artery, HitResolver.Resolve(BodyPart.Head, CriticalKind.Neck, e, 0f).WoundId);
             var leg = HitResolver.Resolve(BodyPart.LeftLeg, CriticalKind.None, e, 0f);
-            Assert.AreEqual(HitResolver.Gunshot, leg.WoundId);
+            Assert.AreEqual(Ballistics.Gunshot, leg.WoundId);
             Assert.AreEqual(BodyPart.LeftLeg, leg.Part);
         }
 
         [Test]
         public void ArmorZone_ChestFromBehindIsBack()
         {
-            Assert.IsTrue(HitResolver.FromBehind(Vector3.forward, Vector3.forward));
-            Assert.IsFalse(HitResolver.FromBehind(Vector3.back, Vector3.forward));
-            Assert.AreEqual(BodyZone.Back, HitResolver.ArmorZone(BodyZone.Chest, true));
-            Assert.AreEqual(BodyZone.Chest, HitResolver.ArmorZone(BodyZone.Chest, false));
-            Assert.AreEqual(BodyZone.LeftThigh, HitResolver.ArmorZone(BodyZone.LeftThigh, true));
+            Assert.IsTrue(Ballistics.FromBehind(Vector3.forward, Vector3.forward));
+            Assert.IsFalse(Ballistics.FromBehind(Vector3.back, Vector3.forward));
+            Assert.AreEqual(BodyZone.Back, Ballistics.ArmorZone(BodyZone.Chest, true));
+            Assert.AreEqual(BodyZone.Chest, Ballistics.ArmorZone(BodyZone.Chest, false));
+            Assert.AreEqual(BodyZone.LeftThigh, Ballistics.ArmorZone(BodyZone.LeftThigh, true));
+            Assert.AreEqual(BodyZone.Back, Ballistics.ArmorZone(BodyZone.Abdomen, true));
         }
 
         [Test]
@@ -126,12 +127,12 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void Vitals_TwoTorsoGunshotsShock_OneLegGunshotNot()
+        public void Vitals_TwoTorsoGunshotsKnockDown_OneLegGunshotNot()
         {
             Assert.IsFalse(Hit(("gunshot", BodyPart.LeftLeg)).Dead, "jeden postrzał nogi nie powala");
             var two = Hit(("gunshot", BodyPart.Torso), ("gunshot", BodyPart.Torso));
             Assert.IsTrue(two.Dead);
-            Assert.AreEqual("wstrząs", two.Cause);
+            Assert.AreEqual("padł z bólu", two.Cause);
             Assert.AreEqual(2, two.Wounds.Wounds.Count, "te same rany co u gracza");
         }
 

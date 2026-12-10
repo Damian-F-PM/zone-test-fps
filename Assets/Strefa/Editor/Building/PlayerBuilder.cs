@@ -162,8 +162,11 @@ namespace Strefa.Editor.Building
             // Rany (status w PlayerVitals, wejście dla świata) i hałas kroków.
             var wounds = player.AddComponent<PlayerWounds>();
             wounds.Configure(vitals);
-            // Oględziny (I): opis ran słowami zamiast paska życia.
-            player.AddComponent<WoundInspectionView>().Configure(input, wounds);
+            // Oględziny (I): opis ran słowami zamiast paska życia; świeże trafienie sprawdza się w kucnięciu.
+            var inspection = player.AddComponent<WoundInspectionView>();
+            inspection.Configure(input, wounds, motor);
+            // Trafienia kulą: miejsce zależne od sprzętu, wstrząs, rana nieobejrzana do oględzin.
+            player.AddComponent<PlayerHitReceiver>().Configure(wounds, equipment, inspection, catalog?.BallisticProtection);
             // Obóz (namiot, ognisko, wejście: F); ustawienia przypina generator sceny.
             player.AddComponent<Strefa.World.CampInteraction>().Configure(input, camGo.transform, pockets, vitals, wounds, motor, null);
             player.AddComponent<Strefa.World.FootstepNoise>().Configure(motor, vitals);

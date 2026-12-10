@@ -1,20 +1,22 @@
 using System;
 using Strefa.Vitals;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Strefa.Enemies
 {
     /// <summary>
     /// Rany przeciwnika: ten sam model co u gracza (<see cref="WoundsStatus"/>: rany z katalogu, krwawienie, śmierć z utraty krwi),
     /// bez części tylko dla gracza (drżenie, tętno, kanały). Do tego dwie sztuczki zamiast symulacji: trafienie w mózg albo serce
-    /// zabija od razu, a ból ponad <see cref="ShockPain"/> (np. dwa postrzały w tułów) to wstrząs, po którym przeciwnik pada.
+    /// zabija od razu, a ból ponad <see cref="KnockdownPain"/> (np. dwa postrzały w tułów) powala: przeciwnik pada z bólu.
     /// Na etapie manekina „pada” znaczy „ginie” (ranny na ziemi: później).
     /// </summary>
     [Serializable]
     public sealed class EnemyVitals
     {
-        [Tooltip("Ból (0..1, rany składają się jak niezależne prawdopodobieństwa), przy którym przeciwnik pada ze wstrząsu.")]
-        [Range(0f, 1f)] public float ShockPain = 0.9f;
+        [Tooltip("Ból (0..1, rany składają się jak niezależne prawdopodobieństwa), przy którym przeciwnik pada z bólu.")]
+        [FormerlySerializedAs("ShockPain")]
+        [Range(0f, 1f)] public float KnockdownPain = 0.9f;
 
         [SerializeField] private WoundsStatus wounds = new WoundsStatus();
         [SerializeField] private bool killed;
@@ -55,7 +57,7 @@ namespace Strefa.Enemies
         private void Check()
         {
             if (wounds.Dead) Kill("wykrwawienie");
-            else if (wounds.RawPain >= ShockPain) Kill("wstrząs");
+            else if (wounds.RawPain >= KnockdownPain) Kill("padł z bólu");
         }
 
         public string Describe() => killed ? $"nie żyje ({cause}); {wounds.Describe()}" : wounds.Describe();

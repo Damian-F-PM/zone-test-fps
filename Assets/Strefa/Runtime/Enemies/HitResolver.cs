@@ -51,36 +51,23 @@ namespace Strefa.Enemies
     }
 
     /// <summary>
-    /// Rozstrzyga trafienie bez Unity: segment ciała (część i strefa pancerza), strefa krytyczna, energia pocisku (J, z kalibru)
-    /// i ochrona balistyczna strefy (J, właściwość pancerza). Kula o energii nie większej niż ochrona zatrzymuje się na pancerzu
+    /// Rozstrzyga trafienie przeciwnika bez Unity: segment ciała (część i strefa pancerza), strefa krytyczna, energia pocisku
+    /// (J, z kalibru) i ochrona balistyczna strefy (J, właściwość pancerza); wspólne zasady z trafieniem gracza: <see cref="Ballistics"/>. Kula o energii nie większej niż ochrona zatrzymuje się na pancerzu
     /// i daje stłuczenie (płyta zatrzymuje pistolet i większość karabinów, miękki wkład tylko pistolet). Przebita albo bez
     /// pancerza: mózg i serce zabijają, płuco i szyja to krwotok, reszta to rana postrzałowa.
     /// </summary>
     public static class HitResolver
     {
-        public const string Gunshot = "gunshot", Bruise = "bruise", Artery = "artery";
-        /// <summary>Energia, gdy kaliber jest nieznany (J): jak lekki karabin.</summary>
-        public const float DefaultEnergy = 1500f;
-
-        public static bool Stops(float protection, float energy) => protection > 0f && energy <= protection;
-
         public static HitOutcome Resolve(BodyPart part, CriticalKind critical, float energy, float protection)
         {
-            if (Stops(protection, energy)) return new HitOutcome(Bruise, part, false, true, CriticalKind.None);
+            if (Ballistics.Stops(energy, protection)) return new HitOutcome(Ballistics.Bruise, part, false, true, CriticalKind.None);
             return critical switch
             {
-                CriticalKind.Brain or CriticalKind.Heart => new HitOutcome(Gunshot, part, true, false, critical),
-                CriticalKind.Lung or CriticalKind.Neck => new HitOutcome(Artery, part, false, false, critical),
-                _ => new HitOutcome(Gunshot, part, false, false, CriticalKind.None),
+                CriticalKind.Brain or CriticalKind.Heart => new HitOutcome(Ballistics.Gunshot, part, true, false, critical),
+                CriticalKind.Lung or CriticalKind.Neck => new HitOutcome(Ballistics.Artery, part, false, false, critical),
+                _ => new HitOutcome(Ballistics.Gunshot, part, false, false, CriticalKind.None),
             };
         }
-
-        /// <summary>Kula leci w tym samym kierunku, w który patrzy przód segmentu: trafienie od tyłu.</summary>
-        public static bool FromBehind(Vector3 shotDirection, Vector3 segmentForward) => Vector3.Dot(shotDirection, segmentForward) > 0f;
-
-        /// <summary>Strefa pancerza dla trafienia: klatka i brzuch od tyłu to plecy (tylna płyta).</summary>
-        public static BodyZone ArmorZone(BodyZone zone, bool fromBehind) =>
-            fromBehind && (zone == BodyZone.Chest || zone == BodyZone.Abdomen) ? BodyZone.Back : zone;
 
         /// <summary>Odległość wzdłuż promienia do wejścia w kulę (0, gdy początek jest w środku); -1, gdy promień ją omija.</summary>
         public static float RaySphere(Vector3 origin, Vector3 direction, Vector3 center, float radius)
