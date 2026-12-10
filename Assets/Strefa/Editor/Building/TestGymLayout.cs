@@ -72,6 +72,10 @@ namespace Strefa.Editor.Building
         public static readonly Vector3 HealRoomOrigin = new Vector3(36f, 0f, 50f);
         public const float HealCorridorLength = 20f;
 
+        // Podwórko (przeciwnicy): trzy manekiny w rzędzie frontem do -Z, za nimi szopa z drzwiami na klucz.
+        public static readonly Vector3 YardOrigin = new Vector3(18f, 0f, 50f);
+        public const float YardEnemySpacing = 3f;
+
         // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
         public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
 
