@@ -1,0 +1,149 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d50d5698080348519c37403e914d2cb7, type: 3}
+  m_Name: Doctrine_Army
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Enemies.SquadDoctrine
+  DisplayName: Wojsko
+  Faction: 2
+  Profile: {fileID: 11400000, guid: 643136f939587fc4fa452c8fe828b805, type: 2}
+  Coordination: 0.85
+  FireDiscipline: 0.85
+  Alertness: 0.75
+  HipFire: 0
+  Formation: 1
+  Spacing: 4
+  FormationJitter: 0
+  PointManHighReady: 1
+  WaypointRadius: 1.5
+  ShareDelayMin: 0.3
+  ShareDelayMax: 4
+  StaleContactSeconds: 12
+  UncertaintyGrowth: 1.2
+  UncertaintyMax: 12
+  LossChaosSeconds: 6
+  SuccessorCoordination: 0.6
+  IndividualBelow: 0.15
+  ThinkRate: 3
+  PlanHysteresis: 0.1
+  MinPlanSeconds: 3
+  Suppressors: 2
+  FlankMinAngle: 45
+  FlankMaxAngle: 130
+  FlankMaxDistance: 25
+  FlankArriveDistance: 1.2
+  BoundSeconds: 5
+  BoundStep: 8
+  Plans:
+  - Plan: 0
+    Weight: 0.3
+    Considerations:
+    - Fact: 1
+      From: 0.5
+      To: 0.5
+      Invert: 1
+  - Plan: 1
+    Weight: 0.6
+    Considerations:
+    - Fact: 1
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 1
+  - Plan: 2
+    Weight: 1
+    Considerations:
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 6
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 5
+      From: 0.3
+      To: 0.7
+      Invert: 0
+    - Fact: 4
+      From: 0.3
+      To: 0.6
+      Invert: 0
+    - Fact: 3
+      From: 0
+      To: 0.4
+      Invert: 0
+  - Plan: 3
+    Weight: 0.8
+    Considerations:
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 10
+      From: 0
+      To: 0.5
+      Invert: 1
+    - Fact: 5
+      From: 0.3
+      To: 0.6
+      Invert: 0
+    - Fact: 7
+      From: 0.1
+      To: 0.3
+      Invert: 0
+  - Plan: 4
+    Weight: 0.5
+    Considerations:
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 0
+  - Plan: 5
+    Weight: 0
+    Considerations:
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 4
+      From: 0.2
+      To: 0.4
+      Invert: 1
+  BarkCooldown: 4
+  Barks:
+  - Kind: 0
+    Text: Kontakt!
+  - Kind: 1
+    Text: "Flankuj\u0119 z lewej!"
+  - Kind: 2
+    Text: "Flankuj\u0119 z prawej!"
+  - Kind: 3
+    Text: "Os\u0142aniam!"
+  - Kind: 4
+    Text: Ruszam!
+  - Kind: 5
+    Text: Sprawdzam.
+  - Kind: 6
+    Text: "Trzyma\u0107 pozycje!"
+  - Kind: 7
+    Text: "Dow\xF3dca pad\u0142!"
+  - Kind: 8
+    Text: "Przejmuj\u0119 dowodzenie!"
+  - Kind: 9
+    Text: Jestem na skrzydle!
+  - Kind: 10
+    Text: "Odwr\xF3t!"
+  - Kind: 11
+    Text: "Kryj\u0119!"

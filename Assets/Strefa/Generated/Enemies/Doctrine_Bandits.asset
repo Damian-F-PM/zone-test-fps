@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d50d5698080348519c37403e914d2cb7, type: 3}
+  m_Name: Doctrine_Bandits
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Enemies.SquadDoctrine
+  DisplayName: Bandyci
+  Faction: 1
+  Profile: {fileID: 11400000, guid: fd2a0fd149cddc74e95d42c6f0c1bb62, type: 2}
+  Coordination: 0.3
+  FireDiscipline: 0.25
+  Alertness: 0.35
+  HipFire: 1
+  Formation: 2
+  Spacing: 3
+  FormationJitter: 1.2
+  PointManHighReady: 0
+  WaypointRadius: 2
+  ShareDelayMin: 0.8
+  ShareDelayMax: 5
+  StaleContactSeconds: 12
+  UncertaintyGrowth: 1.5
+  UncertaintyMax: 14
+  LossChaosSeconds: 10
+  SuccessorCoordination: 0.5
+  IndividualBelow: 0.2
+  ThinkRate: 2
+  PlanHysteresis: 0.1
+  MinPlanSeconds: 4
+  Suppressors: 1
+  FlankMinAngle: 45
+  FlankMaxAngle: 120
+  FlankMaxDistance: 20
+  FlankArriveDistance: 1.5
+  BoundSeconds: 6
+  BoundStep: 6
+  Plans:
+  - Plan: 0
+    Weight: 0.3
+    Considerations:
+    - Fact: 1
+      From: 0.5
+      To: 0.5
+      Invert: 1
+  - Plan: 1
+    Weight: 0.7
+    Considerations:
+    - Fact: 1
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 1
+  - Plan: 4
+    Weight: 0.6
+    Considerations:
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 0
+  - Plan: 1
+    Weight: 0.65
+    Considerations:
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 10
+      From: 0
+      To: 0.25
+      Invert: 1
+  - Plan: 2
+    Weight: 0.7
+    Considerations:
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 6
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 5
+      From: 0.3
+      To: 0.8
+      Invert: 0
+  - Plan: 5
+    Weight: 0
+    Considerations:
+    - Fact: 2
+      From: 0.5
+      To: 0.5
+      Invert: 0
+    - Fact: 4
+      From: 0.3
+      To: 0.5
+      Invert: 1
+  BarkCooldown: 5
+  Barks:
+  - Kind: 0
+    Text: Tam jest!
+  - Kind: 1
+    Text: "Zachodz\u0119 go z lewej!"
+  - Kind: 2
+    Text: "Zachodz\u0119 go z prawej!"
+  - Kind: 3
+    Text: Ognia!
+  - Kind: 4
+    Text: "Id\u0119!"
+  - Kind: 5
+    Text: "Sprawdz\u0119, co tam."
+  - Kind: 6
+    Text: "Sta\u0107, nie le\u017A\u0107!"
+  - Kind: 7
+    Text: Szefa trafili!
+  - Kind: 8
+    Text: "Teraz ja tu rz\u0105dz\u0119!"
+  - Kind: 9
+    Text: Mam go z boku!
+  - Kind: 10
+    Text: Spadamy!
+  - Kind: 11
+    Text: "Kryj\u0119 ci\u0119!"
