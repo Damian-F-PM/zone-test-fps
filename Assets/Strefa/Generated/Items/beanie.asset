@@ -47,7 +47,7 @@ MonoBehaviour:
   Parts:
   - Bone: 10
     Shape: 0
-    Offset: {x: 0, y: 0.16, z: 0}
+    Offset: {x: 0, y: 0.095, z: 0}
     Euler: {x: 0, y: 0, z: 0}
     Size: {x: 0.22, y: 0.19, z: 0.24}
     Color: {r: 0, g: 0, b: 0, a: 0}

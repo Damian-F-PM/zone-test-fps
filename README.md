@@ -74,6 +74,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 - `Assets/Strefa/Runtime` — kod gry (`Strefa.Runtime`).
 - `Assets/Strefa/Runtime/Inventory` — ekwipunek (`Strefa.Inventory`): definicje przedmiotów, tagi, właściwości, kieszenie z upakowaniem, sloty. Przedmioty testowe: **Strefa → Ekwipunek → Wygeneruj przedmioty testowe** (`Assets/Strefa/Generated/Items`), kontrola tagów: **Strefa → Ekwipunek → Sprawdź tagi**.
 - `Assets/Strefa/Runtime/Devices` — urządzenia z podzespołów w slotach (`Strefa.Devices`): broń, później detektory. Części testowe broni: **Strefa → Broń → Wygeneruj części testowe** (`Assets/Strefa/Generated/WeaponParts`). Opis: `docs/design/bron-modulowa.md`.
+- Chwyty broni (walce na broni, dłonie dobierają nadgarstek same): poprawki w trybie gry w **Strefa → Narzędzia → Kalibracja chwytów broni**, przegląd wszystkich broni **Strefa → Narzędzia → Zrzuty trzymania wszystkich broni** (PNG w `Zrzuty/Chwyty`). Opis: `docs/design/rig-postaci.md`.
 - `Assets/Strefa/Editor` — generatory sceny i manekina, konfiguracja projektu (`Strefa.Editor`).
 - `Assets/Strefa/Tests/EditMode` — testy EditMode.
 - `Assets/Strefa/Art` — modele z Blendera (ciało gracza, plecaki, ubrania i kamizelki, łom); źródła `.blend` i skrypty generujące w `ArtSource/`. Opis: `docs/design/assety.md`.

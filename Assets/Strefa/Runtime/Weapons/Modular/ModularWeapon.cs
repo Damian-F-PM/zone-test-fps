@@ -242,13 +242,30 @@ namespace Strefa.Weapons
             Place(layout, offset, WeaponAnchors.Muzzle, rig.Muzzle);
             Place(layout, offset, WeaponAnchors.SightEye, rig.SightEye);
             Place(layout, offset, WeaponAnchors.RightGrip, rig.RightGrip);
+            if (DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.RightGrip, null, out _, out _, out float rightRadius, out _) && rightRadius > 0f)
+                rig.RightGripRadius = rightRadius;
             // Lewa dłoń: chwyt przedni tylko w rozsądnym miejscu (godz. 6–9, w zasięgu), inaczej łoże.
-            if (rig.LeftGrip != null && WeaponGrips.TryGetLeftGrip(layout, out var grip, out var gripRot))
+            if (rig.LeftGrip != null && WeaponGrips.TryGetLeftGrip(layout, out var grip, out var gripRot, out float leftRadius))
             {
                 rig.LeftGrip.localPosition = grip + offset;
                 rig.LeftGrip.localRotation = gripRot;
-                rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout);
+                // Chwyt przedni: z części na szynie albo pionowy walec chwytu przed prawą dłonią (AUG, MP5K). Pistolet oburącz się nie liczy.
+                bool vertical = Mathf.Abs(Vector3.Dot(gripRot * Vector3.up, Vector3.up)) > 0.7f;
+                bool ahead = rig.RightGrip == null || grip.z + offset.z - rig.RightGrip.localPosition.z >= SupportGrip.PistolSpan;
+                rig.LeftGripIsForegrip = WeaponGrips.HoldsForegrip(layout) || (vertical && ahead && leftRadius > 0f);
+                if (leftRadius > 0f) rig.LeftGripRadius = leftRadius;
+                // Przód łoża z tej samej części co chwyt (chwyt przedni i dłoń przy gnieździe magazynka nie sięgają dalej).
+                rig.LeftGripFrontReach = -1f;
+                if (!rig.LeftGripIsForegrip
+                    && DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.LeftGripFront, null, out var front, out _, out _, out var frontPart)
+                    && frontPart.Definition.TryGetAnchor(WeaponAnchors.LeftGrip, out _)
+                    && DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.LeftGrip, p => p.Definition == frontPart.Definition, out var own, out _)
+                    && (own - grip).sqrMagnitude < 1e-6f)
+                    rig.LeftGripFrontReach = Mathf.Max(0f, front.z - grip.z);
             }
+            // Broń bez kolby: wirtualny punkt barku (pistolet w wyciągniętych rękach).
+            rig.Stockless = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.Shoulder, out var shoulder, out _);
+            rig.ShoulderPoint = rig.Stockless ? shoulder + offset : Vector3.zero;
             Place(layout, offset, WeaponAnchors.MagazineGrip, rig.MagazineGrip);
             // Gniazdo magazynka: punkt chwytu z części i magazynek z siatką (broń bez magazynka nie zostawia starego punktu).
             var magRenderer = rig.Magazine != null ? rig.Magazine.GetComponent<MeshRenderer>() : null;

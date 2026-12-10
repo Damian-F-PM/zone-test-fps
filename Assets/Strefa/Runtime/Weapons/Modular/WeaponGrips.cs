@@ -15,11 +15,16 @@ namespace Strefa.Weapons
         /// <summary>O ile dalej do przodu / do tyłu niż na łożu może sięgnąć dłoń (m).</summary>
         public const float ReachForward = 0.12f, ReachBack = 0.10f;
 
-        public static bool TryGetLeftGrip(List<PlacedPart> layout, out Vector3 position, out Quaternion rotation)
+        public static bool TryGetLeftGrip(List<PlacedPart> layout, out Vector3 position, out Quaternion rotation) =>
+            TryGetLeftGrip(layout, out position, out rotation, out _);
+
+        /// <summary>Jak wyżej, z promieniem walca chwytu (0 = część bez promienia).</summary>
+        public static bool TryGetLeftGrip(List<PlacedPart> layout, out Vector3 position, out Quaternion rotation, out float radius)
         {
             // Miejsce dłoni bez części na odcinkach (łoże).
             bool hasBase = DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.LeftGrip, p => !OnZone(layout, p, out _), out var basePos, out _);
-            return DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.LeftGrip, p => Holdable(layout, p, hasBase, basePos), out position, out rotation);
+            return DeviceAssembly.TryGetAnchor(layout, WeaponAnchors.LeftGrip, p => Holdable(layout, p, hasBase, basePos),
+                out position, out rotation, out radius, out _);
         }
 
         /// <summary>Czy lewa dłoń trzyma tę część (chwyt przedni w dobrym miejscu); części poza odcinkami zawsze tak.</summary>

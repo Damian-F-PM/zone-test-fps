@@ -15,6 +15,10 @@ namespace Strefa.Weapons
         public const string SightEye = "SightEye";
         public const string RightGrip = "RightGrip";
         public const string LeftGrip = "LeftGrip";
+        /// <summary>Przód łoża: dokąd sięga wypoczęta lewa dłoń (knykieć wskazującego kilka cm za przednią krawędzią łoża).</summary>
+        public const string LeftGripFront = "LeftGripFront";
+        /// <summary>Broń bez kolby: punkt broni (wirtualny, za chwytem), który trafia w dołek strzelecki; broń jest wtedy w wyciągniętych rękach.</summary>
+        public const string Shoulder = "Shoulder";
         public const string Magazine = "Magazine";
         public const string MagazineGrip = "MagazineGrip";
         public const string MagazineOut = "MagazineOut";

@@ -27,8 +27,8 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: 14
   Components:
-  - rid: 508706850132459820
-  - rid: 508706850132459821
+  - rid: 508706886178308396
+  - rid: 508706886178308397
   Connector: Connector.Upper.AR15
   Description: Wczesna komora z prostszym przeziernikiem A1.
   RailFootprint: 0
@@ -77,6 +77,7 @@ MonoBehaviour:
   - Id: SightEye
     Position: {x: 0, y: 0.094, z: -0.24}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: e87a4d5f9b384dcca194ca754b809350, type: 3}
     Position: {x: 0, y: 0, z: 0}
@@ -87,13 +88,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706850132459820
+    - rid: 508706886178308396
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.001
         WearPerUse: 0.0001
         DirtWearBoost: 2
-    - rid: 508706850132459821
+    - rid: 508706886178308397
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.004

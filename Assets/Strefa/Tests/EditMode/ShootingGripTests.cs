@@ -16,6 +16,16 @@ namespace Strefa.Tests
         [TearDown] public void TearDown() => Object.DestroyImmediate(_def);
 
         [Test]
+        public void Rested_ReachesHandguardFront_WhenPartGivesIt()
+        {
+            var p = SupportGrip.LocalPosition(Left, Right, Mag, false, _def, 0f, 1f, 0.2f);
+            Assert.AreEqual(Left.z + 0.2f, p.z, 1e-5f, "dłoń przy przodzie łoża zamiast RestedHandReach");
+            p = SupportGrip.LocalPosition(Left, Right, Mag, false, _def, 0f, 0.5f, 0.2f);
+            Assert.AreEqual(Left.z + 0.1f, p.z, 1e-5f, "zasięg ręki skraca sięgnięcie");
+            Assert.AreEqual(Left, SupportGrip.LocalPosition(Left, Right, Mag, true, _def, 0f, 1f, 0.2f), "chwyt przedni bez zmian");
+        }
+
+        [Test]
         public void Rested_ReachesFurtherAlongHandguard()
         {
             var p = SupportGrip.LocalPosition(Left, Right, Mag, false, _def, 0f);

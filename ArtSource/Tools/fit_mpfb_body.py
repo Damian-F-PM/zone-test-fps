@@ -149,7 +149,8 @@ for v in me.vertices:
             continue
         a, b = J[bone], J[TAIL[bone]]
         t = (v.co - a).dot(b - a) / (b - a).length_squared
-        share = smooth(0.2, 1.0, t) if near_end else 1.0 - smooth(0.0, 0.6, t)
+        # Ramię: przed barkiem (t < 0: pacha, kark, klatka) udział skrętu gaśnie do zera, inaczej kontra skrętu obracała kark.
+        share = smooth(0.2, 1.0, t) if near_end else (1.0 - smooth(0.0, 0.6, t)) * smooth(-0.15, 0.0, t)
         if share > 0:
             w[twist] = w[bone] * share
             w[bone] *= 1.0 - share
@@ -217,10 +218,10 @@ head = [o for o in bpy.data.objects if o.type == 'MESH' and o is not human][0]
 head.name = 'BaseBody_Head'
 head.data.name = 'BaseBody_Head'
 for o in (human, head):
-    used = {g.group for v in o.data.vertices for g in v.groups}
-    for g in list(o.vertex_groups):
-        if g.index not in used:
-            o.vertex_groups.remove(g)
+    # Po nazwach: usuwanie po indeksie przesuwa indeksy kolejnych grup (usuwało niewłaściwe grupy, np. skręt ramienia z głowy).
+    used = {o.vertex_groups[g.group].name for v in o.data.vertices for g in v.groups}
+    for name in [g.name for g in o.vertex_groups if g.name not in used]:
+        o.vertex_groups.remove(o.vertex_groups[name])
     tris = sum(len(p.vertices) - 2 for p in o.data.polygons)
     print(o.name, 'verts', len(o.data.vertices), 'tris', tris, 'groups', len(o.vertex_groups))
 
