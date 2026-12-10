@@ -392,6 +392,7 @@ namespace Strefa.Editor.Building
             GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
             BuildDarkRoom();
             BuildHealRoom(catalog);
+            BuildHitRoom(catalog);
             BuildCamp();
             return player;
         }
@@ -514,6 +515,86 @@ namespace Strefa.Editor.Building
             GreyboxFactory.Box("Corridor_E", root, new Vector3(w / 2f + t / 2f, h / 2f, z0 + len / 2f), new Vector3(t, h, len), _wall);
             GreyboxFactory.Box("Exit", root, new Vector3(0f, 1.0f, z0 + len + 0.3f), new Vector3(w, 2.0f, 0.3f), _accent);
             CreateLabel(root, "WYJŚCIE", new Vector3(0f, 2.3f, z0 + len));
+        }
+
+        /// <summary>
+        /// Pokój testowy trafień z zadaniem: przejdź korytarzem pod ostrzałem do wyjścia z boku przy końcu. Strzelec na końcu
+        /// strzela, gdy cię widzi (pierwszy strzał pudłuje). Przy wejściu stojak: plate carrier (kule częściej w płytę, stłuczenie)
+        /// albo chest rig bez płyty (lżej, kule częściej w kończyny). Po trafieniu wiesz tylko, że coś trafiło: za niską osłoną
+        /// kucnij i obejrzyj się (I), czy to draśnięcie, czy krwawiący postrzał. Szafka z opatrunkami i zielone pole przy wejściu.
+        /// </summary>
+        private static void BuildHitRoom(Strefa.Editor.Inventory.ItemCatalog catalog)
+        {
+            var root = new GameObject("HitRoom").transform;
+            root.position = L.HitRoomOrigin;
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            var white = MaterialLibrary.GetOrCreate("Greybox_MedCabinet", new Color(0.85f, 0.85f, 0.82f));
+            var healMat = MaterialLibrary.GetOrCreate("Greybox_HealPad", new Color(0.25f, 0.70f, 0.35f));
+            var shooterMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
+            float len = L.HitCorridorLength, hw = L.HitCorridorWidth / 2f, h = 2.6f, t = L.WallThickness, low = L.HitLowCoverHeight;
+            float exitZ = len - 3f, exitW = 1.4f;
+
+            CreateLabel(root, "ZADANIE: przejdź korytarzem pod ostrzałem do wyjścia z prawej przy końcu. Strzelec strzela, gdy cię widzi.\n" +
+                "Stojak: płyta (kule idą w płytę) albo lżej bez płyty. Trafiony? Za osłoną kucnij (C) i obejrzyj się (I): draśnięcie czy postrzał?",
+                new Vector3(0f, 3.0f, -2.5f));
+
+            // Korytarz wzdłuż +Z: ściana lewa cała, prawa z wyjściem przy końcu, ściana za strzelcem.
+            GreyboxFactory.Box("Hit_Wall_W", root, new Vector3(-hw - t / 2f, h / 2f, len / 2f), new Vector3(t, h, len), _wall);
+            float eastA = exitZ - exitW / 2f, eastB = exitZ + exitW / 2f;
+            GreyboxFactory.Box("Hit_Wall_E1", root, new Vector3(hw + t / 2f, h / 2f, eastA / 2f), new Vector3(t, h, eastA), _wall);
+            GreyboxFactory.Box("Hit_Wall_E2", root, new Vector3(hw + t / 2f, h / 2f, (eastB + len) / 2f), new Vector3(t, h, len - eastB), _wall);
+            GreyboxFactory.Box("Hit_Wall_N", root, new Vector3(0f, h / 2f, len + t / 2f), new Vector3(2f * hw + 2f * t, h, t), _wall);
+            // Ściany wejścia: stojak i szafka poza linią strzału.
+            GreyboxFactory.Box("Hit_Entry_W", root, new Vector3(-hw - 1.5f, h / 2f, 0f), new Vector3(3f, h, t), _wall);
+            // Wyjście: wnęka z prawej, poza zasięgiem wzroku strzelca.
+            GreyboxFactory.Box("Hit_Exit_N", root, new Vector3(hw + 1.2f, h / 2f, eastB + t / 2f), new Vector3(2.4f, h, t), _wall);
+            GreyboxFactory.Box("Hit_Exit_S", root, new Vector3(hw + 1.2f, h / 2f, eastA - t / 2f), new Vector3(2.4f, h, t), _wall);
+            GreyboxFactory.Box("Hit_Exit", root, new Vector3(hw + 2.4f, 1.0f, exitZ), new Vector3(0.3f, 2.0f, exitW), _accent);
+            CreateLabel(root, "WYJŚCIE", new Vector3(hw + 2.2f, 2.3f, exitZ));
+
+            // Osłony na zmianę: niskie (kucnięcie) i słup (na stojąco).
+            GreyboxFactory.Box("Hit_Cover_Low1", root, new Vector3(-hw + 0.6f, low / 2f, 4f), new Vector3(1.2f, low, 0.5f), _accent);
+            GreyboxFactory.Box("Hit_Cover_Pillar", root, new Vector3(hw - 0.5f, h / 2f, 8f), new Vector3(1.0f, h, 0.6f), _wall);
+            GreyboxFactory.Box("Hit_Cover_Low2", root, new Vector3(-hw + 0.6f, low / 2f, 11.5f), new Vector3(1.2f, low, 0.5f), _accent);
+            GreyboxFactory.Box("Hit_Cover_Low3", root, new Vector3(hw - 0.6f, low / 2f, exitZ - 1.6f), new Vector3(1.2f, low, 0.5f), _accent);
+
+            // Strzelec: słupek z lufą na końcu korytarza, patrzy w stronę wejścia.
+            var post = GreyboxFactory.Box("Hit_ShooterPost", root, new Vector3(0f, 0.7f, len - 0.6f), new Vector3(0.5f, 1.4f, 0.5f), shooterMat);
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(root, false);
+            muzzle.localPosition = new Vector3(0f, 1.45f, len - 1.0f);
+            muzzle.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var shooter = post.AddComponent<Strefa.Debugging.TestShooterPost>();
+            shooter.Muzzle = muzzle;
+            CreateLabel(root, "Strzelec", new Vector3(0f, 2.0f, len - 0.6f));
+
+            // Przy wejściu (poza linią strzału): stojak z oporządzeniem, szafka z opatrunkami, pole leczące.
+            var mag = catalog.Get<ItemDefinition>("mag_stanag30");
+            var rack = Station(root, "Stojak z oporządzeniem", ArmoryStationKind.Kit, new Vector3(-hw - 2.2f, 0.9f, -1.2f), new Vector3(1.2f, 1.8f, 0.4f), metal,
+                "Stojak\npłyta albo bez płyty");
+            var carrier = catalog.Get<WearableDefinition>("plate_carrier");
+            var rig = catalog.Get<WearableDefinition>("chest_rig");
+            // Plate carrier jak w zestawie startowym (ładownice z magazynkami).
+            var loadoutCarrier = catalog.Loadout != null ? catalog.Loadout.Entries.Find(e => e.Wearable != null && e.Wearable == carrier) : null;
+            if (loadoutCarrier != null)
+                rack.Kits.Add(new ArmoryKit { Name = "Plate carrier z płytą: ładownice z magazynkami", Entry = new LoadoutDefinition.Entry
+                {
+                    Wearable = carrier,
+                    Mounts = loadoutCarrier.Mounts.ConvertAll(m => new LoadoutDefinition.Mount { SlotId = m.SlotId, Pouch = m.Pouch }),
+                    Contents = new List<ItemDefinition>(loadoutCarrier.Contents),
+                } });
+            if (rig != null) rack.Kits.Add(new ArmoryKit { Name = "Chest rig bez płyty: 3 magazynki", Entry = new LoadoutDefinition.Entry { Wearable = rig, Contents = new List<ItemDefinition> { mag, mag, mag } } });
+
+            var cabinet = Station(root, "Szafka medyczna", ArmoryStationKind.Supplies, new Vector3(-hw - 0.8f, 1.0f, -1.2f), new Vector3(0.8f, 1.2f, 0.4f), white,
+                "Szafka\nopatrunki");
+            foreach (var id in new[] { "bandage", "gauze", "tourniquet", "painkillers" })
+            {
+                var d = catalog.Get<ItemDefinition>(id);
+                if (d != null) cabinet.Items.Add(d);
+            }
+            var heal = GreyboxFactory.VisualBox("HitHealPad", root, new Vector3(-hw - 1.5f, 0.01f, -3f), new Vector3(1f, 0.02f, 1f), Quaternion.identity, healMat);
+            heal.AddComponent<WoundTestPad>().HealAll = true;
+            CreateLabel(root, "Wylecz\nwszystko", new Vector3(-hw - 1.5f, 0.8f, -3f));
         }
 
         public static readonly Vector3 ArmoryOrigin = K.ArmoryOrigin;

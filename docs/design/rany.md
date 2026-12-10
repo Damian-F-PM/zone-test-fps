@@ -26,4 +26,4 @@ Stan: pierwsza wersja (model, wpływ na inne mechaniki, pokój testowy). Leczeni
 
 ## Dalej
 - Efekty obrazu z kanałów `Pain` i `BloodLoss` (obraz retro; pierwsza wersja wycofana w PR #50, wróci później).
-- Trafienia z broni przeciwników, kamizelka zamieniająca postrzał w stłuczenie, zakażenie, wychłodzenie.
+- Trafienia z broni przeciwników (wejście gotowe: [trafienie-gracza.md](trafienie-gracza.md)), zakażenie, wychłodzenie.

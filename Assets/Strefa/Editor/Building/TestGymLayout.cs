@@ -72,6 +72,13 @@ namespace Strefa.Editor.Building
         public static readonly Vector3 HealRoomOrigin = new Vector3(36f, 0f, 50f);
         public const float HealCorridorLength = 20f;
 
+        // Pokój testowy trafień: korytarz pod ostrzałem wzdłuż +Z (strzelec na końcu), osłony, stojak z oporządzeniem przy wejściu.
+        public static readonly Vector3 HitRoomOrigin = new Vector3(50f, 0f, 52f);
+        public const float HitCorridorLength = 18f;
+        public const float HitCorridorWidth = 3f;
+        /// <summary>Niska osłona: zasłania kucającego, stojący wystaje barkami.</summary>
+        public const float HitLowCoverHeight = 1.1f;
+
         // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
         public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
 

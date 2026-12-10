@@ -29,6 +29,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Ruch: inercja z obciążeniem, skok, leżenie, przeskoki i wspinanie, obrys postaci ze sprzętem (przeciskanie, plecak przed sobą), upadki | [ruch.md](ruch.md) | pierwsza wersja |
 | Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
 | Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | pierwsza wersja |
+| Trafienie gracza: miejsce zależne od sprzętu (płyta), wstrząs, rana nieobejrzana do oględzin, strzelec testowy | [trafienie-gracza.md](trafienie-gracza.md) | pierwsza wersja (nieskompilowana) |
 | Obraz retro i efekty stanu na pikselach | (brak) | wycofany (PR #47 cofnięty w PR #50), wróci później |
 | Obóz (ognisko, namiot, wejście; czynności nocy, sen, zapis z noclegu) | [oboz.md](oboz.md) | pierwsza wersja |
 | Rig postaci: szkielet, łańcuchy IK, wymiary postaci (preset, kości kształtu rozciągające ciało i ubrania), dłonie (rozstaw, kciuk, pozy jako assety, owijanie chwytu), nogi (krok proceduralny, IK stóp do ziemi) | [rig-postaci.md](rig-postaci.md) | etapy 1–3 |

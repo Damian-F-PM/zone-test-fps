@@ -44,7 +44,9 @@ namespace Strefa.Vitals
                 : blood >= 0.85f ? "Lekko kręci się w głowie."
                 : blood >= 0.72f ? "Jesteś blady, ręce drżą, serce wali."
                 : "Ciemno przed oczami. Zostało niewiele krwi.";
-            if (status.TotalBleed > 0f) state += " Wciąż tracisz krew.";
+            // Krew z nieobejrzanej rany nie zdradza się w opisie: tego gracz dowie się z oględzin.
+            if (status.KnownBleed > 0f) state += " Wciąż tracisz krew.";
+            if (status.HasUnchecked) state += " Coś cię trafiło, nie wiesz jeszcze, jak mocno.";
             if (status.PainMasked) state += " Po lekach nic nie czujesz: ból nie mówi, co jest źle.";
             return state;
         }
@@ -63,8 +65,8 @@ namespace Strefa.Vitals
                     if (w.Part != part || w.Definition == null) continue;
                     report ??= new PartReport { Part = part };
                     partPain = Mathf.Max(partPain, w.Pain);
-                    report.Lines.Add(Line(status, w));
-                    report.Severity = Worse(report.Severity, SeverityOf(status, w));
+                    report.Lines.Add(w.Unchecked ? UncheckedLine : Line(status, w));
+                    report.Severity = Worse(report.Severity, w.Unchecked ? PartSeverity.Hurt : SeverityOf(status, w));
                 }
                 if (report == null) continue;
                 string pain = status.PainMasked ? "nie czujesz bólu (leki)" : PainWord(partPain * (1f - status.PainkillerStrength));
@@ -73,6 +75,9 @@ namespace Strefa.Vitals
             }
             return result;
         }
+
+        /// <summary>Opis nieobejrzanej rany: wiadomo tylko, gdzie trafiło.</summary>
+        public const string UncheckedLine = "Coś tu trafiło. Trzeba obejrzeć.";
 
         private static string Line(WoundsStatus status, Wound w)
         {
