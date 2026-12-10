@@ -10,7 +10,7 @@ namespace Strefa.Enemies
     /// <summary>
     /// Ciało przeciwnika (manekin, etap 1): spina model ran (<see cref="EnemyVitals"/>) ze sceną. Przyjmuje trafienia pociskiem
     /// (<see cref="IBulletReceiver"/>) przez segmenty ciała (<see cref="HitSegment"/>), czyta pancerz z ekwipunku (właściwość
-    /// ochrony balistycznej w strefie) i rozstrzyga ranę w <see cref="HitResolver"/>. Śmierć: najpierw wyłącza Animator i rig IK,
+    /// ochrony balistycznej w strefie) i rozstrzyga ranę w <see cref="HitResolver"/> (pancerz i energia: <see cref="Ballistics"/>). Śmierć: najpierw wyłącza Animator i rig IK,
     /// potem ragdoll (ciała segmentów przestają być kinematyczne). Po przeszukaniu (<see cref="LayOut"/>) ciało leży na plecach
     /// w stałej pozie, kinematyczne, a plecak leży obok jako zwykły plecak.
     /// </summary>
@@ -90,8 +90,7 @@ namespace Strefa.Enemies
         /// <summary>Ochrona balistyczna strefy (J) z założonych elementów; 0 bez pancerza.</summary>
         public float Protection(BodyZone zone)
         {
-            if (equipment == null || ballisticProtection == null) return 0f;
-            return Mathf.Max(0f, equipment.Worn.ZoneTotals(zone).Get(ballisticProtection, 0f));
+            return new WornArmorQuery(equipment != null ? equipment.Worn : null, ballisticProtection).Protection(zone);
         }
 
         public void ReceiveBullet(in BulletHit hit)
@@ -105,8 +104,8 @@ namespace Strefa.Enemies
             var segment = hit.Collider != null ? hit.Collider.GetComponent<HitSegment>() : null;
             if (segment == null) return;
 
-            float energy = AmmoRecoilTable.TryMuzzleEnergy(hit.Caliber, out float e) ? e : HitResolver.DefaultEnergy;
-            var zone = HitResolver.ArmorZone(segment.Zone, HitResolver.FromBehind(hit.Direction, segment.transform.forward));
+            float energy = Ballistics.MuzzleEnergy(hit.Caliber);
+            var zone = Ballistics.ArmorZone(segment.Zone, Ballistics.FromBehind(hit.Direction, segment.transform.forward));
             float protection = Protection(zone);
             var critical = segment.CriticalAlong(hit.Point, hit.Direction);
             var outcome = HitResolver.Resolve(segment.Part, critical, energy, protection);

@@ -73,7 +73,7 @@ namespace Strefa.Tests
             Assert.Greater(limbs, 0.65f * 4000, "Bez pancerza kule idą głównie w kończyny");
             Assert.Less(torso, 0.3f * 4000);
             Assert.IsFalse(hits.Exists(h => h.Stopped), "Bez pancerza nic nie zatrzymuje kuli");
-            Assert.IsTrue(hits.TrueForAll(h => h.Target != HitTarget.Head || h.WoundId == "scratch"), "Głowa tylko draśnięta");
+            Assert.IsTrue(hits.TrueForAll(h => h.Target != HitTarget.Head || h.WoundId == Ballistics.Scratch), "Głowa tylko draśnięta");
         }
 
         [Test]
@@ -180,30 +180,43 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void WornArmor_WithoutBallisticProperty_PlateCarrierCountsAsPlate()
+        public void WornArmor_ReadsBallisticProperty_PlateCarrier()
         {
             var items = ItemCatalogBuilder.Build();
             try
             {
                 var worn = new WornSet();
                 Assert.IsTrue(worn.TryWear(items.Get<ItemDefinition>("plate_carrier").CreateItem()));
-                var armor = new WornArmorQuery(worn, null, 3000f);
-                Assert.AreEqual(3000f, armor.Protection(BodyZone.Chest), 1e-4f);
-                Assert.AreEqual(3000f, armor.Protection(BodyZone.Back), 1e-4f);
-                Assert.AreEqual(0f, armor.Protection(BodyZone.Abdomen), 1e-4f);
+                var armor = new WornArmorQuery(worn, items.BallisticProtection);
+                Assert.AreEqual(ItemCatalogBuilder.PlateProtection, armor.Protection(BodyZone.Chest), 1e-3f);
+                Assert.AreEqual(ItemCatalogBuilder.PlateProtection, armor.Protection(BodyZone.Back), 1e-3f);
+                Assert.AreEqual(ItemCatalogBuilder.SoftProtection, armor.Protection(BodyZone.Abdomen), 1e-3f);
                 Assert.AreEqual(0f, armor.Protection(BodyZone.LeftArm), 1e-4f);
-                Assert.AreEqual(0f, new WornArmorQuery(new WornSet(), null, 3000f).Protection(BodyZone.Chest), 1e-4f);
+                Assert.AreEqual(0f, new WornArmorQuery(new WornSet(), items.BallisticProtection).Protection(BodyZone.Chest), 1e-4f);
+                Assert.AreEqual(0f, new WornArmorQuery(worn, null).Protection(BodyZone.Chest), 1e-4f, "bez właściwości brak ochrony");
 
-                // Z właściwością balistyczną liczy się tylko ona (brak wartości = brak ochrony).
-                var ballistic = ScriptableObject.CreateInstance<PropertyDefinition>();
-                ballistic.Aggregation = PropertyAggregation.Max;
-                Assert.AreEqual(0f, new WornArmorQuery(worn, ballistic, 3000f).Protection(BodyZone.Chest), 1e-4f);
-                Object.DestroyImmediate(ballistic);
+                // Płyta przyciąga trafienia, wkład miękki na brzuchu (poniżej progu płyty) nie.
+                var model = new PlayerHitModel(new PlayerHitSettings());
+                var chest = model.Settings.Targets.Find(t => t.Target == HitTarget.Chest);
+                var belly = model.Settings.Targets.Find(t => t.Target == HitTarget.Abdomen);
+                Assert.AreEqual(chest.Weight * model.Settings.ArmoredWeightScale, model.WeightOf(chest, armor, false), 1e-5f);
+                Assert.AreEqual(belly.Weight, model.WeightOf(belly, armor, false), 1e-5f);
             }
             finally
             {
                 foreach (var a in items.AllAssets()) Object.DestroyImmediate(a);
             }
+        }
+
+        [Test]
+        public void Ballistics_EnergyFromCaliber_FallbackForUnknown()
+        {
+            Assert.IsTrue(Strefa.Weapons.AmmoRecoilTable.TryMuzzleEnergy("Ammo.762x39", out float e));
+            Assert.AreEqual(e, Ballistics.MuzzleEnergy("Ammo.762x39"), 1e-3f);
+            Assert.AreEqual(Ballistics.DefaultEnergy, Ballistics.MuzzleEnergy("Ammo.Unknown"), 1e-3f);
+            Assert.IsTrue(Ballistics.Stops(e, ItemCatalogBuilder.PlateProtection), "płyta zatrzymuje 7,62×39");
+            Assert.IsFalse(Ballistics.Stops(e, ItemCatalogBuilder.SoftProtection));
+            Assert.IsFalse(Ballistics.Stops(100f, 0f), "bez pancerza nic nie zatrzymuje");
         }
     }
 }

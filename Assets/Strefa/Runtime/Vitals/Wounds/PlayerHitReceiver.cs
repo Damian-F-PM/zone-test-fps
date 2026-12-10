@@ -1,25 +1,25 @@
 using Strefa.Debugging;
 using Strefa.Inventory;
+using Strefa.Weapons;
 using UnityEngine;
 
 namespace Strefa.Vitals
 {
     /// <summary>
-    /// Wejście dla kul lecących w gracza (na razie <see cref="TestShooterPost"/>, później broń przeciwników): spina
-    /// <see cref="PlayerHitModel"/> z ranami i założonym sprzętem. Gracz nie wie, jak źle jest: zwykły interfejs mówi tylko
+    /// Wejście dla kul lecących w gracza (<see cref="IBulletReceiver"/>, ta sama droga co u przeciwników; na razie strzela
+    /// <c>TestShooterPost</c>, później broń przeciwników): spina <see cref="PlayerHitModel"/> z ranami i założonym sprzętem
+    /// (ochrona z <c>prop_ballistic</c> przez <see cref="WornArmorQuery"/>, energia z kalibru: <see cref="Ballistics"/>). Gracz nie wie, jak źle jest: zwykły interfejs mówi tylko
     /// „coś cię trafiło” (dopóki rana jest nieobejrzana), prawdę pokazują oględziny (I w kucnięciu) i nakładka F3.
     /// </summary>
     [DefaultExecutionOrder(6)]
-    public sealed class PlayerHitReceiver : MonoBehaviour
+    public sealed class PlayerHitReceiver : MonoBehaviour, IBulletReceiver
     {
         [SerializeField] private PlayerWounds wounds;
         [SerializeField] private Equipment equipment;
         [SerializeField] private WoundInspectionView inspection;
         public PlayerHitSettings Settings = new PlayerHitSettings();
-        [Tooltip("Właściwość ochrony balistycznej (prop_ballistic, J). Pusta do scalenia z gałęzią przeciwników: wtedy element na warstwie pancerza na klatce i plecach liczy się jako płyta.")]
-        public PropertyDefinition BallisticProperty;
-        [Tooltip("Ochrona płyty bez właściwości balistycznej (J).")]
-        public float FallbackPlateJoules = 3000f;
+        [Tooltip("Właściwość ochrony balistycznej (prop_ballistic, J) w strefach elementów zakładanych (płyta, wkład miękki, hełm).")]
+        [SerializeField] private PropertyDefinition ballisticProtection;
         [Tooltip("Stały cień trafienia na dole ekranu, dopóki rana jest nieobejrzana.")]
         public string UncheckedCue = "Coś cię trafiło. Kucnij i obejrzyj się (I).";
 
@@ -28,17 +28,20 @@ namespace Strefa.Vitals
 
         public PlayerHitModel Model => _model ??= new PlayerHitModel(Settings);
 
-        public void Configure(PlayerWounds playerWounds, Equipment gear, WoundInspectionView view)
+        public void Configure(PlayerWounds playerWounds, Equipment gear, WoundInspectionView view, PropertyDefinition protection)
         {
-            wounds = playerWounds; equipment = gear; inspection = view;
+            wounds = playerWounds; equipment = gear; inspection = view; ballisticProtection = protection;
         }
 
-        public IArmorQuery Armor => new WornArmorQuery(equipment != null ? equipment.Worn : null, BallisticProperty, FallbackPlateJoules);
+        public IArmorQuery Armor => new WornArmorQuery(equipment != null ? equipment.Worn : null, ballisticProtection);
+
+        /// <summary>Kula trafiła gracza (punkt i collider nieważne: miejsce trafienia losuje <see cref="PlayerHitModel"/>).</summary>
+        public void ReceiveBullet(in BulletHit hit) => TakeBullet(hit.Direction, Ballistics.MuzzleEnergy(hit.Caliber));
 
         /// <summary>Kula trafiła gracza. <paramref name="direction"/>: kierunek lotu kuli, <paramref name="energy"/>: energia (J).</summary>
         public PlayerHit TakeBullet(Vector3 direction, float energy)
         {
-            bool fromBehind = Vector3.Dot(transform.forward, direction) > 0f;
+            bool fromBehind = Ballistics.FromBehind(direction, transform.forward);
             var hit = Model.Roll(Armor, energy, fromBehind);
             var status = wounds != null ? wounds.Status : null;
             var definition = wounds != null && wounds.Catalog != null ? wounds.Catalog.Get(hit.WoundId) : null;

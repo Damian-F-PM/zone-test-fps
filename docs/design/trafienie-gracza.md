@@ -11,16 +11,16 @@ Stan: pierwsza wersja (etap 3 przeciwników), nieskompilowana w chmurze: do spra
 
 ## Kod (`Strefa.Vitals`, `Runtime/Vitals/Wounds`)
 - `PlayerHitModel` (czysty C#, `System.Random` z ziarnem w testach): `Roll(IArmorQuery, energia, odTyłu)` → `PlayerHit` (miejsce `HitTarget`, `BodyPart`, `BodyZone`, ochrona, zatrzymana, draśnięcie, id rany, czas wstrząsu); `Apply(WoundsStatus, WoundDefinition, hit)` zadaje ranę (`Unchecked`, `PainMask`, `PainMaskSeconds`) i wstrząs. Ustawienia `PlayerHitSettings` (wagi i szanse draśnięcia per miejsce, mnożnik płyty, próg płyty 1000 J, id ran, wstrząs, adrenalina).
-- `IArmorQuery` (ochrona strefy w J) i `WornArmorQuery` (z `WornSet.ZoneTotals`). Właściwość `prop_ballistic` jest na gałęzi przeciwników: do scalenia `PlayerHitReceiver.BallisticProperty` jest pusta i wtedy element na warstwie `Armor` na klatce/plecach liczy się jako płyta 3000 J (`FallbackPlateJoules`). Po scaleniu: podpiąć asset w `PlayerBuilder` (wtedy liczy się tylko właściwość, także brzuch 800 J i hełm).
+- `Ballistics` (`Ballistics.cs`, wspólne z przeciwnikami, `HitResolver`): energia z kalibru (`MuzzleEnergy`, nieznany: 1500 J), `Stops(energia, ochrona)`, strefa pancerza od tyłu (`ArmorZone`), id ran. `IArmorQuery` i `WornArmorQuery`: ochrona strefy w J z właściwości `prop_ballistic` założonych rzeczy (płyta 3000 J na klatce i plecach, brzuch i hełm 800 J); asset podpina `PlayerBuilder` (`catalog.BallisticProtection`).
 - `HitShock` (część `WoundsStatus`): czas, drżenie, tętno do `VitalChannels`. `WoundsStatus`: `Shock`, `HasUnchecked`, `MarkChecked`, `KnownBleed`. `Wound.Pain` uwzględnia adrenalinę.
 - `WoundInspection`: nieobejrzana rana → `UncheckedLine`, `General` bez krwawienia nieobejrzanych. `WoundInspectionView`: `CanCheck` (`PlayerMotor.Low`), `CheckSeconds`.
-- `PlayerHitReceiver` (na graczu, `PlayerBuilder`): `TakeBullet(kierunek, energia)`, napis-cień, linia F3 „Trafienie”.
-- `TestShooterPost` (Debugging): strzela co 2,5 s, gdy widzi barki albo środek kapsuły gracza (linecast); 0,8 s celowania, pierwszy strzał po wypatrzeniu pudłuje, potem 60% trafień; energia 2000 J (7,62×39). Błysk i ślady na ścianach skopiowane z `WeaponShooter` (tam prywatne).
+- `PlayerHitReceiver` (na graczu, `PlayerBuilder`): `IBulletReceiver` jak ciało przeciwnika (`ReceiveBullet(BulletHit)`: energia z kalibru, potem `TakeBullet(kierunek, energia)`), napis-cień, linia F3 „Trafienie”.
+- `TestShooterPost` (Debugging): strzela co 2,5 s, gdy widzi barki albo środek kapsuły gracza (linecast); 0,8 s celowania, pierwszy strzał po wypatrzeniu pudłuje, potem 60% trafień; kaliber `Ammo.762x39` (ok. 2000 J), trafienie przez `ReceiveBullet`. Błysk i ślady na ścianach skopiowane z `WeaponShooter` (tam prywatne).
 
 ## Pokój testowy
 `HitRoom` (x ≈ 46–54, z ≈ 49–70; `TestGymLayout.HitRoomOrigin`): korytarz 18 m pod ostrzałem strzelca z końca, osłony niskie (1,1 m: kucający schowany) i słup, wyjście we wnęce z prawej przy końcu. Przy wejściu, poza linią strzału: stojak (plate carrier z płytą albo chest rig bez płyty), szafka z opatrunkami, zielone pole. Decyzja: płyta (trafienia w płytę, ciężej) czy lżej bez niej; po trafieniu: biec dalej czy kucnąć za osłoną i sprawdzić, czy to draśnięcie, czy krwawiący postrzał.
 
 ## Otwarte
-- Energia z kalibru (`AmmoRecoilTable.TryMuzzleEnergy`) i `prop_ballistic` po scaleniu z gałęzią przeciwników; broń przeciwników wywoła `TakeBullet`.
+- Broń przeciwników (etap 2) strzela w gracza tą samą drogą (`IBulletReceiver`); miejsce trafienia i tak losuje `PlayerHitModel`, punkt trafienia jest pomijany.
 - Dźwięki trafienia i wstrząsu (nagrania Damiana), efekty obrazu.
-- Trafienie zawsze kończy się raną (brak pudła „w plecak”, hełmu na głowie bez właściwości).
+- Trafienie zawsze kończy się raną (brak pudła „w plecak”); hełm (800 J) nie zatrzymuje kul karabinowych, a głowa i tak jest tylko draśnięta.

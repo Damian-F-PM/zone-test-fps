@@ -1,4 +1,5 @@
 using Strefa.Vitals;
+using Strefa.Weapons;
 using UnityEngine;
 
 namespace Strefa.Debugging
@@ -20,8 +21,8 @@ namespace Strefa.Debugging
         [Min(1f)] public float Range = 30f;
         [Tooltip("Szansa trafienia po pierwszym (zawsze chybionym) strzale.")]
         [Range(0f, 1f)] public float HitChance = 0.6f;
-        [Tooltip("Energia kuli u wylotu (J); 7,62×39 ok. 2000 J. Po scaleniu z gałęzią przeciwników: z kalibru (AmmoRecoilTable.TryMuzzleEnergy).")]
-        [Min(0f)] public float MuzzleEnergy = 2000f;
+        [Tooltip("Kaliber (tag amunicji); energia kuli z AmmoRecoilTable (7,62×39 ok. 2000 J).")]
+        public string Caliber = "Ammo.762x39";
         [Tooltip("Rozrzut chybionego strzału wokół gracza (m).")]
         public float MissSpread = 0.8f;
         public LayerMask Mask = ~0;
@@ -84,7 +85,7 @@ namespace Strefa.Debugging
             {
                 Vector3 dir = (aim - origin).normalized;
                 Debug.DrawLine(origin, aim, Color.red, 1f);
-                _player.TakeBullet(dir, MuzzleEnergy);
+                _player.ReceiveBullet(new BulletHit(aim, dir, null, null, Caliber));
                 DebugOverlay.SetLine("Strzelec", "trafienie");
                 return;
             }

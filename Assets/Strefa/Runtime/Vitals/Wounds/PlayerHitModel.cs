@@ -5,38 +5,6 @@ using UnityEngine;
 
 namespace Strefa.Vitals
 {
-    /// <summary>Ochrona balistyczna na strefach ciała (J): ile energii kuli zatrzymuje strefa.</summary>
-    public interface IArmorQuery
-    {
-        float Protection(BodyZone zone);
-    }
-
-    /// <summary>
-    /// Ochrona z założonego sprzętu gracza (<see cref="WornSet.ZoneTotals"/>). Z właściwością ochrony balistycznej
-    /// (<c>prop_ballistic</c>, J, max; asset z gałęzi przeciwników) czyta ją wprost. Bez niej (null, do scalenia obu gałęzi):
-    /// element na warstwie pancerza (<see cref="WearLayer.Armor"/>) na klatce albo plecach liczy się jako płyta o ochronie
-    /// <see cref="FallbackPlate"/>, reszta ciała bez ochrony.
-    /// </summary>
-    public sealed class WornArmorQuery : IArmorQuery
-    {
-        private readonly WornSet _worn;
-        private readonly PropertyDefinition _ballistic;
-        public readonly float FallbackPlate;
-
-        public WornArmorQuery(WornSet worn, PropertyDefinition ballistic, float fallbackPlate)
-        {
-            _worn = worn; _ballistic = ballistic; FallbackPlate = fallbackPlate;
-        }
-
-        public float Protection(BodyZone zone)
-        {
-            if (_worn == null) return 0f;
-            if (_ballistic != null) return Mathf.Max(0f, _worn.ZoneTotals(zone).Get(_ballistic, 0f));
-            if (zone != BodyZone.Chest && zone != BodyZone.Back) return 0f;
-            return _worn.WornOn(zone, WearLayer.Armor) != null ? FallbackPlate : 0f;
-        }
-    }
-
     /// <summary>Miejsce trafienia gracza (drobniej niż <see cref="BodyPart"/>: klatka i brzuch osobno, bo płyta kryje tylko klatkę).</summary>
     public enum HitTarget { Head, Chest, Abdomen, LeftArm, RightArm, LeftLeg, RightLeg }
 
@@ -64,9 +32,9 @@ namespace Strefa.Vitals
         [Min(0f)] public float ArmoredFrom = 1000f;
 
         [Header("Rany (id z katalogu)")]
-        public string StoppedWound = "bruise";
-        public string GrazeWound = "scratch";
-        public string PenetratingWound = "gunshot";
+        public string StoppedWound = Ballistics.Bruise;
+        public string GrazeWound = Ballistics.Scratch;
+        public string PenetratingWound = Ballistics.Gunshot;
 
         [Header("Wstrząs i adrenalina")]
         [Min(0f)] public float ShockMinSeconds = 3f;
@@ -127,17 +95,17 @@ namespace Strefa.Vitals
             _ => BodyPart.RightLeg,
         };
 
-        /// <summary>Strefa pancerza miejsca trafienia; od tyłu klatka i brzuch to plecy.</summary>
-        public static BodyZone ZoneOf(HitTarget target, bool fromBehind) => target switch
+        /// <summary>Strefa pancerza miejsca trafienia; od tyłu klatka i brzuch to plecy (<see cref="Ballistics.ArmorZone"/>).</summary>
+        public static BodyZone ZoneOf(HitTarget target, bool fromBehind) => Ballistics.ArmorZone(target switch
         {
             HitTarget.Head => BodyZone.Head,
-            HitTarget.Chest => fromBehind ? BodyZone.Back : BodyZone.Chest,
-            HitTarget.Abdomen => fromBehind ? BodyZone.Back : BodyZone.Abdomen,
+            HitTarget.Chest => BodyZone.Chest,
+            HitTarget.Abdomen => BodyZone.Abdomen,
             HitTarget.LeftArm => BodyZone.LeftArm,
             HitTarget.RightArm => BodyZone.RightArm,
             HitTarget.LeftLeg => BodyZone.LeftThigh,
             _ => BodyZone.RightThigh,
-        };
+        }, fromBehind);
 
         /// <summary>Waga miejsca przy danym pancerzu (osłonięte płytą razy <see cref="PlayerHitSettings.ArmoredWeightScale"/>).</summary>
         public float WeightOf(HitTargetWeight t, IArmorQuery armor, bool fromBehind)
@@ -175,7 +143,7 @@ namespace Strefa.Vitals
                 Zone = ZoneOf(picked.Target, fromBehind),
             };
             hit.Protection = armor != null ? armor.Protection(hit.Zone) : 0f;
-            hit.Stopped = hit.Protection > 0f && energy <= hit.Protection;
+            hit.Stopped = Ballistics.Stops(energy, hit.Protection);
             if (hit.Stopped) hit.WoundId = Settings.StoppedWound;
             else
             {
