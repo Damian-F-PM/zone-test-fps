@@ -10,6 +10,8 @@ namespace Strefa.Enemies
     /// i czytają z nich rolę i rozkazy. Okrzyki: napisy nad mówiącym (IMGUI, bez dźwięku). Linia F3 „Oddział: …”.
     /// Etap 5: ranni na ziemi i ciężkość ran do morale, ciało ciągniętego rannego idzie za ratownikiem, padnięcie wrogiego
     /// żołnierza w pobliżu (<see cref="EnemySoldier.WentDown"/>) dodaje otuchy.
+    /// Etap 6: oddział zarządzany przez <see cref="SquadDirector"/> zwija się do żetonu poza bańką (<see cref="GoOffline"/>) i rozwija
+    /// przy wejściu w bańkę (<see cref="GoOnline"/>) ze stanem z żetonu; nieobecni (zabici, uciekli poza bańką) nie liczą się w mózgu.
     /// </summary>
     public sealed class EnemySquad : MonoBehaviour
     {
@@ -33,9 +35,14 @@ namespace Strefa.Enemies
         private GUIStyle _style, _shadow;
         private readonly CoverProbe _probe = new CoverProbe();
 
+        private bool[] _absent = new bool[0];
+
         public SquadBrain Brain => _brain;
         public SquadDoctrine Doctrine => doctrine;
         public IReadOnlyList<EnemySoldier> Members => members;
+        public int LeaderIndex => leader;
+        public IReadOnlyList<Vector3> Route => route;
+        public bool IsAbsent(int index) => index >= 0 && index < _absent.Length && _absent[index];
         private string OverlayKey => $"Oddział: {(doctrine != null ? doctrine.DisplayName : name)}";
 
         public void Configure(SquadDoctrine squadDoctrine, List<EnemySoldier> soldiers, int leaderIndex, List<Vector3> patrolRoute, CoverSet covers)
@@ -47,8 +54,14 @@ namespace Strefa.Enemies
             cover = covers;
         }
 
+        private void EnsureAbsent()
+        {
+            if (_absent.Length != members.Count) System.Array.Resize(ref _absent, members.Count);
+        }
+
         private void Start()
         {
+            EnsureAbsent();
             var profile = doctrine != null ? doctrine.Profile : null;
             _brain = new SquadBrain(doctrine, members.Count, leader, route, cover != null ? cover.Points : null, _probe,
                 profile != null ? profile.Cover : null, GetEntityId().GetHashCode());
@@ -60,8 +73,142 @@ namespace Strefa.Enemies
             }
             float interval = 1f / Mathf.Max(0.5f, _brain.Doctrine.ThinkRate);
             _timer = new StaggeredTimer(interval, Time.time + interval * 0.5f);
-            EnemySoldier.WentDown += OnSoldierDown;
+            if (_pendingOffline != null) { ApplyToBrain(_pendingOffline); _pendingOffline = null; }
         }
+
+        private void OnEnable() => EnemySoldier.WentDown += OnSoldierDown;
+
+        private void OnDisable()
+        {
+            EnemySoldier.WentDown -= OnSoldierDown;
+            DebugOverlay.RemoveLine(OverlayKey);
+        }
+
+        // ---------- poza bańką (etap 6) ----------
+
+        private IReadOnlyList<TokenMember> _pendingOffline;
+
+        /// <summary>Walka trwa: ktoś walczy albo kontakt świeższy niż <paramref name="disengageSeconds"/>.</summary>
+        public bool InCombat(float now, float disengageSeconds)
+        {
+            if (_brain == null || !enabled) return false;
+            bool fighting = false;
+            for (int i = 0; i < members.Count; i++)
+            {
+                if (IsAbsent(i) || members[i] == null || !members[i].IsThreat) continue;
+                var m = _brain.Members[i];
+                if (m.InCombat || m.UnderFire) { fighting = true; break; }
+            }
+            return BubbleRules.InCombat(fighting, _brain.HasContact ? now - _brain.ContactTime : float.PositiveInfinity, disengageSeconds);
+        }
+
+        /// <summary>Środek żywych, obecnych żołnierzy w scenie (false: nikogo).</summary>
+        public bool TryCenter(out Vector3 center)
+        {
+            center = Vector3.zero;
+            int n = 0;
+            for (int i = 0; i < members.Count; i++)
+            {
+                var s = members[i];
+                if (IsAbsent(i) || s == null || !s.gameObject.activeInHierarchy || !s.IsThreat) continue;
+                center += s.transform.position;
+                n++;
+            }
+            if (n > 0) center /= n;
+            return n > 0;
+        }
+
+        /// <summary>
+        /// Zwija oddział do żetonu: zwraca stan członków; zdolni i uciekający znikają ze sceny, martwi, ranni na ziemi i poddani zostają
+        /// (już poza oddziałem). Komponent przestaje myśleć.
+        /// </summary>
+        public List<OnlineMemberState> GoOffline()
+        {
+            EnsureAbsent();
+            var states = new List<OnlineMemberState>();
+            for (int i = 0; i < members.Count; i++)
+            {
+                var s = members[i];
+                var state = new OnlineMemberState { Kind = OnlineMemberKind.Absent };
+                if (s != null && !IsAbsent(i))
+                {
+                    state.Position = s.transform.position;
+                    if (!s.IsAlive) state.Kind = OnlineMemberKind.Dead;
+                    else if (s.IsDowned || s.IsPrisoner || s.IsBroken)
+                    {
+                        state.Kind = OnlineMemberKind.Left;
+                        state.Reason = s.IsDowned ? GoneReason.LeftBehind : s.IsSurrendered || s.IsPrisoner ? GoneReason.Surrendered : GoneReason.Fled;
+                        // Uciekający znika z mapy; ranny i poddany zostają, gdzie są.
+                        if (state.Reason == GoneReason.Fled) s.gameObject.SetActive(false);
+                    }
+                    else
+                    {
+                        state.Kind = OnlineMemberKind.Able;
+                        state.Wounded = s.Body.Vitals.Severity;
+                        state.Ammo = s.AmmoFraction;
+                        state.Morale = _brain != null ? _brain.Members[i].Morale.Value : (doctrine != null ? doctrine.Morale.Start : 0.7f);
+                        state.Leader = _brain != null ? _brain.Leader == i : i == leader;
+                        s.gameObject.SetActive(false);
+                    }
+                    if (state.Kind != OnlineMemberKind.Dead && state.Kind != OnlineMemberKind.Able) _absent[i] = true;
+                }
+                if (state.Kind == OnlineMemberKind.Able) _absent[i] = true;
+                states.Add(state);
+            }
+            enabled = false;
+            return states;
+        }
+
+        /// <summary>
+        /// Rozwija oddział z żetonu: zdolni stają w <see cref="MemberSpawn.Position"/> (już na NavMeshu), z ranami, amunicją i morale;
+        /// reszta jest nieobecna. Mózg (teraz albo w pierwszym <c>Start</c>) przejmuje dowódcę i koordynację z żetonu.
+        /// </summary>
+        public void GoOnline(SquadToken token, IReadOnlyList<MemberSpawn> spawns, Vector3 heading)
+        {
+            EnsureAbsent();
+            for (int i = 0; i < _absent.Length; i++) _absent[i] = true;
+            var look = heading.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(heading, Vector3.up) : Quaternion.identity;
+            foreach (var spawn in spawns)
+            {
+                if (spawn.Index < 0 || spawn.Index >= members.Count || members[spawn.Index] == null) continue;
+                var s = members[spawn.Index];
+                _absent[spawn.Index] = false;
+                if (!s.gameObject.activeSelf)
+                {
+                    s.transform.SetPositionAndRotation(spawn.Position, look);
+                    s.gameObject.SetActive(true);
+                }
+                float before = s.Body.Vitals.Severity;
+                if (spawn.Wounded > before + 0.1f) s.Body.InflictOfflineWounds(spawn.Wounded, token.Id * 7 + spawn.Index);
+                s.SetAmmoFraction(spawn.Ammo);
+            }
+            _pendingOffline = token.Members;
+            if (_brain != null) { ApplyToBrain(_pendingOffline); _pendingOffline = null; }
+            enabled = true;
+        }
+
+        private void ApplyToBrain(IReadOnlyList<TokenMember> token)
+        {
+            int n = members.Count;
+            var present = new bool[n];
+            var morale = new float[n];
+            var wounded = new float[n];
+            int newLeader = -1;
+            for (int i = 0; i < n && i < token.Count; i++)
+            {
+                present[i] = !IsAbsent(i) && token[i].Active;
+                morale[i] = token[i].Morale;
+                wounded[i] = members[i] != null ? members[i].Body.Vitals.Severity : 0f;
+                if (present[i] && token[i].Leader) newLeader = i;
+            }
+            var t = doctrine != null ? doctrine.Coordination : _brain.Doctrine.Coordination;
+            _brain.ApplyOffline(present, morale, wounded, newLeader, _coordinationFromToken >= 0f ? _coordinationFromToken : t, Time.time);
+        }
+
+        private float _coordinationFromToken = -1f;
+
+        /// <summary>Koordynacja dowódcy z żetonu (doktryna × następcy) do przekazania mózgowi przy rozwinięciu.</summary>
+        public void SetCoordination(float baseCoordination) => _coordinationFromToken = baseCoordination;
 
         private void OnSoldierDown(EnemySoldier soldier)
         {
@@ -100,6 +247,7 @@ namespace Strefa.Enemies
             {
                 var m = _brain.Members[i];
                 var soldier = members[i];
+                if (IsAbsent(i)) { m.Alive = false; continue; }
                 m.Alive = soldier != null && soldier.IsAlive;
                 if (!m.Alive) continue;
                 m.Position = soldier.IsDowned && soldier.Body.Hips != null ? soldier.Body.Hips.position : soldier.transform.position;
@@ -110,11 +258,7 @@ namespace Strefa.Enemies
             DebugOverlay.SetLine(OverlayKey, _brain.Describe(now));
         }
 
-        private void OnDestroy()
-        {
-            EnemySoldier.WentDown -= OnSoldierDown;
-            DebugOverlay.RemoveLine(OverlayKey);
-        }
+        private void OnDestroy() => DebugOverlay.RemoveLine(OverlayKey);
 
         private void OnGUI()
         {

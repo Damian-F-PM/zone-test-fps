@@ -189,6 +189,31 @@ namespace Strefa.Enemies
             if (rightUpperArm != null) rightUpperArm.localRotation = Quaternion.Euler(0f, 0f, HandsUpAngle);
         }
 
+        /// <summary>
+        /// Zabity poza bańką (etap 6): ciało stawiane przy wejściu w bańkę od razu jako martwe (ragdoll pada w miejscu), z całym
+        /// ekwipunkiem do przeszukania.
+        /// </summary>
+        public void KillOffline(string cause)
+        {
+            if (Dead) return;
+            vitals.Kill(cause);
+            Die(null, Vector3.zero, Vector3.zero);
+        }
+
+        /// <summary>
+        /// Rany z żetonu poza bańką (uproszczenie): ciężkość powyżej 0,1 to postrzał w kończynę, od 0,6 dodatkowo draśnięcie.
+        /// <paramref name="seed"/> wybiera kończynę.
+        /// </summary>
+        public void InflictOfflineWounds(float severity, int seed)
+        {
+            if (Dead || severity <= 0.1f) return;
+            var limbs = new[] { BodyPart.LeftArm, BodyPart.RightArm, BodyPart.LeftLeg, BodyPart.RightLeg };
+            int k = ((seed % limbs.Length) + limbs.Length) % limbs.Length;
+            vitals.Apply(new HitOutcome(Ballistics.Gunshot, limbs[k], false, false, CriticalKind.None), wounds);
+            if (severity >= 0.6f) vitals.Apply(new HitOutcome(Ballistics.Scratch, limbs[(k + 1) % limbs.Length], false, false, CriticalKind.None), wounds);
+            DebugOverlay.SetLine(OverlayKey, $"rany sprzed wejścia w bańkę | {vitals.Describe()}");
+        }
+
         /// <summary>Śmierć: Animator i rig IK wyłączone przed fizyką, potem ragdoll z pchnięciem trafionego segmentu.</summary>
         private void Die(Rigidbody hitBody, Vector3 point, Vector3 direction)
         {

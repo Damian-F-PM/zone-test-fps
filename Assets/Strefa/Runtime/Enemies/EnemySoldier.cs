@@ -97,6 +97,8 @@ namespace Strefa.Enemies
         private ImpactMarks _marks;
         private readonly RaycastHit[] _hits = new RaycastHit[16];
         private bool _outReported, _weaponDropped, _surrendered;
+        private int _startSpare;
+        private float _pendingAmmo = -1f;
         private PrisonerFate _fate;
 
         private string OverlayKey => $"Żołnierz: {(body != null ? body.DisplayName : name)}";
@@ -112,6 +114,37 @@ namespace Strefa.Enemies
         public PrisonerFate Fate => _fate;
         public EnemyBody Body => body;
         public string DisplayName => body != null ? body.DisplayName : name;
+
+        /// <summary>Uciekł albo się poddał (złamany).</summary>
+        public bool IsBroken => _member != null && _member.Morale != null && _member.Morale.Broken;
+        /// <summary>Zwolniony jeniec albo poddany: nie wraca do oddziału.</summary>
+        public bool IsPrisoner => _surrendered || _fate != PrisonerFate.None;
+
+        /// <summary>Amunicja jako część zapasu z chwili startu (broń + zgodne magazynki); 1 przed startem.</summary>
+        public float AmmoFraction => _ammo == null ? 1f
+            : Mathf.Clamp01((_ammo.Rounds + _ammo.Spare * (float)_ammo.Capacity) / (_ammo.Capacity * (1f + _startSpare)));
+
+        /// <summary>
+        /// Amunicja z żetonu poza bańką: część zapasu (przed startem zapamiętana i ustawiana w <c>Start</c>). Magazynki w ekwipunku
+        /// zostają pełne (łup się nie zgadza; zob. notatka).
+        /// </summary>
+        public void SetAmmoFraction(float fraction)
+        {
+            if (_ammo == null) { _pendingAmmo = Mathf.Clamp01(fraction); return; }
+            int capacity = _ammo.Capacity;
+            int want = Mathf.RoundToInt(Mathf.Clamp01(fraction) * capacity * (1 + _startSpare));
+            int spare = Mathf.Min(_startSpare, want / capacity);
+            int rounds = Mathf.Min(capacity, want - spare * capacity);
+            if (rounds == 0 && spare > 0) { spare--; rounds = capacity; }
+            _ammo = new EnemyAmmo(capacity, rounds, spare);
+        }
+
+        /// <summary>Zabity poza bańką: pada martwy od razu (bez zgłoszenia „wróg padł” innym oddziałom, to już było offline).</summary>
+        public void SpawnDead(string cause)
+        {
+            _outReported = true;
+            if (body != null) body.KillOffline(cause);
+        }
 
         /// <summary>Dołącza do oddziału: model członka (raport i rozkazy) i doktryna (frakcja, czujność, ogień).</summary>
         public void JoinSquad(SquadMember member, SquadDoctrine doctrine)
@@ -162,7 +195,9 @@ namespace Strefa.Enemies
                 foreach (var (_, pocket) in worn.Pockets())
                     foreach (var item in pocket.Items)
                         if (MagazineRules.Compatible(item, magazineCapacity, caliber) && item.GetState<MagazineState>().Rounds > 0) spare++;
+            _startSpare = spare;
             _ammo = new EnemyAmmo(magazineCapacity, magazineCapacity, spare);
+            if (_pendingAmmo >= 0f) { SetAmmoFraction(_pendingAmmo); _pendingAmmo = -1f; }
             if (agent != null) { agent.speed = profile.WalkSpeed; agent.updateRotation = true; }
         }
 

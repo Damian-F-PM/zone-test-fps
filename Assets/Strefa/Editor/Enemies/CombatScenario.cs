@@ -15,6 +15,7 @@ namespace Strefa.Editor.Enemies
     /// i <c>..._okrzyki.csv</c>. Etap 5: do tego zasadzka (<see cref="CombatSimulation.Ambush"/>: bandyci i wojsko na tej samej trasie,
     /// „gracz” zabija dwóch szybko) w <c>zasadzka_&lt;czas&gt;.json</c>; w logu odwroty, ucieczki, poddania, ratunki i czas złamania. Tryb batch:
     /// <c>Unity.exe -batchmode -quit -projectPath C:\claude\test_fps -executeMethod Strefa.Editor.Enemies.CombatScenario.Run -czas 180 -przebiegi 5 -logFile log.txt</c>.
+    /// Etap 6: <see cref="RunOffline"/> (menu „Scenariusz poza bańką”): tylko oddziały poza bańką przez 30 min gry.
     /// </summary>
     public static class CombatScenario
     {
@@ -87,6 +88,62 @@ namespace Strefa.Editor.Enemies
                 Debug.Log(sb.ToString());
             }
             Debug.Log($"[Scenariusz] Zapisano wyniki w folderze: {folder} (podsumowanie: {json})");
+            return json;
+        }
+
+        [MenuItem("Strefa/Scenariusz poza bańką (30 min)", priority = 31)]
+        public static void RunOfflineFromMenu()
+        {
+            string path = RunOfflineAndWrite(1800f, 5, 1);
+            EditorUtility.RevealInFinder(path);
+        }
+
+        /// <summary>
+        /// Etap 6, wejście z linii poleceń: tylko świat poza bańką (<see cref="OfflineSimulation"/>: oddziały pustkowia na grafie),
+        /// -czas (s gry, domyślnie 1800), -przebiegi, -ziarno. Wynik: <c>poza_banka_&lt;czas&gt;.json</c>, <c>..._starcia.csv</c>, <c>..._przebieg.csv</c>.
+        /// </summary>
+        public static void RunOffline()
+        {
+            float seconds = ArgFloat("-czas", 1800f);
+            int runs = Mathf.Max(1, (int)ArgFloat("-przebiegi", 5f));
+            int seed = (int)ArgFloat("-ziarno", 1f);
+            RunOfflineAndWrite(seconds, runs, seed);
+        }
+
+        public static string RunOfflineAndWrite(float seconds, int runs, int firstSeed)
+        {
+            var results = new List<OfflineMetrics>();
+            for (int r = 0; r < runs; r++) results.Add(OfflineSimulation.Run(firstSeed + r, seconds));
+
+            string folder = FolderPath;
+            Directory.CreateDirectory(folder);
+            string stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
+            string json = Path.Combine(folder, $"poza_banka_{stamp}.json");
+            File.WriteAllText(json, OfflineSimulation.ToJson(results), Encoding.UTF8);
+
+            var fights = new StringBuilder();
+            fights.AppendLine(OfflineSimulation.FightsHeader);
+            foreach (var m in results)
+                foreach (var line in OfflineSimulation.FightLines(m)) fights.AppendLine(line);
+            File.WriteAllText(Path.Combine(folder, $"poza_banka_{stamp}_starcia.csv"), fights.ToString(), Encoding.UTF8);
+
+            var timeline = new StringBuilder();
+            timeline.Append("czas");
+            foreach (var s in results[0].Squads) timeline.Append(';').Append(s.Name).Append(" (aktywni/wezel)");
+            timeline.AppendLine();
+            foreach (var line in results[0].Timeline) timeline.AppendLine(line);
+            File.WriteAllText(Path.Combine(folder, $"poza_banka_{stamp}_przebieg.csv"), timeline.ToString(), Encoding.UTF8);
+
+            foreach (var m in results)
+            {
+                var sb = new StringBuilder();
+                sb.Append(string.Format(CultureInfo.InvariantCulture, "[Poza bańką] ziarno {0}: {1:0} s, starcia {2}", m.Seed, m.Seconds, m.Fights.Count));
+                foreach (var s in m.Squads)
+                    sb.Append(string.Format(CultureInfo.InvariantCulture, " | {0}: {1}/{2}, zabici {3}, uciekli {4}, poddani {5}, amunicja {6:0.00}, morale {7:0.00}",
+                        s.Name, s.Active, s.Start, s.Killed, s.Fled, s.Surrendered, s.Ammo, s.Morale));
+                Debug.Log(sb.ToString());
+            }
+            Debug.Log($"[Poza bańką] Zapisano wyniki w folderze: {folder} (podsumowanie: {json})");
             return json;
         }
 

@@ -380,6 +380,44 @@ namespace Strefa.Enemies
             Assign(now, Plan != previous);
         }
 
+        /// <summary>Koordynacja dowódcy bez chaosu (doktryna × kolejni następcy); do żetonu poza bańką.</summary>
+        public float BaseCoordination => _baseCoordination;
+
+        /// <summary>
+        /// Stan z żetonu poza bańką przy wejściu oddziału w bańkę: nieobecni (zabici, uciekli, zostali poza oddziałem) wypadają po cichu
+        /// (bez złej wiadomości, już policzonej offline), obecni dostają morale i rany bez szoku, dowódca z żetonu bez chaosu,
+        /// koordynacja = <paramref name="baseCoordination"/>.
+        /// </summary>
+        public void ApplyOffline(IReadOnlyList<bool> present, IReadOnlyList<float> morale, IReadOnlyList<float> wounded, int leader,
+            float baseCoordination, float now)
+        {
+            for (int i = 0; i < _members.Count && i < present.Count; i++)
+            {
+                var m = _members[i];
+                if (!present[i])
+                {
+                    m.Alive = false;
+                    m.HasContact = false;
+                    m.ClearOrder();
+                    _lost[i] = true;
+                    continue;
+                }
+                m.Morale.Restore(morale[i], now);
+                m.Wounded = wounded[i];
+                _wound[i] = wounded[i];
+            }
+            if (_leader >= 0) _members[_leader].IsLeader = false;
+            _leader = leader >= 0 && leader < _members.Count && present[leader] ? leader : -1;
+            if (_leader < 0)
+                for (int i = 0; i < _members.Count && i < present.Count; i++)
+                    if (present[i]) { _leader = i; break; }
+            if (_leader >= 0) _members[_leader].IsLeader = true;
+            _chaosUntil = float.NegativeInfinity;
+            _baseCoordination = baseCoordination;
+            RebuildAble();
+            Coordination = _leader >= 0 && _members[_leader].Able ? _baseCoordination : 0f;
+        }
+
         /// <summary>Wróg padł (zabity albo ranny na ziemi): otucha dla zdolnych do walki i bilans strat.</summary>
         public void NoteEnemyDown(float now)
         {

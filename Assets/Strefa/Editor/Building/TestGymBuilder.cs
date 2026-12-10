@@ -402,6 +402,7 @@ namespace Strefa.Editor.Building
             BuildYard(catalog);
             BuildSquare(catalog);
             BuildSkirmish(catalog);
+            BuildWasteland(catalog);
             return player;
         }
 
@@ -581,8 +582,76 @@ namespace Strefa.Editor.Building
                 Strefa.Editor.Enemies.SkirmishLayout.BanditRoute, cover, catalog, wounds, gear, metal);
         }
 
+        /// <summary>
+        /// Pustkowie (etap 6, oddziały poza bańką) z zadaniem: za placem i polem starcia (+Z) duży teren z grafem punktów i ruinami.
+        /// Trzy oddziały (patrol wojska, dwie bandy) zaczynają poza bańką (dalej niż 80 m od startu gracza), krążą po grafie jako
+        /// żetony i ścierają się ze sobą z tabeli. Gracz idzie na północ: oddziały wchodzą w bańkę ze stanem po starciach (mniej ludzi,
+        /// ranni, mniej amunicji), a w miejscach starć leżą ciała z ekwipunkiem. Decyzja: znaleźć pobojowisko i przeszukać ciała,
+        /// zanim nadejdzie zwycięzca, czy ominąć patrol. Dyrektor (<see cref="Strefa.Enemies.SquadDirector"/>) z relacjami frakcji.
+        /// Układ wspólny ze scenariuszem bez gracza (<see cref="Strefa.Editor.Enemies.WastelandLayout"/>).
+        /// </summary>
+        private static void BuildWasteland(Strefa.Editor.Inventory.ItemCatalog catalog)
+        {
+            var root = new GameObject("Wasteland").transform;
+            root.position = L.WastelandOrigin;
+            var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            float w = Strefa.Editor.Enemies.WastelandLayout.Width, d = Strefa.Editor.Enemies.WastelandLayout.Depth;
+            float start = Strefa.Editor.Enemies.WastelandLayout.FloorStart;
+
+            GreyboxFactory.Box("Floor", root, new Vector3(0f, -0.1f, start + d / 2f), new Vector3(w, 0.2f, d), _floor);
+            CreateLabel(root, "PUSTKOWIE. ZADANIE: trzy oddziały (patrol wojska i dwie bandy) krążą tu poza bańką i ścierają się ze sobą.\n" +
+                "Podchodzą do ciebie ze stanem po starciach (mniej ludzi, ranni, mniej amunicji); w miejscach starć leżą ciała z ekwipunkiem.\n" +
+                "Znajdź pobojowisko i przeszukaj ciała, zanim wróci zwycięzca, albo omiń patrol. F3: „Poza bańką” (ostatnie starcie).",
+                new Vector3(0f, 3.4f, 2f));
+            foreach (var b in Strefa.Editor.Enemies.WastelandLayout.Ruins())
+                GreyboxFactory.Box(b.Name, root, b.Center, b.Size, b.Name.EndsWith("Wall") ? _wall : crate);
+            foreach (var n in Strefa.Editor.Enemies.WastelandLayout.Nodes)
+                CreateLabel(root, n.name, n.at + Vector3.up * 3f);
+
+            var volumeCenter = new Vector3(0f, 1.5f, start + d / 2f);
+            NavigationBaker.Bake(root, volumeCenter, new Vector3(w, 4f, d), "Wasteland");
+            var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
+            cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w - 2f, 4f, d - 2f), 1f, 1.5f);
+
+            var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var army = Strefa.Editor.Enemies.SquadDoctrineBuilder.GenerateArmy();
+            var bandits = Strefa.Editor.Enemies.SquadDoctrineBuilder.GenerateBandits();
+            var graph = Strefa.Editor.Enemies.WastelandLayout.Graph(root.TransformPoint);
+            var managed = new List<Strefa.Enemies.ManagedSquad>();
+            foreach (var def in Strefa.Editor.Enemies.WastelandLayout.Squads)
+            {
+                // Żołnierze stoją (nieaktywni) w punkcie startu żetonu; dyrektor rozstawi ich przy wejściu w bańkę.
+                var nodes = Strefa.Editor.Enemies.WastelandLayout.Nodes;
+                Vector3 at = nodes[def.Route[def.Start]].at;
+                Vector3 next = nodes[def.Route[(def.Start + 1) % def.Route.Length]].at;
+                Vector3 forward = (next - at).normalized;
+                Vector3 right = new Vector3(forward.z, 0f, -forward.x);
+                var spawn = new Vector3[def.Members];
+                for (int i = 0; i < spawn.Length; i++) spawn[i] = at + Strefa.Enemies.SquadToken.SpawnOffset(i, forward, right, 2.5f);
+                var route = new Vector3[def.Route.Length];
+                for (int i = 0; i < route.Length; i++) route[i] = nodes[def.Route[i]].at;
+                float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+                var squad = def.Army
+                    ? BuildSquad(root, def.Id, "Dowódca", "Żołnierz", army, catalog.EnemyLoadout("loadout_enemy_soldier"), "g36", spawn, yaw, def.Leader,
+                        route, cover, catalog, wounds, gear, metal)
+                    : BuildSquad(root, def.Id, "Herszt", "Bandyta", bandits, catalog.EnemyLoadout("loadout_enemy_bandit_gunman"), "akm", spawn, yaw, def.Leader,
+                        route, cover, catalog, wounds, gear, metal);
+                foreach (var soldier in squad.Members) soldier.gameObject.SetActive(false);
+                squad.enabled = false;
+                managed.Add(new Strefa.Enemies.ManagedSquad
+                {
+                    Name = def.Name, Squad = squad, Route = new List<int>(def.Route), StartIndex = def.Start, Armor = def.Armor,
+                });
+            }
+            var director = new GameObject("SquadDirector").AddComponent<Strefa.Enemies.SquadDirector>();
+            director.transform.SetParent(root, false);
+            director.Configure(Strefa.Editor.Enemies.FactionRelationsBuilder.Generate(), graph, managed, 1);
+        }
+
         /// <summary>Oddział: żołnierze z manekina (<see cref="EnemyBuilder.AddSoldier"/>) z profilem doktryny, <see cref="Strefa.Enemies.EnemySquad"/> z trasą.</summary>
-        private static void BuildSquad(Transform root, string id, string leaderName, string memberName, Strefa.Enemies.SquadDoctrine doctrine,
+        private static Strefa.Enemies.EnemySquad BuildSquad(Transform root, string id, string leaderName, string memberName, Strefa.Enemies.SquadDoctrine doctrine,
             LoadoutDefinition loadout, string weapon, Vector3[] spawn, float yaw, int leader, Vector3[] route, Strefa.Enemies.CoverSet cover,
             Strefa.Editor.Inventory.ItemCatalog catalog, Strefa.Vitals.WoundCatalog wounds, Material gear, Material weaponMaterial)
         {
@@ -602,6 +671,7 @@ namespace Strefa.Editor.Building
             foreach (var p in route) worldRoute.Add(root.TransformPoint(p));
             var squad = group.gameObject.AddComponent<Strefa.Enemies.EnemySquad>();
             squad.Configure(doctrine, soldiers, leader, worldRoute, cover);
+            return squad;
         }
 
         /// <summary>
