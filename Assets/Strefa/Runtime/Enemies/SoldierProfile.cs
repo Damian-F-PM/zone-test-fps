@@ -20,7 +20,9 @@ namespace Strefa.Enemies
         [Tooltip("Chybienie: rozrzut wokół gracza (m) i najmniejsza odległość od celu (m), żeby kula na pewno minęła.")]
         public float MissSpread = 1.0f;
         public float MissMinOffset = 0.45f;
-        [Tooltip("Strzał gracza bliżej niż tyle (m): żołnierz jest pod ostrzałem.")]
+        [Tooltip("Szansa trafienia innego przeciwnika (gracza rozstrzyga dyrektor walki), mnożona przez dyscyplinę ognia doktryny.")]
+        [Range(0f, 1f)] public float NpcHitChance = 0.15f;
+        [Tooltip("Strzał wroga bliżej niż tyle (m): żołnierz jest pod ostrzałem.")]
         public float UnderFireRadius = 30f;
         [Tooltip("Pod ostrzałem przez tyle sekund od ostatniego strzału lub trafienia.")]
         public float UnderFireSeconds = 3f;

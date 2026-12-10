@@ -13,6 +13,8 @@ namespace Strefa.Enemies
         TakeCover = 2,
         Shoot = 3,
         Reload = 4,
+        /// <summary>Rozkaz ruchu od oddziału (szyk, oskrzydlenie, skok, sprawdzenie).</summary>
+        FollowOrder = 5,
     }
 
     /// <summary>Stan świata widziany przez mózg żołnierza (zbierany przez komponent co krok myślenia).</summary>
@@ -30,6 +32,42 @@ namespace Strefa.Enemies
         public int SpareMagazines;
         /// <summary>Ostrzał w pobliżu albo trafienie w ostatnich sekundach.</summary>
         public bool UnderFire;
+        /// <summary>Rola od oddziału (<see cref="SquadRole.None"/>: sam albo bez oddziału).</summary>
+        public SquadRole Role;
+        /// <summary>Oddział każe iść w miejsce odległe o <see cref="DistanceToOrder"/> m.</summary>
+        public bool HasOrder;
+        public float DistanceToOrder;
+    }
+
+    /// <summary>Mnożniki wyników akcji dla roli w oddziale (dane w profilu).</summary>
+    [Serializable]
+    public sealed class RoleBias
+    {
+        public SquadRole Role;
+        public float Guard = 1f;
+        public float Investigate = 1f;
+        public float TakeCover = 1f;
+        public float Shoot = 1f;
+        public float FollowOrder = 1f;
+
+        public float For(SoldierAction action) => action switch
+        {
+            SoldierAction.Guard => Guard,
+            SoldierAction.Investigate => Investigate,
+            SoldierAction.TakeCover => TakeCover,
+            SoldierAction.Shoot => Shoot,
+            SoldierAction.FollowOrder => FollowOrder,
+            _ => 1f,
+        };
+
+        /// <summary>Domyślne przesunięcia: flankujący i idący idą, tłumiący strzela (także bez widzenia), osłaniający strzela zza osłony.</summary>
+        public static List<RoleBias> Defaults() => new List<RoleBias>
+        {
+            new RoleBias { Role = SquadRole.Mover, Shoot = 0.8f, TakeCover = 0.8f, Investigate = 0.8f, FollowOrder = 1.4f },
+            new RoleBias { Role = SquadRole.Overwatch, Shoot = 1.1f, TakeCover = 1.1f, Investigate = 0.5f, FollowOrder = 0.8f },
+            new RoleBias { Role = SquadRole.Suppressor, Shoot = 1.3f, TakeCover = 0.9f, Investigate = 0.3f, FollowOrder = 0.6f },
+            new RoleBias { Role = SquadRole.Flanker, Shoot = 0.5f, TakeCover = 0.5f, Investigate = 0.5f, FollowOrder = 1.6f },
+        };
     }
 
     /// <summary>Wagi i bramki mózgu żołnierza (część profilu = przyszła doktryna frakcji).</summary>
@@ -48,6 +86,12 @@ namespace Strefa.Enemies
         [Tooltip("Kara za strzał na otwartym pod ostrzałem.")]
         public float ShootExposedUnderFire = 0.25f;
         public float Reload = 0.9f;
+        [Tooltip("Rozkaz ruchu od oddziału.")]
+        public float FollowOrder = 0.65f;
+        [Tooltip("Rozkaz wykonany bliżej niż tyle od celu (m).")]
+        public float OrderArriveDistance = 1.0f;
+        [Tooltip("Mnożniki wyników akcji według roli w oddziale.")]
+        public List<RoleBias> Roles = RoleBias.Defaults();
 
         [Header("Przełączanie")]
         [Tooltip("Histereza: bieżąca akcja dostaje tyle do wyniku.")]
@@ -62,6 +106,15 @@ namespace Strefa.Enemies
         public float TakeCoverCooldown = 3f;
         public float ShootCooldown = 1.2f;
         public float ReloadCooldown = 0.5f;
+        public float FollowOrderCooldown = 0.5f;
+
+        /// <summary>Mnożnik wyniku akcji dla roli (1 bez wpisu).</summary>
+        public float Bias(SquadRole role, SoldierAction action)
+        {
+            if (role == SquadRole.None || Roles == null) return 1f;
+            foreach (var r in Roles) if (r != null && r.Role == role) return r.For(action);
+            return 1f;
+        }
 
         public float Cooldown(SoldierAction action) => action switch
         {
@@ -69,6 +122,7 @@ namespace Strefa.Enemies
             SoldierAction.TakeCover => TakeCoverCooldown,
             SoldierAction.Shoot => ShootCooldown,
             SoldierAction.Reload => ReloadCooldown,
+            SoldierAction.FollowOrder => FollowOrderCooldown,
             _ => 0f,
         };
     }
@@ -79,7 +133,7 @@ namespace Strefa.Enemies
     /// </summary>
     public sealed class SoldierBrain
     {
-        public const int ActionCount = 5;
+        public const int ActionCount = 6;
         public readonly SoldierWeights Weights;
         private readonly float[] _scores = new float[ActionCount];
         private readonly float[] _cooldownUntil = new float[ActionCount];
@@ -105,16 +159,21 @@ namespace Strefa.Enemies
                 case SoldierAction.TakeCover:
                     return c.Alertness == Alertness.Combat && c.CoverAvailable && !c.InCover;
                 case SoldierAction.Shoot:
-                    return c.Alertness == Alertness.Combat && c.SeesPlayer && c.Rounds > 0;
+                    // Tłumiący strzela też w zakładaną pozycję, gdy wroga nie widzi.
+                    return c.Alertness == Alertness.Combat && c.Rounds > 0 && (c.SeesPlayer || (c.Role == SquadRole.Suppressor && c.HasContact));
                 case SoldierAction.Reload:
                     return c.Rounds < c.Capacity && c.SpareMagazines > 0;
+                case SoldierAction.FollowOrder:
+                    return c.HasOrder && c.DistanceToOrder > Weights.OrderArriveDistance;
                 default:
                     return true;
             }
         }
 
-        /// <summary>Wynik akcji (bez bramki i histerezy).</summary>
-        public float Score(SoldierAction action, in SoldierContext c)
+        /// <summary>Wynik akcji (bez bramki i histerezy), z mnożnikiem roli w oddziale.</summary>
+        public float Score(SoldierAction action, in SoldierContext c) => BaseScore(action, c) * Weights.Bias(c.Role, action);
+
+        private float BaseScore(SoldierAction action, in SoldierContext c)
         {
             var w = Weights;
             switch (action)
@@ -129,6 +188,8 @@ namespace Strefa.Enemies
                     if (c.Rounds <= 0) return w.Reload * 1.2f;
                     float missing = 1f - c.Rounds / (float)Mathf.Max(1, c.Capacity);
                     return w.Reload * missing * missing * (c.SeesPlayer ? 0.3f : 1f);
+                case SoldierAction.FollowOrder:
+                    return w.FollowOrder;
                 default:
                     return c.Alertness == Alertness.Calm ? w.Guard : w.Guard * 0.25f;
             }
@@ -170,6 +231,7 @@ namespace Strefa.Enemies
             SoldierAction.TakeCover => "osłona",
             SoldierAction.Shoot => "strzał",
             SoldierAction.Reload => "przeładowanie",
+            SoldierAction.FollowOrder => "rozkaz",
             _ => "warta",
         };
 

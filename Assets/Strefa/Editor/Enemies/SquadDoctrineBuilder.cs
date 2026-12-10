@@ -1,0 +1,173 @@
+using System.Collections.Generic;
+using System.IO;
+using Strefa.Enemies;
+using UnityEditor;
+using UnityEngine;
+using C = Strefa.Enemies.PlanConsideration;
+
+namespace Strefa.Editor.Enemies
+{
+    /// <summary>
+    /// Doktryny oddziałów jako assety w <see cref="SoldierProfileBuilder.Folder"/>: <see cref="BanditsPath"/> (słaba koordynacja,
+    /// luźny łuk, broń nisko, ogień od biodra, każdy prawie sam) i <see cref="ArmyPath"/> (klin, szpica w high ready, skoki,
+    /// ogień i oskrzydlenie). Istniejące są nadpisywane (GUID zostaje). <see cref="BuildBandits"/> / <see cref="BuildArmy"/> bez zapisu
+    /// (testy i symulacja) z profilami w pamięci.
+    /// </summary>
+    public static class SquadDoctrineBuilder
+    {
+        public const string BanditsPath = SoldierProfileBuilder.Folder + "/Doctrine_Bandits.asset";
+        public const string ArmyPath = SoldierProfileBuilder.Folder + "/Doctrine_Army.asset";
+
+        public static SquadDoctrine GenerateBandits() => Generate(BanditsPath, d => FillBandits(d, SoldierProfileBuilder.GenerateBandit()));
+        public static SquadDoctrine GenerateArmy() => Generate(ArmyPath, d => FillArmy(d, SoldierProfileBuilder.Generate()));
+
+        public static SquadDoctrine BuildBandits()
+        {
+            var d = ScriptableObject.CreateInstance<SquadDoctrine>();
+            FillBandits(d, SoldierProfileBuilder.BuildBandit());
+            return d;
+        }
+
+        public static SquadDoctrine BuildArmy()
+        {
+            var d = ScriptableObject.CreateInstance<SquadDoctrine>();
+            FillArmy(d, SoldierProfileBuilder.Build());
+            return d;
+        }
+
+        private static SquadDoctrine Generate(string path, System.Action<SquadDoctrine> fill)
+        {
+            Directory.CreateDirectory(SoldierProfileBuilder.Folder);
+            var asset = AssetDatabase.LoadAssetAtPath<SquadDoctrine>(path);
+            if (asset == null)
+            {
+                asset = ScriptableObject.CreateInstance<SquadDoctrine>();
+                AssetDatabase.CreateAsset(asset, path);
+            }
+            fill(asset);
+            EditorUtility.SetDirty(asset);
+            AssetDatabase.SaveAssets();
+            return asset;
+        }
+
+        /// <summary>Wojsko: klin, szpica wysoko, krótki chaos po stracie dowódcy, ogień i oskrzydlenie, skoki.</summary>
+        private static void FillArmy(SquadDoctrine d, SoldierProfile profile)
+        {
+            d.DisplayName = "Wojsko";
+            d.Faction = FactionId.Army;
+            d.Profile = profile;
+            d.Coordination = 0.85f;
+            d.FireDiscipline = 0.85f;
+            d.Alertness = 0.75f;
+            d.HipFire = false;
+            d.Formation = FormationShape.Wedge;
+            d.Spacing = 4f;
+            d.FormationJitter = 0f;
+            d.PointManHighReady = true;
+            d.WaypointRadius = 1.5f;
+            d.ShareDelayMin = 0.3f;
+            d.ShareDelayMax = 4f;
+            d.StaleContactSeconds = 12f;
+            d.UncertaintyGrowth = 1.2f;
+            d.UncertaintyMax = 12f;
+            d.LossChaosSeconds = 6f;
+            d.SuccessorCoordination = 0.6f;
+            d.IndividualBelow = 0.15f;
+            d.ThinkRate = 3f;
+            d.PlanHysteresis = 0.1f;
+            d.MinPlanSeconds = 3f;
+            d.Suppressors = 2;
+            d.FlankMinAngle = 45f;
+            d.FlankMaxAngle = 130f;
+            d.FlankMaxDistance = 25f;
+            d.FlankArriveDistance = 1.2f;
+            d.BoundSeconds = 5f;
+            d.BoundStep = 8f;
+            d.BarkCooldown = 4f;
+            d.Plans = new List<PlanRow>
+            {
+                new PlanRow(SquadPlan.Patrol, 0.3f, C.Not(SquadFact.Contact)),
+                new PlanRow(SquadPlan.Investigate, 0.6f, C.Is(SquadFact.Contact), C.Not(SquadFact.Combat)),
+                // Ogień i oskrzydlenie: walka, jest punkt z boku, oddział zgrany i w sile.
+                new PlanRow(SquadPlan.SuppressAndFlank, 1.0f, C.Is(SquadFact.Combat), C.Is(SquadFact.FlankAvailable),
+                    new C(SquadFact.Coordination, 0.3f, 0.7f), new C(SquadFact.Strength, 0.3f, 0.6f), new C(SquadFact.Certainty, 0f, 0.4f)),
+                // Skoki: walka, nikt nie widzi wroga (zbliżamy się do zakładanej pozycji), oddział zgrany.
+                new PlanRow(SquadPlan.Bound, 0.8f, C.Is(SquadFact.Combat), new C(SquadFact.MembersSeeing, 0f, 0.5f, invert: true),
+                    new C(SquadFact.Coordination, 0.3f, 0.6f), new C(SquadFact.Distance, 0.1f, 0.3f)),
+                new PlanRow(SquadPlan.Hold, 0.5f, C.Is(SquadFact.Combat)),
+                // Odwrót: szkic pod etap 5 (morale), na razie wyłączony wagą 0.
+                new PlanRow(SquadPlan.Retreat, 0f, C.Is(SquadFact.Combat), new C(SquadFact.Strength, 0.2f, 0.4f, invert: true)),
+            };
+            d.Barks = DefaultBarks();
+        }
+
+        /// <summary>Bandyci: słaba koordynacja (długie opóźnienie wiedzy, rzadko plan zespołowy), luźny łuk, broń nisko, ogień od biodra.</summary>
+        private static void FillBandits(SquadDoctrine d, SoldierProfile profile)
+        {
+            d.DisplayName = "Bandyci";
+            d.Faction = FactionId.Bandits;
+            d.Profile = profile;
+            d.Coordination = 0.3f;
+            d.FireDiscipline = 0.25f;
+            d.Alertness = 0.35f;
+            d.HipFire = true;
+            d.Formation = FormationShape.LooseArc;
+            d.Spacing = 3f;
+            d.FormationJitter = 1.2f;
+            d.PointManHighReady = false;
+            d.WaypointRadius = 2f;
+            d.ShareDelayMin = 0.8f;
+            d.ShareDelayMax = 5f;
+            d.StaleContactSeconds = 12f;
+            d.UncertaintyGrowth = 1.5f;
+            d.UncertaintyMax = 14f;
+            d.LossChaosSeconds = 10f;
+            d.SuccessorCoordination = 0.5f;
+            d.IndividualBelow = 0.2f;
+            d.ThinkRate = 2f;
+            d.PlanHysteresis = 0.1f;
+            d.MinPlanSeconds = 4f;
+            d.Suppressors = 1;
+            d.FlankMinAngle = 45f;
+            d.FlankMaxAngle = 120f;
+            d.FlankMaxDistance = 20f;
+            d.FlankArriveDistance = 1.5f;
+            d.BoundSeconds = 6f;
+            d.BoundStep = 6f;
+            d.BarkCooldown = 5f;
+            d.Plans = new List<PlanRow>
+            {
+                new PlanRow(SquadPlan.Patrol, 0.3f, C.Not(SquadFact.Contact)),
+                new PlanRow(SquadPlan.Investigate, 0.7f, C.Is(SquadFact.Contact), C.Not(SquadFact.Combat)),
+                // W walce przeważnie każdy trzyma swoje i strzela; gdy nikt nie widzi, idą gromadą na zakładaną pozycję.
+                new PlanRow(SquadPlan.Hold, 0.6f, C.Is(SquadFact.Combat)),
+                new PlanRow(SquadPlan.Investigate, 0.65f, C.Is(SquadFact.Combat), new C(SquadFact.MembersSeeing, 0f, 0.25f, invert: true)),
+                // Oskrzydlenie tylko wyjątkowo (przy słabej koordynacji wynik spada do zera).
+                new PlanRow(SquadPlan.SuppressAndFlank, 0.7f, C.Is(SquadFact.Combat), C.Is(SquadFact.FlankAvailable), new C(SquadFact.Coordination, 0.3f, 0.8f)),
+                new PlanRow(SquadPlan.Retreat, 0f, C.Is(SquadFact.Combat), new C(SquadFact.Strength, 0.3f, 0.5f, invert: true)),
+            };
+            d.Barks = new List<BarkLine>
+            {
+                new BarkLine(BarkKind.Contact, "Tam jest!"),
+                new BarkLine(BarkKind.FlankLeft, "Zachodzę go z lewej!"),
+                new BarkLine(BarkKind.FlankRight, "Zachodzę go z prawej!"),
+                new BarkLine(BarkKind.Suppressing, "Ognia!"),
+                new BarkLine(BarkKind.Moving, "Idę!"),
+                new BarkLine(BarkKind.Investigating, "Sprawdzę, co tam."),
+                new BarkLine(BarkKind.Holding, "Stać, nie leźć!"),
+                new BarkLine(BarkKind.CommanderDown, "Szefa trafili!"),
+                new BarkLine(BarkKind.TakingCommand, "Teraz ja tu rządzę!"),
+                new BarkLine(BarkKind.Flanked, "Mam go z boku!"),
+                new BarkLine(BarkKind.Retreating, "Spadamy!"),
+                new BarkLine(BarkKind.Covering, "Kryję cię!"),
+            };
+        }
+
+        private static List<BarkLine> DefaultBarks()
+        {
+            var list = new List<BarkLine>();
+            foreach (BarkKind kind in System.Enum.GetValues(typeof(BarkKind))) list.Add(new BarkLine(kind, SquadDoctrine.DefaultBark(kind)));
+            return list;
+        }
+    }
+}

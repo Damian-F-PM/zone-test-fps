@@ -26,7 +26,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Karabińczyki, troki i kieszenie na butelkę (przypinanie na zewnątrz, mocowania plecaków, biwak, hałas, odpadanie) | [karabinczyki.md](karabinczyki.md) | pierwsza wersja |
 | Lustro przy szafie (przebieranie, opisy kieszeni) | [lustro.md](lustro.md) | pierwsza wersja |
 | Rany, krew, ból, hałas kroków | [rany.md](rany.md) | pierwsza wersja |
-| Przeciwnicy: warstwy AI (plan), manekin: trafienia w segmenty i strefy krytyczne, pancerz jako dane, rany, ragdoll, przeszukanie ciała, podwórko; żołnierz: percepcja, utility AI, osłony z NavMesha, ukryty dyrektor walki, plac | [przeciwnicy.md](przeciwnicy.md) | etap 2 (żołnierz, nieskompilowany) |
+| Przeciwnicy: warstwy AI (plan), manekin: trafienia w segmenty i strefy krytyczne, pancerz jako dane, rany, ragdoll, przeszukanie ciała, podwórko; żołnierz: percepcja, utility AI, osłony z NavMesha, ukryty dyrektor walki, plac; oddział: mózg oddziału, doktryny bandyci/wojsko, dowódca, okrzyki, frakcje, pole starcia, scenariusze bez gracza | [przeciwnicy.md](przeciwnicy.md) | etap 4 (oddział, nieskompilowany w Unity) |
 | Ruch: inercja z obciążeniem, skok, leżenie, przeskoki i wspinanie, obrys postaci ze sprzętem (przeciskanie, plecak przed sobą), upadki | [ruch.md](ruch.md) | pierwsza wersja |
 | Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
 | Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | pierwsza wersja |
