@@ -79,6 +79,10 @@ namespace Strefa.Editor.Building
         /// <summary>Niska osłona: zasłania kucającego, stojący wystaje barkami.</summary>
         public const float HitLowCoverHeight = 1.1f;
 
+        // Podwórko (przeciwnicy): trzy manekiny w rzędzie frontem do -Z, za nimi szopa z drzwiami na klucz.
+        public static readonly Vector3 YardOrigin = new Vector3(18f, 0f, 50f);
+        public const float YardEnemySpacing = 3f;
+
         // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
         public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
 

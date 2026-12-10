@@ -180,6 +180,8 @@ namespace Strefa.Editor.Building
 
             // Drzwi: F (wytrych, łom z lewej dłoni), K kopniak.
             player.AddComponent<Strefa.World.DoorInteraction>().Configure(input, camGo.transform, pockets, motor, vitals);
+            // Przeszukanie ciał przeciwników: kucnij przy martwym, F (mrugnięcie, ciało na plecach, pierścień kieszeni).
+            player.AddComponent<Strefa.Enemies.BodySearch>().Configure(input, look, motor, camGo.transform, pockets, equipment);
             var rope = player.AddComponent<Strefa.World.RopeInteraction>();
             rope.Configure(input, camGo.transform, pockets, motor, vitals, equipment);
             player.AddComponent<Strefa.World.AttachmentHazards>().Configure(equipment, motor, vitals, rope);

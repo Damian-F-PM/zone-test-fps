@@ -101,6 +101,13 @@ namespace Strefa.World
                 Show("Zamknięte na klucz. Weź łom albo wytrych do ręki: Y (szybki dostęp) albo cyfrą z kieszeni. Albo kopnij (K).", 4f);
                 return;
             }
+            if (tool.Kind == DoorToolKind.Key)
+            {
+                var step = model.UseKey(tool.KeyId);
+                if (step.Message != null) Show(step.Message);
+                if (step.Opened) model.ToggleOpen();
+                return;
+            }
             if (tool.Kind == DoorToolKind.Crowbar && !model.Spec.CanPry)
             {
                 Show("Łom nie ma tu zaczepienia.");
@@ -212,7 +219,8 @@ namespace Strefa.World
             if (_working != null) return null;
             if (model.CanOpen) return $"{_focus.Label}: F {(model.IsOpen ? "zamknij" : "otwórz")}";
             var tool = HeldTool();
-            string withTool = tool == null ? "potrzebny łom albo wytrych w ręce (Y: szybki dostęp)" : tool.Kind == DoorToolKind.Lockpick ? "F (trzymaj): wytrych, cicho i wolno" : "F (trzymaj): łom, głośno, zostaje ślad";
+            string withTool = tool == null ? "potrzebny łom albo wytrych w ręce (Y: szybki dostęp)" : tool.Kind == DoorToolKind.Lockpick ? "F (trzymaj): wytrych, cicho i wolno"
+                : tool.Kind == DoorToolKind.Key ? "F: klucz" : "F (trzymaj): łom, głośno, zostaje ślad";
             return $"{_focus.Label} (zamknięte)   {withTool}   K: kopniak, bardzo głośno";
         }
 

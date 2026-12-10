@@ -29,15 +29,21 @@ MonoBehaviour:
   - Zone: 3
     Layer: 3
     Properties:
-      values: []
+      values:
+      - Property: {fileID: 11400000, guid: 47ed58bafad30ef46a143d25013bdeca, type: 2}
+        Value: 3000
   - Zone: 4
     Layer: 3
     Properties:
-      values: []
+      values:
+      - Property: {fileID: 11400000, guid: 47ed58bafad30ef46a143d25013bdeca, type: 2}
+        Value: 800
   - Zone: 5
     Layer: 3
     Properties:
-      values: []
+      values:
+      - Property: {fileID: 11400000, guid: 47ed58bafad30ef46a143d25013bdeca, type: 2}
+        Value: 3000
   GreyboxColor: {r: 0.26, g: 0.28, b: 0.22, a: 1}
   Model: {fileID: 4637674366452513520, guid: fd22a320b0c1a2c46b7325eea32da993, type: 3}
   MolleGrids:

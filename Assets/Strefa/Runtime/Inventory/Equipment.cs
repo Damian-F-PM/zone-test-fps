@@ -18,6 +18,8 @@ namespace Strefa.Inventory
         [SerializeField] private Material greyboxMaterial;
         [Tooltip("Właściwość pokazywana na F3 jako masa niesiona.")]
         [SerializeField] private PropertyDefinition massProperty;
+        [Tooltip("Linie ekwipunku w nakładce F3 (gracz); przeciwnicy ich nie piszą.")]
+        [SerializeField] private bool debugLines = true;
 
         private readonly WornSet _worn = new WornSet();
         private readonly Dictionary<ItemInstance, WornVisual> _visuals = new Dictionary<ItemInstance, WornVisual>();
@@ -38,9 +40,9 @@ namespace Strefa.Inventory
         public IReadOnlyList<ItemInstance> Items => _worn.Items;
         public event Action Changed;
 
-        public void Configure(Animator humanoid, LoadoutDefinition loadout, Material material, PropertyDefinition mass)
+        public void Configure(Animator humanoid, LoadoutDefinition loadout, Material material, PropertyDefinition mass, bool showDebugLines = true)
         {
-            animator = humanoid; startingLoadout = loadout; greyboxMaterial = material; massProperty = mass;
+            animator = humanoid; startingLoadout = loadout; greyboxMaterial = material; massProperty = mass; debugLines = showDebugLines;
         }
 
         private void Start()
@@ -65,6 +67,7 @@ namespace Strefa.Inventory
         {
             foreach (var v in _visuals.Values) v.Destroy();
             _visuals.Clear();
+            if (!debugLines) return;
             foreach (var key in new[] { "Założone", "Przedramię", "Masa niesiona", "Kieszenie", "Izolacja" }) DebugOverlay.RemoveLine(key);
         }
 
@@ -479,6 +482,7 @@ namespace Strefa.Inventory
 
         private void RefreshDebug()
         {
+            if (!debugLines) return;
             DebugOverlay.SetLine("Założone", _worn.Items.Count == 0 ? "—" : Names(_worn.Items));
             var onForearm = new List<ItemInstance>();
             foreach (var (_, item) in Forearm.Worn()) onForearm.Add(item);

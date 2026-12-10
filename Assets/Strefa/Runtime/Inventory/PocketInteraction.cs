@@ -155,6 +155,8 @@ namespace Strefa.Inventory
         private bool _toolSlung;
 
         public bool ModeActive => _modeActive;
+        /// <summary>Inny system ma pod F cel poza ciałem gracza (np. martwe ciało do przeszukania); wtedy F bez kieszeni w spojrzeniu nie podpowiada.</summary>
+        public bool ExternalInteractTarget { get; set; }
         /// <summary>Lewe przedramię uniesione przed oczy (Tab, po dojściu ręki).</summary>
         public bool ForearmRaised => _forearmRaised;
         private bool _forearmRaised, _forearmPhase, _forearmPending;
@@ -442,7 +444,7 @@ namespace Strefa.Inventory
         /// <summary>F przy kieszeni na ciele: schowaj trzymany albo menu kołowe z zawartością.</summary>
         private void OnBodyInteract()
         {
-            if (_bodyGaze == null) { if (!HoldsTool) _lastMessage = "spójrz na kieszeń albo użyj cyfry"; return; } // z narzędziem F może iść do drzwi
+            if (_bodyGaze == null) { if (!HoldsTool && !ExternalInteractTarget) _lastMessage = "spójrz na kieszeń albo użyj cyfry"; return; } // z narzędziem F może iść do drzwi
             if (AnchorOf(_bodyGaze) == null) return;
             if (_held != null) { StartCoroutine(StoreRoutine(_bodyGaze)); return; }
             if (_bodyGaze.IsEmpty) { _lastMessage = $"{_bodyGaze.Spec.DisplayName}: pusta"; return; }

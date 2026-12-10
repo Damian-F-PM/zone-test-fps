@@ -246,24 +246,29 @@ namespace Strefa.Editor.Building
                 GreyboxFactory.Box("Goal", cell, new Vector3(w / 2f, 0.4f, d - 0.6f), new Vector3(0.6f, 0.8f, 0.6f), _accent);
                 CreateLabel(cell, $"{cells[i].Name}\n{cells[i].Hint}", new Vector3(w / 2f, L.DoorHeight + 0.35f, -0.15f));
 
-                // Oś na lewej krawędzi otworu, skrzydło otwiera się do środka (+Z).
-                var pivot = new GameObject($"Door_{cells[i].Name}");
-                pivot.transform.SetParent(cell, false);
-                pivot.transform.localPosition = new Vector3(w / 2f - dw / 2f, 0f, 0f);
-                var leaf = GreyboxFactory.Box("Leaf", pivot.transform, new Vector3(dw / 2f, (L.DoorHeight - 0.01f) / 2f, 0f),
-                    new Vector3(dw - 0.02f, L.DoorHeight - 0.01f, 0.05f), cells[i].Spec.KickStrength > 10f ? steelMat : doorMat);
-                GreyboxFactory.VisualBox("Handle", leaf.transform.parent, new Vector3(dw - 0.1f, 1.0f, -0.05f), new Vector3(0.12f, 0.03f, 0.03f), Quaternion.identity, _accent);
-                var door = pivot.AddComponent<Strefa.World.Door>();
-                door.Label = cells[i].Name;
-                door.Spec = cells[i].Spec;
-                door.OpenAngle = -95f;
-                var lockPoint = new GameObject("LockPoint").transform;
-                lockPoint.SetParent(pivot.transform, false);
-                lockPoint.localPosition = new Vector3(dw - 0.03f, 1.0f, -0.04f); // szczelina przy klamce, od strony korytarza
-                door.LockPoint = lockPoint;
-                doors.Add(pivot);
+                doors.Add(CreateDoor(cell, cells[i].Name, cells[i].Spec, w / 2f, dw, cells[i].Spec.KickStrength > 10f ? steelMat : doorMat));
             }
             return doors;
+        }
+
+        /// <summary>Skrzydło drzwi w otworze ściany (środek otworu w x = <paramref name="centerX"/>): oś na lewej krawędzi, otwiera się do środka (+Z).</summary>
+        private static GameObject CreateDoor(Transform parent, string label, Strefa.World.DoorSpec spec, float centerX, float dw, Material leafMaterial)
+        {
+            var pivot = new GameObject($"Door_{label}");
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = new Vector3(centerX - dw / 2f, 0f, 0f);
+            var leaf = GreyboxFactory.Box("Leaf", pivot.transform, new Vector3(dw / 2f, (L.DoorHeight - 0.01f) / 2f, 0f),
+                new Vector3(dw - 0.02f, L.DoorHeight - 0.01f, 0.05f), leafMaterial);
+            GreyboxFactory.VisualBox("Handle", leaf.transform.parent, new Vector3(dw - 0.1f, 1.0f, -0.05f), new Vector3(0.12f, 0.03f, 0.03f), Quaternion.identity, _accent);
+            var door = pivot.AddComponent<Strefa.World.Door>();
+            door.Label = label;
+            door.Spec = spec;
+            door.OpenAngle = -95f;
+            var lockPoint = new GameObject("LockPoint").transform;
+            lockPoint.SetParent(pivot.transform, false);
+            lockPoint.localPosition = new Vector3(dw - 0.03f, 1.0f, -0.04f); // szczelina przy klamce, od strony korytarza
+            door.LockPoint = lockPoint;
+            return pivot;
         }
 
         /// <summary>
@@ -394,7 +399,59 @@ namespace Strefa.Editor.Building
             BuildHealRoom(catalog);
             BuildHitRoom(catalog);
             BuildCamp();
+            BuildYard(catalog);
             return player;
+        }
+
+        /// <summary>
+        /// Podwórko (przeciwnicy, etap manekina) z zadaniem: wejdź do szopy. Drzwi stalowe na klucz (wytrych zajmie minutę,
+        /// łom i kopniak nic nie dadzą). Klucz ma jeden z trzech: bandyta bez pancerza, żołnierz z płytą i hełmem (klucz w ładownicy
+        /// na plecach, przy ciele na plecach szuka się w niej 3× wolniej), tragarz z dużym plecakiem (dużo rzeczy, długie szukanie).
+        /// Decyzja: kogo i jak zastrzelić (płyta zatrzymuje kulę, trzeba w głowę albo nogi) i kogo przeszukać najpierw.
+        /// </summary>
+        private static void BuildYard(Strefa.Editor.Inventory.ItemCatalog catalog)
+        {
+            var root = new GameObject("Yard").transform;
+            root.position = L.YardOrigin;
+            var steelMat = MaterialLibrary.GetOrCreate("Greybox_DoorSteel", new Color(0.30f, 0.33f, 0.36f));
+            var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            float h = 2.6f, t = L.WallThickness, w = 3f, d = 3f, dw = L.DoorRoomDoorWidth;
+
+            CreateLabel(root, "PODWÓRKO. ZADANIE: wejdź do szopy (drzwi stalowe na klucz; wytrych: około minuty). Klucz ma jeden z trzech.\n" +
+                "Płyta w kamizelce zatrzymuje kulę (stłuczenie): celuj w głowę albo nogi. Martwego przeszukasz w kucaniu (C) klawiszem F;\n" +
+                "kieszenie pod ciałem (na plecach) przeszukuje się 3× wolniej, plecak ląduje obok.", new Vector3(0f, 3.2f, -3f));
+
+            // Szopa za manekinami: ściana frontowa z drzwiami od strony gracza (-Z).
+            var shed = Group(root, "Shed", new Vector3(-w / 2f, 0f, 4f));
+            WallBuilder.Build("Front", shed, w, h, t, plank, new[] { new Opening(w / 2f, dw, 0f, L.DoorHeight) });
+            GreyboxFactory.Box("Back", shed, new Vector3(w / 2f, h / 2f, d), new Vector3(w, h, t), plank);
+            GreyboxFactory.Box("Side_L", shed, new Vector3(0f, h / 2f, d / 2f), new Vector3(t, h, d), plank);
+            GreyboxFactory.Box("Side_R", shed, new Vector3(w, h / 2f, d / 2f), new Vector3(t, h, d), plank);
+            GreyboxFactory.Box("Roof", shed, new Vector3(w / 2f, h + 0.1f, d / 2f), new Vector3(w + t, 0.2f, d + t), plank);
+            GreyboxFactory.Box("Goal", shed, new Vector3(w / 2f, 0.4f, d - 0.6f), new Vector3(0.6f, 0.8f, 0.6f), _accent);
+            CreateDoor(shed, "Szopa", new Strefa.World.DoorSpec
+            {
+                KeyId = Strefa.Editor.Inventory.ItemCatalogBuilder.ShedKeyId, PickSeconds = 60f, CanPry = false, KickStrength = 100f,
+            }, w / 2f, dw, steelMat);
+            CreateLabel(shed, "Szopa\nna klucz", new Vector3(w / 2f, L.DoorHeight + 0.35f, -0.15f));
+
+            var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var enemies = new (string id, string name, string loadout)[]
+            {
+                ("Bandit", "Bandyta", "loadout_enemy_bandit"),
+                ("Soldier", "Żołnierz", "loadout_enemy_soldier"),
+                ("Packer", "Tragarz", "loadout_enemy_packer"),
+            };
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                var e = enemies[i];
+                var body = EnemyBuilder.Build($"Enemy_{e.id}", e.name, catalog.EnemyLoadout(e.loadout), catalog, wounds, _mannequin, gear, GetOrCreateAvatar());
+                body.transform.SetParent(root, false);
+                body.transform.localPosition = new Vector3((i - 1) * L.YardEnemySpacing, 0f, 0f);
+                body.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // frontem do gracza (-Z)
+                CreateLabel(root, e.name, new Vector3((i - 1) * L.YardEnemySpacing, 2.3f, 0f));
+            }
         }
 
         /// <summary>

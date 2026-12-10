@@ -14,7 +14,13 @@ namespace Strefa.Editor.Inventory
         public TagRegistry Tags;
         public PropertyDefinition Mass;
         public PropertyDefinition Insulation;
+        /// <summary>Ochrona balistyczna strefy (J, max): pocisk o energii nie większej zatrzymuje się na pancerzu.</summary>
+        public PropertyDefinition BallisticProtection;
         public LoadoutDefinition Loadout;
+        /// <summary>Zestawy przeciwników (manekiny na podwórku): bandyta, żołnierz, z plecakiem.</summary>
+        public readonly List<LoadoutDefinition> EnemyLoadouts = new List<LoadoutDefinition>();
+
+        public LoadoutDefinition EnemyLoadout(string id) => EnemyLoadouts.Find(l => l != null && l.name == id);
         public readonly List<ItemDefinition> Items = new List<ItemDefinition>();
 
         public T Get<T>(string id) where T : ItemDefinition
@@ -29,7 +35,9 @@ namespace Strefa.Editor.Inventory
             yield return Tags;
             yield return Mass;
             yield return Insulation;
+            yield return BallisticProtection;
             if (Loadout != null) yield return Loadout;
+            foreach (var l in EnemyLoadouts) yield return l;
             foreach (var i in Items) yield return i;
         }
     }
@@ -44,6 +52,12 @@ namespace Strefa.Editor.Inventory
 
         public const string Stanag = "Magazine.Rifle.STANAG";
         public const string Ammo556 = "Ammo.556x45.FMJ";
+
+        /// <summary>Ochrona balistyczna (J): płyta zatrzymuje pistolety i większość karabinów (5,45, 5,56, 7,62×39),
+        /// przebija ją 7,62×51 i 7,62×54R; wkład miękki (i hełm) tylko pistolety.</summary>
+        public const float PlateProtection = 3000f, SoftProtection = 800f;
+        /// <summary>Id klucza do szopy na podwórku (DoorSpec.KeyId).</summary>
+        public const string ShedKeyId = "shed";
 
         private static bool _saveAssets;
 
@@ -106,6 +120,7 @@ namespace Strefa.Editor.Inventory
                 "Attach.Bottle", "Gear.SleepingPad", "Gear.SleepingBag", "Tool.Hatchet", "Container.Thermos", "Container.Mug",
                 "Device.Wrist", "Device.Wrist.Watch", "Device.Wrist.Compass",
                 "Clothing.Head", "Clothing.Face", "Clothing.Overcoat",
+                "Gear.Belt", "Tool.Key",
             };
 
             // Nazwy tagów dla gracza (opisy kieszeni w lustrze); tag bez wpisu dziedziczy nazwę rodzica.
@@ -114,7 +129,7 @@ namespace Strefa.Editor.Inventory
             {
                 ("Magazine", "magazynek"), ("Ammo", "amunicja luzem"), ("Liquid.Water", "woda"), ("Consumable.Medical", "leki i opatrunki"),
                 ("Explosive.Grenade", "granat"), ("Documents", "dokumenty"), ("Survival.Fire", "zapalniczka, zapałki"), ("Survival.Food", "konserwa"),
-                ("Survival.Knife", "nóż"), ("Tool.Lockpick", "wytrychy"), ("Tool.Crowbar", "łom"), ("Tool.Rope", "lina"), ("Clothing.Gloves", "rękawice"), ("Organizer", "organizer"),
+                ("Survival.Knife", "nóż"), ("Tool.Lockpick", "wytrychy"), ("Tool.Key", "klucz"), ("Tool.Crowbar", "łom"), ("Tool.Rope", "lina"), ("Clothing.Gloves", "rękawice"), ("Organizer", "organizer"),
                 ("Attach.Bottle", "butelka, termos"), ("Gear.SleepingPad", "karimata"), ("Gear.SleepingBag", "śpiwór"), ("Tool.Hatchet", "siekierka"),
                 ("Device.Wrist", "urządzenie naręczne"), ("Device.Wrist.Watch", "zegarek"), ("Device.Wrist.Compass", "kompas"),
             })
@@ -122,6 +137,7 @@ namespace Strefa.Editor.Inventory
 
             c.Mass = Property("prop_mass", "Masa", "kg", PropertyAggregation.Sum);
             c.Insulation = Property("prop_insulation", "Izolacja", "", PropertyAggregation.Sum);
+            c.BallisticProtection = Property("prop_ballistic", "Ochrona balistyczna", "J", PropertyAggregation.Max);
 
             // Przedmioty
             var mag = Item<MagazineDefinition>(c, "mag_stanag30", "Magazynek STANAG 30", 2, 1, 0.45f, Stanag);
@@ -281,6 +297,8 @@ namespace Strefa.Editor.Inventory
             };
 
             HeadAndFace(c);
+            // Hełm zatrzymuje pistolet, karabin go przebija.
+            c.Get<ClothingDefinition>("helmet").Coverage[0].Properties.Set(c.BallisticProtection, SoftProtection);
             Overcoats(c);
 
             // Oporządzenie
@@ -304,9 +322,10 @@ namespace Strefa.Editor.Inventory
             var carrier = Item<GearDefinition>(c, "plate_carrier", "Plate carrier (sloty)", 4, 4, 3.2f, "Gear.PlateCarrier");
             carrier.GreyboxColor = new Color(0.26f, 0.28f, 0.22f);
             carrier.Model = WearableModel("Gear_PlateCarrier");
+            // Płyty z przodu i z tyłu, na brzuchu tylko wkład miękki (pas).
             carrier.Coverage = new List<ZoneCoverage>
             {
-                new ZoneCoverage(BodyZone.Chest, WearLayer.Armor), new ZoneCoverage(BodyZone.Abdomen, WearLayer.Armor), new ZoneCoverage(BodyZone.Back, WearLayer.Armor),
+                Armor(c, BodyZone.Chest, PlateProtection), Armor(c, BodyZone.Abdomen, SoftProtection), Armor(c, BodyZone.Back, PlateProtection),
             };
             // Panele MOLLE w kolejności, w jakiej widać je z przodu (bok prawy noszącego po lewej). Kolumny rosną w prawo patrząc z zewnątrz.
             carrier.MountSlots = new List<MountSlotSpec>();
@@ -433,7 +452,73 @@ namespace Strefa.Editor.Inventory
             mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_left@0,0", Pouch = small });
             mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_right@0,0", Pouch = small });
 
+            EnemyGear(c);
             return c;
+        }
+
+        /// <summary>
+        /// Przeciwnicy na podwórku: pas z ładownicą na plecach (przy ciele na plecach leży pod spodem), klucz do szopy
+        /// i trzy zestawy: bandyta (bez pancerza, drobiazgi cywila), żołnierz (płyta, hełm, magazynki, klucz w tylnej ładownicy),
+        /// tragarz (duży plecak pełen rzeczy).
+        /// </summary>
+        private static void EnemyGear(ItemCatalog c)
+        {
+            var belt = Item<GearDefinition>(c, "belt_rear_pouch", "Pas z ładownicą na plecach", 2, 1, 0.35f, "Gear.Belt");
+            belt.ShortName = "Pas";
+            belt.GreyboxColor = new Color(0.30f, 0.27f, 0.20f);
+            // Warstwa „plecy”: pas nie zakrywa kieszeni spodni (jak plecak nie zakrywa kurtki) i nie koliduje z kamizelką ani plecakiem.
+            belt.Coverage = new List<ZoneCoverage> { new ZoneCoverage(BodyZone.Hips, WearLayer.Back) };
+            // Kieszeń liczy się do strefy pleców (kość Chest), choć siedzi nisko, nad pośladkami.
+            belt.FixedPockets = new List<PocketSpec> { new PocketSpec("rear", "Ładownica na plecach", 2, 1).At(BodyZone.Back, 0f, -0.20f, -0.14f) };
+
+            var key = Item<SimpleItemDefinition>(c, "key_shed", "Klucz do szopy", 1, 1, 0.03f, "Tool.Key");
+            key.ShortName = "Klucz";
+            key.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Key, KeyId = ShedKeyId });
+
+            ItemDefinition I(string id) => c.Get<ItemDefinition>(id);
+            WearableDefinition W(string id) => c.Get<WearableDefinition>(id);
+
+            var bandit = Make<LoadoutDefinition>("loadout_enemy_bandit");
+            bandit.Entries = new List<LoadoutDefinition.Entry>
+            {
+                Entry(W("cap")),
+                Entry(W("jacket"), I("food_can"), I("matches"), I("notes")),
+                Entry(W("pants_cargo"), I("knife_folding"), I("lighter"), I("bandage"), I("water_bottle")),
+            };
+
+            var soldier = Make<LoadoutDefinition>("loadout_enemy_soldier");
+            var mag = I("mag_stanag30");
+            soldier.Entries = new List<LoadoutDefinition.Entry>
+            {
+                Entry(W("helmet")),
+                Entry(W("shirt")),
+                Entry(W("pants_cargo"), I("documents"), I("bandage")),
+                Entry(W("plate_carrier"), mag, mag, mag, I("grenade_frag")),
+                Entry(belt, key, I("matches")), // zapałki na wierzchu, klucz pod nimi
+            };
+            var doubleMag = c.Get<PouchDefinition>("pouch_mag_double");
+            soldier.Entries[3].Mounts.Add(new LoadoutDefinition.Mount { SlotId = "front@0,0", Pouch = doubleMag });
+            soldier.Entries[3].Mounts.Add(new LoadoutDefinition.Mount { SlotId = "front@2,0", Pouch = doubleMag });
+            soldier.Entries[3].Mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_left@0,0", Pouch = c.Get<PouchDefinition>("pouch_small") });
+
+            var packer = Make<LoadoutDefinition>("loadout_enemy_packer");
+            packer.Entries = new List<LoadoutDefinition.Entry>
+            {
+                Entry(W("shirt")),
+                Entry(W("overalls"), I("passport"), I("map_local")),
+                Entry(W("backpack_bundeswehr"), I("water_bottle"), I("food_can"), I("food_can"), I("rope_15"), I("sleeping_bag"),
+                    I("organizer_medkit"), I("thermos"), I("hatchet")),
+            };
+
+            c.EnemyLoadouts.Clear();
+            c.EnemyLoadouts.AddRange(new[] { bandit, soldier, packer });
+        }
+
+        private static ZoneCoverage Armor(ItemCatalog c, BodyZone zone, float protection)
+        {
+            var z = new ZoneCoverage(zone, WearLayer.Armor);
+            z.Properties.Set(c.BallisticProtection, protection);
+            return z;
         }
 
         /// <summary>Id magazynka-przedmiotu dla kalibru i pojemności (STANAG 30 ma swój dawny id).</summary>
