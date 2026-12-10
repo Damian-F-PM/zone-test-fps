@@ -1,5 +1,6 @@
 using Strefa.Debugging;
 using Strefa.Player;
+using Strefa.World;
 using UnityEngine;
 
 namespace Strefa.Weapons
@@ -17,6 +18,8 @@ namespace Strefa.Weapons
         [SerializeField] private int maxImpactMarks = 64;
         [SerializeField] private float impactMarkSize = 0.02f;
         [SerializeField] private float flashDuration = 0.04f;
+        [Tooltip("Strzał słychać do tylu metrów (NoiseBus; słyszą go przeciwnicy).")]
+        [SerializeField] private float shotNoiseRadius = 60f;
 
         private readonly RaycastHit[] _hits = new RaycastHit[16];
         private GameObject[] _marks;
@@ -29,6 +32,9 @@ namespace Strefa.Weapons
         private MaterialPropertyBlock _markBlock;
 
         private readonly ShotEvent _shot = new ShotEvent();
+
+        /// <summary>Źródło hałasu strzału gracza w <see cref="NoiseBus"/>.</summary>
+        public const string ShotNoiseSource = "strzał";
 
         public int ShotsFired { get; private set; }
         public WeaponHandler Handler => handler;
@@ -160,6 +166,7 @@ namespace Strefa.Weapons
 
             handler.AddRecoil();
             Flash(rig.Muzzle);
+            NoiseBus.Emit(origin, shotNoiseRadius, ShotNoiseSource);
         }
 
         /// <summary>Najbliższe trafienie, z pominięciem własnych colliderów gracza.</summary>

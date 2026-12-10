@@ -15,12 +15,12 @@ Stan: pierwsza wersja (etap 3 przeciwników), nieskompilowana w chmurze: do spra
 - `HitShock` (część `WoundsStatus`): czas, drżenie, tętno do `VitalChannels`. `WoundsStatus`: `Shock`, `HasUnchecked`, `MarkChecked`, `KnownBleed`. `Wound.Pain` uwzględnia adrenalinę.
 - `WoundInspection`: nieobejrzana rana → `UncheckedLine`, `General` bez krwawienia nieobejrzanych. `WoundInspectionView`: `CanCheck` (`PlayerMotor.Low`), `CheckSeconds`.
 - `PlayerHitReceiver` (na graczu, `PlayerBuilder`): `IBulletReceiver` jak ciało przeciwnika (`ReceiveBullet(BulletHit)`: energia z kalibru, potem `TakeBullet(kierunek, energia)`), napis-cień, linia F3 „Trafienie”.
-- `TestShooterPost` (Debugging): strzela co 2,5 s, gdy widzi barki albo środek kapsuły gracza (linecast); 0,8 s celowania, pierwszy strzał po wypatrzeniu pudłuje, potem 60% trafień; kaliber `Ammo.762x39` (ok. 2000 J), trafienie przez `ReceiveBullet`. Błysk i ślady na ścianach skopiowane z `WeaponShooter` (tam prywatne).
+- `TestShooterPost` (Debugging): strzela co 2,5 s, gdy widzi barki albo środek kapsuły gracza (linecast); 0,8 s celowania; trafia czy chybia rozstrzyga dyrektor walki (`CombatDirector`, [przeciwnicy.md](przeciwnicy.md): pierwszy strzał po wypatrzeniu pudłuje, oddech po trafieniu, celność rośnie z odsłonięciem); kaliber `Ammo.762x39` (ok. 2000 J), trafienie przez `ReceiveBullet`. Błysk i ślady: `MuzzleFlash`, `ImpactMarks` (wspólne z żołnierzem).
 
 ## Pokój testowy
 `HitRoom` (x ≈ 46–54, z ≈ 49–70; `TestGymLayout.HitRoomOrigin`): korytarz 18 m pod ostrzałem strzelca z końca, osłony niskie (1,1 m: kucający schowany) i słup, wyjście we wnęce z prawej przy końcu. Przy wejściu, poza linią strzału: stojak (plate carrier z płytą albo chest rig bez płyty), szafka z opatrunkami, zielone pole. Decyzja: płyta (trafienia w płytę, ciężej) czy lżej bez niej; po trafieniu: biec dalej czy kucnąć za osłoną i sprawdzić, czy to draśnięcie, czy krwawiący postrzał.
 
 ## Otwarte
-- Broń przeciwników (etap 2) strzela w gracza tą samą drogą (`IBulletReceiver`); miejsce trafienia i tak losuje `PlayerHitModel`, punkt trafienia jest pomijany.
+- Żołnierz (etap 2) strzela w gracza tą samą drogą (`IBulletReceiver`, kaliber broni); miejsce trafienia i tak losuje `PlayerHitModel`, punkt trafienia jest pomijany.
 - Dźwięki trafienia i wstrząsu (nagrania Damiana), efekty obrazu.
 - Trafienie zawsze kończy się raną (brak pudła „w plecak”); hełm (800 J) nie zatrzymuje kul karabinowych, a głowa i tak jest tylko draśnięta.

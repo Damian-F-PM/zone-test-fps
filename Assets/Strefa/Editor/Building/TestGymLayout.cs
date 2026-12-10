@@ -83,6 +83,12 @@ namespace Strefa.Editor.Building
         public static readonly Vector3 YardOrigin = new Vector3(18f, 0f, 50f);
         public const float YardEnemySpacing = 3f;
 
+        // Plac (żołnierz, etap 2): ogrodzony plac ze skrzyniami za podwórkiem (+Z), wejście od -Z; x ≈ 12–28, z ≈ 66–84.
+        public static readonly Vector3 SquareOrigin = new Vector3(20f, 0f, 66f);
+        public const float SquareWidth = 16f;
+        public const float SquareDepth = 18f;
+        public const float SquareFenceHeight = 2.0f;
+
         // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
         public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
 

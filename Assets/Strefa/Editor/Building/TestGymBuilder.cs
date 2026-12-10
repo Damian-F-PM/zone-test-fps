@@ -400,6 +400,7 @@ namespace Strefa.Editor.Building
             BuildHitRoom(catalog);
             BuildCamp();
             BuildYard(catalog);
+            BuildSquare(catalog);
             return player;
         }
 
@@ -452,6 +453,83 @@ namespace Strefa.Editor.Building
                 body.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // frontem do gracza (-Z)
                 CreateLabel(root, e.name, new Vector3((i - 1) * L.YardEnemySpacing, 2.3f, 0f));
             }
+        }
+
+        /// <summary>
+        /// Plac (żołnierz i dyrektor walki, etap 2) z zadaniem: zabierz rzeczy ze skrzynki za wartownikiem. Ogrodzenie 2 m, brama
+        /// od -Z na wprost wartownika, boczne przejście z lewej (-X) za rzędem skrzyń. Wartownik stoi przy skrzynce, rozgląda się,
+        /// widzi w stożku przed sobą (kucającego z bliższej odległości), słyszy kroki i strzały. Decyzja: skradać się (kucnięcie,
+        /// wolno, za skrzyniami) czy wejść głośno (żołnierz w płycie i hełmie, chowa się za skrzyniami, strzela seriami).
+        /// NavMesh i osłony wypiekane w obszarze placu.
+        /// </summary>
+        private static void BuildSquare(Strefa.Editor.Inventory.ItemCatalog catalog)
+        {
+            var root = new GameObject("Square").transform;
+            root.position = L.SquareOrigin;
+            var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            float w = L.SquareWidth, d = L.SquareDepth, h = L.SquareFenceHeight, t = L.WallThickness, hw = w / 2f;
+            float gate = 2.4f, sideZ = 3.5f, side = 1.4f;
+
+            CreateLabel(root, "PLAC. ZADANIE: zabierz rzeczy ze skrzynki za wartownikiem (F przy skrzynce).\n" +
+                "Skradaj się: kucnięcie (C), powoli, za skrzyniami; boczne przejście z lewej. Albo wejdź głośno.\n" +
+                "Wartownik trzyma broń nisko, gdy jest spokojny, wysoko, gdy coś zauważył, i przed sobą, gdy walczy.", new Vector3(0f, 3.0f, -2.5f));
+
+            // Ogrodzenie: brama od -Z, przejście z boku od -X.
+            float southSide = (w - gate) / 2f;
+            GreyboxFactory.Box("Fence_S_L", root, new Vector3(-hw + southSide / 2f, h / 2f, 0f), new Vector3(southSide, h, t), plank);
+            GreyboxFactory.Box("Fence_S_R", root, new Vector3(hw - southSide / 2f, h / 2f, 0f), new Vector3(southSide, h, t), plank);
+            GreyboxFactory.Box("Fence_N", root, new Vector3(0f, h / 2f, d), new Vector3(w + t, h, t), plank);
+            GreyboxFactory.Box("Fence_E", root, new Vector3(hw, h / 2f, d / 2f), new Vector3(t, h, d), plank);
+            float wA = sideZ - side / 2f, wB = sideZ + side / 2f;
+            GreyboxFactory.Box("Fence_W1", root, new Vector3(-hw, h / 2f, wA / 2f), new Vector3(t, h, wA), plank);
+            GreyboxFactory.Box("Fence_W2", root, new Vector3(-hw, h / 2f, (wB + d) / 2f), new Vector3(t, h, d - wB), plank);
+            CreateLabel(root, "Brama", new Vector3(0f, h + 0.4f, -0.2f));
+            CreateLabel(root, "Przejście", new Vector3(-hw - 0.2f, h + 0.4f, sideZ));
+
+            // Skrzynie: niskie (1,1 m, kucający schowany) i wysokie stosy (2 m). Rząd z lewej prowadzi od przejścia do celu.
+            var crates = new (Vector3 at, Vector3 size)[]
+            {
+                (new Vector3(-6f, 0f, 6f), new Vector3(1.2f, 1.1f, 1.2f)),
+                (new Vector3(-6.3f, 0f, 9.5f), new Vector3(1.2f, 2.0f, 1.2f)),
+                (new Vector3(-4.8f, 0f, 12.5f), new Vector3(2.0f, 1.1f, 1.0f)),
+                (new Vector3(-2.6f, 0f, 15.6f), new Vector3(1.2f, 1.1f, 1.2f)),
+                (new Vector3(1f, 0f, 5.5f), new Vector3(1.5f, 2.0f, 1.5f)),
+                (new Vector3(4.5f, 0f, 8.5f), new Vector3(2.0f, 1.1f, 1.0f)),
+                (new Vector3(-1.5f, 0f, 10f), new Vector3(1.2f, 1.1f, 1.2f)),
+                (new Vector3(5.5f, 0f, 13f), new Vector3(1.2f, 2.0f, 1.2f)),
+            };
+            for (int i = 0; i < crates.Length; i++)
+            {
+                var c = crates[i];
+                GreyboxFactory.Box($"Crate_{i}", root, c.at + Vector3.up * c.size.y / 2f, c.size, crate);
+            }
+
+            // Cel: skrzynka z łupem przy ogrodzeniu za wartownikiem.
+            var loot = Station(root, "Skrzynka z łupem", ArmoryStationKind.Supplies, new Vector3(1.5f, 0.4f, d - 0.8f), new Vector3(1.0f, 0.8f, 0.6f), metal,
+                "Skrzynka\nz łupem");
+            foreach (var id in new[] { "documents", "map_local" })
+            {
+                var item = catalog.Get<ItemDefinition>(id);
+                if (item != null) loot.Items.Add(item);
+            }
+
+            // NavMesh i osłony w obszarze placu (przed żołnierzem; on sam nie jest przeszkodą).
+            var volumeCenter = new Vector3(0f, 1.5f, d / 2f);
+            var volumeSize = new Vector3(w + 4f, 4f, d + 4f);
+            NavigationBaker.Bake(root, volumeCenter, volumeSize, "Square");
+            var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
+            cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w, 4f, d));
+
+            // Wartownik: żołnierz z płytą i hełmem, G36 (magazynki STANAG z zestawu), frontem do bramy.
+            var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var body = EnemyBuilder.Build("Enemy_Sentry", "Wartownik", catalog.EnemyLoadout("loadout_enemy_soldier"), catalog, wounds, _mannequin, gear, GetOrCreateAvatar());
+            body.transform.SetParent(root, false);
+            body.transform.localPosition = new Vector3(1.5f, 0f, d - 3f);
+            body.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            EnemyBuilder.AddSoldier(body, Strefa.Editor.Enemies.SoldierProfileBuilder.Generate(), cover, "g36", metal);
         }
 
         /// <summary>

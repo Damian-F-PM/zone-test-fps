@@ -29,8 +29,8 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 1
   Components:
-  - rid: 508706890619289912
-  - rid: 508706890619289913
+  - rid: 508706890978427192
+  - rid: 508706890978427193
   Connector: Connector.Barrel.AR15
   Description: "D\u0142uga lufa: \u0142o\u017Ce karabinowe, bro\u0144 d\u0142u\u017Csza i ci\u0119\u017Csza, ale spokojna."
   RailFootprint: 0
@@ -381,13 +381,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706890619289912
+    - rid: 508706890978427192
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.003
         WearPerUse: 0.0002
         DirtWearBoost: 2
-    - rid: 508706890619289913
+    - rid: 508706890978427193
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.012
