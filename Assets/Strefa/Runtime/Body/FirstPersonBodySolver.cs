@@ -28,10 +28,19 @@ namespace Strefa.Body
         /// <summary>Jaką część długości ręki może zająć wypoczęte sięgnięcie lewej dłoni po łożu (reszta to zapas, żeby IK nie prostowało ręki do końca).</summary>
         private const float SupportReachShare = 0.9f;
         /// <summary>
-        /// Lewa dłoń nie leży pod łożem idealnie prostopadle: obraca się wokół osi łoża o tyle stopni, wnętrzem dłoni lekko w prawo
-        /// (dłoń bardziej od lewego dołu łoża), bo łokieć jest odsunięty od ciała. Nie dotyczy chwytu przedniego (pionowego).
+        /// Lewa dłoń leży na lewym boku łoża, nie pod spodem: chwyt obraca się wokół osi łoża o tyle stopni, wnętrzem dłoni w prawo
+        /// i w górę (palce przechodzą pod spodem na prawy bok, wierzch łoża wolny). Nie dotyczy chwytu przedniego (pionowego).
         /// </summary>
-        public const float LeftHandCant = 20f;
+        public const float LeftHandCant = 45f;
+        /// <summary>
+        /// Łoże leży w lewej dłoni ukośnie (od kłębu małego palca do nasady wskazującego): oś knykci obraca się wokół wnętrza dłoni
+        /// o tyle stopni, palcami do przodu, więc dłoń idzie wzdłuż broni, a nadgarstek jest w linii z przedramieniem.
+        /// </summary>
+        public const float LeftHandDiagonal = 25f;
+        /// <summary>Od knykcia wskazującego do środka dłoni wzdłuż osi knykci (m): wokół tego punktu obraca się ukos lewej dłoni.</summary>
+        private const float LeftGripMidSpan = 0.05f;
+        /// <summary>Jaka część ukosu lewej dłoni wraca w walcu owijania palców (0 = walec wzdłuż knykci, 1 = oś łoża).</summary>
+        private const float LeftWrapTowardGuard = 0.8f;
         /// <summary>O tyle stopni tułów obraca się lewym barkiem do przodu z bronią z kolbą w ramieniu (postawa skośna strzelca).</summary>
         public const float StanceBlade = 20f;
 
@@ -119,6 +128,31 @@ namespace Strefa.Body
             Vector3 palmToAxis = grip * Vector3.forward;
             float sign = Vector3.Dot(Vector3.Cross(axis, palmToAxis), right) >= 0f ? 1f : -1f;
             return Quaternion.AngleAxis(sign * degrees, axis) * grip;
+        }
+        /// <summary>
+        /// Chwyt ukośny lewej dłoni: oś knykci obrócona wokół kierunku wnętrza dłoni o <paramref name="degrees"/> tak,
+        /// że palce idą w stronę <paramref name="forward"/> (wylotu lufy).
+        /// </summary>
+        public static Quaternion DiagonalSupportGrip(Quaternion grip, Vector3 forward, float degrees)
+        {
+            Vector3 axis = grip * Vector3.up, palm = grip * Vector3.forward;
+            Vector3 fingers = Vector3.Cross(axis, palm);
+            float plus = Vector3.Dot(Quaternion.AngleAxis(degrees, palm) * fingers, forward);
+            float minus = Vector3.Dot(Quaternion.AngleAxis(-degrees, palm) * fingers, forward);
+            return Quaternion.AngleAxis(plus >= minus ? degrees : -degrees, palm) * grip;
+        }
+
+        /// <summary>
+        /// Gdzie i jak ułożyć lewą dłoń na łożu (punkt knykcia wskazującego i obrót chwytu dla <see cref="HandGripMath.WristPose"/>):
+        /// obrót wokół łoża, potem ukos wokół środka dłoni (środek dłoni zostaje na osi łoża). Chwyt przedni bez zmian.
+        /// </summary>
+        public static (Vector3 position, Quaternion rotation) SupportHandGrip(Vector3 gripPosition, Quaternion grip, Transform weapon, bool foregrip)
+        {
+            if (foregrip || weapon == null) return (gripPosition, grip);
+            Quaternion canted = CantedSupportGrip(grip, weapon.right, LeftHandCant);
+            Quaternion diagonal = DiagonalSupportGrip(canted, weapon.forward, LeftHandDiagonal);
+            Vector3 point = gripPosition + (canted * Vector3.up - diagonal * Vector3.up) * LeftGripMidSpan;
+            return (point, diagonal);
         }
         private HandPose LeftSupportPose(WeaponRig rig) =>
             rig != null && rig.LeftGripIsForegrip && leftForegripPreset != null ? leftForegripPreset.Pose
@@ -365,12 +399,12 @@ namespace Strefa.Body
                 // Wypoczęta dłoń sięga dalej po łożu, ale tylko na tyle, na ile pozwala długość ręki.
                 float leftArm = Vector3.Distance(leftUpperArm.position, leftLowerArm.position) + Vector3.Distance(leftLowerArm.position, leftHand.position);
                 // Zasięg liczony do nadgarstka: przesunięcie nadgarstek − punkt chwytu zależy tylko od obrotu chwytu, więc o tyle przesuwa się bark.
-                Quaternion lHandGrip = rig.LeftGripIsForegrip ? rig.LeftGrip.rotation : CantedSupportGrip(rig.LeftGrip.rotation, rig.transform.right, LeftHandCant);
-                Vector3 wristFromGrip = HandGripMath.WristPose(leftFingers, leftHand, rig.LeftGrip.position, lHandGrip, rig.SupportGripRadius).position
+                var (lHandPoint, lHandGrip) = SupportHandGrip(rig.LeftGrip.position, rig.LeftGrip.rotation, rig.transform, rig.LeftGripIsForegrip);
+                Vector3 wristFromGrip = HandGripMath.WristPose(leftFingers, leftHand, lHandPoint, lHandGrip, rig.SupportGripRadius).position
                                         - rig.LeftGrip.position;
                 LeftReachDeficit = Vector3.Distance(rig.LeftGrip.position + wristFromGrip, leftUpperArm.position) - leftArm * 0.99f;
                 Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position - wristFromGrip, leftArm * SupportReachShare, leftArm * 0.99f);
-                var (lWrist, lWristRot) = HandGripMath.WristPose(leftFingers, leftHand, supportPos, lHandGrip, rig.SupportGripRadius);
+                var (lWrist, lWristRot) = HandGripMath.WristPose(leftFingers, leftHand, supportPos + (lHandPoint - rig.LeftGrip.position), lHandGrip, rig.SupportGripRadius);
                 LeftWristTarget = lWrist;
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, lWrist, lw), lHint, 1f, ElbowFlex);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, lWristRot, lw);
@@ -380,6 +414,14 @@ namespace Strefa.Body
                 rightFingers.Apply(RightPoseFor(rig), rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
                 // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
                 GripCylinder? lCyl = wrapGrips && lw > 0.5f && !leftHasTask ? leftFingers.PalmGrip(leftHand, rig.SupportGripRadius) : (GripCylinder?)null;
+                // Dłoń leży na łożu ukośnie: walec do owijania (przy wnętrzu dłoni) obraca się w większości (LeftWrapTowardGuard) do osi łoża,
+                // więc palce owijają łoże, a nie walec wzdłuż knykci (cały obrót: proste palce już dotykają łoża przy nasadzie wskazującego).
+                if (lCyl.HasValue && !rig.LeftGripIsForegrip)
+                {
+                    var c = lCyl.Value;
+                    Vector3 guard = rig.LeftGrip.up * Mathf.Sign(Vector3.Dot(rig.LeftGrip.up, c.Axis));
+                    lCyl = new GripCylinder(c.Center, Vector3.Slerp(c.Axis, guard, LeftWrapTowardGuard), c.Radius);
+                }
                 leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? Mathf.Max(lw, 0.7f) : lw, lCyl);
 
                 if (leftHand != null)

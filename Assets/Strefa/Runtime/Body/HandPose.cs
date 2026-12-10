@@ -78,10 +78,10 @@ namespace Strefa.Body
             Wrap = new[] { true, false, true, true, true },
         };
 
-        /// <summary>Podparcie łoża: łoże leży we wnętrzu dłoni, palce owijają je od spodu na prawą stronę, kciuk leży wzdłuż lewego boku.</summary>
+        /// <summary>Podparcie łoża: łoże leży ukośnie we wnętrzu dłoni, palce owijają je od spodu na prawą stronę, kciuk wyprostowany do przodu wzdłuż lewego boku.</summary>
         public static HandPose LeftSupport() => new HandPose
         {
-            Thumb = new Vector3(20f, 15f, 10f), ThumbSpread = 10f, ThumbOpposition = 30f,
+            Thumb = new Vector3(15f, 10f, 5f), ThumbSpread = 0f, ThumbOpposition = 40f,
             Index = new Vector3(65f, 55f, 35f), Middle = new Vector3(65f, 55f, 35f),
             Ring = new Vector3(65f, 55f, 35f), Little = new Vector3(65f, 55f, 35f),
             IndexSpread = 3f, LittleSpread = 4f,
