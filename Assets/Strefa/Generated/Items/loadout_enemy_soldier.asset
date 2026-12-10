@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1d1619502738ac48accfa61348ebf4c, type: 3}
+  m_Name: loadout_enemy_soldier
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.LoadoutDefinition
+  Entries:
+  - Wearable: {fileID: 11400000, guid: bcc866e8b1bcd5045b4da5e4607d77d1, type: 2}
+    Mounts: []
+    Contents: []
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 8534c5221cf4dc44d899ad27a37d4b9d, type: 2}
+    Mounts: []
+    Contents: []
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 975a5a52dc741b0459e03215375a187b, type: 2}
+    Mounts: []
+    Contents:
+    - {fileID: 11400000, guid: 9a3a0d4eda01e494b9491f290e28b4e3, type: 2}
+    - {fileID: 11400000, guid: cdccf4d0af07e1648ae6e1d44b769c57, type: 2}
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: f8185e0b087b96d42ad2e786ef4d8beb, type: 2}
+    Mounts:
+    - SlotId: front@0,0
+      Pouch: {fileID: 11400000, guid: 0d6852c99103f5b448aa5ec24401923f, type: 2}
+    - SlotId: front@2,0
+      Pouch: {fileID: 11400000, guid: 0d6852c99103f5b448aa5ec24401923f, type: 2}
+    - SlotId: side_left@0,0
+      Pouch: {fileID: 11400000, guid: d0d07a70e96917d45b9785b1d601828f, type: 2}
+    Contents:
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 7a43b5699ca40604eb8671946e97fca3, type: 2}
+    - {fileID: 11400000, guid: 4d4625e7346daa54581055a994139aba, type: 2}
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 7e2c34c07b4e26c4b8065933f58acca7, type: 2}
+    Mounts: []
+    Contents:
+    - {fileID: 11400000, guid: 20ca4d73b8e46144e9187c5cc6846580, type: 2}
+    - {fileID: 11400000, guid: a7eb3cb6faecd82458394cd2b93ead18, type: 2}
+    Attached: []

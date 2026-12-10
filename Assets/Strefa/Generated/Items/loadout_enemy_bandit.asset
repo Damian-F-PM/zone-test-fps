@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1d1619502738ac48accfa61348ebf4c, type: 3}
+  m_Name: loadout_enemy_bandit
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.LoadoutDefinition
+  Entries:
+  - Wearable: {fileID: 11400000, guid: 0e05f974b8f4bd5459296a35bcc95a6e, type: 2}
+    Mounts: []
+    Contents: []
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 6bbedc37c17bffd49b7f319c62c1edc3, type: 2}
+    Mounts: []
+    Contents:
+    - {fileID: 11400000, guid: 1d1f8fb8a9dc5ed4f9a7e7a975c75b84, type: 2}
+    - {fileID: 11400000, guid: a7eb3cb6faecd82458394cd2b93ead18, type: 2}
+    - {fileID: 11400000, guid: 3e30c010f6372e74092dd51d79d34073, type: 2}
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 975a5a52dc741b0459e03215375a187b, type: 2}
+    Mounts: []
+    Contents:
+    - {fileID: 11400000, guid: fe8a29e2c46443f41b2fb841b85e7fe0, type: 2}
+    - {fileID: 11400000, guid: 58c15f265fd349f4b94beb7caabfcdbd, type: 2}
+    - {fileID: 11400000, guid: cdccf4d0af07e1648ae6e1d44b769c57, type: 2}
+    - {fileID: 11400000, guid: 798d449aa26807c45b74da86e16f1710, type: 2}
+    Attached: []

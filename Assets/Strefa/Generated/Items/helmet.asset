@@ -32,6 +32,8 @@ MonoBehaviour:
       values:
       - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
         Value: 0.5
+      - Property: {fileID: 11400000, guid: 47ed58bafad30ef46a143d25013bdeca, type: 2}
+        Value: 800
   GreyboxColor: {r: 0.26, g: 0.29, b: 0.22, a: 1}
   Model: {fileID: 0}
   MolleGrids: []
