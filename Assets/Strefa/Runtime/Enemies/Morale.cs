@@ -127,6 +127,17 @@ namespace Strefa.Enemies
             Refresh(now);
         }
 
+        /// <summary>
+        /// Przywraca liczbę zapisaną poza bańką (żeton oddziału) bez złej wiadomości; stan z progów od nowa. Złamanego nic nie zmienia.
+        /// </summary>
+        public void Restore(float value, float now)
+        {
+            if (Broken) return;
+            Value = Mathf.Clamp01(value);
+            State = MoraleState.Steady;
+            Refresh(now);
+        }
+
         /// <summary>Rodzaj złamania (raz, przy złamaniu).</summary>
         public void SetBreak(BreakKind kind)
         {
