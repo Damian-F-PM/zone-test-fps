@@ -48,6 +48,11 @@ MonoBehaviour:
     Reload: 0.9
     FollowOrder: 0.65
     OrderArriveDistance: 1
+    ShakenCover: 0.3
+    ShakenExposedShoot: 0.3
+    ShakenInvestigate: 0.4
+    Flee: 3
+    Surrender: 5
     Roles:
     - Role: 1
       Guard: 1
@@ -73,6 +78,12 @@ MonoBehaviour:
       TakeCover: 0.5
       Shoot: 0.5
       FollowOrder: 1.6
+    - Role: 5
+      Guard: 1
+      Investigate: 0.2
+      TakeCover: 0.3
+      Shoot: 0.3
+      FollowOrder: 2.2
     Hysteresis: 0.15
     MinActionSeconds: 0.8
     ArriveDistance: 1.5
