@@ -49,9 +49,11 @@ namespace Strefa.Tests
         [Test]
         public void Grips_HaveHandOrientation()
         {
-            // Prawa dłoń: palce (lokalne +X) w dół; lewa: wnętrze dłoni (lokalne -Y) do góry.
-            Assert.Less((_rig.RightGrip.localRotation * Vector3.right).y, -0.9f);
-            Assert.Greater((_rig.LeftGrip.localRotation * Vector3.down).y, 0.9f);
+            // Chwyty jako walce: prawy pionowo w dół, wnętrze dłoni z prawej; lewy wzdłuż łoża, wnętrze dłoni od spodu.
+            Assert.Less((_rig.RightGrip.localRotation * Vector3.up).y, -0.7f);
+            Assert.Less((_rig.RightGrip.localRotation * Vector3.forward).x, -0.7f);
+            Assert.Less((_rig.LeftGrip.localRotation * Vector3.up).z, -0.9f);
+            Assert.Greater((_rig.LeftGrip.localRotation * Vector3.forward).y, 0.7f);
         }
 
         [Test]

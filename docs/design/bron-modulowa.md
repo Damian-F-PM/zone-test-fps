@@ -24,7 +24,7 @@ Detektor użyje tego samego: inna kategoria części, inne punkty i komponenty (
 - Drzewo: komora spustowa (korzeń; sloty: komora zamkowa, chwyt, rura kolby) → komora zamkowa M16A2 / M16A1 / M4A1 (lufa, zamek z iglicą, rączka przeładowania; M4 ma szynę górną na rączkę transportową) → lufa 508 / 370 mm (muszka z blokiem gazowym, łoże o długości lufy, urządzenie wylotowe z gwintem 5,56). Rura karabinowa / karabinkowa (kolba danego typu, sprężyna buforu).
 - Części: chwyty A1/A2, kolby A1/A2/M4, łoża A1 / A2 (dwie połówki) / M4, rączki przeładowania, rączka transportowa, odpowiedniki płomienia A1/A2 i hamulec AK-74 (gwint 5,45, nie pasuje: test złączy). Magazynek gracza ma siatkę `ar_mag_30`.
 - Szyny na łożu i lufie (dowolne miejsce, godzina, mocowanie) z chwytem przednim, latarką i laserami, szyna górna M4 z kolimatorem albo lunetą oraz wymiana części: [rusznikarz.md](rusznikarz.md).
-- Chwyt lewej dłoni na łożu jest tuż przed pierścieniem (ok. 0,11 m od komory w karabinie): dalej ręka manekina nie sięga.
+- Chwyty dłoni to walce (`PartAnchor.Grip`): chwyty A1/A2 z przekrojów modelu (pochylenie 33°, przekrój 2,8 × 4,3 cm), łoża od spodu z knykciem wskazującego 6 cm przed pierścieniem (promień 28 mm), bez łoża dłoń na gnieździe magazynka, chwyt przedni wzdłuż bryły (13 mm). Ręczne poprawki: `grip_calibration.json` ([rig-postaci.md](rig-postaci.md)).
 
 ## Dalej
 - Części z ekwipunku gracza u rusznikarza (teraz tylko skrzynia stołu).

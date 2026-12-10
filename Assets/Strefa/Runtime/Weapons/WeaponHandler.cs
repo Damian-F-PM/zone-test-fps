@@ -50,6 +50,8 @@ namespace Strefa.Weapons
         /// <summary>0 = biodro, 1 = pełne celowanie przez przyrządy.</summary>
         public float AdsWeight { get; private set; }
         public bool AimRequested { get; private set; }
+        /// <summary>Celowanie bez PPM (narzędzia: zrzuty i kalibracja chwytów).</summary>
+        public bool ForceAim { get; set; }
         public WeaponRecoil Recoil => _recoil;
         public WeaponAmmo Ammo => ammo;
         /// <summary>Cel lewej dłoni, gdy nie trzyma łoża (przeładowanie). Null = dłoń opuszczona przy boku.</summary>
@@ -200,7 +202,7 @@ namespace Strefa.Weapons
             RaisedWeight = Mathf.MoveTowards(RaisedWeight, raised ? ShoulderWeight : 0f, 3f * dt);
 
             bool sprinting = input != null && input.Sprint && motor != null && motor.IsMoving;
-            AimRequested = input != null && input.Aim;
+            AimRequested = ForceAim || (input != null && input.Aim);
             bool aiming = AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f
                           && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
             AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale

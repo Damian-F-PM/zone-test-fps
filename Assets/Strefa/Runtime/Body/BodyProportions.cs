@@ -13,7 +13,7 @@ namespace Strefa.Body
     public class BodyProportions
     {
         public const float DefaultTorsoLength = 0.55f, DefaultChestWidth = 0.34f, DefaultTorsoDepth = 0.221f, DefaultHipWidth = 0.20f;
-        public const float DefaultNeckLength = 0.10f, DefaultHeadHeight = 0.22f, DefaultShoulderWidth = 0.32f;
+        public const float DefaultNeckLength = 0.107f, DefaultHeadHeight = 0.22f, DefaultShoulderWidth = 0.32f;
         public const float DefaultUpperArm = 0.30f, DefaultForearm = 0.28f, DefaultThigh = 0.45f, DefaultShin = 0.42f;
         private const float ClavicleInset = 0.04f, ClavicleLength = 0.12f;
 

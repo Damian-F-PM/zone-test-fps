@@ -60,6 +60,7 @@ MonoBehaviour:
   - Id: Butt
     Position: {x: 0, y: 0.03, z: -0.3389}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 9f9334e1fbe74c1f9ce476fc8a4edc8f, type: 3}
     Position: {x: 0, y: 0, z: 0}

@@ -24,10 +24,13 @@ namespace Strefa.Body
             public readonly HumanBodyBones Reference;
             /// <summary>Ułamek skrętu przenoszony na kość skrętu (ujemny = kontra).</summary>
             public readonly float Share;
+            /// <summary>Środek zakresu ruchu (stopnie): kąt jest liczony w przedziale ±180° wokół niego, więc skręt o ok. 180°
+            /// idzie w stronę, w którą staw naprawdę się obraca (przedramię z T-pozy: dłoń w dół, prawie tylko supinacja).</summary>
+            public readonly float Center;
 
-            public TwistDef(HumanBodyBones bone, HumanBodyBones driver, HumanBodyBones reference, float share)
+            public TwistDef(HumanBodyBones bone, HumanBodyBones driver, HumanBodyBones reference, float share, float center = 0f)
             {
-                Bone = bone; Driver = driver; Reference = reference; Share = share;
+                Bone = bone; Driver = driver; Reference = reference; Share = share; Center = center;
             }
 
             public string Name => Bone + Suffix;
@@ -35,8 +38,9 @@ namespace Strefa.Body
 
         public static readonly IReadOnlyList<TwistDef> Bones = new[]
         {
-            new TwistDef(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftLowerArm, 0.6f),
-            new TwistDef(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.RightLowerArm, 0.6f),
+            // Supinacja (dłoń do góry) to dodatni kąt wokół osi lewego przedramienia i ujemny wokół prawego.
+            new TwistDef(HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.LeftLowerArm, 0.6f, 80f),
+            new TwistDef(HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.RightLowerArm, 0.6f, -80f),
             new TwistDef(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftShoulder, -0.5f),
             new TwistDef(HumanBodyBones.RightUpperArm, HumanBodyBones.RightUpperArm, HumanBodyBones.RightShoulder, -0.5f),
         };
@@ -92,6 +96,7 @@ namespace Strefa.Body
                 // Obrót kości napędzającej względem odniesienia, wyrażony w układzie odniesienia (T-poza = identyczność).
                 var relative = Quaternion.Inverse(references[i].rotation) * drivers[i].rotation;
                 float angle = TwistAngle(relative, SegmentAxis(def.Bone));
+                angle = def.Center + Mathf.DeltaAngle(def.Center, angle);
                 float share = shares != null && i < shares.Length ? shares[i] : def.Share;
                 twist.localRotation = Quaternion.AngleAxis(angle * share, Vector3.up);
             }

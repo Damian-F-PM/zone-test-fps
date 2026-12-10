@@ -36,6 +36,7 @@ MonoBehaviour:
   - Id: SightEye
     Position: {x: 0, y: 0.033699997, z: -0.19999999}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 086133b050eb4cf8ad6259191aac8d3c, type: 3}
     Position: {x: 0, y: -0.0603, z: 0.04}

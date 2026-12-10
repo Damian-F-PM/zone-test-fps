@@ -60,18 +60,23 @@ MonoBehaviour:
   - Id: Butt
     Position: {x: 0, y: 0, z: -0.2552}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: Muzzle
     Position: {x: 0, y: 0.033, z: 0.9035}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: SightEye
     Position: {x: 0, y: 0.0464, z: -0.2803}
     Euler: {x: 0, y: 0, z: 0}
+    Radius: 0
   - Id: RightGrip
-    Position: {x: 0.03, y: -0.027, z: -0.0052}
-    Euler: {x: 0, y: 0, z: -90}
+    Position: {x: 0, y: -0.0132, z: 0.0366}
+    Euler: {x: 13.50853, y: 283.90048, z: 136.65428}
+    Radius: 0.0212
   - Id: LeftGrip
-    Position: {x: -0.05, y: -0.027, z: 0.2948}
-    Euler: {x: 0, y: 0, z: 180}
+    Position: {x: -0.02, y: 0.003, z: 0.3448}
+    Euler: {x: 275.71057, y: 90.00005, z: 269.99994}
+    Radius: 0.02
   Models:
   - Mesh: {fileID: -2432090755550338912, guid: 29b958868c53210468a68f11403ff364, type: 3}
     Position: {x: 0, y: 0, z: 0}

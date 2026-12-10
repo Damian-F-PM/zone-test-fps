@@ -142,8 +142,10 @@ namespace Strefa.Body
                 new BoneDef(HumanBodyBones.Spine, HumanBodyBones.Hips, new Vector3(0f, 0.10f, 0f), new Vector3(0f, 0.15f, 0f), 0.26f),
                 new BoneDef(HumanBodyBones.Chest, HumanBodyBones.Spine, new Vector3(0f, 0.15f, 0f), new Vector3(0f, 0.15f, 0f), 0.30f),
                 new BoneDef(HumanBodyBones.UpperChest, HumanBodyBones.Chest, new Vector3(0f, 0.15f, 0f), new Vector3(0f, 0.15f, 0f), 0.34f),
-                new BoneDef(HumanBodyBones.Neck, HumanBodyBones.UpperChest, new Vector3(0f, 0.15f, 0f), new Vector3(0f, 0.10f, 0f), 0.10f),
-                new BoneDef(HumanBodyBones.Head, HumanBodyBones.Neck, new Vector3(0f, 0.10f, 0f), new Vector3(0f, 0.22f, 0f), 0.20f),
+                // Szyja i głowa jak w ciele MPFB: staw głowy (podstawa czaszki) ok. 5 cm przed osią tułowia i za oczami,
+                // więc kamera obraca się na mimośrodzie, jak u człowieka. Czubek głowy zostaje na 1,87 m.
+                new BoneDef(HumanBodyBones.Neck, HumanBodyBones.UpperChest, new Vector3(0f, 0.213f, 0.016f), new Vector3(0f, 0.102f, 0.032f), 0.10f),
+                new BoneDef(HumanBodyBones.Head, HumanBodyBones.Neck, new Vector3(0f, 0.102f, 0.032f), new Vector3(0f, 0.155f, 0f), 0.20f),
             };
             AddSide(b, -1f);
             AddSide(b, +1f);
@@ -165,27 +167,27 @@ namespace Strefa.Body
             b.Add(new BoneDef(lowerArm, upperArm, new Vector3(0.30f * s, 0f, 0f), new Vector3(0.28f * s, 0f, 0f), 0.08f));
             b.Add(new BoneDef(hand, lowerArm, new Vector3(0.28f * s, 0f, 0f), new Vector3(0.08f * s, 0f, 0f), 0.07f));
 
-            // Palce: knykieć względem dłoni, kierunek, długości członów.
+            // Palce: knykieć względem dłoni (z fałd siatki MPFB), kierunek, długości członów.
             AddFinger(b, hand, P(HumanBodyBones.LeftThumbProximal, HumanBodyBones.RightThumbProximal),
                 P(HumanBodyBones.LeftThumbIntermediate, HumanBodyBones.RightThumbIntermediate),
                 P(HumanBodyBones.LeftThumbDistal, HumanBodyBones.RightThumbDistal),
-                new Vector3(0.02f * s, -0.01f, 0.035f), new Vector3(0.6f * s, 0f, 0.8f), 0.035f, 0.030f, 0.025f);
+                new Vector3(0.045f * s, 0.010f, 0.027f), new Vector3(0.6f * s, 0f, 0.8f), 0.035f, 0.030f, 0.025f);
             AddFinger(b, hand, P(HumanBodyBones.LeftIndexProximal, HumanBodyBones.RightIndexProximal),
                 P(HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.RightIndexIntermediate),
                 P(HumanBodyBones.LeftIndexDistal, HumanBodyBones.RightIndexDistal),
-                new Vector3(0.09f * s, 0f, 0.03f), new Vector3(s, 0f, 0f), 0.040f, 0.025f, 0.020f);
+                new Vector3(0.121f * s, 0.009f, 0.029f), new Vector3(s, 0f, 0f), 0.040f, 0.025f, 0.020f);
             AddFinger(b, hand, P(HumanBodyBones.LeftMiddleProximal, HumanBodyBones.RightMiddleProximal),
                 P(HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.RightMiddleIntermediate),
                 P(HumanBodyBones.LeftMiddleDistal, HumanBodyBones.RightMiddleDistal),
-                new Vector3(0.095f * s, 0f, 0.01f), new Vector3(s, 0f, 0f), 0.045f, 0.028f, 0.022f);
+                new Vector3(0.120f * s, -0.001f, 0f), new Vector3(s, 0f, 0f), 0.045f, 0.028f, 0.022f);
             AddFinger(b, hand, P(HumanBodyBones.LeftRingProximal, HumanBodyBones.RightRingProximal),
                 P(HumanBodyBones.LeftRingIntermediate, HumanBodyBones.RightRingIntermediate),
                 P(HumanBodyBones.LeftRingDistal, HumanBodyBones.RightRingDistal),
-                new Vector3(0.09f * s, 0f, -0.01f), new Vector3(s, 0f, 0f), 0.040f, 0.025f, 0.020f);
+                new Vector3(0.113f * s, -0.011f, -0.021f), new Vector3(s, 0f, 0f), 0.040f, 0.025f, 0.020f);
             AddFinger(b, hand, P(HumanBodyBones.LeftLittleProximal, HumanBodyBones.RightLittleProximal),
                 P(HumanBodyBones.LeftLittleIntermediate, HumanBodyBones.RightLittleIntermediate),
                 P(HumanBodyBones.LeftLittleDistal, HumanBodyBones.RightLittleDistal),
-                new Vector3(0.08f * s, 0f, -0.03f), new Vector3(s, 0f, 0f), 0.032f, 0.020f, 0.018f);
+                new Vector3(0.102f * s, -0.027f, -0.037f), new Vector3(s, 0f, 0f), 0.032f, 0.020f, 0.018f);
 
             var upperLeg = P(HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg);
             var lowerLeg = P(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg);

@@ -14,6 +14,17 @@ namespace Strefa.Tests
         [SetUp] public void SetUp() => _player = PlayerBuilder.Build(null);
         [TearDown] public void TearDown() => Object.DestroyImmediate(_player);
 
+        /// <summary>Nadgarstek, przy którym dłoń obejmuje chwyt broni trzymanej w pozie (holder = korzeń broni).</summary>
+        private Vector3 Wrist(WeaponRig weapon, Transform grip, HumanBodyBones hand, Vector3 holderPos, Quaternion holderRot)
+        {
+            var solver = _player.GetComponent<FirstPersonBodySolver>();
+            bool right = hand == HumanBodyBones.RightHand;
+            var fingers = right ? solver.RightFingers : solver.LeftFingers;
+            float radius = right ? weapon.RightGripRadius : weapon.SupportGripRadius;
+            var h = MannequinBuilder.FindBone(_player, hand);
+            return HandGripMath.WristPose(fingers, h, holderPos + holderRot * grip.localPosition, holderRot * grip.localRotation, radius).position;
+        }
+
         [Test]
         public void HasControlComponents()
         {
@@ -84,7 +95,7 @@ namespace Strefa.Tests
                     var l = MannequinBuilder.FindBone(_player, lower);
                     var h = MannequinBuilder.FindBone(_player, hand);
                     float reach = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
-                    var gripWorld = pocket + pose.Position + pose.Rotation * grip.localPosition;
+                    var gripWorld = Wrist(weapon, grip, hand, pocket + pose.Position, pose.Rotation);
                     Assert.LessOrEqual(Vector3.Distance(u.position, gripWorld), reach, $"{hand} nie sięga chwytu w pozie {stance}");
                 }
             }
@@ -108,7 +119,7 @@ namespace Strefa.Tests
                 var l = MannequinBuilder.FindBone(_player, lower);
                 var h = MannequinBuilder.FindBone(_player, hand);
                 float reach = Vector3.Distance(u.position, l.position) + Vector3.Distance(l.position, h.position);
-                var gripWorld = pos + rot * grip.localPosition;
+                var gripWorld = Wrist(weapon, grip, hand, pos, rot);
                 Assert.LessOrEqual(Vector3.Distance(u.position, gripWorld), reach * 0.97f, $"{hand} nie sięga chwytu w celowaniu");
             }
         }
@@ -150,7 +161,7 @@ namespace Strefa.Tests
             var rl = MannequinBuilder.FindBone(_player, HumanBodyBones.RightLowerArm);
             var rh = MannequinBuilder.FindBone(_player, HumanBodyBones.RightHand);
             float rReach = Vector3.Distance(ru.position, rl.position) + Vector3.Distance(rl.position, rh.position);
-            Assert.LessOrEqual(Vector3.Distance(ru.position, holder + held.Rotation * weapon.RightGrip.localPosition), rReach * 0.97f,
+            Assert.LessOrEqual(Vector3.Distance(ru.position, Wrist(weapon, weapon.RightGrip, HumanBodyBones.RightHand, holder, held.Rotation)), rReach * 0.97f,
                 "Prawa dłoń nie sięga chwytu przy broni trzymanej jedną ręką");
         }
     }

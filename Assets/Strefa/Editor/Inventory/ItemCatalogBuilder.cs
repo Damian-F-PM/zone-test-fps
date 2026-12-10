@@ -601,10 +601,14 @@ namespace Strefa.Editor.Inventory
             return d;
         }
 
-        private static WornPart HeadPart(PrimitiveType shape, Vector3 at, Vector3 size, Vector3 euler = default, Color color = default) =>
-            new WornPart(HumanBodyBones.Head, shape, at, size, euler, color);
+        /// <summary>Wymiary części głowy poniżej liczone od dawnego stawu głowy (1,65 m na osi tułowia). Staw z MPFB jest
+        /// 6,5 cm wyżej i 4,8 cm z przodu; przesunięcie do przodu zostaje, bo czaszka MPFB też jest wysunięta.</summary>
+        private static readonly Vector3 HeadPartShift = new Vector3(0f, -0.065f, 0f);
 
-        /// <summary>Głowa (kość Head u podstawy czaszki: oczy 9 cm wyżej i 10 cm z przodu, czubek ok. 22 cm) i twarz.</summary>
+        private static WornPart HeadPart(PrimitiveType shape, Vector3 at, Vector3 size, Vector3 euler = default, Color color = default) =>
+            new WornPart(HumanBodyBones.Head, shape, at + HeadPartShift, size, euler, color);
+
+        /// <summary>Głowa (wymiary od dawnego stawu na 1,65 m: oczy ok. 9 cm wyżej, czubek ok. 22 cm, patrz HeadPartShift) i twarz.</summary>
         private static void HeadAndFace(ItemCatalog c)
         {
             var dark = new Color(0.1f, 0.1f, 0.1f);
