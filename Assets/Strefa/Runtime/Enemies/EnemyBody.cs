@@ -12,7 +12,8 @@ namespace Strefa.Enemies
     /// (<see cref="IBulletReceiver"/>) przez segmenty ciała (<see cref="HitSegment"/>), czyta pancerz z ekwipunku (właściwość
     /// ochrony balistycznej w strefie) i rozstrzyga ranę w <see cref="HitResolver"/> (pancerz i energia: <see cref="Ballistics"/>). Śmierć: najpierw wyłącza Animator i rig IK,
     /// potem ragdoll (ciała segmentów przestają być kinematyczne). Po przeszukaniu (<see cref="LayOut"/>) ciało leży na plecach
-    /// w stałej pozie, kinematyczne, a plecak leży obok jako zwykły plecak.
+    /// w stałej pozie, kinematyczne, a plecak leży obok jako zwykły plecak. Etap 5: ranny na ziemi (<see cref="EnemyVitals.Downed"/>)
+    /// leży na plecach w stałej pozie (kinematyczny, dalej przyjmuje kule), poddany stoi z rękami w górze (<see cref="HandsUp"/>).
     /// </summary>
     public sealed class EnemyBody : MonoBehaviour, IBulletReceiver
     {
@@ -43,6 +44,8 @@ namespace Strefa.Enemies
         public float LaidHipsHeight = 0.12f;
         [Tooltip("Plecak obok ułożonego ciała: odległość w bok od bioder (m).")]
         public float BackpackOffset = 0.95f;
+        [Tooltip("Poddanie: ramiona w górę o tyle stopni ponad poziom (oś Z kości ramienia, do sprawdzenia w Unity).")]
+        public float HandsUpAngle = 60f;
 
         private Transform[] _bones;
         private Vector3[] _restPositions;
@@ -52,6 +55,10 @@ namespace Strefa.Enemies
         public EnemyVitals Vitals => vitals;
         public Equipment Equipment => equipment;
         public bool Dead => vitals.Dead;
+        /// <summary>Ranny na ziemi (żyje, nie walczy).</summary>
+        public bool Downed => vitals.Downed;
+        /// <summary>Ciało leży w pozie rannego (po <see cref="LieDown"/>).</summary>
+        public bool Lying { get; private set; }
         /// <summary>Ciało ułożone do przeszukania (po mrugnięciu).</summary>
         public bool LaidOut { get; private set; }
         public Transform Hips => hips;
@@ -59,6 +66,8 @@ namespace Strefa.Enemies
         /// <summary>Ciała ragdolla (kinematyczne za życia).</summary>
         public IReadOnlyList<Rigidbody> Bodies => bodies;
         public event System.Action<EnemyBody> Died;
+        /// <summary>Padł ranny (przed ułożeniem w pozie leżącej: komponent żołnierza wyłącza najpierw agenta).</summary>
+        public event System.Action<EnemyBody> WentDown;
         /// <summary>Żywy przeciwnik dostał kulą (po rozstrzygnięciu rany, przed ewentualną śmiercią).</summary>
         public event System.Action<EnemyBody, BulletHit> Hurt;
 
@@ -90,6 +99,15 @@ namespace Strefa.Enemies
             if (Dead) return;
             vitals.Tick(Time.deltaTime);
             if (Dead) Die(null, Vector3.zero, Vector3.zero);
+            else CheckDowned();
+        }
+
+        private void CheckDowned()
+        {
+            if (!vitals.Downed || Lying) return;
+            DebugOverlay.SetLine(OverlayKey, vitals.Describe());
+            WentDown?.Invoke(this);
+            LieDown();
         }
 
         /// <summary>Ochrona balistyczna strefy (J) z założonych elementów; 0 bez pancerza.</summary>
@@ -118,6 +136,57 @@ namespace Strefa.Enemies
             DebugOverlay.SetLine(OverlayKey, $"{outcome.Describe()} | {vitals.Describe()}");
             Hurt?.Invoke(this, hit);
             if (Dead) Die(hit.Body, hit.Point, hit.Direction);
+            else CheckDowned();
+        }
+
+        /// <summary>
+        /// Ranny na ziemi: kości z pozy spoczynkowej, ręce od tułowia, ciało na plecach w miejscu, gdzie stał (głową w tył),
+        /// kinematyczne. Ratownik przesuwa je potem całe (<see cref="DragTo"/>).
+        /// </summary>
+        public void LieDown()
+        {
+            if (Lying || hips == null || _bones == null) return;
+            Lying = true;
+            if (animator != null) animator.enabled = false;
+            foreach (var rig in GetComponentsInChildren<UnityEngine.Animations.Rigging.RigBuilder>(true)) rig.enabled = false;
+            Vector3 at = hips.position;
+            Vector3 along = -transform.forward;
+            along.y = 0f;
+            if (along.sqrMagnitude < 1e-4f) along = Vector3.back;
+            along.Normalize();
+            foreach (var b in bodies)
+            {
+                if (b == null) continue;
+                b.isKinematic = true;
+                b.interpolation = RigidbodyInterpolation.None;
+            }
+            for (int i = 0; i < _bones.Length; i++)
+                if (_bones[i] != null) _bones[i].SetLocalPositionAndRotation(_restPositions[i], _restRotations[i]);
+            if (leftUpperArm != null) leftUpperArm.localRotation = Quaternion.Euler(0f, 0f, LaidArmAngle);
+            if (rightUpperArm != null) rightUpperArm.localRotation = Quaternion.Euler(0f, 0f, -LaidArmAngle);
+            transform.rotation = Quaternion.LookRotation(Vector3.up, along);
+            var target = new Vector3(at.x, _groundY + LaidHipsHeight, at.z);
+            transform.position += target - hips.position;
+            Physics.SyncTransforms();
+        }
+
+        /// <summary>Ciągnięty ranny: biodra w punkcie <paramref name="hipsAt"/> (na ziemi), głową w stronę <paramref name="headToward"/>.</summary>
+        public void DragTo(Vector3 hipsAt, Vector3 headToward)
+        {
+            if (!Lying || Dead || hips == null) return;
+            Vector3 along = headToward - hipsAt;
+            along.y = 0f;
+            if (along.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(Vector3.up, along.normalized);
+            var target = new Vector3(hipsAt.x, _groundY + LaidHipsHeight, hipsAt.z);
+            transform.position += target - hips.position;
+        }
+
+        /// <summary>Poddanie: ramiona w górę (stała poza; Animator wyłączony, żeby jej nie nadpisał).</summary>
+        public void HandsUp()
+        {
+            if (animator != null) animator.enabled = false;
+            if (leftUpperArm != null) leftUpperArm.localRotation = Quaternion.Euler(0f, 0f, -HandsUpAngle);
+            if (rightUpperArm != null) rightUpperArm.localRotation = Quaternion.Euler(0f, 0f, HandsUpAngle);
         }
 
         /// <summary>Śmierć: Animator i rig IK wyłączone przed fizyką, potem ragdoll z pchnięciem trafionego segmentu.</summary>

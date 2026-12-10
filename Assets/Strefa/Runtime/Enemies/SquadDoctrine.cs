@@ -12,10 +12,15 @@ namespace Strefa.Enemies
         SuppressAndFlank = 2,
         Bound = 3,
         Hold = 4,
-        /// <summary>Szkic pod etap 5 (morale): odejście od zagrożenia.</summary>
+        /// <summary>Odwrót (morale): skokami (albo biegiem) do punktu odwrotu z dala od zagrożenia.</summary>
         Retreat = 5,
         /// <summary>Bez dowódcy albo przy znikomej koordynacji: każdy walczy sam.</summary>
         Individual = 6,
+        /// <summary>
+        /// Zadanie, nie plan całego oddziału: ktoś ciągnie rannego do osłony, reszta robi swoje. Wiersze z tym planem
+        /// dają szansę (0–1) wysłania ratownika, losowaną raz dla każdego rannego.
+        /// </summary>
+        Rescue = 7,
     }
 
     /// <summary>Rola żołnierza w planie oddziału; przesuwa wyniki akcji w <see cref="SoldierBrain"/>.</summary>
@@ -26,6 +31,14 @@ namespace Strefa.Enemies
         Overwatch = 2,
         Suppressor = 3,
         Flanker = 4,
+        /// <summary>Idzie po rannego i ciągnie go do osłony.</summary>
+        Rescuer = 5,
+        /// <summary>Złamany: ucieka.</summary>
+        Fleeing = 6,
+        /// <summary>Złamany: poddał się.</summary>
+        Surrendered = 7,
+        /// <summary>Ranny na ziemi.</summary>
+        Downed = 8,
     }
 
     /// <summary>Szyk w marszu.</summary>
@@ -59,6 +72,12 @@ namespace Strefa.Enemies
         HasRoute = 9,
         /// <summary>Część żywych, która widzi wroga.</summary>
         MembersSeeing = 10,
+        /// <summary>Średnie morale zdolnych do walki.</summary>
+        Morale = 11,
+        /// <summary>Część zdolnych do walki, która chce się wycofać (morale poniżej progu odwrotu).</summary>
+        WantsRetreat = 12,
+        /// <summary>Jest ranny na ziemi, którego nikt jeszcze nie odciągnął.</summary>
+        Downed = 13,
     }
 
     /// <summary>Okrzyk (na razie napis nad mówiącym; dźwięki Damian nagra sam).</summary>
@@ -76,6 +95,11 @@ namespace Strefa.Enemies
         Flanked = 9,
         Retreating = 10,
         Covering = 11,
+        /// <summary>Ranny na ziemi woła.</summary>
+        Help = 12,
+        Surrender = 13,
+        Dragging = 14,
+        Fleeing = 15,
     }
 
     /// <summary>Jedno kryterium wiersza planu: liniowa rampa faktu od <see cref="From"/> do <see cref="To"/> (równe: próg).</summary>
@@ -205,6 +229,20 @@ namespace Strefa.Enemies
         public float BoundStep = 8f;
         public List<PlanRow> Plans = new List<PlanRow>();
 
+        [Header("Morale")]
+        [Tooltip("Jedna ukryta liczba na żołnierza: start, progi zachowań, siła zdarzeń, ucieczka czy poddanie.")]
+        public MoraleSettings Morale = new MoraleSettings();
+        [Tooltip("Odwrót: punkt tyle metrów od zagrożenia dalej niż środek oddziału (najdalsza osłona w tym zasięgu).")]
+        [Min(2f)] public float RetreatDistance = 20f;
+        [Tooltip("Odwrót skokami (dwie grupy na zmianę, jedna osłania). Bez tego wszyscy biegną naraz.")]
+        public bool RetreatByBounds = true;
+        [Tooltip("Uciekający biegnie tyle metrów od zagrożenia.")]
+        [Min(2f)] public float FleeDistance = 35f;
+        [Tooltip("Ratownik łapie rannego bliżej niż tyle (m).")]
+        [Min(0.3f)] public float RescueReach = 1.3f;
+        [Tooltip("Ranny woła o pomoc co tyle sekund.")]
+        [Min(1f)] public float HelpBarkSeconds = 6f;
+
         [Header("Okrzyki")]
         [Tooltip("Ten sam żołnierz krzyczy najwyżej co tyle sekund (poza „Dowódca padł!”).")]
         public float BarkCooldown = 4f;
@@ -245,7 +283,11 @@ namespace Strefa.Enemies
             BarkKind.CommanderDown => "Dowódca padł!",
             BarkKind.TakingCommand => "Przejmuję dowodzenie!",
             BarkKind.Flanked => "Jestem na skrzydle!",
-            BarkKind.Retreating => "Odwrót!",
+            BarkKind.Retreating => "Wycofujemy się!",
+            BarkKind.Help => "Pomocy!",
+            BarkKind.Surrender => "Poddaję się!",
+            BarkKind.Dragging => "Ciągnę go!",
+            BarkKind.Fleeing => "Uciekam!",
             _ => "Kryję!",
         };
     }

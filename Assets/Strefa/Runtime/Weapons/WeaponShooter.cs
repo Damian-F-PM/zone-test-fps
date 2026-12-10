@@ -157,9 +157,11 @@ namespace Strefa.Weapons
                 receiver?.ReceiveBullet(new BulletHit(hit.point, dir.normalized, hit.collider, hit.rigidbody, rig.Caliber));
                 Debug.DrawLine(origin, hit.point, Color.yellow, 1f);
                 DebugOverlay.SetLine("Strzał", $"#{ShotsFired}: {hit.collider.name}, {hit.distance:0.0} m");
+                Strefa.World.ShotTraces.Emit(origin, hit.point, ShotNoiseSource);
             }
             else
             {
+                Strefa.World.ShotTraces.Emit(origin, origin + dir.normalized * def.MaxRange, ShotNoiseSource);
                 Debug.DrawRay(origin, dir * def.MaxRange, Color.gray, 1f);
                 DebugOverlay.SetLine("Strzał", $"#{ShotsFired}: pudło");
             }

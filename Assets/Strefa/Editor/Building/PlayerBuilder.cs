@@ -182,6 +182,8 @@ namespace Strefa.Editor.Building
             player.AddComponent<Strefa.World.DoorInteraction>().Configure(input, camGo.transform, pockets, motor, vitals);
             // Przeszukanie ciał przeciwników: kucnij przy martwym, F (mrugnięcie, ciało na plecach, pierścień kieszeni).
             player.AddComponent<Strefa.Enemies.BodySearch>().Configure(input, look, motor, camGo.transform, pockets, equipment);
+            // Jeniec: F przy poddanym przeciwniku (plansza: rozbrój i puść / zwiąż / zostaw).
+            player.AddComponent<Strefa.Enemies.PrisonerInteraction>().Configure(input, look, camGo.transform, pockets);
             var rope = player.AddComponent<Strefa.World.RopeInteraction>();
             rope.Configure(input, camGo.transform, pockets, motor, vitals, equipment);
             player.AddComponent<Strefa.World.AttachmentHazards>().Configure(equipment, motor, vitals, rope);

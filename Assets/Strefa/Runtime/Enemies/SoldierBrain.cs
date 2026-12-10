@@ -15,6 +15,10 @@ namespace Strefa.Enemies
         Reload = 4,
         /// <summary>Rozkaz ruchu od oddziału (szyk, oskrzydlenie, skok, sprawdzenie).</summary>
         FollowOrder = 5,
+        /// <summary>Złamany: ucieka do punktu od oddziału, nie strzela.</summary>
+        Flee = 6,
+        /// <summary>Złamany: rzuca broń, ręce do góry, stoi.</summary>
+        Surrender = 7,
     }
 
     /// <summary>Stan świata widziany przez mózg żołnierza (zbierany przez komponent co krok myślenia).</summary>
@@ -37,6 +41,10 @@ namespace Strefa.Enemies
         /// <summary>Oddział każe iść w miejsce odległe o <see cref="DistanceToOrder"/> m.</summary>
         public bool HasOrder;
         public float DistanceToOrder;
+        /// <summary>Morale (oddział): ostrożny woli osłonę i mniej się wystawia.</summary>
+        public bool Shaken;
+        /// <summary>Złamany: ucieczka albo poddanie (wtedy walka jest zamknięta bramkami).</summary>
+        public BreakKind Break;
     }
 
     /// <summary>Mnożniki wyników akcji dla roli w oddziale (dane w profilu).</summary>
@@ -67,6 +75,7 @@ namespace Strefa.Enemies
             new RoleBias { Role = SquadRole.Overwatch, Shoot = 1.1f, TakeCover = 1.1f, Investigate = 0.5f, FollowOrder = 0.8f },
             new RoleBias { Role = SquadRole.Suppressor, Shoot = 1.3f, TakeCover = 0.9f, Investigate = 0.3f, FollowOrder = 0.6f },
             new RoleBias { Role = SquadRole.Flanker, Shoot = 0.5f, TakeCover = 0.5f, Investigate = 0.5f, FollowOrder = 1.6f },
+            new RoleBias { Role = SquadRole.Rescuer, Shoot = 0.3f, TakeCover = 0.3f, Investigate = 0.2f, FollowOrder = 2.2f },
         };
     }
 
@@ -90,6 +99,18 @@ namespace Strefa.Enemies
         public float FollowOrder = 0.65f;
         [Tooltip("Rozkaz wykonany bliżej niż tyle od celu (m).")]
         public float OrderArriveDistance = 1.0f;
+
+        [Header("Morale")]
+        [Tooltip("Ostrożny: dodatek do osłony.")]
+        public float ShakenCover = 0.3f;
+        [Tooltip("Ostrożny: kara za strzał spoza osłony.")]
+        public float ShakenExposedShoot = 0.3f;
+        [Tooltip("Ostrożny: mnożnik sprawdzania (nie idzie sam w stronę wroga).")]
+        [Range(0f, 1f)] public float ShakenInvestigate = 0.4f;
+        [Tooltip("Złamany: ucieczka (wygrywa ze wszystkim).")]
+        public float Flee = 3f;
+        [Tooltip("Złamany: poddanie (wygrywa ze wszystkim).")]
+        public float Surrender = 5f;
         [Tooltip("Mnożniki wyników akcji według roli w oddziale.")]
         public List<RoleBias> Roles = RoleBias.Defaults();
 
@@ -133,7 +154,7 @@ namespace Strefa.Enemies
     /// </summary>
     public sealed class SoldierBrain
     {
-        public const int ActionCount = 6;
+        public const int ActionCount = 8;
         public readonly SoldierWeights Weights;
         private readonly float[] _scores = new float[ActionCount];
         private readonly float[] _cooldownUntil = new float[ActionCount];
@@ -152,8 +173,16 @@ namespace Strefa.Enemies
         public bool Gate(SoldierAction action, in SoldierContext c, float now)
         {
             if (OnCooldown(action, now)) return false;
+            // Złamany nie walczy: zostaje ucieczka albo poddanie (warta, gdy uciekający dobiegł).
+            if (c.Break != BreakKind.None)
+                return action == SoldierAction.Guard
+                    || (action == SoldierAction.Surrender && c.Break == BreakKind.Surrender)
+                    || (action == SoldierAction.Flee && c.Break == BreakKind.Flee && c.HasOrder && c.DistanceToOrder > Weights.OrderArriveDistance);
             switch (action)
             {
+                case SoldierAction.Flee:
+                case SoldierAction.Surrender:
+                    return false;
                 case SoldierAction.Investigate:
                     return c.HasContact && !c.SeesPlayer && c.Alertness != Alertness.Calm && c.DistanceToAssumed > Weights.ArriveDistance;
                 case SoldierAction.TakeCover:
@@ -179,11 +208,16 @@ namespace Strefa.Enemies
             switch (action)
             {
                 case SoldierAction.Investigate:
-                    return w.Investigate * (c.Alertness == Alertness.Combat ? 0.8f : 1f);
+                    return w.Investigate * (c.Alertness == Alertness.Combat ? 0.8f : 1f) * (c.Shaken ? w.ShakenInvestigate : 1f);
                 case SoldierAction.TakeCover:
-                    return w.TakeCover + (c.UnderFire ? w.CoverUnderFire : 0f) + (c.Rounds == 0 ? 0.2f : 0f);
+                    return w.TakeCover + (c.UnderFire ? w.CoverUnderFire : 0f) + (c.Rounds == 0 ? 0.2f : 0f) + (c.Shaken ? w.ShakenCover : 0f);
                 case SoldierAction.Shoot:
-                    return w.Shoot + (c.InCover ? w.ShootFromCover : 0f) - (c.UnderFire && !c.InCover ? w.ShootExposedUnderFire : 0f);
+                    return w.Shoot + (c.InCover ? w.ShootFromCover : 0f) - (c.UnderFire && !c.InCover ? w.ShootExposedUnderFire : 0f)
+                        - (c.Shaken && !c.InCover ? w.ShakenExposedShoot : 0f);
+                case SoldierAction.Flee:
+                    return w.Flee;
+                case SoldierAction.Surrender:
+                    return w.Surrender;
                 case SoldierAction.Reload:
                     if (c.Rounds <= 0) return w.Reload * 1.2f;
                     float missing = 1f - c.Rounds / (float)Mathf.Max(1, c.Capacity);
@@ -232,6 +266,8 @@ namespace Strefa.Enemies
             SoldierAction.Shoot => "strzał",
             SoldierAction.Reload => "przeładowanie",
             SoldierAction.FollowOrder => "rozkaz",
+            SoldierAction.Flee => "ucieczka",
+            SoldierAction.Surrender => "poddanie",
             _ => "warta",
         };
 
