@@ -45,7 +45,7 @@ namespace Strefa.Enemies
         {
             var profile = doctrine != null ? doctrine.Profile : null;
             _brain = new SquadBrain(doctrine, members.Count, leader, route, cover != null ? cover.Points : null, _probe,
-                profile != null ? profile.Cover : null, GetInstanceID());
+                profile != null ? profile.Cover : null, GetEntityId().GetHashCode());
             for (int i = 0; i < members.Count; i++)
             {
                 if (members[i] == null) { _brain.Members[i].Alive = false; continue; }
