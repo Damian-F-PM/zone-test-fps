@@ -159,6 +159,10 @@ namespace Strefa.Editor.Testing
                 for (int k = 0; k < 900 && handler.AdsWeight < 0.995f; k++) yield return 1;
                 yield return 10;
                 float ads = handler.AdsWeight;
+                Vector3 eyeCam = solver.EyeFromCamera * 100f;
+                string aimLine = $"celowanie: łokieć L {solver.LeftElbowAboveWrist * 100f:0.0} cm nad nadgarstkiem, przedramię L do lufy {solver.LeftForearmToBarrel:0}° (wznios {solver.LeftForearmRise:0}°), "
+                                 + $"nadgarstek L odchylenie {solver.LeftWristAngles.x:0}° zgięcie {solver.LeftWristAngles.y:0}°, łokieć P {solver.RightElbowBelowShoulder * 100f:0.0} cm pod barkiem, "
+                                 + $"oko głowy względem kamery ({eyeCam.x:0.0}; {eyeCam.y:0.0}; {eyeCam.z:0.0}) cm";
                 Render(cam, solver, rig, View.FirstPerson, rt, sheet, 0, 0, head);
                 // Przy celowaniu dodatkowo z boku (jak zdjęcie strzelca) i z przodu, do osobnego pliku.
                 Render(cam, solver, rig, View.SideAim, rt, aimSheet, 0, 0, head);
@@ -170,7 +174,7 @@ namespace Strefa.Editor.Testing
                 sheet.Apply();
                 string file = Path.Combine(outDir, $"{i:00}_{Safe(preset != null ? preset.name : name)}.png");
                 File.WriteAllBytes(file, sheet.EncodeToPNG());
-                string line = $"{name}: {reach}, promień P {rig.RightGripRadius * 1000f:0} mm, L {rig.SupportGripRadius * 1000f:0} mm{(rig.Stockless ? ", bez kolby" : "")}, celowanie {ads:0.00}";
+                string line = $"{name}: {reach}, promień P {rig.RightGripRadius * 1000f:0} mm, L {rig.SupportGripRadius * 1000f:0} mm{(rig.Stockless ? ", bez kolby" : "")}, celowanie {ads:0.00}; {aimLine}";
                 report.Add(line);
                 Log(line);
             }
