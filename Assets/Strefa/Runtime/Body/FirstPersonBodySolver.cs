@@ -26,12 +26,12 @@ namespace Strefa.Body
         [SerializeField] private float pronePitchShare = 0.3f;
 
         /// <summary>Jaką część długości ręki może zająć wypoczęte sięgnięcie lewej dłoni po łożu (reszta to zapas, żeby IK nie prostowało ręki do końca).</summary>
-        private const float SupportReachShare = 0.9f;
+        private const float SupportReachShare = 0.95f;
         /// <summary>
         /// Lewa dłoń leży na lewym boku łoża, nie pod spodem: chwyt obraca się wokół osi łoża o tyle stopni, wnętrzem dłoni w prawo
         /// i w górę (palce przechodzą pod spodem na prawy bok, wierzch łoża wolny). Nie dotyczy chwytu przedniego (pionowego).
         /// </summary>
-        public const float LeftHandCant = 45f;
+        public const float LeftHandCant = 30f;
         /// <summary>
         /// Łoże leży w lewej dłoni ukośnie (od kłębu małego palca do nasady wskazującego): oś knykci obraca się wokół wnętrza dłoni
         /// o tyle stopni, palcami do przodu, więc dłoń idzie wzdłuż broni, a nadgarstek jest w linii z przedramieniem.
@@ -83,6 +83,11 @@ namespace Strefa.Body
         /// <summary>Kąty nadgarstków z ostatniej klatki (stopnie, <see cref="WristMath.WristAngles"/>): x = odchylenie (+ łokciowe), y = zgięcie (+ dłoniowe).</summary>
         public Vector2 LeftWristAngles { get; private set; }
         public Vector2 RightWristAngles { get; private set; }
+        /// <summary>Lewy łokieć względem nadgarstka (m): w górę (ujemne = pod nadgarstkiem) i w lewo od niego. Diagnostyka zrzutów.</summary>
+        public float LeftElbowAboveWrist { get; private set; }
+        public float LeftElbowOut { get; private set; }
+        /// <summary>O ile (m) lewa dłoń jest przed zwykłym punktem chwytu łoża (sięgnięcie wypoczęte, ujemne = cofnięta). Diagnostyka zrzutów.</summary>
+        public float LeftGripAhead { get; private set; }
 
         /// <summary>Kierunek nadgarstek → knykieć środkowego lewej dłoni po obrocie do <paramref name="targetRotation"/>.</summary>
         private Vector3 LeftHandDirection(Quaternion targetRotation)
@@ -433,12 +438,16 @@ namespace Strefa.Body
                 Vector3 lHandDir = LeftHandDirection(lWristRot);
                 if (!rig.LeftGripIsForegrip && !leftHasTask && lHandDir != Vector3.zero)
                 {
-                    Vector3 swivel = WristMath.SwivelHint(leftUpperArm.position, lWrist, lHandDir, body * Vector3.right, body * Vector3.up, lHint);
+                    Vector3 swivel = WristMath.SwivelHint(leftUpperArm.position, lWrist, lHandDir, body * Vector3.right, body * Vector3.up, lHint,
+                        Vector3.Distance(leftUpperArm.position, leftLowerArm.position), Vector3.Distance(leftLowerArm.position, leftHand.position));
                     lHint = Vector3.Lerp(lHint, swivel, lw * (1f - LeftElbowHintWeight));
                 }
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, lWrist, lw), lHint, 1f, ElbowFlex);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, lWristRot, lw);
                 LeftWristAngles = MeasureWrist(leftFingers, leftLowerArm, leftHand);
+                LeftElbowAboveWrist = leftLowerArm != null && leftHand != null ? Vector3.Dot(leftLowerArm.position - leftHand.position, body * Vector3.up) : 0f;
+                LeftElbowOut = leftLowerArm != null && leftHand != null ? Vector3.Dot(leftLowerArm.position - leftHand.position, body * Vector3.left) : 0f;
+                LeftGripAhead = Vector3.Dot(supportPos - rig.LeftGrip.position, rig.transform.forward);
                 RightWristAngles = MeasureWrist(rightFingers, rightLowerArm, rightHand);
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.

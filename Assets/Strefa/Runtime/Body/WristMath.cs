@@ -16,17 +16,38 @@ namespace Strefa.Body
         /// (nadgarstek → knykieć środkowego). Łokieć nie idzie w tułów (<paramref name="towardTorso"/>) ani nad linię barku.
         /// </summary>
         public static Vector3 SwivelHint(Vector3 shoulder, Vector3 wrist, Vector3 handDir, Vector3 towardTorso, Vector3 up, Vector3 fallbackHint)
+            => SwivelHint(shoulder, wrist, handDir, towardTorso, up, fallbackHint, 0f, 0f);
+
+        /// <summary>Łokieć najwyżej tyle (m) poniżej nadgarstka bez kary (niżej = jak przy prawdziwym chwycie łoża, łokieć pod bronią).</summary>
+        public const float ElbowBelowWrist = 0.10f;
+        /// <summary>Wagi kosztu: wysokość łokcia nad progiem (na metr), łokieć odstawiony w bok (składowa kierunku łokcia od tułowia).</summary>
+        public const float HeightCost = 8f, WingCost = 0.15f;
+
+        /// <summary>
+        /// Jak wyżej, z długościami ramienia i przedramienia (&gt; 0): wtedy koszt liczy prawdziwe położenie łokcia: przedramię
+        /// w stronę dłoni, łokieć co najmniej <see cref="ElbowBelowWrist"/> pod nadgarstkiem i nieodstawiony w bok (pod bronią).
+        /// </summary>
+        public static Vector3 SwivelHint(Vector3 shoulder, Vector3 wrist, Vector3 handDir, Vector3 towardTorso, Vector3 up, Vector3 fallbackHint,
+            float upper, float lower)
         {
             Vector3 dir = wrist - shoulder;
             if (dir.sqrMagnitude < 1e-8f || handDir.sqrMagnitude < 1e-8f) return fallbackHint;
-            dir.Normalize();
+            float d = dir.magnitude;
+            dir /= d;
             Vector3 h = handDir.normalized, t = towardTorso.normalized, u = up.normalized;
             Vector3 e0 = Vector3.ProjectOnPlane(-u, dir);
             if (e0.sqrMagnitude < 1e-6f) e0 = Vector3.ProjectOnPlane(-t, dir);
             e0.Normalize();
             Vector3 e1 = Vector3.Cross(dir, e0);
-            // Łokieć po przeciwnej stronie linii bark → nadgarstek niż dłoń: wtedy przedramię skręca w stronę dłoni.
-            // Próbki co 5° po okręgu, tylko te poza tułowiem i pod barkiem.
+            bool lengths = upper > 0f && lower > 0f;
+            float cosA = 0f, sinA = 1f;
+            if (lengths)
+            {
+                float dd = Mathf.Clamp(d, Mathf.Abs(upper - lower) + 1e-4f, (upper + lower) * 0.9999f);
+                cosA = Mathf.Clamp((upper * upper + dd * dd - lower * lower) / (2f * upper * dd), -1f, 1f);
+                sinA = Mathf.Sqrt(1f - cosA * cosA);
+            }
+            // Próbki co 5° po okręgu, tylko łokieć poza tułowiem i pod barkiem.
             Vector3 best = Vector3.zero;
             float bestScore = float.NegativeInfinity;
             for (int i = 0; i < 72; i++)
@@ -34,7 +55,16 @@ namespace Strefa.Body
                 float a = i * 5f * Mathf.Deg2Rad;
                 Vector3 p = e0 * Mathf.Cos(a) + e1 * Mathf.Sin(a);
                 if (Vector3.Dot(p, t) > 0f || Vector3.Dot(p, u) > -MinElbowDown) continue;
-                float score = -Vector3.Dot(p, h);
+                float score;
+                if (lengths)
+                {
+                    Vector3 elbow = shoulder + (dir * cosA + p * sinA) * upper;
+                    float align = Vector3.Dot((wrist - elbow).normalized, h);
+                    float high = Mathf.Max(0f, Vector3.Dot(elbow - wrist, u) + ElbowBelowWrist);
+                    float wing = Mathf.Max(0f, -Vector3.Dot(p, t));
+                    score = align - HeightCost * high - WingCost * wing;
+                }
+                else score = -Vector3.Dot(p, h);
                 if (score > bestScore) { bestScore = score; best = p; }
             }
             return best == Vector3.zero ? fallbackHint : shoulder + best * 0.3f;

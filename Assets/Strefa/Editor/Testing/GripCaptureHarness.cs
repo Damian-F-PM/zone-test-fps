@@ -129,6 +129,7 @@ namespace Strefa.Editor.Testing
             cam.nearClipPlane = 0.01f;
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             var sheet = new Texture2D(W * 3, H * 2, TextureFormat.RGB24, false);
+            var aimSheet = new Texture2D(W * 2, H, TextureFormat.RGB24, false);
             var head = FindHeadRenderers(solver.transform);
             var report = new List<string>();
 
@@ -159,6 +160,11 @@ namespace Strefa.Editor.Testing
                 yield return 10;
                 float ads = handler.AdsWeight;
                 Render(cam, solver, rig, View.FirstPerson, rt, sheet, 0, 0, head);
+                // Przy celowaniu dodatkowo z boku (jak zdjęcie strzelca) i z przodu, do osobnego pliku.
+                Render(cam, solver, rig, View.SideAim, rt, aimSheet, 0, 0, head);
+                Render(cam, solver, rig, View.FrontLeft, rt, aimSheet, 1, 0, head);
+                aimSheet.Apply();
+                File.WriteAllBytes(Path.Combine(outDir, $"{i:00}_{Safe(preset != null ? preset.name : name)}_celowanie.png"), aimSheet.EncodeToPNG());
                 handler.ForceAim = false;
 
                 sheet.Apply();
@@ -185,7 +191,9 @@ namespace Strefa.Editor.Testing
             float l = solver.LeftHand != null ? Vector3.Distance(solver.LeftHand.position, solver.LeftWristTarget) : -1f;
             Vector2 lw = solver.LeftWristAngles, rw = solver.RightWristAngles;
             return $"prawa {r * 100f:0.0} cm, lewa {l * 100f:0.0} cm (zasięg lewej na zwykłym chwycie: brak {solver.LeftReachDeficit * 100f:0.0} cm), "
-                   + $"nadgarstek L odchylenie {lw.x:0}° zgięcie {lw.y:0}°, P odchylenie {rw.x:0}° zgięcie {rw.y:0}° (+ łokciowe / + dłoniowe)";
+                   + $"nadgarstek L odchylenie {lw.x:0}° zgięcie {lw.y:0}°, P odchylenie {rw.x:0}° zgięcie {rw.y:0}° (+ łokciowe / + dłoniowe), "
+                   + $"łokieć L {solver.LeftElbowAboveWrist * 100f:0.0} cm nad nadgarstkiem, {solver.LeftElbowOut * 100f:0.0} cm w lewo od niego, "
+                   + $"dłoń L {solver.LeftGripAhead * 100f:0.0} cm przed punktem chwytu";
         }
 
         /// <summary>
@@ -251,7 +259,7 @@ namespace Strefa.Editor.Testing
             return list;
         }
 
-        private enum View { FirstPerson, Side, FrontLeft, RightHand, LeftHand }
+        private enum View { FirstPerson, Side, FrontLeft, RightHand, LeftHand, SideAim }
 
         private static List<Renderer> FindHeadRenderers(Transform player)
         {
@@ -296,6 +304,10 @@ namespace Strefa.Editor.Testing
                     break;
                 case View.RightHand:
                     Look(cam, rGrip + right * 0.30f - fwd * 0.10f + up * 0.05f, rGrip, 40f);
+                    break;
+                case View.SideAim:
+                    // Jak zdjęcie strzelca z boku: z prawej strony, trochę z przodu, na wysokości broni.
+                    Look(cam, weaponMid + right * 1.6f + fwd * 0.35f + up * 0.05f, weaponMid - fwd * 0.35f - up * 0.1f, 40f);
                     break;
                 case View.LeftHand:
                     Look(cam, lGrip - right * 0.30f - up * 0.14f + fwd * 0.05f, lGrip, 40f);

@@ -35,6 +35,18 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void SwivelWithLengths_ElbowUnderWrist_NotWinged()
+        {
+            Vector3 shoulder = new Vector3(-0.18f, 1.45f, 0f), wrist = new Vector3(-0.05f, 1.35f, 0.48f);
+            Vector3 handDir = new Vector3(0.6f, 0.2f, 1f).normalized; // dłoń ukośnie na łożu, w prawo i do przodu
+            Vector3 hint = WristMath.SwivelHint(shoulder, wrist, handDir, Vector3.right, Vector3.up, shoulder + Vector3.down, 0.3f, 0.27f);
+            Vector3 elbow = Elbow(shoulder, wrist, hint, 0.3f, 0.27f);
+            Assert.Less(elbow.y, wrist.y - 0.05f, "łokieć pod nadgarstkiem (pod bronią)");
+            Assert.Less(wrist.x - elbow.x, 0.25f, "łokieć nie odstawiony daleko w bok");
+            Assert.Less(Vector3.Angle(wrist - elbow, handDir), 45f, "przedramię w stronę dłoni");
+        }
+
+        [Test]
         public void Swivel_ElbowNeverGoesIntoTorso()
         {
             Vector3 shoulder = new Vector3(-0.18f, 1.45f, 0f), wrist = new Vector3(-0.05f, 1.30f, 0.45f);
