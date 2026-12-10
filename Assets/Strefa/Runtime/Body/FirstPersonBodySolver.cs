@@ -36,11 +36,11 @@ namespace Strefa.Body
         /// Łoże leży w lewej dłoni ukośnie (od kłębu małego palca do nasady wskazującego): oś knykci obraca się wokół wnętrza dłoni
         /// o tyle stopni, palcami do przodu, więc dłoń idzie wzdłuż broni, a nadgarstek jest w linii z przedramieniem.
         /// </summary>
-        public const float LeftHandDiagonal = 25f;
+        public const float LeftHandDiagonal = 40f;
         /// <summary>Od knykcia wskazującego do środka dłoni wzdłuż osi knykci (m): wokół tego punktu obraca się ukos lewej dłoni.</summary>
         private const float LeftGripMidSpan = 0.05f;
         /// <summary>Jaka część ukosu lewej dłoni wraca w walcu owijania palców (0 = walec wzdłuż knykci, 1 = oś łoża).</summary>
-        private const float LeftWrapTowardGuard = 0.8f;
+        private const float LeftWrapTowardGuard = 0.7f;
         /// <summary>O tyle stopni tułów obraca się lewym barkiem do przodu z bronią z kolbą w ramieniu (postawa skośna strzelca).</summary>
         public const float StanceBlade = 20f;
 
@@ -78,6 +78,26 @@ namespace Strefa.Body
         public Vector3 LeftWristTarget { get; private set; }
         /// <summary>O ile (m) nadgarstek na zwykłym chwycie lewej dłoni jest dalej niż zasięg ręki (ujemne = zapas). Diagnostyka zrzutów.</summary>
         public float LeftReachDeficit { get; private set; }
+        /// <summary>Kąty nadgarstków z ostatniej klatki (stopnie, <see cref="WristMath.WristAngles"/>): x = odchylenie (+ łokciowe), y = zgięcie (+ dłoniowe).</summary>
+        public Vector2 LeftWristAngles { get; private set; }
+        public Vector2 RightWristAngles { get; private set; }
+
+        /// <summary>Kierunek nadgarstek → knykieć środkowego lewej dłoni po obrocie do <paramref name="targetRotation"/>.</summary>
+        private Vector3 LeftHandDirection(Quaternion targetRotation)
+        {
+            var middle = leftFingers?.Bones != null && leftFingers.Bones.Length > 6 ? leftFingers.Bones[6] : null;
+            if (leftHand == null || middle == null) return Vector3.zero;
+            return targetRotation * Quaternion.Inverse(leftHand.rotation) * (middle.position - leftHand.position);
+        }
+
+        private static Vector2 MeasureWrist(FingerRig fingers, Transform lowerArm, Transform hand)
+        {
+            if (fingers?.Bones == null || fingers.Bones.Length < 13 || lowerArm == null || hand == null) return Vector2.zero;
+            var index = fingers.Bones[3]; var middle = fingers.Bones[6]; var little = fingers.Bones[12];
+            if (index == null || middle == null || little == null) return Vector2.zero;
+            return WristMath.WristAngles(hand.position - lowerArm.position, middle.position - hand.position,
+                hand.TransformDirection(fingers.PalmNormal), little.position - index.position);
+        }
         public FingerRig LeftFingers => leftFingers;
 
         public void ConfigureHandPoses(HandPosePreset rightGripAsset, HandPosePreset leftSupportAsset, HandPosePreset leftForegripAsset)
@@ -406,8 +426,18 @@ namespace Strefa.Body
                 Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position - wristFromGrip, leftArm * SupportReachShare, leftArm * 0.99f);
                 var (lWrist, lWristRot) = HandGripMath.WristPose(leftFingers, leftHand, supportPos + (lHandPoint - rig.LeftGrip.position), lHandGrip, rig.SupportGripRadius);
                 LeftWristTarget = lWrist;
+                // Na łożu biegun łokcia wynika z ułożenia dłoni: łokieć obraca się wokół linii bark → nadgarstek tak, żeby przedramię
+                // szło w stronę dłoni (nadgarstek prosty), ale nie w tułów i nie nad bark. Przedramię przed oczami (override) wygrywa.
+                Vector3 lHandDir = LeftHandDirection(lWristRot);
+                if (!rig.LeftGripIsForegrip && !leftHasTask && lHandDir != Vector3.zero)
+                {
+                    Vector3 swivel = WristMath.SwivelHint(leftUpperArm.position, lWrist, lHandDir, body * Vector3.right, body * Vector3.up, lHint);
+                    lHint = Vector3.Lerp(lHint, swivel, lw * (1f - LeftElbowHintWeight));
+                }
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, lWrist, lw), lHint, 1f, ElbowFlex);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, lWristRot, lw);
+                LeftWristAngles = MeasureWrist(leftFingers, leftLowerArm, leftHand);
+                RightWristAngles = MeasureWrist(rightFingers, rightLowerArm, rightHand);
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
                 GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;
