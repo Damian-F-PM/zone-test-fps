@@ -143,6 +143,24 @@ namespace Strefa.Inventory
 
         public bool IsVeiled(Pocket pocket) => VeiledBy(pocket) != null;
 
+        /// <summary>Właściciel i strefa ciała kieszeni (wszytej albo ładownicy) założonego elementu; false, gdy nie jest założona.</summary>
+        public bool TryLocate(Pocket pocket, out ItemInstance owner, out BodyZone zone)
+        {
+            owner = null; zone = BodyZone.Chest;
+            if (pocket == null) return false;
+            foreach (var worn in _worn)
+            {
+                var container = worn.GetState<ContainerState>();
+                if (container != null)
+                    foreach (var p in container.Pockets)
+                        if (p == pocket) { owner = worn; zone = p.Spec.Zone; return true; }
+                foreach (var m in Molle.Placements(worn))
+                    foreach (var p in InventoryQuery.PocketsOf(m.Pouch))
+                        if (p == pocket) { owner = worn; zone = m.Zone; return true; }
+            }
+            return false;
+        }
+
         private bool Accessible(ItemInstance owner, WearableDefinition def, Pocket p, BodyZone zone, bool includeRemovalRequired, bool includeCovered)
         {
             if (!includeRemovalRequired && p.Spec.Access == PocketAccess.RequiresRemoval) return false;

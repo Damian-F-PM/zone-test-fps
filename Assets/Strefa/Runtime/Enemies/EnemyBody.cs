@@ -1,0 +1,181 @@
+using System.Collections.Generic;
+using Strefa.Debugging;
+using Strefa.Inventory;
+using Strefa.Vitals;
+using Strefa.Weapons;
+using UnityEngine;
+
+namespace Strefa.Enemies
+{
+    /// <summary>
+    /// Ciało przeciwnika (manekin, etap 1): spina model ran (<see cref="EnemyVitals"/>) ze sceną. Przyjmuje trafienia pociskiem
+    /// (<see cref="IBulletReceiver"/>) przez segmenty ciała (<see cref="HitSegment"/>), czyta pancerz z ekwipunku (właściwość
+    /// ochrony balistycznej w strefie) i rozstrzyga ranę w <see cref="HitResolver"/>. Śmierć: najpierw wyłącza Animator i rig IK,
+    /// potem ragdoll (ciała segmentów przestają być kinematyczne). Po przeszukaniu (<see cref="LayOut"/>) ciało leży na plecach
+    /// w stałej pozie, kinematyczne, a plecak leży obok jako zwykły plecak.
+    /// </summary>
+    public sealed class EnemyBody : MonoBehaviour, IBulletReceiver
+    {
+        private static readonly List<EnemyBody> AllBodies = new List<EnemyBody>();
+        /// <summary>Wszyscy przeciwnicy w scenie (wyszukiwanie ciała do przeszukania).</summary>
+        public static IReadOnlyList<EnemyBody> All => AllBodies;
+
+        public string DisplayName = "Przeciwnik";
+        [SerializeField] private Animator animator;
+        [SerializeField] private Equipment equipment;
+        [SerializeField] private WoundCatalog wounds;
+        [Tooltip("Właściwość ochrony balistycznej (J) w strefach elementów zakładanych (płyta, wkład miękki, hełm).")]
+        [SerializeField] private PropertyDefinition ballisticProtection;
+        [SerializeField] private Transform hips;
+        [SerializeField] private Transform head;
+        [SerializeField] private Transform leftUpperArm;
+        [SerializeField] private Transform rightUpperArm;
+        [SerializeField] private Rigidbody[] bodies = new Rigidbody[0];
+        [SerializeField] private EnemyVitals vitals = new EnemyVitals();
+
+        [Tooltip("Pchnięcie trafionego segmentu przy śmierci (N·s).")]
+        public float DeathImpulse = 12f;
+        [Tooltip("Pchnięcie martwego ciała kolejnym trafieniem (N·s).")]
+        public float CorpseImpulse = 4f;
+        [Tooltip("Ułożone ciało: ręce od tułowia (°).")]
+        public float LaidArmAngle = 45f;
+        [Tooltip("Ułożone ciało: wysokość stawu bioder nad ziemią (m).")]
+        public float LaidHipsHeight = 0.12f;
+        [Tooltip("Plecak obok ułożonego ciała: odległość w bok od bioder (m).")]
+        public float BackpackOffset = 0.95f;
+
+        private Transform[] _bones;
+        private Vector3[] _restPositions;
+        private Quaternion[] _restRotations;
+        private float _groundY;
+
+        public EnemyVitals Vitals => vitals;
+        public Equipment Equipment => equipment;
+        public bool Dead => vitals.Dead;
+        /// <summary>Ciało ułożone do przeszukania (po mrugnięciu).</summary>
+        public bool LaidOut { get; private set; }
+        public Transform Hips => hips;
+        public event System.Action<EnemyBody> Died;
+
+        public void Configure(Animator humanoid, Equipment gear, WoundCatalog woundCatalog, PropertyDefinition protection,
+            Transform hipsBone, Transform headBone, Transform leftArm, Transform rightArm, Rigidbody[] ragdoll)
+        {
+            animator = humanoid; equipment = gear; wounds = woundCatalog; ballisticProtection = protection;
+            hips = hipsBone; head = headBone; leftUpperArm = leftArm; rightUpperArm = rightArm; bodies = ragdoll ?? new Rigidbody[0];
+        }
+
+        private void Awake()
+        {
+            _groundY = transform.position.y;
+            if (hips == null) return;
+            _bones = hips.GetComponentsInChildren<Transform>(true);
+            _restPositions = new Vector3[_bones.Length];
+            _restRotations = new Quaternion[_bones.Length];
+            for (int i = 0; i < _bones.Length; i++) { _restPositions[i] = _bones[i].localPosition; _restRotations[i] = _bones[i].localRotation; }
+        }
+
+        private void OnEnable() { if (!AllBodies.Contains(this)) AllBodies.Add(this); }
+        private void OnDisable() => AllBodies.Remove(this);
+        private void OnDestroy() => DebugOverlay.RemoveLine(OverlayKey);
+
+        private string OverlayKey => $"Przeciwnik: {DisplayName}";
+
+        private void Update()
+        {
+            if (Dead) return;
+            vitals.Tick(Time.deltaTime);
+            if (Dead) Die(null, Vector3.zero, Vector3.zero);
+        }
+
+        /// <summary>Ochrona balistyczna strefy (J) z założonych elementów; 0 bez pancerza.</summary>
+        public float Protection(BodyZone zone)
+        {
+            if (equipment == null || ballisticProtection == null) return 0f;
+            return Mathf.Max(0f, equipment.Worn.ZoneTotals(zone).Get(ballisticProtection, 0f));
+        }
+
+        public void ReceiveBullet(in BulletHit hit)
+        {
+            if (LaidOut) return;
+            if (Dead)
+            {
+                if (hit.Body != null && !hit.Body.isKinematic) hit.Body.AddForceAtPosition(hit.Direction * CorpseImpulse, hit.Point, ForceMode.Impulse);
+                return;
+            }
+            var segment = hit.Collider != null ? hit.Collider.GetComponent<HitSegment>() : null;
+            if (segment == null) return;
+
+            float energy = AmmoRecoilTable.TryMuzzleEnergy(hit.Caliber, out float e) ? e : HitResolver.DefaultEnergy;
+            var zone = HitResolver.ArmorZone(segment.Zone, HitResolver.FromBehind(hit.Direction, segment.transform.forward));
+            float protection = Protection(zone);
+            var critical = segment.CriticalAlong(hit.Point, hit.Direction);
+            var outcome = HitResolver.Resolve(segment.Part, critical, energy, protection);
+            vitals.Apply(outcome, wounds);
+            DebugOverlay.SetLine(OverlayKey, $"{outcome.Describe()} | {vitals.Describe()}");
+            if (Dead) Die(hit.Body, hit.Point, hit.Direction);
+        }
+
+        /// <summary>Śmierć: Animator i rig IK wyłączone przed fizyką, potem ragdoll z pchnięciem trafionego segmentu.</summary>
+        private void Die(Rigidbody hitBody, Vector3 point, Vector3 direction)
+        {
+            if (animator != null) animator.enabled = false;
+            foreach (var rig in GetComponentsInChildren<UnityEngine.Animations.Rigging.RigBuilder>(true)) rig.enabled = false;
+            foreach (var b in bodies)
+            {
+                if (b == null) continue;
+                b.isKinematic = false;
+                b.detectCollisions = true;
+            }
+            if (hitBody != null && direction != Vector3.zero) hitBody.AddForceAtPosition(direction * DeathImpulse, point, ForceMode.Impulse);
+            DebugOverlay.SetLine(OverlayKey, vitals.Describe());
+            Debug.Log($"[Strefa] {DisplayName}: {vitals.Describe()}", this);
+            Died?.Invoke(this);
+        }
+
+        /// <summary>
+        /// Ciało do przeszukania (pod mrugnięciem): ragdoll zatrzymany (kinematyczny), stała poza na plecach z rękami odchylonymi
+        /// od tułowia, w miejscu, gdzie upadły biodra, głową tam, gdzie leżała. Plecak odpięty i położony obok jako plecak w świecie.
+        /// Zwraca plecak w świecie albo null.
+        /// </summary>
+        public WorldItem LayOut()
+        {
+            if (!Dead || LaidOut || hips == null || _bones == null) return null;
+            LaidOut = true;
+            Vector3 fallen = hips.position;
+            Vector3 along = head != null ? head.position - hips.position : transform.up;
+            along.y = 0f;
+            if (along.sqrMagnitude < 1e-4f) along = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            if (along.sqrMagnitude < 1e-4f) along = Vector3.forward;
+            along.Normalize();
+
+            foreach (var b in bodies)
+            {
+                if (b == null) continue;
+                if (!b.isKinematic) { b.linearVelocity = Vector3.zero; b.angularVelocity = Vector3.zero; }
+                b.isKinematic = true;
+                b.interpolation = RigidbodyInterpolation.None; // interpolacja nie cofnie przestawionych kości
+            }
+            for (int i = 0; i < _bones.Length; i++)
+                if (_bones[i] != null) _bones[i].SetLocalPositionAndRotation(_restPositions[i], _restRotations[i]);
+            if (leftUpperArm != null) leftUpperArm.localRotation = Quaternion.Euler(0f, 0f, LaidArmAngle);
+            if (rightUpperArm != null) rightUpperArm.localRotation = Quaternion.Euler(0f, 0f, -LaidArmAngle);
+
+            // Na plecach: przód postaci (+Z) do nieba, głowa (+Y) wzdłuż ziemi tam, gdzie upadła.
+            transform.rotation = Quaternion.LookRotation(Vector3.up, along);
+            var target = new Vector3(fallen.x, _groundY + LaidHipsHeight, fallen.z);
+            transform.position += target - hips.position;
+            Physics.SyncTransforms();
+            return DetachBackpack(fallen, along);
+        }
+
+        private WorldItem DetachBackpack(Vector3 at, Vector3 along)
+        {
+            if (equipment == null) return null;
+            var pack = CorpseSearch.Backpack(equipment.Worn);
+            if (pack == null || !equipment.TakeOff(pack)) return null;
+            var side = Vector3.Cross(Vector3.up, along).normalized;
+            var position = new Vector3(at.x, _groundY + 0.3f, at.z) + side * BackpackOffset;
+            return WorldItem.Spawn(pack, position, Quaternion.LookRotation(-side, Vector3.up), equipment.GreyboxMaterial);
+        }
+    }
+}
