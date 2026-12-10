@@ -27,8 +27,6 @@ namespace Strefa.Body
 
         /// <summary>Jaką część długości ręki może zająć wypoczęte sięgnięcie lewej dłoni po łożu (reszta to zapas, żeby IK nie prostowało ręki do końca).</summary>
         private const float SupportReachShare = 0.95f;
-        /// <summary>Jak <see cref="SupportReachShare"/>, przy pełnym celowaniu z kolbą.</summary>
-        private const float AimReachShare = 0.85f;
         /// <summary>
         /// Lewa dłoń leży na lewym boku łoża, nie pod spodem: chwyt obraca się wokół osi łoża o tyle stopni, wnętrzem dłoni w prawo
         /// i w górę (palce przechodzą pod spodem na prawy bok, wierzch łoża wolny). Nie dotyczy chwytu przedniego (pionowego).
@@ -41,8 +39,6 @@ namespace Strefa.Body
         public const float LeftHandDiagonal = 40f;
         /// <summary>Ukosy lewej dłoni na łożu (stopnie) do wyboru co klatkę: ten, przy którym nadgarstek jest najmniej wygięty (<see cref="WristMath.Strain"/>). Ukos, przy którym knykieć wskazującego wchodziłby w łoże, odpada (<see cref="LeftKnuckleInGuard"/>).</summary>
         private static readonly float[] LeftDiagonalOptions = { 10f, 20f, 30f, 40f, 45f, 50f };
-        /// <summary>Obroty lewej dłoni wokół łoża (stopnie) do wyboru razem z ukosem: przy stromym przedramieniu (celowanie) dłoń bardziej na boku.</summary>
-        private static readonly float[] LeftCantOptions = { 20f, 30f, 45f };
         /// <summary>Koszt odejścia od <see cref="LeftHandDiagonal"/> (na stopień), żeby przy podobnym nadgarstku ukos się nie przełączał.</summary>
         private const float LeftDiagonalPreference = 0.05f;
         /// <summary>Od knykcia wskazującego do środka dłoni wzdłuż osi knykci (m): wokół tego punktu obraca się ukos lewej dłoni.</summary>
@@ -53,14 +49,6 @@ namespace Strefa.Body
         private const float LeftThumbMaxAbove = 0.5f;
         /// <summary>O tyle stopni tułów obraca się lewym barkiem do przodu z bronią z kolbą w ramieniu (postawa skośna strzelca).</summary>
         public const float StanceBlade = 20f;
-        /// <summary>Postawa przy celowaniu z kolbą (pełna przy pełnym celowaniu): pochylenie tułowia do przodu (stopnie).</summary>
-        public const float AimStanceLean = 10f;
-        /// <summary>Głowa pochylona do kolby (stopnie w dół) i przechylona do niej (stopnie, + w prawo), względem kierunku wzroku.</summary>
-        public const float AimStanceHeadTilt = 10f, AimStanceHeadRoll = -8f;
-        /// <summary>Najwyżej o tyle (m) górna część ciała przesuwa się przy celowaniu, żeby oko trafiło w kamerę (policzek na kolbie).</summary>
-        public const float AimStanceMaxShift = 0.16f;
-        private Vector3 _aimStanceShift;
-
 
         [Header("Punkty")]
         [SerializeField] private Transform eyePoint;
@@ -104,17 +92,8 @@ namespace Strefa.Body
         public float LeftElbowOut { get; private set; }
         /// <summary>O ile (m) lewa dłoń jest przed zwykłym punktem chwytu łoża (sięgnięcie wypoczęte, ujemne = cofnięta). Diagnostyka zrzutów.</summary>
         public float LeftGripAhead { get; private set; }
-        /// <summary>Lewe przedramię do lufy (stopnie) i jego wznios w płaszczyźnie pionowej broni (+ = od łokcia w górę do dłoni). Diagnostyka zrzutów.</summary>
-        public float LeftForearmToBarrel { get; private set; }
-        public float LeftForearmRise { get; private set; }
-        /// <summary>Prawy łokieć pod barkiem (m). Diagnostyka zrzutów.</summary>
-        public float RightElbowBelowShoulder { get; private set; }
-        /// <summary>Oko głowy względem kamery w jej układzie (m; x w prawo, y w górę, z do przodu). Diagnostyka zrzutów.</summary>
-        public Vector3 EyeFromCamera { get; private set; }
-
-        /// <summary>Ukos i obrót wokół łoża lewej dłoni wybrane w ostatniej klatce (stopnie).</summary>
+        /// <summary>Ukos lewej dłoni na łożu wybrany w ostatniej klatce (stopnie).</summary>
         public float LeftDiagonalUsed { get; private set; }
-        public float LeftCantUsed { get; private set; }
 
         /// <summary>
         /// O ile (m) knykieć wskazującego lewej dłoni (przy nadgarstku <paramref name="wrist"/> i obrocie <paramref name="targetRotation"/>)
@@ -230,14 +209,10 @@ namespace Strefa.Body
 
         /// <summary>Jak wyżej, z ukosem <paramref name="diagonalDegrees"/> zamiast <see cref="LeftHandDiagonal"/>.</summary>
         public static (Vector3 position, Quaternion rotation) SupportHandGrip(Vector3 gripPosition, Quaternion grip, Transform weapon, bool foregrip,
-            float diagonalDegrees) => SupportHandGrip(gripPosition, grip, weapon, foregrip, diagonalDegrees, LeftHandCant);
-
-        /// <summary>Jak wyżej, z ukosem i obrotem wokół łoża <paramref name="cantDegrees"/>.</summary>
-        public static (Vector3 position, Quaternion rotation) SupportHandGrip(Vector3 gripPosition, Quaternion grip, Transform weapon, bool foregrip,
-            float diagonalDegrees, float cantDegrees)
+            float diagonalDegrees)
         {
             if (foregrip || weapon == null) return (gripPosition, grip);
-            Quaternion canted = CantedSupportGrip(grip, weapon.right, cantDegrees);
+            Quaternion canted = CantedSupportGrip(grip, weapon.right, LeftHandCant);
             Quaternion diagonal = DiagonalSupportGrip(canted, weapon.forward, diagonalDegrees);
             Vector3 point = gripPosition + (canted * Vector3.up - diagonal * Vector3.up) * LeftGripMidSpan;
             return (point, diagonal);
@@ -325,14 +300,6 @@ namespace Strefa.Body
         public Vector3 LeftElbowHintOverride { get; set; }
         public float LeftElbowHintWeight { get; set; }
 
-        /// <summary>Waga postawy przy celowaniu: celowanie bronią z kolbą w ramieniu, nie na leżąco (pistolety bez zmian).</summary>
-        private float AimStanceWeight(float prone)
-        {
-            var r = weapon != null ? weapon.Weapon : null;
-            if (r == null || r.Stockless) return 0f;
-            return Mathf.SmoothStep(0f, 1f, weapon.AdsWeight) * weapon.ShoulderWeight * (1f - prone);
-        }
-
         private void ApplySpineAndNeck(Quaternion body, Quaternion torso, Quaternion cameraRotation)
         {
             SpineSolver.ApplyChain(spine, limits.SpineWeights, body, torso);
@@ -368,44 +335,22 @@ namespace Strefa.Body
             Vector3 eyeUnleaned = eyePoint != null ? eyePoint.position : transform.position;
             UnleanedEye = eyeUnleaned; HasUnleanedEye = eyePoint != null;
 
-            // Postawa przy celowaniu z kolbą (jak strzelec z M16 z boku): tułów lekko do przodu, barki niżej względem broni
-            // (kolba wyżej w barku), głowa pochylona do kolby (policzek na kolbie). Kamera i broń zostają tam, gdzie celowanie
-            // ich potrzebuje (oko sprzed tej postawy), ciało układa się wokół nich.
-            Quaternion gaze = cameraRotation;
-            float aimStance = AimStanceWeight(prone);
-            if (aimStance > 0f)
-            {
-                for (int i = 0; i < 5; i++) if (_restBones[i] != null) _restBones[i].localRotation = _restRotations[i];
-                torso = Quaternion.Euler(AimStanceLean * aimStance, 0f, 0f) * torso;
-                gaze = cameraRotation * Quaternion.Euler(AimStanceHeadTilt * aimStance, 0f, AimStanceHeadRoll * aimStance);
-                ApplySpineAndNeck(body, torso, gaze);
-                // Górna część ciała przesuwa się tak, żeby oko głowy trafiło w kamerę (policzek na kolbie, kolba w dołku barku),
-                // najwyżej o AimStanceMaxShift: barki schodzą, kolba jest wyżej w barku, a lewe przedramię idzie stromiej w górę do łoża.
-                var stanceRig = weapon.Weapon;
-                Vector3 camTarget = eyeUnleaned + (stanceRig.Definition != null ? state.AimRotation * (stanceRig.Definition.AdsCheekOffset * weapon.AdsWeight) : Vector3.zero);
-                Vector3 toCamera = eyePoint != null ? camTarget - eyePoint.position : Vector3.zero;
-                _aimStanceShift = Vector3.ClampMagnitude(toCamera, AimStanceMaxShift) * aimStance;
-                if (spine[0] != null) spine[0].position += _aimStanceShift;
-            }
-            Vector3 eyeStanced = eyePoint != null ? eyePoint.position : transform.position;
-
             // Wychylenie: tułów przechyla się łukiem wokół nasady kręgosłupa (oś pozioma w kierunku celowania, bez względu na pochylenie),
             // głowa, barki, ręce i broń idą za nim. Ile przesunięcia w bok nie da sam łuk, dokłada przesunięcie górnej części ciała
             // w poziomie (w pionie zostaje lekkie obniżenie z łuku). Kamera jest w oczach: idzie za głową, a obraz przechyla się
             // tylko o LeanCameraRoll wokół własnej osi patrzenia (głowa częściowo się prostuje).
             Quaternion aimLean = LeanModel.RollRotation(LeanRoll);
             Vector3 leanRight = Quaternion.Euler(0f, state.AimYaw, 0f) * Vector3.right;
-            Vector3 eyeLeaned = eyeStanced;
+            Vector3 eyeLeaned = eyeUnleaned;
             if (LeanRoll != 0f || LeanOffset != 0f || LeanCameraRoll != 0f)
             {
                 for (int i = 0; i < 5; i++) if (_restBones[i] != null) _restBones[i].localRotation = _restRotations[i];
                 torso = LeanModel.BodyRollRotation(LeanRoll, Mathf.DeltaAngle(state.BodyYaw, state.AimYaw)) * torso;
                 cameraRotation = LeanModel.CameraRotation(cameraRotation, LeanCameraRoll);
-                ApplySpineAndNeck(body, torso, cameraRotation * Quaternion.Inverse(state.CameraRotation) * gaze);
-                if (spine[0] != null && aimStance > 0f) spine[0].position += _aimStanceShift;
+                ApplySpineAndNeck(body, torso, cameraRotation);
                 if (eyePoint != null && spine[0] != null)
                 {
-                    float missing = LeanOffset - Vector3.Dot(eyePoint.position - eyeStanced, leanRight);
+                    float missing = LeanOffset - Vector3.Dot(eyePoint.position - eyeUnleaned, leanRight);
                     spine[0].position += leanRight * missing;
                 }
                 if (eyePoint != null) eyeLeaned = eyePoint.position;
@@ -426,8 +371,7 @@ namespace Strefa.Body
                 _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyeTarget, ref _cameraVelocity, cameraSmoothTime);
                 // Wygładzane jest oko bez wychylenia; ruch głowy z wychylenia (wygładzony już w modelu) dochodzi bez opóźnienia,
                 // więc skrócenie przy ścianie działa od razu.
-                cameraTransform.SetPositionAndRotation(_cameraPosition + (eyeLeaned - eyeStanced), cameraRotation);
-                EyeFromCamera = Quaternion.Inverse(cameraRotation) * (eyeLeaned - cameraTransform.position);
+                cameraTransform.SetPositionAndRotation(_cameraPosition + (eyeLeaned - eyeUnleaned), cameraRotation);
                 if (_camera != null && def != null)
                 {
                     _camera.fieldOfView = AdsMath.Fov(_hipFov, def.AdsFov, ads);
@@ -447,7 +391,7 @@ namespace Strefa.Body
                     // Punkt oka przyrządów względem uchwytu (stały, niezależny od bieżącej pozy).
                     Vector3 sightLocal = Quaternion.Inverse(holder.rotation) * (rig.SightEye.position - holder.position);
                     Quaternion sightLocalRot = Quaternion.Inverse(holder.rotation) * rig.SightEye.rotation;
-                    Vector3 eye = cameraTransform != null ? _cameraPosition + (eyeLeaned - eyeStanced) : eyePoint.position;
+                    Vector3 eye = cameraTransform != null ? _cameraPosition + (eyeLeaned - eyeUnleaned) : eyePoint.position;
                     var (adsPos, adsRot) = AdsMath.HolderPoseForSight(eye, aim * weapon.SwayRotation, sightLocal, sightLocalRot);
                     adsPos += aim * (Vector3.back * weapon.Retract + weapon.AdsEyeOffset);
                     float eased = Mathf.SmoothStep(0f, 1f, ads);
@@ -522,9 +466,7 @@ namespace Strefa.Body
                 Vector3 wristFromGrip = HandGripMath.WristPose(leftFingers, leftHand, lHandPoint, lHandGrip, rig.SupportGripRadius).position
                                         - rig.LeftGrip.position;
                 LeftReachDeficit = Vector3.Distance(rig.LeftGrip.position + wristFromGrip, leftUpperArm.position) - leftArm * 0.99f;
-                // Przy celowaniu z kolbą ręka mniej wyprostowana (AimReachShare): dłoń trochę bliżej, łokieć niżej, przedramię stromiej.
-                float reachShare = Mathf.Lerp(SupportReachShare, AimReachShare, aimStance);
-                Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position - wristFromGrip, leftArm * reachShare, leftArm * 0.99f);
+                Vector3 supportPos = SupportGrip.WorldPosition(rig, weapon.GripFatigue, leftUpperArm.position - wristFromGrip, leftArm * SupportReachShare, leftArm * 0.99f);
                 var (lWrist, lWristRot) = HandGripMath.WristPose(leftFingers, leftHand, supportPos + (lHandPoint - rig.LeftGrip.position), lHandGrip, rig.SupportGripRadius);
                 // Na łożu biegun łokcia wynika z ułożenia dłoni: łokieć obraca się wokół linii bark → nadgarstek tak, żeby przedramię
                 // szło w stronę dłoni (nadgarstek prosty), ale nie w tułów i nie nad bark. Przedramię przed oczami (override) wygrywa.
@@ -536,21 +478,20 @@ namespace Strefa.Body
                     float upperLen = Vector3.Distance(leftUpperArm.position, leftLowerArm.position), lowerLen = Vector3.Distance(leftLowerArm.position, leftHand.position);
                     Vector3 bestHint = lHint;
                     float bestCost = float.PositiveInfinity;
-                    foreach (float cant in LeftCantOptions)
                     foreach (float diag in LeftDiagonalOptions)
                     {
-                        var (point, rot) = SupportHandGrip(rig.LeftGrip.position, rig.LeftGrip.rotation, rig.transform, false, diag, cant);
+                        var (point, rot) = SupportHandGrip(rig.LeftGrip.position, rig.LeftGrip.rotation, rig.transform, false, diag);
                         var (wrist, wristRot) = HandGripMath.WristPose(leftFingers, leftHand, supportPos + (point - rig.LeftGrip.position), rot, rig.SupportGripRadius);
                         Vector3 handDir = LeftHandDirection(wristRot);
                         if (handDir == Vector3.zero) continue;
                         Vector3 hint = WristMath.SwivelHint(leftUpperArm.position, wrist, handDir, body * Vector3.right, body * Vector3.up, lHint, upperLen, lowerLen);
                         Vector3 elbow = WristMath.Elbow(leftUpperArm.position, wrist, hint, upperLen, lowerLen);
                         Vector2 a = PredictLeftWrist(wrist - elbow, wristRot);
-                        float cost = WristMath.Strain(a) + LeftDiagonalPreference * (Mathf.Abs(diag - LeftHandDiagonal) + Mathf.Abs(cant - LeftHandCant))
+                        float cost = WristMath.Strain(a) + LeftDiagonalPreference * Mathf.Abs(diag - LeftHandDiagonal)
                                      + 1000f * LeftKnuckleInGuard(wristRot, wrist, rig);
                         if (cost < bestCost)
                         {
-                            bestCost = cost; bestHint = hint; LeftDiagonalUsed = diag; LeftCantUsed = cant;
+                            bestCost = cost; bestHint = hint; LeftDiagonalUsed = diag;
                             lHandPoint = point; lHandGrip = rot; lWrist = wrist; lWristRot = wristRot;
                         }
                     }
@@ -564,10 +505,6 @@ namespace Strefa.Body
                 LeftElbowOut = leftLowerArm != null && leftHand != null ? Vector3.Dot(leftLowerArm.position - leftHand.position, body * Vector3.left) : 0f;
                 LeftGripAhead = Vector3.Dot(supportPos - rig.LeftGrip.position, rig.transform.forward);
                 RightWristAngles = MeasureWrist(rightFingers, rightLowerArm, rightHand);
-                LeftForearmToBarrel = leftLowerArm != null && leftHand != null ? Vector3.Angle(leftHand.position - leftLowerArm.position, rig.transform.forward) : 0f;
-                LeftForearmRise = leftLowerArm != null && leftHand != null
-                    ? Vector3.SignedAngle(rig.transform.forward, Vector3.ProjectOnPlane(leftHand.position - leftLowerArm.position, rig.transform.right), -rig.transform.right) : 0f;
-                RightElbowBelowShoulder = rightUpperArm != null && rightLowerArm != null ? Vector3.Dot(rightUpperArm.position - rightLowerArm.position, body * Vector3.up) : 0f;
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
                 GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;

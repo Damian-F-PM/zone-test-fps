@@ -97,7 +97,7 @@ namespace Strefa.Body
             float dev = angles.x >= 0f ? angles.x / MaxUlnar : -angles.x / MaxRadial;
             float flex = angles.y >= 0f ? angles.y / MaxPalmar : -angles.y / MaxDorsal;
             float Over(float v) => Mathf.Max(0f, v - 0.5f) + 3f * Mathf.Max(0f, v - 1f);
-            return 30f * Over(dev) + 25f * Over(flex);
+            return 30f * Over(dev) + 15f * Over(flex);
         }
 
         /// <summary>
