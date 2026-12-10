@@ -65,9 +65,10 @@ namespace Strefa.Enemies
             if (_ring.IsOpen) { _ring.Tick(); if (!_ring.IsOpen && _open != null && !_reopening) Close(); _reopening = false; return; }
 
             _focus = FindBody();
+            if (pockets != null) pockets.ExternalInteractTarget = _focus != null && _focus.Dead;
             if (_focus == null || !input.InteractPressedThisFrame) return;
             if (pockets != null && (pockets.Busy || pockets.ExternalBusy || pockets.RadialOpen || pockets.Focus != null)) return;
-            if (motor != null && !motor.Crouched) { Show("Kucnij (C), żeby przeszukać ciało."); return; }
+            if (motor != null && !motor.Low) { Show("Kucnij (C) albo połóż się, żeby przeszukać ciało."); return; }
             Begin(_focus);
         }
 
@@ -200,7 +201,7 @@ namespace Strefa.Enemies
                 return;
             }
             string hint = !_ring.IsOpen && _focus != null && _focus.Dead
-                ? (motor != null && !motor.Crouched ? $"{_focus.DisplayName} (martwy): C kucnij, F przeszukaj" : $"{_focus.DisplayName} (martwy): F przeszukaj")
+                ? (motor != null && !motor.Low ? $"{_focus.DisplayName} (martwy): C kucnij, F przeszukaj" : $"{_focus.DisplayName} (martwy): F przeszukaj")
                 : null;
             string message = _messageTimer > 0f ? _message : null;
             if (hint == null && message == null) return;
