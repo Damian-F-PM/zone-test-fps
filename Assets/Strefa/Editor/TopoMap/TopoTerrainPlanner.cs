@@ -204,9 +204,10 @@ namespace Strefa.Editor.TopoMap
                 nextFeature:;
             }
             var rivers = map.Layer(TopoLayers.Rivers).Where(x => x.Kind == FeatureKind.Line).ToList();
+            var riverProfiles = new Dictionary<List<Vec2>, TerrainSculptor.Profile>();
             foreach (var r in rivers)
                 foreach (var part in r.Parts)
-                    TerrainSculptor.CutChannel(f, part, r.GetNumber(TopoLayers.Width, 8), r.GetNumber(TopoLayers.Depth, 1.5), 0.55, monotonic: true, profileWindow: 40);
+                    riverProfiles[part] = TerrainSculptor.CutChannel(f, part, r.GetNumber(TopoLayers.Width, 8), r.GetNumber(TopoLayers.Depth, 1.5), 0.55, monotonic: true, profileWindow: 40);
 
             // 4. Erozja.
             if (!options.SkipErosion && options.Erosion > 0)
@@ -220,9 +221,11 @@ namespace Strefa.Editor.TopoMap
                 double w = r.GetNumber(TopoLayers.Width, 8), d = r.GetNumber(TopoLayers.Depth, 1.5);
                 foreach (var part in r.Parts)
                 {
-                    var prof = TerrainSculptor.CutChannel(f, part, w, d, 0.55, monotonic: true, profileWindow: 40);
+                    riverProfiles.TryGetValue(part, out var first);
+                    var prof = TerrainSculptor.CutChannel(f, part, w, d, 0.55, monotonic: true, profileWindow: 40, reuse: first);
                     if (prof == null) continue;
-                    var spec = new RiverSpec { Width = w * 0.8 };
+                    // Lustro 0,35 głębokości pod brzegiem; wstęga 0,7 szerokości, żeby brzeg koryta przykrył jej krawędź.
+                    var spec = new RiverSpec { Width = w * 0.7 };
                     double[] cum = Geometry2D.CumulativeLengths(part);
                     int steps = Math.Max(1, (int)Math.Ceiling(prof.Length / 4));
                     for (int s = 0; s <= steps; s++)

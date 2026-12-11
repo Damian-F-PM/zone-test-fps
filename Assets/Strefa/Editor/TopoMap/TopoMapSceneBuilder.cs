@@ -92,8 +92,13 @@ namespace Strefa.Editor.TopoMap
 
             bool fog = RenderSettings.fog;
             float treeDistance = terrain.treeDistance, basemap = terrain.basemapDistance;
+            float pixelError = terrain.heightmapPixelError;
             terrain.treeDistance = 3000f;
             terrain.basemapDistance = 3000f;
+            terrain.heightmapPixelError = 1f;
+            // W edytorze głowa i ręce gracza nie są ukryte jak w FPP: na czas zrzutów wyłączone.
+            var hidden = player != null ? player.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToList() : new List<Renderer>();
+            foreach (var r in hidden) r.enabled = false;
             var camGo = new GameObject("ZrzutKamera");
             var cam = camGo.AddComponent<Camera>();
             cam.farClipPlane = 4000f;
@@ -118,6 +123,8 @@ namespace Strefa.Editor.TopoMap
             RenderSettings.fog = fog;
             terrain.treeDistance = treeDistance;
             terrain.basemapDistance = basemap;
+            terrain.heightmapPixelError = pixelError;
+            foreach (var r in hidden) r.enabled = true;
             cam.targetTexture = null;
             Object.DestroyImmediate(camGo);
             Object.DestroyImmediate(rt);
@@ -212,6 +219,8 @@ namespace Strefa.Editor.TopoMap
             float range = Mathf.Max(1f, plan.MaxHeight - plan.MinHeight);
 
             var data = new TerrainData { heightmapResolution = res };
+            // Asset przed mapami warstw: tekstury splatu są podzasobami TerrainData i muszą się zapisać razem z nim.
+            AssetDatabase.CreateAsset(data, $"{outFolder}/Teren.asset");
             data.size = new Vector3(extent, range, extent);
             var heights = new float[res, res];
             for (int y = 0; y < res; y++)
@@ -245,7 +254,7 @@ namespace Strefa.Editor.TopoMap
                 });
             }
             data.SetTreeInstances(trees.ToArray(), snapToHeightmap: true);
-            AssetDatabase.CreateAsset(data, $"{outFolder}/Teren.asset");
+            EditorUtility.SetDirty(data);
 
             var go = Terrain.CreateTerrainGameObject(data);
             go.name = "Teren";

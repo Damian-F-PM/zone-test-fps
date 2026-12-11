@@ -363,6 +363,21 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Plan_RiverWaterAboveBedAlongWholeRibbon()
+        {
+            var r = TopoTerrainPlanner.Plan(SampleMap());
+            var river = r.Rivers.Single();
+            for (int i = 1; i < river.Points.Count - 1; i++)
+            {
+                Vec2 p = river.Points[i], d = river.Points[i + 1] - river.Points[i - 1];
+                var n = new Vec2(-d.Y, d.X) * (river.Width * 0.5 / d.Length);
+                if (Math.Abs(p.Y - 130) < 8) continue; // przejazd drogi gruntowej: bez mostów droga zasypuje koryto
+                foreach (var q in new[] { p, p + n * 0.95, p - n * 0.95 })
+                    Assert.Greater(river.Levels[i], r.Heights.Sample(q) + 0.05, $"punkt {i} {q}: woda nad dnem");
+            }
+        }
+
+        [Test]
         public void Plan_IsDeterministic()
         {
             var a = TopoTerrainPlanner.Plan(SampleMap());

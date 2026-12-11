@@ -110,12 +110,13 @@ namespace Strefa.Editor.TopoMap
         /// </summary>
         /// <param name="flatBottom">Część szerokości z płaskim dnem (0 = V/parabola, 0,6 = szerokie dno rzeki).</param>
         /// <param name="monotonic">Dno stale opada (rzeka).</param>
+        /// <param name="reuse">Profil z wcześniejszego cięcia (drugie pogłębienie po erozji nie może liczyć profilu z już wyciętego dna).</param>
         /// <param name="natural">Wąwóz naturalny: płytki początek u góry, szerokość i głębokość falują wzdłuż (szum), brzeg nierówny.</param>
         public static Profile CutChannel(HeightField f, IList<Vec2> line, double width, double depth, double flatBottom, bool monotonic, double profileWindow,
-            bool natural = false, int seed = 0)
+            bool natural = false, int seed = 0, Profile reuse = null)
         {
             if (line.Count < 2) return null;
-            var prof = Profile.Sample(f, line, profileWindow, monotonic);
+            var prof = reuse ?? Profile.Sample(f, line, profileWindow, monotonic);
             double hw = width * 0.5;
             bool headAtStart = prof.Heights[0] >= prof.Heights[prof.Heights.Length - 1];
             foreach (var hit in CellsNearLine(f, line, natural ? hw * 1.35 : hw))
