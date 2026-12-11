@@ -90,6 +90,10 @@ namespace Strefa.Editor.TopoMap
                 views.Add(("04_oczy_gracza_wstecz", eye, eye + (eye - new Vector3(center.x, eye.y, center.z)), 75f));
             }
 
+            bool fog = RenderSettings.fog;
+            float treeDistance = terrain.treeDistance, basemap = terrain.basemapDistance;
+            terrain.treeDistance = 3000f;
+            terrain.basemapDistance = 3000f;
             var camGo = new GameObject("ZrzutKamera");
             var cam = camGo.AddComponent<Camera>();
             cam.farClipPlane = 4000f;
@@ -101,6 +105,7 @@ namespace Strefa.Editor.TopoMap
                 camGo.transform.position = v.pos;
                 camGo.transform.rotation = Quaternion.LookRotation(v.target - v.pos, Mathf.Abs((v.target - v.pos).normalized.y) > 0.99f ? Vector3.forward : Vector3.up);
                 cam.fieldOfView = v.fov;
+                RenderSettings.fog = fog && v.name.Contains("oczy"); // widoki z góry bez mgły, z oczu gracza jak w grze
                 cam.targetTexture = rt;
                 cam.Render();
                 var prev = RenderTexture.active;
@@ -110,6 +115,9 @@ namespace Strefa.Editor.TopoMap
                 RenderTexture.active = prev;
                 File.WriteAllBytes(Path.Combine(outDir, v.name + ".png"), tex.EncodeToPNG());
             }
+            RenderSettings.fog = fog;
+            terrain.treeDistance = treeDistance;
+            terrain.basemapDistance = basemap;
             cam.targetTexture = null;
             Object.DestroyImmediate(camGo);
             Object.DestroyImmediate(rt);
@@ -122,6 +130,22 @@ namespace Strefa.Editor.TopoMap
             var args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++) if (args[i] == name) return args[i + 1];
             return null;
+        }
+
+        private static string _materialFolder = GeneratedFolder;
+
+        /// <summary>Materiał terenu w folderze mapy (poza repo), nie we wspólnym Generated/Materials.</summary>
+        private static Material Mat(string name, Color color)
+        {
+            string path = $"{_materialFolder}/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard")) { name = name };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+            if (m.HasProperty("_Color")) m.SetColor("_Color", color);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.1f);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
         }
 
         /// <summary>Wczytuje wszystkie *.geojson z folderu; warstwa = nazwa pliku.</summary>
@@ -146,13 +170,14 @@ namespace Strefa.Editor.TopoMap
             if (AssetDatabase.IsValidFolder(outFolder)) AssetDatabase.DeleteAsset(outFolder);
             Directory.CreateDirectory(outFolder);
             AssetDatabase.Refresh();
+            _materialFolder = outFolder;
 
             var scene = K.NewScene();
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.62f, 0.64f, 0.66f);
-            RenderSettings.fogStartDistance = 120f;
-            RenderSettings.fogEndDistance = 950f;
+            RenderSettings.fogStartDistance = 250f;
+            RenderSettings.fogEndDistance = 1400f;
 
             var root = new GameObject($"Teren_{mapName}").transform;
             var terrain = CreateTerrain(plan, mapName, outFolder);
@@ -251,12 +276,12 @@ namespace Strefa.Editor.TopoMap
                 for (int p = 0; p < px.Length; p++)
                 {
                     float k = 0.85f + (float)rng.NextDouble() * 0.3f;
-                    px[p] = new Color(LayerColors[i].r * k, LayerColors[i].g * k, LayerColors[i].b * k, 1f);
+                    px[p] = new Color(LayerColors[i].r * k, LayerColors[i].g * k, LayerColors[i].b * k, 0f); // alfa = gładkość w URP Terrain Lit: matowo
                 }
                 tex.SetPixels(px);
                 tex.Apply();
                 AssetDatabase.CreateAsset(tex, $"{outFolder}/Teren_{LayerNames[i]}_tex.asset");
-                var layer = new TerrainLayer { name = LayerNames[i], diffuseTexture = tex, tileSize = new Vector2(3f, 3f) };
+                var layer = new TerrainLayer { name = LayerNames[i], diffuseTexture = tex, tileSize = new Vector2(3f, 3f), smoothness = 0f, metallic = 0f };
                 AssetDatabase.CreateAsset(layer, $"{outFolder}/Teren_{LayerNames[i]}.terrainlayer");
                 layers[i] = layer;
             }
@@ -293,8 +318,8 @@ namespace Strefa.Editor.TopoMap
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             go.AddComponent<MeshRenderer>().sharedMaterials = new[]
             {
-                MaterialLibrary.GetOrCreate("Teren_Pien", new Color(0.30f, 0.22f, 0.15f)),
-                MaterialLibrary.GetOrCreate(conifer ? "Teren_Iglaste" : "Teren_Lisciaste",
+                Mat("Teren_Pien", new Color(0.30f, 0.22f, 0.15f)),
+                Mat(conifer ? "Teren_Iglaste" : "Teren_Lisciaste",
                     conifer ? new Color(0.16f, 0.26f, 0.15f) : new Color(0.27f, 0.38f, 0.17f)),
             };
             var col = go.AddComponent<CapsuleCollider>();
@@ -377,11 +402,11 @@ namespace Strefa.Editor.TopoMap
         {
             switch ((preset ?? "").ToLowerInvariant())
             {
-                case "blok_wielka_plyta": return MaterialLibrary.GetOrCreate("Teren_Budynek_Plyta", new Color(0.66f, 0.65f, 0.62f));
-                case "koszary": return MaterialLibrary.GetOrCreate("Teren_Budynek_Koszary", new Color(0.66f, 0.60f, 0.48f));
-                case "magazyn": return MaterialLibrary.GetOrCreate("Teren_Budynek_Magazyn", new Color(0.40f, 0.42f, 0.40f));
-                case "dom": return MaterialLibrary.GetOrCreate("Teren_Budynek_Dom", new Color(0.78f, 0.74f, 0.68f));
-                default: return MaterialLibrary.GetOrCreate("Teren_Budynek", new Color(0.60f, 0.60f, 0.60f));
+                case "blok_wielka_plyta": return Mat("Teren_Budynek_Plyta", new Color(0.66f, 0.65f, 0.62f));
+                case "koszary": return Mat("Teren_Budynek_Koszary", new Color(0.66f, 0.60f, 0.48f));
+                case "magazyn": return Mat("Teren_Budynek_Magazyn", new Color(0.40f, 0.42f, 0.40f));
+                case "dom": return Mat("Teren_Budynek_Dom", new Color(0.78f, 0.74f, 0.68f));
+                default: return Mat("Teren_Budynek", new Color(0.60f, 0.60f, 0.60f));
             }
         }
 
@@ -428,7 +453,7 @@ namespace Strefa.Editor.TopoMap
             if (plan.Lakes.Count == 0 && plan.Rivers.Count == 0) return;
             var group = new GameObject("Woda").transform;
             group.SetParent(root, false);
-            var material = MaterialLibrary.GetOrCreate("Teren_Woda", new Color(0.16f, 0.24f, 0.26f));
+            var material = Mat("Teren_Woda", new Color(0.16f, 0.24f, 0.26f));
             if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.85f);
             Mesh container = null;
             string path = $"{outFolder}/Woda.asset";
