@@ -236,8 +236,6 @@ namespace Strefa.Editor.TopoMap
             terrain.treeDistance = 900f;
             terrain.treeBillboardDistance = 250f;
             terrain.heightmapPixelError = 4f;
-            var collider = go.GetComponent<TerrainCollider>();
-            if (collider != null) collider.enableTreeColliders = true;
             return terrain;
         }
 
