@@ -29,3 +29,7 @@ Assets/Strefa/Art/**/*.fbx -filter -diff -merge binary
 
 # Modele OBJ (części broni z rzutów): tekst, zawsze LF (odcisk sceny liczy je bez CR)
 *.obj text eol=lf
+
+# Mapy terenu
+*.gpkg     binary
+*.geojson  text eol=lf

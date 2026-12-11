@@ -33,3 +33,10 @@ __pycache__/
 
 # Zrzuty z narzędzi edytora (GripCaptureHarness)
 /Zrzuty/
+
+# Teren z mapy: pochodna plików Art/Maps, budowana z menu Strefa (kilka MB na przebudowę)
+/Assets/Strefa/Generated/TopoMap/
+/Assets/Strefa/Generated/TopoMap.meta
+/Assets/Strefa/Scenes/Teren.unity
+/Assets/Strefa/Scenes/Teren.unity.meta
+__pycache__/
