@@ -28,6 +28,6 @@ Stan: pierwsza wersja (etap 3). Kamizelki i plecaki mają zewnętrzne punkty moc
 ## Otwarte kwestie
 - Brak dźwięku brzęku: Damian nagra własny (wrzucić pod ścieżkę wyżej, bez zmian w kodzie).
 - Przedmioty bez modelu (rękawice) wiszą jako szary klocek; modele do zrobienia.
-- Odpięte na stole z noszonej kamizelki przepadają (jak ładownice w etapie 2); presety MOLLE nie zapisują przypiętych przedmiotów.
+- Odpięte na stole trafiają do skrzyni „Zdjęte rzeczy” obok stołu ([stol-molle.md](stol-molle.md)); presety MOLLE nie zapisują przypiętych przedmiotów.
 - Brak dokładania własnego karabińczyka na dowolną pętlę/MOLLE: punkty są stałe dla modelu.
 - Śpiwór pod klapą Bundeswehry wystaje nad plecak (punkt rzutowany na ścianę bryły modelu, nie wciśnięty pod klapę).

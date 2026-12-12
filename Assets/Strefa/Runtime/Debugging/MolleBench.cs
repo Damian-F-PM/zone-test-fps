@@ -111,6 +111,7 @@ namespace Strefa.Debugging
             Close();
             _editor = new MolleEditor(gear, palette, items);
             _editor.Changed += OnEdited;
+            _editor.Deposit = ArmoryStation.DepositFor(station);
             _station = station; _worn = worn; _taken = false;
             _message = worn ? $"Na sobie: {gear.Definition.DisplayName} (zmiany od razu)" : $"Na stole: {gear.Definition.DisplayName}";
             RefreshPresets();

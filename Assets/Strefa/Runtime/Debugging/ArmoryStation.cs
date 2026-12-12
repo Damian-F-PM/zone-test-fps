@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Strefa.Debugging
 {
-    public enum ArmoryStationKind { Wardrobe, Weapons, Kit, Supplies, MolleTable, Mirror, StrapBench }
+    public enum ArmoryStationKind { Wardrobe, Weapons, Kit, Supplies, MolleTable, Mirror, StrapBench, Deposit }
 
     /// <summary>
     /// Stanowisko zbrojowni testowej (placeholder do szybkiego debugowania): szafa z ubraniami, stojak z bronią,
@@ -50,6 +50,25 @@ namespace Strefa.Debugging
         }
 
         public bool Holds(WearableDefinition def) => def != null && _stash.ContainsKey(def);
+
+        private readonly ItemDeposit _deposit = new ItemDeposit();
+        /// <summary>Rzeczy odłożone w stanowisku (skrzynia „Zdjęte rzeczy” przy stole MOLLE). Nie zapisuje się ze sceną.</summary>
+        public ItemDeposit Deposit => _deposit;
+
+        /// <summary>Skrzynia na zdjęte rzeczy dla stanowiska: najbliższa w scenie stanowisko rodzaju Deposit, a bez niej samo stanowisko.</summary>
+        public static ItemDeposit DepositFor(ArmoryStation station)
+        {
+            ArmoryStation best = null;
+            float bestDist = float.MaxValue;
+            foreach (var s in AllStations)
+            {
+                if (s == null || s.Kind != ArmoryStationKind.Deposit) continue;
+                float d = station != null ? (s.transform.position - station.transform.position).sqrMagnitude : 0f;
+                if (d < bestDist) { bestDist = d; best = s; }
+            }
+            if (best != null) return best.Deposit;
+            return station != null ? station.Deposit : null;
+        }
     }
 
     /// <summary>Wybór stanowiska strefą (logika bez MonoBehaviour): wygrywa najbliższe w zasięgu, przy podobnej odległości to, w które gracz jest zwrócony.</summary>

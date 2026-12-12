@@ -34,6 +34,18 @@ namespace Strefa.Inventory
         public readonly List<ItemInstance> Removed = new List<ItemInstance>();
         /// <summary>Po każdej zmianie układu (np. przebudowa wyglądu założonej kamizelki).</summary>
         public event Action Changed;
+        /// <summary>
+        /// Skrzynia na zdjęte rzeczy (null: brak). Ładownice z zawartością i odpięte przedmioty trafiają tutaj od razu,
+        /// puste ładownice wracają do puli palety (pula jest na razie nieograniczona).
+        /// </summary>
+        public ItemDeposit Deposit { get; set; }
+
+        /// <summary>Zdjęta rzecz: do listy zdjętych i do skrzyni; zwraca dopisek do komunikatu.</summary>
+        private string Discard(ItemInstance item, List<ItemInstance> list)
+        {
+            list.Add(item);
+            return Deposit != null && Deposit.Add(item) ? " (do skrzyni z zawartością)" : "";
+        }
 
         public MolleEditor(ItemInstance gear, IEnumerable<PouchDefinition> palette, IEnumerable<ItemDefinition> items = null)
         {
@@ -108,8 +120,7 @@ namespace Strefa.Inventory
             {
                 if (item == null) { Message = ""; return MolleDrop.Cancelled; }
                 RemoveItem(item);
-                RemovedItems.Add(item);
-                Message = $"Odpięte: {def.DisplayName}";
+                Message = $"Odpięte: {def.DisplayName}{Discard(item, RemovedItems)}";
                 Changed?.Invoke();
                 return MolleDrop.Removed;
             }
@@ -136,8 +147,7 @@ namespace Strefa.Inventory
         {
             var item = index >= 0 && index < _points.Count ? ItemIn(_points[index]) : null;
             if (item == null || !_points[index].Remove(item)) return false;
-            RemovedItems.Add(item);
-            Message = $"Odpięte: {item.Definition.DisplayName}";
+            Message = $"Odpięte: {item.Definition.DisplayName}{Discard(item, RemovedItems)}";
             Changed?.Invoke();
             return true;
         }
@@ -212,8 +222,7 @@ namespace Strefa.Inventory
             {
                 if (pouch == null) { Message = ""; return MolleDrop.Cancelled; }
                 Molle.Remove(Gear, pouch);
-                Removed.Add(pouch);
-                Message = $"Zdjęta: {def.DisplayName}";
+                Message = $"Zdjęta: {def.DisplayName}{Discard(pouch, Removed)}";
                 Changed?.Invoke();
                 return MolleDrop.Removed;
             }
@@ -243,8 +252,7 @@ namespace Strefa.Inventory
         {
             var pouch = Molle.At(Gear, panel, cell);
             if (pouch == null || !Molle.Remove(Gear, pouch)) return false;
-            Removed.Add(pouch);
-            Message = $"Zdjęta: {pouch.Definition.DisplayName}";
+            Message = $"Zdjęta: {pouch.Definition.DisplayName}{Discard(pouch, Removed)}";
             Changed?.Invoke();
             return true;
         }
@@ -257,8 +265,9 @@ namespace Strefa.Inventory
             if (preset == null) return 0;
             var left = new List<ItemInstance>();
             int n = preset.ApplyTo(Gear, Resolve, left);
-            Removed.AddRange(left);
-            Message = $"Wczytany: {preset.Name} ({n} ładownic)";
+            int kept = 0;
+            foreach (var l in left) if (Discard(l, Removed).Length > 0) kept++;
+            Message = $"Wczytany: {preset.Name} ({n} ładownic){(kept > 0 ? $", {kept} z zawartością do skrzyni" : "")}";
             Changed?.Invoke();
             return n;
         }
