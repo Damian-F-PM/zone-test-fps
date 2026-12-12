@@ -11,8 +11,9 @@ namespace Strefa.Inventory
     /// <summary>
     /// Dwa równoległe warianty pod H (przełącza U):
     /// <list type="bullet">
-    /// <item>„Plansza”: półprzezroczysta plansza z sylwetką i kieszeniami linii 1 i 2 (<see cref="BodySchematic"/>); mysz przesuwa znacznik
-    /// dłoni, kieszeń pod dłonią świeci (nazwa i zawartość), F/LPM sięga do niej (pierścień, gdy rzeczy jest kilka).</item>
+    /// <item>„Plansza”: półprzezroczysty rzut prawdziwej postaci z oporządzeniem (kamera ortograficzna, <see cref="BoardProjection"/>);
+    /// mysz przesuwa znacznik dłoni, kieszeń pod dłonią świeci (nazwa i zawartość przy dłoni), F/LPM: plansza znika, dłoń przesuwa się
+    /// po ciele do kieszeni jak w dotyku i sięga (pierścień, gdy rzeczy jest kilka). Rysowanie i rzut: <c>PocketInteraction.Board.cs</c>.</item>
     /// <item>„Dotyk”: bez planszy, kamera stoi; mysz przesuwa dłoń w 3D po powierzchni tułowia (<see cref="BodyTouch"/>; ręka z zegara),
     /// kieszeń pod palcami: sygnał (<see cref="PocketTouched"/>, dźwięk do podpięcia) i jedna linijka; F/LPM sięga z miejsca, gdzie jest dłoń.</item>
     /// </list>
@@ -32,9 +33,6 @@ namespace Strefa.Inventory
         public event System.Action<Pocket> PocketTouched;
 
         private bool _schematicHandsBusy;
-        // Plansza
-        private Vector2 _boardCursor = BodySchematic.CursorStart;
-        private int _boardHover = -1;
         // Dotyk
         private bool _touchOn, _touchFrozen;
         private SurfacePoint _touchPoint;
@@ -48,15 +46,11 @@ namespace Strefa.Inventory
         private Hand? _touchHandoff;
 
         public TouchVariant Variant { get => touchVariant; set { if (value != touchVariant) { EndTouch(); touchVariant = value; } } }
-        /// <summary>Plansza: znacznik dłoni (układ schematu) i indeks kieszeni pod nim (−1 żadna).</summary>
-        public Vector2 BoardCursor => _boardCursor;
-        public int BoardHover => _boardHover;
         /// <summary>Dotyk: dłoń na ciele, ręka i kieszeń pod palcami (null żadna).</summary>
         public bool Touching => _touchOn;
         public SurfacePoint TouchPoint => _touchPoint;
         public Hand TouchHand => _touchHand;
         public Pocket TouchedPocket => _touchOn && _touchIndex >= 0 && _touchIndex < _touchPockets.Count ? _touchPockets[_touchIndex] : null;
-        public Pocket BoardPocket => _schematicOpen && _boardHover >= 0 && _boardHover < _schematic.Count ? PocketOf(_schematic[_boardHover]) : null;
 
         /// <summary>Wzrost postaci z wysokości oczu (oczy ok. 93% wzrostu).</summary>
         private float Stature => (viewCamera != null ? transform.InverseTransformPoint(viewCamera.transform.position).y : 1.65f) / 0.93f;
@@ -85,9 +79,8 @@ namespace Strefa.Inventory
             }
             if (open)
             {
-                _boardCursor = BodySchematic.CursorStart;
-                _boardHover = -1;
                 if (touchVariant == TouchVariant.Touch) BeginTouch();
+                else OpenBoard();
             }
             else if (_touchOn && !_touchFrozen) EndTouch();
         }
@@ -97,31 +90,25 @@ namespace Strefa.Inventory
         {
             if (!_schematicOpen) return false;
             bool confirm = input.MenuConfirmPressedThisFrame || input.LeftClickPressedThisFrame;
-            if (touchVariant == TouchVariant.Board)
-            {
-                float size = Mathf.Max(100f, Screen.height * 0.78f);
-                _boardCursor = BodySchematic.MoveCursor(_boardCursor, input.PointerDelta / size);
-                _boardHover = BodySchematic.MarkerAt(_schematic, _boardCursor, _boardHover);
-                var pocket = BoardPocket;
-                DebugOverlay.SetLine("H: plansza", pocket != null ? $"pod dłonią: {pocket.Spec.DisplayName}" : "—");
-                if (!confirm) return false;
-                if (pocket == null) { _lastMessage = "przesuń dłoń na kieszeń"; return false; }
-                UsePocket(pocket);
-                _schematicRing = _radial.IsOpen;
-                return true;
-            }
+            if (touchVariant == TouchVariant.Board) return TickBoard(confirm);
             if (!_touchOn) return false;
             TickTouch();
             if (!confirm) return false;
             var touched = TouchedPocket;
             if (touched == null) { _lastMessage = "pod palcami nic – przesuń dłoń na ładownicę"; return false; }
+            ReachFromTouch(touched);
+            return true;
+        }
+
+        /// <summary>Sięgnięcie z miejsca, gdzie leży dłoń dotyku (ta sama ręka); przy kilku rzeczach dłoń czeka na ładownicy na pierścień.</summary>
+        private void ReachFromTouch(Pocket pocket)
+        {
             _touchFrozen = true;
             _touchHandoff = _touchHand;
-            UsePocket(touched);
+            UsePocket(pocket);
             _schematicRing = _radial.IsOpen;
             // Sięgnięcie ruszyło (albo pierścień czeka z dłonią na ładownicy); bez nich dłoń wraca na broń.
             if (!_busy && !_radial.IsOpen) { _touchFrozen = false; _touchHandoff = null; EndTouch(); }
-            return true;
         }
 
         /// <summary>Dłoń zostaje na ładownicy, dopóki pierścień (otwarty z dotyku) czeka na wybór; potem sięgnięcie albo powrót na broń.</summary>
@@ -141,19 +128,23 @@ namespace Strefa.Inventory
             if (_touchOn || _touchFrozen) { _touchFrozen = false; EndTouch(); }
         }
 
-        private void BeginTouch()
+        /// <summary>Dłoń kładzie się na ciele: domyślnie lewa na klatce; ręka z przedmiotem nie dotyka (bierze druga).</summary>
+        private bool BeginTouch(Hand hand = Hand.Left)
         {
-            if (handler == null) return;
+            if (handler == null) return false;
             float stature = Stature;
-            _touchHand = Hand.Left;
-            _touchPoint = new SurfacePoint(-25f, Mathf.Clamp(0.64f * stature, touchSettings.MinHeight * stature, touchSettings.MaxHeight * stature));
+            _touchHand = hand;
+            if (_held != null && _heldHand == _touchHand) _touchHand = Other(_touchHand);
+            _touchPoint = BodyTouch.Step(new SurfacePoint(_touchHand == Hand.Left ? -25f : 25f, 0.64f * stature), Vector2.zero, stature, touchSettings);
             _touchIndex = -1;
             _touchOn = true;
-            if (_held != null && _heldHand == Hand.Left) _touchHand = Hand.Right;
-            if (!handler.Hands.ClaimHand(this, _touchHand, HandUse.Reach)) { _touchOn = false; _lastMessage = "ręka zajęta"; return; }
+            if (!handler.Hands.ClaimHand(this, _touchHand, HandUse.Reach)) { _touchOn = false; _lastMessage = "ręka zajęta"; return false; }
             _hand = _touchHand;
             RefreshTouchPockets(stature);
+            return true;
         }
+
+        private static Hand Other(Hand hand) => hand == Hand.Left ? Hand.Right : Hand.Left;
 
         private void RefreshTouchPockets(float stature)
         {
@@ -189,6 +180,25 @@ namespace Strefa.Inventory
             }
             _hand = _touchHand;
             RefreshTouchPockets(stature);
+            ApplyTouchPose(stature);
+            int index = BodyTouch.PocketUnder(_touchPoint, _touchPoints, _touchIndex, stature, touchSettings);
+            if (index != _touchIndex)
+            {
+                _touchIndex = index;
+                var pocket = TouchedPocket;
+                if (pocket != null)
+                {
+                    PocketTouched?.Invoke(pocket);
+                    if (touchSound != null) AudioSource.PlayClipAtPoint(touchSound, transform.TransformPoint(BodyTouch.PointOf(_touchPoint, stature, touchSettings.GearThickness).point), 0.5f);
+                }
+            }
+            DebugOverlay.SetLine("H: dotyk", $"{(_touchHand == Hand.Right ? "prawa" : "lewa")} dłoń, kąt {_touchPoint.Angle:0}°, wysokość {_touchPoint.Height:0.00} m" +
+                $"{(TouchedPocket != null ? $", pod palcami: {TouchedPocket.Spec.DisplayName}" : "")}");
+        }
+
+        /// <summary>Cel dłoni z punktu na powierzchni ciała (nadgarstek nad nim, wnętrze dłoni do ciała); na ładownicy przyklejona do klapy.</summary>
+        private void ApplyTouchPose(float stature)
+        {
             var (point, normal) = BodyTouch.PointOf(_touchPoint, stature, touchSettings.GearThickness);
             var o = new PocketOpening(point, normal, Vector3.up);
             var goal = (transform.TransformPoint(ReachPath.WristAt(o, reachSettings)), transform.rotation * ReachPath.HandRotation(o, HandPoses.Palm(_touchHand)));
@@ -203,20 +213,6 @@ namespace Strefa.Inventory
             var (hint, weight) = ReachPath.ElbowHint(transform.InverseTransformPoint(shoulder), point, _touchHand, reachSettings);
             _reachElbow[(int)_touchHand] = weight;
             _reachElbowHint[(int)_touchHand] = transform.TransformPoint(hint);
-
-            int index = BodyTouch.PocketUnder(_touchPoint, _touchPoints, _touchIndex, stature, touchSettings);
-            if (index != _touchIndex)
-            {
-                _touchIndex = index;
-                var pocket = TouchedPocket;
-                if (pocket != null)
-                {
-                    PocketTouched?.Invoke(pocket);
-                    if (touchSound != null) AudioSource.PlayClipAtPoint(touchSound, transform.TransformPoint(point), 0.5f);
-                }
-            }
-            DebugOverlay.SetLine("H: dotyk", $"{(_touchHand == Hand.Right ? "prawa" : "lewa")} dłoń, kąt {_touchPoint.Angle:0}°, wysokość {_touchPoint.Height:0.00} m" +
-                $"{(TouchedPocket != null ? $", pod palcami: {TouchedPocket.Spec.DisplayName}" : "")}");
         }
 
         /// <summary>Koniec dotyku bez sięgnięcia: dłoń wraca na broń.</summary>
@@ -273,13 +269,6 @@ namespace Strefa.Inventory
         }
 
         // --- Do testów i zrzutów (bez myszy) ---
-
-        /// <summary>Przesuwa znacznik dłoni planszy (układ schematu) albo dłoń dotyku (piksele myszy).</summary>
-        public void PointBoard(Vector2 schematicPoint)
-        {
-            _boardCursor = BodySchematic.MoveCursor(schematicPoint, Vector2.zero);
-            _boardHover = BodySchematic.MarkerAt(_schematic, _boardCursor, _boardHover);
-        }
 
         /// <summary>Ustawia dłoń dotyku w punkcie powierzchni (kąt, wysokość) i odświeża kieszeń pod palcami.</summary>
         public void PointTouch(SurfacePoint point)

@@ -1,7 +1,5 @@
 using NUnit.Framework;
-using System.Collections.Generic;
 using Strefa.Inventory;
-using Strefa.UI;
 using UnityEngine;
 
 namespace Strefa.Tests
@@ -172,42 +170,6 @@ namespace Strefa.Tests
             Assert.AreEqual(Hand.Right, BodyTouch.HandFor(60f, Hand.Left, 45f, 10f));
             Assert.AreEqual(Hand.Right, BodyTouch.HandFor(40f, Hand.Right, 45f, 10f), "przy granicy zostaje prawa");
             Assert.AreEqual(Hand.Left, BodyTouch.HandFor(-120f, Hand.Right, 45f, 10f), "tył lewej strony");
-        }
-    }
-
-    public class BoardCursorTests
-    {
-        private static List<SchematicMarker> Markers() => new List<SchematicMarker>
-        {
-            new SchematicMarker { Point = new Vector2(-0.1f, 0.70f) }, // ładownica wyżej
-            new SchematicMarker { Point = new Vector2(-0.1f, 0.62f) }, // ładownica niżej, ta sama kolumna
-            new SchematicMarker { Point = new Vector2(0.12f, 0.55f) },
-        };
-
-        [Test]
-        public void MarkerAt_PicksNearestWithinRadius_StackedPouchesSeparate()
-        {
-            var m = Markers();
-            Assert.AreEqual(0, BodySchematic.MarkerAt(m, new Vector2(-0.1f, 0.71f), -1));
-            Assert.AreEqual(1, BodySchematic.MarkerAt(m, new Vector2(-0.1f, 0.61f), -1));
-            Assert.AreEqual(-1, BodySchematic.MarkerAt(m, new Vector2(0.3f, 0.3f), -1));
-        }
-
-        [Test]
-        public void MarkerAt_KeepsCurrentNearEdge()
-        {
-            var m = Markers();
-            var p = new Vector2(0.12f + BodySchematic.CursorRadius * 1.2f, 0.55f);
-            Assert.AreEqual(-1, BodySchematic.MarkerAt(m, p, -1));
-            Assert.AreEqual(2, BodySchematic.MarkerAt(m, p, 2));
-        }
-
-        [Test]
-        public void MoveCursor_StaysOnBoard()
-        {
-            var c = BodySchematic.MoveCursor(BodySchematic.CursorStart, new Vector2(5f, -5f));
-            Assert.AreEqual(0.5f, c.x, 1e-5f);
-            Assert.AreEqual(0f, c.y, 1e-5f);
         }
     }
 }
