@@ -238,6 +238,9 @@ namespace Strefa.Body
         private TorsoOutline _outline;
         private float _outlineAt = float.NegativeInfinity;
         private int _outlineSig, _weaponSig;
+        private Quaternion _clearRot = Quaternion.identity;
+        private Vector3 _clearOrigin;
+        private bool _clearValid;
         private readonly List<Vector3> _weaponLocal = new List<Vector3>();
         private readonly List<Vector3> _weaponFrame = new List<Vector3>();
         private Mesh _bake;
@@ -322,7 +325,7 @@ namespace Strefa.Body
         /// O ile (m) przesunąć broń do przodu tułowia, żeby żaden jej punkt (poza kolbą w dołku) nie był w ciele
         /// ani oporządzeniu. Obrys tułowia i punkty broni są liczone od nowa co <see cref="TorsoClearanceSettings.RebuildInterval"/>.
         /// </summary>
-        private float UpdateClearance(Transform holder, Vector3 holderPos, Quaternion holderRot, Quaternion frameRot)
+        private float UpdateClearance(Transform holder, Vector3 holderPos, Quaternion holderRot, Quaternion frameRot, WeaponRig rig, float rightW, float leftW)
         {
             var chest = spine != null && spine.Length > 0 ? spine[spine.Length - 1] : null;
             if (chest == null) return 0f;
@@ -347,12 +350,49 @@ namespace Strefa.Body
                 if ((w - stock).sqrMagnitude < stockR2 && p.z >= stockDepth) continue;
                 _weaponFrame.Add(p);
             }
+            // Ręce: odcinek od chwytu w stronę barku (krótka broń, np. pistolet, trzymana blisko ciała wpychałaby ręce w kamizelkę).
+            AddForearm(rig != null ? rig.RightGrip : null, rightUpperArm, rightW, holder, holderPos, holderRot, inv, chest.position);
+            AddForearm(rig != null ? rig.LeftGrip : null, leftUpperArm, leftW, holder, holderPos, holderRot, inv, chest.position);
             float need = _outline.Penetration(_weaponFrame, clearance.Clearance);
+            _clearRot = frameRot; _clearOrigin = chest.position; _clearValid = true;
             ClearancePush = Mathf.Max(need, Mathf.MoveTowards(ClearancePush, need, clearance.ReleaseSpeed * Time.deltaTime));
             return ClearancePush;
         }
 
         /// <summary>Nazwa kości bez sufiksu kształtu (siatki skórowane wiążą się z kośćmi *_Shape).</summary>
+        /// <summary>
+        /// Gdy ramię (od połowy w dół), łokieć albo początek przedramienia są w obrysie tułowia z oporządzeniem, zwraca biegun łokcia
+        /// wyprowadzony na bok (strona <paramref name="side"/>: +1 prawa, −1 lewa) poza krawędź obrysu na wysokości łokcia.
+        /// </summary>
+        private bool ElbowOutside(Transform upper, Transform lower, Transform hand, float side, out Vector3 hint)
+        {
+            hint = default;
+            if (_outline == null || _outline.CellCount == 0 || upper == null || lower == null || hand == null || !_clearValid) return false;
+            var inv = Quaternion.Inverse(_clearRot);
+            Vector3 L(Vector3 w) => inv * (w - _clearOrigin);
+            Vector3 s = upper.position, e = lower.position, h = hand.position;
+            bool inside = _outline.Contains(L(e)) || _outline.Contains(L(Vector3.Lerp(s, e, 0.6f))) || _outline.Contains(L(Vector3.Lerp(s, e, 0.8f)))
+                || _outline.Contains(L(Vector3.Lerp(e, h, 0.25f)));
+            var el = L(e);
+            if (!inside) return false;
+            float edge = _outline.EdgeX(el.y, side);
+            if (float.IsNaN(edge)) return false;
+            var target = new Vector3(edge + side * clearance.ElbowMargin, el.y, el.z);
+            hint = _clearOrigin + _clearRot * target;
+            return true;
+        }
+
+        private void AddForearm(Transform grip, Transform shoulder, float weight, Transform holder, Vector3 holderPos, Quaternion holderRot, Quaternion inv, Vector3 origin)
+        {
+            if (grip == null || shoulder == null || weight < 0.5f) return;
+            var local = Quaternion.Inverse(holder.rotation) * (grip.position - holder.position);
+            var hand = holderPos + holderRot * local;
+            var toShoulder = shoulder.position - hand;
+            float len = toShoulder.magnitude * clearance.ArmShare; // ręka prawie prosta: łokieć blisko linii bark–dłoń
+            var dir = toShoulder.normalized;
+            for (int i = 1; i <= 4; i++) _weaponFrame.Add(inv * (hand + dir * (len * i / 4f) - origin));
+        }
+
         private static string BoneName(Transform t) =>
             t.name.EndsWith(SkeletonLayout.ShapeSuffix) ? t.name.Substring(0, t.name.Length - SkeletonLayout.ShapeSuffix.Length) : t.name;
 
@@ -604,7 +644,7 @@ namespace Strefa.Body
                 }
                 // Broń poza celowaniem i pasem nie wchodzi w tułów ani oporządzenie: odsunięcie do przodu wg obrysu.
                 float clearW = (1f - ads) * (1f - sling);
-                if (clearW > 0.001f) holderPos += (body * torso) * Vector3.forward * (UpdateClearance(holder, holderPos, holderRot, body * torso) * clearW);
+                if (clearW > 0.001f) holderPos += (body * torso) * Vector3.forward * (UpdateClearance(holder, holderPos, holderRot, body * torso, rig, rw * (1f - sling), weapon.LeftHandWeight * (1f - sling)) * clearW);
                 else ClearancePush = 0f;
                 holder.SetPositionAndRotation(holderPos, holderRot);
 
@@ -629,6 +669,9 @@ namespace Strefa.Body
                 var (rWrist, rWristRot) = HandGripMath.WristPose(rightFingers, rightHand, rHandPoint, rHandGrip, rig.RightGripRadius);
                 RightWristTarget = rWrist;
                 TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, Vector3.Lerp(rFreePos, rWrist, rGrip), rHint, 1f, ElbowFlex);
+                // Ramię i łokieć nie przechodzą przez kamizelkę: łokieć wyprowadzony na bok poza obrys tułowia.
+                if (ElbowOutside(rightUpperArm, rightLowerArm, rightHand, 1f, out var rOut))
+                    TwoBoneIK.Solve(rightUpperArm, rightLowerArm, rightHand, Vector3.Lerp(rFreePos, rWrist, rGrip), rOut, 1f, ElbowFlex);
                 if (rightHand != null) rightHand.rotation = Quaternion.Slerp(rFreeRot, rWristRot, rGrip);
 
                 // Bez prawej dłoni broń trzyma lewa (chyba że broń jest na pasie).
@@ -686,6 +729,8 @@ namespace Strefa.Body
                 }
                 LeftWristTarget = lWrist;
                 TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, lWrist, lw), lHint, 1f, ElbowFlex);
+                if (ElbowOutside(leftUpperArm, leftLowerArm, leftHand, -1f, out var lOut))
+                    TwoBoneIK.Solve(leftUpperArm, leftLowerArm, leftHand, Vector3.Lerp(restPos, lWrist, lw), lOut, 1f, ElbowFlex);
                 if (leftHand != null) leftHand.rotation = Quaternion.Slerp(restRot, lWristRot, lw);
                 LeftWristAngles = MeasureWrist(leftFingers, leftLowerArm, leftHand);
                 LeftElbowAboveWrist = leftLowerArm != null && leftHand != null ? Vector3.Dot(leftLowerArm.position - leftHand.position, body * Vector3.up) : 0f;

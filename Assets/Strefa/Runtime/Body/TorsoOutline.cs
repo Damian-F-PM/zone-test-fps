@@ -11,6 +11,10 @@ namespace Strefa.Body
         public float Clearance = 0.025f;
         [Tooltip("Promień (m) wokół dołka strzeleckiego, w którym broń może dotykać ciała (kolba w ramieniu).")]
         public float StockZone = 0.12f;
+        [Tooltip("Jaka część linii dłoń → bark (od dłoni) też ma być przed tułowiem (przedramię i łokieć, gdy ręka jest prawie prosta).")]
+        public float ArmShare = 0.6f;
+        [Tooltip("Łokieć wyprowadzony tyle (m) poza boczną krawędź obrysu, gdy ramię wchodziłoby w kamizelkę.")]
+        public float ElbowMargin = 0.04f;
         [Tooltip("Rozmiar komórki obrysu (m): siatka w płaszczyźnie bok-pion tułowia.")]
         public float CellSize = 0.04f;
         [Tooltip("Co ile sekund sprawdzać, czy zmieniło się oporządzenie albo broń (wtedy obrys / punkty broni od nowa).")]
@@ -56,6 +60,23 @@ namespace Strefa.Body
                     float u = (float)i / n, v = (float)j / n;
                     Add(a + (b - a) * u + (c - a) * v);
                 }
+        }
+
+        /// <summary>Punkt wewnątrz obrysu (między tyłem a przodem swojej komórki).</summary>
+        public bool Contains(Vector3 p) => _cells.TryGetValue(Key(p), out var c) && p.z > c.back && p.z < c.front;
+
+        /// <summary>Boczna krawędź obrysu na wysokości <paramref name="y"/> (x, strona +1 prawa / −1 lewa); NaN, gdy na tej wysokości nic nie ma.</summary>
+        public float EdgeX(float y, float side)
+        {
+            int row = Mathf.FloorToInt(y / CellSize);
+            float edge = float.NaN;
+            foreach (var k in _cells.Keys)
+            {
+                if (k.Item2 != row) continue;
+                float x = side > 0f ? (k.Item1 + 1) * CellSize : k.Item1 * CellSize;
+                if (float.IsNaN(edge) || x * side > edge * side) edge = x;
+            }
+            return edge;
         }
 
         /// <summary>Przód powierzchni w punkcie (x, y) albo null, gdy tam nie ma ciała.</summary>

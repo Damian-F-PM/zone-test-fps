@@ -29,6 +29,39 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Strafing_FeetNeverCross_NoSplits()
+        {
+            foreach (float dir in new[] { 2.5f, -2.5f, 1.6f, -1.6f, 1f, -1f })
+            {
+                var g = new GaitModel(new GaitSettings());
+                g.Reset(Vector3.zero, 0f, Flat);
+                var v = new Vector3(dir, 0f, 0f);
+                var body = Vector3.zero;
+                for (int i = 0; i < 240; i++)
+                {
+                    body += v / 60f;
+                    g.Step(body, v, 0f, 1f / 60f, Flat);
+                    float l = g.Current(0, body, v, 0f, Flat).position.x, r = g.Current(1, body, v, 0f, Flat).position.x;
+                    Assert.That(r - l, Is.GreaterThan(0.05f), $"nogi się krzyżują (krok {i}, kierunek {dir})");
+                    Assert.That(r - l, Is.LessThan(0.8f), $"szpagat (krok {i}, kierunek {dir})");
+                }
+                Assert.That(g.Steps, Is.GreaterThan(4), "stopy idą za ciałem");
+                Assert.That(Mathf.Abs((g.Feet[0].Planted.x + g.Feet[1].Planted.x) * 0.5f - body.x), Is.LessThan(0.6f), "stopy nadążają za ciałem");
+            }
+        }
+
+        [Test]
+        public void FastStrafing_FeetKeepUpWithBody()
+        {
+            var g = new GaitModel(new GaitSettings());
+            g.Reset(Vector3.zero, 0f, Flat);
+            var v = new Vector3(2.5f, 0f, 0f);
+            var body = Vector3.zero;
+            for (int i = 0; i < 240; i++) { body += v / 60f; g.Step(body, v, 0f, 1f / 60f, Flat); }
+            Assert.That(Mathf.Abs((g.Feet[0].Planted.x + g.Feet[1].Planted.x) * 0.5f - body.x), Is.LessThan(0.5f), "przy 2,5 m/s w bok stopy nadążają");
+        }
+
+        [Test]
         public void StanceWidth_WideStanding_NarrowWalking_SettlesWideAfterStop()
         {
             var g = new GaitModel(new GaitSettings());

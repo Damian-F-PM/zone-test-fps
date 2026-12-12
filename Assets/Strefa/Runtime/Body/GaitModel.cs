@@ -9,6 +9,11 @@ namespace Strefa.Body
     {
         [Tooltip("Rozstaw stóp od osi ciała w ruchu (m).")] public float HalfWidth = 0.11f;
         [Tooltip("Rozstaw stóp od osi ciała w miejscu (m): mniej więcej szerokość barków, stabilna postawa.")] public float StandHalfWidth = 0.17f;
+        [Tooltip("Najmniejszy rozstaw stóp w poprzek (m): stopa nie staje bliżej drugiej ani po jej drugiej stronie (marsz w bok bez krzyżowania nóg).")] public float MinStanceGap = 0.12f;
+        [Tooltip("Największy rozstaw stóp w poprzek (m) przy stawianiu kroku.")] public float MaxStanceWidth = 0.75f;
+        [Tooltip("Największe wyprzedzenie kroku w bok (m) przy marszu w bok.")] public float MaxSideLead = 0.25f;
+        [Tooltip("Czas przeniesienia stopy przy szybkim marszu w bok (s): krótkie, szybkie dostawianie zamiast krzyżowania nóg.")] public float MinSideStepDuration = 0.1f;
+        [Tooltip("Prędkość w bok (m/s), przy której krok w bok jest najkrótszy.")] public float FastSideSpeed = 2f;
         [Tooltip("Od tej prędkości (m/s) stopy stawiane są w rozstawie ruchu; wolniej rozstaw rośnie do rozstawu w miejscu.")] public float WidthSpeed = 1.2f;
         [Tooltip("Stopa zostaje w miejscu, dopóki jej miejsce docelowe nie odjedzie dalej niż tyle (m).")] public float StepThreshold = 0.20f;
         [Tooltip("Przy ruchu stopa ląduje tyle sekund ruchu przed ciałem.")] public float LeadTime = 0.22f;
@@ -59,10 +64,33 @@ namespace Strefa.Body
         /// <summary>Miejsce stopy przy ciele (z wyprzedzeniem prędkości), rzucone na ziemię.</summary>
         public Vector3 Home(int foot, Vector3 body, Vector3 velocity, float yaw, GroundQuery ground, out Vector3 normal)
         {
-            var p = body + Quaternion.Euler(0f, yaw, 0f) * new Vector3(Side(foot) * HalfWidthAt(velocity.magnitude), 0f, 0f) + velocity * Settings.LeadTime;
+            var rot = Quaternion.Euler(0f, yaw, 0f);
+            // Wyprzedzenie kroku: w bok najwyżej MaxSideLead (marsz w bok nie rozrzuca nóg), do przodu i do tyłu bez zmian.
+            var lead = Quaternion.Inverse(rot) * (velocity * Settings.LeadTime);
+            lead.x = Mathf.Clamp(lead.x, -Settings.MaxSideLead, Settings.MaxSideLead);
+            var p = body + rot * (new Vector3(Side(foot) * HalfWidthAt(velocity.magnitude), 0f, 0f) + lead);
             normal = Vector3.up;
             if (ground != null && ground(p, out var g, out var n)) { normal = n; return g; }
             return new Vector3(p.x, body.y, p.z);
+        }
+
+        /// <summary>
+        /// Miejsce, w które stopa stawia krok: jej miejsce przy ciele, ale nigdy po drugiej stronie stojącej drugiej stopy
+        /// (marsz w bok: stopa z tyłu dostawia się do przedniej, nogi się nie krzyżują) ani dalej od niej niż <see cref="GaitSettings.MaxStanceWidth"/>.
+        /// </summary>
+        public Vector3 Target(int foot, Vector3 body, Vector3 velocity, float yaw, GroundQuery ground, out Vector3 normal)
+        {
+            var home = Home(foot, body, velocity, yaw, ground, out normal);
+            var other = Feet[1 - foot];
+            if (other.Swinging) return home;
+            var right = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
+            float side = Side(foot);
+            float gap = Vector3.Dot(home - other.Planted, right) * side; // >0: stopa po swojej stronie drugiej
+            float clamped = Mathf.Clamp(gap, Settings.MinStanceGap, Settings.MaxStanceWidth);
+            if (Mathf.Approximately(clamped, gap)) return home;
+            var p = home + right * (side * (clamped - gap));
+            if (ground != null && ground(p, out var g, out var n)) { normal = n; return g; }
+            return new Vector3(p.x, home.y, p.z);
         }
 
         /// <summary>Rozstaw stóp od osi ciała przy prędkości <paramref name="speed"/>: w miejscu szerzej (barki), w ruchu węziej.</summary>
@@ -88,6 +116,8 @@ namespace Strefa.Body
             float speed = new Vector3(velocity.x, 0f, velocity.z).magnitude;
             _still = speed < 0.05f ? _still + dt : 0f;
             float duration = Mathf.Lerp(Settings.StepDuration, Settings.MinStepDuration, Mathf.Clamp01(speed / Mathf.Max(0.01f, Settings.FastSpeed)));
+            float sideSpeed = Mathf.Abs(Vector3.Dot(velocity, Quaternion.Euler(0f, yaw, 0f) * Vector3.right));
+            duration = Mathf.Min(duration, Mathf.Lerp(Settings.StepDuration, Settings.MinSideStepDuration, Mathf.Clamp01(sideSpeed / Mathf.Max(0.01f, Settings.FastSideSpeed))));
 
             bool anySwinging = false;
             for (int i = 0; i < 2; i++)
@@ -97,7 +127,7 @@ namespace Strefa.Body
                 f.T += dt / duration;
                 if (f.T >= 1f)
                 {
-                    f.Planted = Home(i, body, velocity, yaw, ground, out f.Normal);
+                    f.Planted = Target(i, body, velocity, yaw, ground, out f.Normal);
                     f.Yaw = yaw;
                     f.Swinging = false;
                     f.T = 0f;
@@ -110,7 +140,7 @@ namespace Strefa.Body
             int best = -1; float bestNeed = 1f;
             for (int i = 0; i < 2; i++)
             {
-                var home = Home(i, body, velocity, yaw, ground, out _);
+                var home = Target(i, body, velocity, yaw, ground, out _);
                 var d = home - Feet[i].Planted; d.y = 0f;
                 float need = Mathf.Max(d.magnitude / Settings.StepThreshold, Mathf.Abs(Mathf.DeltaAngle(Feet[i].Yaw, yaw)) / Settings.TurnThreshold);
                 float turn = Mathf.Abs(Mathf.DeltaAngle(Feet[i].Yaw, yaw));
@@ -135,7 +165,7 @@ namespace Strefa.Body
         {
             var f = Feet[foot];
             if (!f.Swinging) return (f.Planted, f.Yaw, f.Normal);
-            var target = Home(foot, body, velocity, yaw, ground, out var n);
+            var target = Target(foot, body, velocity, yaw, ground, out var n);
             float t = Mathf.SmoothStep(0f, 1f, f.T);
             var p = Vector3.Lerp(f.From, target, t);
             float lift = Mathf.Max(0f, Mathf.Max(f.From.y, target.y) - p.y);
