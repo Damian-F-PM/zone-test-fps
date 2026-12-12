@@ -17,6 +17,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | --- | --- |
 | Chodzenie | W, S, A, D |
 | Low ready / przed siebie / high ready | kółko myszy (w górę podnosi, w dół opuszcza) |
+| Tryby postaw (same, bez klawisza; F3: „Tryb postaw”): PPM = walka (postawy jak wyżej); 30 s bez strzału i celowania = patrol: low ready → compressed low ready, przed siebie → broń przy biodrze (strzał z biodra, najszybsze celowanie), high ready → karabin na prawym ramieniu (ręce wolne) | PPM, kółko |
 | Celowanie przez przyrządy (ADS) | prawy przycisk myszy (przytrzymany; z low/high ready, także narzuconego przy kieszeniach, i ze sprintu taktycznego od razu do przyrządów, bez czekania na przejście postawy) |
 | Strzał: pojedynczy (kliknięcie), seria (kliknięcie, cała seria), ciągły (trzymany LPM). Szybkostrzelność z konfiguracji broni; broń powtarzalna i pompka strzelają w tempie przeładowania | lewy przycisk myszy, gdy kursor jest zablokowany |
 | Tryb ognia: następna pozycja przełącznika (tryby z konfiguracji, np. AK pojedynczy / ciągły, M16A2 pojedynczy / seria 3, PKM tylko ciągły); pozycja zostaje przy broni | X |

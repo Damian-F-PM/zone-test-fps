@@ -49,6 +49,10 @@ namespace Strefa.Weapons
         public WeaponPose LowReadyPose = new WeaponPose(new Vector3(0f, -0.03f, 0.02f), new Vector3(40f, -8f, 0f));
         // Wysoko i blisko kamery: broń dobrze widać, gdy ręka sięga do kieszeni (domyślna postawa sięgania).
         public WeaponPose HighReadyPose = new WeaponPose(new Vector3(0f, -0.12f, 0.06f), new Vector3(-50f, -6f, 0f));
+        [Tooltip("Patrol, low ready: compressed low ready – broń przyciągnięta do klatki obiema rękami, lufą mocno w dół (szybkie celowanie).")]
+        public WeaponPose CompressedLowReadyPose = new WeaponPose(new Vector3(-0.03f, -0.05f, -0.08f), new Vector3(60f, -12f, 0f));
+        [Tooltip("Patrol, przed siebie: broń przy biodrze, kolba pod pachą, lufa lekko w dół (strzał z biodra).")]
+        public WeaponPose HipPose = new WeaponPose(new Vector3(0.02f, -0.22f, 0.02f), new Vector3(10f, -3f, 0f));
 
         [Header("Broń w prawej dłoni, kolba poza ramieniem (np. przeładowanie); względem dołka, w układzie tułowia")]
         public WeaponPose HandHeldPose = new WeaponPose(new Vector3(-0.06f, -0.10f, 0.08f), new Vector3(10f, -35f, -30f));
@@ -120,6 +124,16 @@ namespace Strefa.Weapons
         public int MagazineCapacity = 30;
         [Tooltip("Mnożnik czasu wszystkich faz przeładowania (1 = ok. 2,1 s z zatrzymaniem, 2,0 s z pustego).")]
         public float ReloadTimeScale = 1f;
+
+        /// <summary>Poza dla noszenia broni (tryb walki: postawy gotowości; patrol: compressed low ready, biodro; na ramieniu jak high ready, broń i tak na pasie).</summary>
+        public WeaponPose PoseFor(WeaponCarry carry) => carry switch
+        {
+            WeaponCarry.CompressedLowReady => CompressedLowReadyPose,
+            WeaponCarry.Hip => HipPose,
+            WeaponCarry.LowReady => LowReadyPose,
+            WeaponCarry.HighReady or WeaponCarry.Slung => HighReadyPose,
+            _ => ForwardPose,
+        };
 
         public WeaponPose PoseFor(ReadyStance stance) => stance switch
         {

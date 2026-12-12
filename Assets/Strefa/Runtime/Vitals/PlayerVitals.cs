@@ -88,7 +88,7 @@ namespace Strefa.Vitals
             if (weapon != null && weapon.Weapon != null)
             {
                 c.Slung = weapon.SlingWeight > 0.5f;
-                c.WeaponRaised = !c.Slung && weapon.EffectiveStance == ReadyStance.Forward && weapon.ShoulderWeight > 0.5f && weapon.RightHandWeight > 0.5f;
+                c.WeaponRaised = !c.Slung && weapon.EffectiveStance == ReadyStance.Forward && !weapon.HipCarry && weapon.ShoulderWeight > 0.5f && weapon.RightHandWeight > 0.5f;
                 c.OneHanded = c.WeaponRaised && weapon.LeftHandWeight < 0.5f;
                 c.Ads = weapon.AdsWeight;
                 c.WeaponMoment = weapon.Weapon.HoldMoment;

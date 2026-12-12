@@ -22,6 +22,12 @@ namespace Strefa.Weapons
 
         [SerializeField] private WeaponAmmo ammo = new WeaponAmmo();
 
+        [Header("Tryb postaw: walka / patrol")]
+        [SerializeField] private CombatModeSettings combatMode = new CombatModeSettings();
+        private readonly CombatModeModel _combat = new CombatModeModel();
+        private readonly object _patrolSling = new object();
+        private float _adsBoost = 1f;
+
         [Header("Kolizja lufy")]
         [SerializeField] private WeaponCollisionSettings collision = new WeaponCollisionSettings();
         [SerializeField] private Transform shoulderPocket;
@@ -45,6 +51,12 @@ namespace Strefa.Weapons
             AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f && _hands.Targets.RightHand > 0.95f && _hands.Targets.Sling < 0.05f);
         /// <summary>Pozycja narzucona przez inny system (np. low ready przy patrzeniu na kieszenie); przeszkoda ma pierwszeństwo.</summary>
         public ReadyStance? StanceOverride { get => _hands.StanceOverride; set => _hands.SetDirectStance(value); }
+        /// <summary>Tryb postaw (walka / patrol) i noszenie broni z niego.</summary>
+        public CombatModeModel Combat => _combat;
+        public CombatModeSettings CombatSettings => combatMode;
+        public WeaponCarry Carry { get; private set; } = WeaponCarry.Forward;
+        /// <summary>Broń przy biodrze (patrol): strzał z biodra, bez obciążenia rąk jak przy broni w górze.</summary>
+        public bool HipCarry => Carry == WeaponCarry.Hip;
         /// <summary>Model rąk: żądania (pas, obie ręce, jedna ręka, postawa) zamiast bezpośrednich celów.</summary>
         public HandsModel Hands => _hands;
         public ReadyStance? ForcedStance => _forced;
@@ -177,10 +189,11 @@ namespace Strefa.Weapons
             // PPM z low/high ready od razu wyprowadza broń przed siebie (celowanie ma pierwszeństwo nad przejściami postaw).
             if (input != null && input.AimPressedThisFrame) stance = ReadyStance.Forward;
             AimRequested = ForceAim || (input != null && input.Aim);
+            UpdateCombatMode();
 
             UpdateCollision(def, dt);
 
-            var target = def.PoseFor(EffectiveStance);
+            var target = def.PoseFor(Carry);
             if (!_initialized) { _smoother.Snap(target); _initialized = true; }
             _smoother.Step(target, dt, def.PositionSmoothTime, def.RotationSharpness);
 
@@ -188,7 +201,8 @@ namespace Strefa.Weapons
             Vector2 lookDeg = input != null && !input.Freelook ? input.LookDelta * sensitivity : Vector2.zero;
             // Swobodne celowanie ma własną bezwładność broni względem kamery, więc kołysanie od myszy wtedy odpada.
             bool freeAim = look != null && look.FreeAimEnabled;
-            Vector2 swayTarget = freeAim ? Vector2.zero : Vector2.ClampMagnitude(-lookDeg * def.SwayPerDegree, def.MaxSwayDegrees);
+            Vector2 swayTarget = freeAim && !HipCarry ? Vector2.zero : Vector2.ClampMagnitude(-lookDeg * def.SwayPerDegree, def.MaxSwayDegrees);
+            if (HipCarry) swayTarget *= combatMode.HipSwayScale; // przy biodrze lufa mocno się kołysze
             _sway = Vector2.SmoothDamp(_sway, swayTarget, ref _swayVelocity, def.SwaySmoothTime, Mathf.Infinity, dt);
 
             var anchors = _hands.Targets;
@@ -198,14 +212,15 @@ namespace Strefa.Weapons
             SlingWeight = Mathf.MoveTowards(SlingWeight, anchors.Sling, def.AnchorBlendSpeed * 0.6f * dt);
             // Dłoń przesuwa się po łożu w ok. 0,6 s; pochylenie idzie za bronią w górze.
             GripFatigue = Mathf.MoveTowards(GripFatigue, _gripFatigueTarget, dt / 0.6f);
-            bool raised = EffectiveStance == ReadyStance.Forward && SlingWeight < 0.05f && RightHandWeight > 0.95f && LeftHandWeight > 0.95f;
+            bool raised = EffectiveStance == ReadyStance.Forward && !HipCarry && SlingWeight < 0.05f && RightHandWeight > 0.95f && LeftHandWeight > 0.95f;
             RaisedWeight = Mathf.MoveTowards(RaisedWeight, raised ? ShoulderWeight : 0f, 3f * dt);
 
             bool sprinting = input != null && input.Sprint && motor != null && motor.IsMoving;
             bool aiming = AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f
                           && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, anchors.Shoulder, LeftHandWeight, sprinting);
             AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale
-                * GripScale(def.RestedAdsSpeedScale, def.TiredAdsSpeedScale) * dt);
+                * GripScale(def.RestedAdsSpeedScale, def.TiredAdsSpeedScale) * (aiming ? _adsBoost : 1f) * dt);
+            if (!AimRequested || AdsWeight >= 1f) _adsBoost = 1f;
             if (look != null)
             {
                 look.FreeAimAds = AdsWeight;
@@ -215,6 +230,9 @@ namespace Strefa.Weapons
             UpdateRecoilPlant(def);
             _recoil.Step(dt);
 
+            DebugOverlay.SetLine("Tryb postaw", _combat.Mode == CombatMode.Patrol
+                ? $"patrol, {CombatModeModel.DisplayName(Carry)}"
+                : $"walka, {CombatModeModel.DisplayName(Carry)} (patrol za {_combat.TimeToPatrol(Time.time, combatMode):0} s)");
             DebugOverlay.SetLine("Broń", $"{def.DisplayName}, ogień {Weapon.Selector.CurrentName} (X), {ReadyStanceLogic.DisplayName(EffectiveStance)}{(_forced.HasValue ? " (wymuszona przez przeszkodę)" : "")}{(CanFire ? "" : ", strzał zablokowany")}");
             DebugOverlay.SetLine("Lufa", $"długość {weapon.Length:0.00} m{(weapon.SuppressorAttached ? " z tłumikiem" : "")}, wnikanie {_penetration * 100f:0} cm, cofnięcie {_retract * 100f:0} cm");
             DebugOverlay.SetLine("Kolba w dołku / lewa dłoń", $"{ShoulderWeight:0.00} / {LeftHandWeight:0.00}, prawa {RightHandWeight:0.00}, pas {SlingWeight:0.00}");
@@ -226,6 +244,29 @@ namespace Strefa.Weapons
         {
             if (look != null) look.FreeAimActive = 0f;
         }
+
+        /// <summary>
+        /// Tryb walki / patrolu (PPM albo strzał = walka, po <see cref="CombatModeSettings.PatrolAfter"/> s patrol) i noszenie broni.
+        /// Patrol: low ready → compressed low ready, przed siebie → biodro, high ready (wybrane przez gracza) → karabin na prawe ramię (pas).
+        /// Wejście w celowanie z compressed low ready albo z biodra jest szybsze.
+        /// </summary>
+        private void UpdateCombatMode()
+        {
+            var before = Carry;
+            var mode = _combat.Tick(Time.time, AimRequested, LastShotTime, combatMode);
+            var effective = EffectiveStance;
+            var carry = CombatModeModel.CarryFor(mode, effective);
+            // Na ramię tylko z high ready wybranego przez gracza (nie w sprincie taktycznym, nie przy przeszkodzie ani postawie narzuconej).
+            if (carry == WeaponCarry.Slung && (stance != ReadyStance.HighReady || _forced.HasValue || StanceOverride.HasValue)) carry = WeaponCarry.HighReady;
+            Carry = carry;
+            bool sling = carry == WeaponCarry.Slung;
+            if (sling && !_hands.Holds(_patrolSling)) _hands.ClaimSling(_patrolSling);
+            else if (!sling && _hands.Holds(_patrolSling)) _hands.Release(_patrolSling);
+            if (AimRequested && before != carry) _adsBoost = CombatModeModel.AdsSpeedFrom(before, combatMode);
+        }
+
+        /// <summary>Tryb postaw wymuszony (debug, zrzuty).</summary>
+        public void ForceCombatMode(CombatMode mode) { _combat.Force(mode, Time.time, combatMode); UpdateCombatMode(); }
 
         /// <summary>Sprawdza drogę lufy w pozie „przed siebie” i decyduje o cofnięciu lub wymuszonej pozycji.</summary>
         private void UpdateCollision(WeaponDefinition def, float dt)
