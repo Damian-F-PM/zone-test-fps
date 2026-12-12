@@ -267,5 +267,65 @@ namespace Strefa.Tests
             Assert.AreEqual(3, small.Panels.Count);
             Assert.GreaterOrEqual(small.Cell, 24f);
         }
+
+        [Test]
+        public void Deposit_KeepsOnlyPouchesWithContentsAndLooseItems()
+        {
+            var d = new ItemDeposit();
+            var empty = P("pouch_mag_double").CreateItem();
+            var full = P("pouch_mag_double").CreateItem();
+            InventoryQuery.PocketsOf(full).Single().TryAdd(New("mag_stanag30"));
+            Assert.IsFalse(d.Add(empty), "Pusta ładownica wraca do puli");
+            Assert.IsTrue(d.Add(full), "Ładownica z zawartością do skrzyni");
+            Assert.IsFalse(d.Add(full), "Drugi raz nie");
+            Assert.IsTrue(d.Add(New("rope_15")), "Odpięty przedmiot do skrzyni");
+            Assert.AreEqual(2, d.Count);
+        }
+
+        [Test]
+        public void Deposit_UnpackLeavesWhatDoesNotFit_EmptyPouchLeaves()
+        {
+            var d = new ItemDeposit();
+            var full = P("pouch_mag_double").CreateItem();
+            var pocket = InventoryQuery.PocketsOf(full).Single();
+            pocket.TryAdd(New("mag_stanag30"));
+            pocket.TryAdd(New("mag_stanag30"));
+            d.Add(full);
+            int accepted = 0;
+            Assert.AreEqual(1, d.Unpack(full, _ => accepted++ == 0), "Przyjęty tylko pierwszy");
+            Assert.AreEqual(1, pocket.ItemCount, "Drugi zostaje w ładownicy");
+            Assert.IsTrue(d.Contains(full));
+            Assert.AreEqual(1, d.Unpack(full, _ => true));
+            Assert.AreEqual(0, d.Count, "Opróżniona ładownica wraca do puli");
+
+            var rope = New("rope_15");
+            d.Add(rope);
+            Assert.IsFalse(d.Take(rope, _ => false));
+            CollectionAssert.Contains(d.Items, rope, "Nieprzyjęta zostaje w skrzyni");
+            Assert.IsTrue(d.Take(rope, _ => true));
+            Assert.AreEqual(0, d.Count);
+        }
+
+        [Test]
+        public void Editor_RemovedWithContentsGoesToDeposit()
+        {
+            var gear = Carrier();
+            var e = new MolleEditor(gear, new[] { P("pouch_mag_double"), P("pouch_small") }) { Deposit = new ItemDeposit() };
+            e.BeginFromPalette(0);
+            e.Drop("front", Vector2Int.zero);
+            var dbl = Molle.At(gear, "front", Vector2Int.zero);
+            InventoryQuery.PocketsOf(dbl).Single().TryAdd(New("mag_stanag30"));
+            e.BeginFromPalette(1);
+            e.Drop("front", new Vector2Int(3, 0));
+
+            Assert.IsTrue(e.RemoveAt("front", new Vector2Int(3, 0)));
+            Assert.AreEqual(0, e.Deposit.Count, "Pusta: do puli");
+            e.BeginFromGrid("front", Vector2Int.zero);
+            Assert.AreEqual(MolleDrop.Removed, e.Drop(null, default));
+            CollectionAssert.Contains(e.Deposit.Items, dbl);
+            StringAssert.Contains("skrzyni", e.Message);
+            Assert.AreEqual(1, InventoryQuery.PocketsOf(dbl).Single().ItemCount, "Z zawartością");
+        }
+
     }
 }

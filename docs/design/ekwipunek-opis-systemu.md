@@ -181,7 +181,7 @@ Każdy etap to osobna gałąź i osobny PR scalany do main.
 ## 16. Otwarte kwestie znane już teraz
 
 - Nakładki (stół MOLLE, etykiety lustra, menu kołowe) są w IMGUI i nie renderują się w testach bez okna; wygląd sprawdzany ręcznie.
-- Zdjęte na stole ładownice i przypięte rzeczy z noszonej kamizelki przepadają razem z zawartością; presety nie zapisują przypiętych przedmiotów.
+- Zdjęte na stole ładownice z zawartością i odpięte rzeczy trafiają do skrzyni „Zdjęte rzeczy” (od 2026-12-12); presety nie zapisują przypiętych przedmiotów.
 - Punkty karabińczyków i troków są stałe dla modelu (nie da się dołożyć własnego karabińczyka na dowolną pętlę).
 - Rękawice nie mają modelu (szary klocek). Brak karimaty i śpiwora, choć troki są na nie gotowe.
 
