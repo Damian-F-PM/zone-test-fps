@@ -103,7 +103,7 @@ namespace Strefa.Enemies
             if (_open != null) { TickSearch(); return; }
 
             _focus = FindBody();
-            if (pockets != null) pockets.ExternalInteractTarget = _focus != null && _focus.Dead;
+            if (pockets != null) pockets.ExternalInteractTarget = _focus != null && _focus.Searchable;
             if (_focus == null || !input.InteractPressedThisFrame) return;
             if (pockets != null && (pockets.Busy || pockets.ExternalBusy || pockets.RadialOpen || pockets.Focus != null)) return;
             if (motor != null && !motor.Low) { Show("Kucnij (C) albo połóż się, żeby przeszukać ciało."); return; }
@@ -117,7 +117,7 @@ namespace Strefa.Enemies
             float bestAngle = LookAngle;
             foreach (var body in EnemyBody.All)
             {
-                if (body == null || !body.Dead || body.Hips == null) continue;
+                if (body == null || !body.Searchable || body.Hips == null) continue;
                 var flat = body.Hips.position - transform.position;
                 flat.y = 0f;
                 if (flat.magnitude > Reach) continue;
@@ -230,7 +230,7 @@ namespace Strefa.Enemies
 
         private void TickSearch()
         {
-            if (_open == null || !_open.Dead || !_open.LaidOut) { Exit(); return; }
+            if (_open == null || !_open.Searchable || !_open.LaidOut) { Exit(); return; }
             Place(false);
             FaceBody();
             if (_ring.IsOpen) { _gaze = -1; _ring.Tick(); return; }
@@ -525,8 +525,9 @@ namespace Strefa.Enemies
                 return;
             }
 
-            string hint = _focus != null && _focus.Dead
-                ? (motor != null && !motor.Low ? $"{_focus.DisplayName} (martwy): C kucnij, F przeszukaj" : $"{_focus.DisplayName} (martwy): F przeszukaj")
+            string state = _focus != null && _focus.Dead ? "martwy" : "ranny, nie walczy";
+            string hint = _focus != null && _focus.Searchable
+                ? (motor != null && !motor.Low ? $"{_focus.DisplayName} ({state}): C kucnij, F przeszukaj" : $"{_focus.DisplayName} ({state}): F przeszukaj")
                 : null;
             if (hint == null && message == null) return;
             if (hint != null) GUI.Label(new Rect(0, y, Screen.width, 24), hint, _style);
