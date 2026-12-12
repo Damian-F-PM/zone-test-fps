@@ -222,10 +222,15 @@ namespace Strefa.Body
             : leftSupportPreset != null ? leftSupportPreset.Pose : leftSupport;
 
         [Header("Broń bez prawej dłoni")]
-        [Tooltip("Broń w samej lewej dłoni za łoże (prawa puściła chwyt, np. sięga do kieszeni): przesunięcie względem pozy w prawej dłoni (układ tułowia). Domyślnie lufą w górę przed lewym barkiem, broń w kadrze.")]
-        [SerializeField] private Vector3 leftOnlyOffset = new Vector3(0.10f, 0.05f, -0.20f);
+        [Tooltip("Broń w samej lewej dłoni za łoże (prawa puściła chwyt, np. sięga do kieszeni): przesunięcie względem pozy w prawej dłoni (układ tułowia). Lufą w dół przy biodrze: nie zasłania ładownic (low ready i przed siebie).")]
+        [SerializeField] private Vector3 leftOnlyOffset = new Vector3(-0.08f, -0.10f, 0.02f);
         [Tooltip("Obrót broni w samej lewej dłoni względem pozy w prawej dłoni (stopnie; x > 0 = lufa w dół).")]
-        [SerializeField] private Vector3 leftOnlyEuler = new Vector3(-50f, 25f, 20f);
+        [SerializeField] private Vector3 leftOnlyEuler = new Vector3(55f, -15f, 0f);
+        [Tooltip("Jak wyżej, w high ready: lufą w górę przed lewym barkiem, broń w kadrze.")]
+        [SerializeField] private Vector3 leftOnlyHighOffset = new Vector3(0.10f, 0.05f, -0.20f);
+        [SerializeField] private Vector3 leftOnlyHighEuler = new Vector3(-50f, 25f, 20f);
+        /// <summary>0..1: broń w samej lewej w pozie high ready (wygładzone za postawą broni).</summary>
+        private float _leftOnlyHigh;
         [Tooltip("Broń przewieszona na prawe ramię (umowny pas dwupunktowy, obie ręce wolne): położenie stopki kolby względem dołka strzeleckiego (układ tułowia). Stopka za barkiem, lufa w dół wzdłuż prawego boku za ramieniem.")]
         [SerializeField] private Vector3 slungPosition = new Vector3(0.08f, -0.03f, -0.27f);
         [Tooltip("Broń przewieszona na prawe ramię: obrót w układzie tułowia (stopnie; x = 90 to lufa pionowo w dół).")]
@@ -408,11 +413,15 @@ namespace Strefa.Body
                 Vector3 holderPos = Vector3.Lerp(handPos, shoulderPos, w);
                 Quaternion holderRot = Quaternion.Slerp(handRot, shoulderRot, w);
 
-                // Prawa dłoń puściła chwyt: broń w samej lewej, lufą w dół. Na pasie: zwisa na piersi.
+                // Prawa dłoń puściła chwyt: broń w samej lewej za łoże, lufą w dół (w high ready lufą w górę). Na pasie: zwisa na piersi.
                 float rw = weapon.RightHandWeight, sling = weapon.SlingWeight;
+                _leftOnlyHigh = Mathf.MoveTowards(_leftOnlyHigh, weapon.EffectiveStance == ReadyStance.HighReady ? 1f : 0f, 3f * Time.deltaTime);
                 if (rw < 1f)
                 {
-                    var (lp, lr) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, held.Position + leftOnlyOffset, Quaternion.Euler(leftOnlyEuler) * held.Rotation);
+                    float hk = Mathf.SmoothStep(0f, 1f, _leftOnlyHigh);
+                    var leftPos = Vector3.Lerp(leftOnlyOffset, leftOnlyHighOffset, hk);
+                    var leftRot = Quaternion.Slerp(Quaternion.Euler(leftOnlyEuler), Quaternion.Euler(leftOnlyHighEuler), hk);
+                    var (lp, lr) = WeaponPoseMath.Compose(shoulderPocket.position, body * torso, held.Position + leftPos, leftRot * held.Rotation);
                     float k = Mathf.SmoothStep(0f, 1f, 1f - rw);
                     holderPos = Vector3.Lerp(holderPos, lp, k);
                     holderRot = Quaternion.Slerp(holderRot, lr, k);
