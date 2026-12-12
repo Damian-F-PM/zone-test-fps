@@ -114,7 +114,7 @@ namespace Strefa.Debugging
             if (_look != null) _look.MouseCaptured = true;
             if (pockets != null) pockets.ExternalBusy = true;
             HideWeapon(true);
-            if (_handler != null && _handler.SlingWeight < 0.5f) { _handler.SetSlingTarget(1f); _slung = true; }
+            if (_handler != null && _handler.SlingWeight < 0.5f) { _handler.Hands.ClaimSling(this); _slung = true; }
 
             BuildDisplay();
             Sit();
@@ -139,7 +139,7 @@ namespace Strefa.Debugging
             }
             LastResult = missing.Count > 0 ? $"Broń niekompletna (brak: {string.Join(", ", missing)}): nie strzeli"
                 : changed ? "Broń złożona po swojemu" : "Broń bez zmian";
-            if (_slung && _handler != null) _handler.SetSlingTarget(0f);
+            if (_slung && _handler != null) _handler.Hands.Release(this);
             _slung = false;
             if (_motor != null) { _motor.ExternalControl = false; if (!_wasCrouched) _motor.SetCrouched(false); }
             if (_look != null) { _look.EndInspect(); _look.MouseCaptured = false; }
