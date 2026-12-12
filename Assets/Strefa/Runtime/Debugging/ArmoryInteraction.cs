@@ -236,7 +236,7 @@ namespace Strefa.Debugging
                             return pocket != null;
                         });
                         if (moved == 0) return $"{name}: nic się nie mieści w kieszeniach";
-                        bool left = deposit.Items.Contains(it);
+                        bool left = deposit.Contains(it);
                         return $"{string.Join(", ", where)}{(left ? $" (reszta zostaje w: {name})" : "")}";
                     }, RadialIcons.For(it.Definition)));
                 }

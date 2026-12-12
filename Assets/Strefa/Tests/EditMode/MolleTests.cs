@@ -294,7 +294,7 @@ namespace Strefa.Tests
             int accepted = 0;
             Assert.AreEqual(1, d.Unpack(full, _ => accepted++ == 0), "Przyjęty tylko pierwszy");
             Assert.AreEqual(1, pocket.ItemCount, "Drugi zostaje w ładownicy");
-            CollectionAssert.Contains(d.Items, full);
+            Assert.IsTrue(d.Contains(full));
             Assert.AreEqual(1, d.Unpack(full, _ => true));
             Assert.AreEqual(0, d.Count, "Opróżniona ładownica wraca do puli");
 

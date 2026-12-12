@@ -44,6 +44,7 @@ namespace Strefa.Inventory
         }
 
         public bool Remove(ItemInstance item) => _items.Remove(item);
+        public bool Contains(ItemInstance item) => _items.Contains(item);
 
         /// <summary>Wszystkie przedmioty w kieszeniach odłożonej rzeczy (od wierzchu).</summary>
         public static List<ItemInstance> ContentsOf(ItemInstance item)
