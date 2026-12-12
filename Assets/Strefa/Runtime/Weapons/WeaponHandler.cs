@@ -41,7 +41,8 @@ namespace Strefa.Weapons
         /// <summary>Pozycja wybrana przez gracza (kółko myszy).</summary>
         public ReadyStance Stance => stance;
         /// <summary>Pozycja faktyczna: wymuszona przez przeszkodę albo wybrana przez gracza.</summary>
-        public ReadyStance EffectiveStance => _forced ?? StanceOverride ?? (motor != null && motor.TacticalSprint ? ReadyStance.HighReady : stance);
+        public ReadyStance EffectiveStance => ReadyStanceLogic.Effective(stance, _forced, StanceOverride, motor != null && motor.TacticalSprint,
+            AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f && _hands.Targets.RightHand > 0.95f && _hands.Targets.Sling < 0.05f);
         /// <summary>Pozycja narzucona przez inny system (np. low ready przy patrzeniu na kieszenie); przeszkoda ma pierwszeństwo.</summary>
         public ReadyStance? StanceOverride { get => _hands.StanceOverride; set => _hands.SetDirectStance(value); }
         /// <summary>Model rąk: żądania (pas, obie ręce, jedna ręka, postawa) zamiast bezpośrednich celów.</summary>
@@ -173,8 +174,9 @@ namespace Strefa.Weapons
             float dt = Time.deltaTime;
 
             if (input != null && input.StanceSteps != 0) stance = ReadyStanceLogic.Apply(stance, input.StanceSteps);
-            // PPM z low/high ready najpierw wyprowadza broń przed siebie.
+            // PPM z low/high ready od razu wyprowadza broń przed siebie (celowanie ma pierwszeństwo nad przejściami postaw).
             if (input != null && input.AimPressedThisFrame) stance = ReadyStance.Forward;
+            AimRequested = ForceAim || (input != null && input.Aim);
 
             UpdateCollision(def, dt);
 
@@ -200,7 +202,6 @@ namespace Strefa.Weapons
             RaisedWeight = Mathf.MoveTowards(RaisedWeight, raised ? ShoulderWeight : 0f, 3f * dt);
 
             bool sprinting = input != null && input.Sprint && motor != null && motor.IsMoving;
-            AimRequested = ForceAim || (input != null && input.Aim);
             bool aiming = AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f
                           && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, anchors.Shoulder, LeftHandWeight, sprinting);
             AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale

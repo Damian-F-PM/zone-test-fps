@@ -24,6 +24,9 @@ namespace Strefa.Body
         [SerializeField] private float proneArch = 32f;
         [Tooltip("W leżeniu tułów przejmuje tylko tyle pochylenia celowania (reszta to szyja i głowa).")]
         [SerializeField] private float pronePitchShare = 0.3f;
+        [Tooltip("Agresywna postawa strzelecka (pochylenie do przodu, postawa skośna, łokieć przy boku) i oko przed klatką przy patrzeniu w dół.")]
+        [SerializeField] private PostureSettings posture = new PostureSettings();
+        public PostureSettings Posture => posture;
 
         /// <summary>Jaką część długości ręki może zająć wypoczęte sięgnięcie lewej dłoni po łożu (reszta to zapas, żeby IK nie prostowało ręki do końca).</summary>
         private const float SupportReachShare = 0.95f;
@@ -47,8 +50,6 @@ namespace Strefa.Body
         private const float LeftWrapTowardGuard = 0.7f;
         /// <summary>Opuszka lewego kciuka najwyżej tyle promieni łoża nad jego osią (nie wychodzi na wierzch łoża).</summary>
         private const float LeftThumbMaxAbove = 0.5f;
-        /// <summary>O tyle stopni tułów obraca się lewym barkiem do przodu z bronią z kolbą w ramieniu (postawa skośna strzelca).</summary>
-        public const float StanceBlade = 20f;
 
         [Header("Punkty")]
         [SerializeField] private Transform eyePoint;
@@ -301,6 +302,10 @@ namespace Strefa.Body
             if (spine != null && spine.Length > 0 && spine[0] != null) _spineRestPosition = spine[0].localPosition;
         }
 
+        /// <summary>Pochylenie tułowia do przodu z ostatniej klatki (stopnie, <see cref="PostureMath.ForwardLean"/>).</summary>
+        public float ForwardLean { get; private set; }
+        private static float RightHandWeightOf(WeaponHandler w) => w.RightHandWeight * w.ShoulderWeight;
+
         /// <summary>Podpowiedź łokcia lewej ręki ustawiana przez inny system (np. przedramię przed oczami), z wagą 0–1.</summary>
         public Vector3 LeftElbowHintOverride { get; set; }
         public float LeftElbowHintWeight { get; set; }
@@ -340,8 +345,13 @@ namespace Strefa.Body
             // Postawa skośna: z bronią z kolbą w ramieniu tułów obraca się lewym barkiem do przodu (jak strzelec), głowa dalej patrzy w cel.
             // Lewa ręka sięga wtedy dalej po łożu, a broń jest bliżej osi ciała.
             var bladeRig = weapon != null ? weapon.Weapon : null;
-            float blade = bladeRig != null && !bladeRig.Stockless ? StanceBlade * weapon.ShoulderWeight * (1f - prone) : 0f;
+            float blade = bladeRig != null && !bladeRig.Stockless ? posture.Blade * weapon.ShoulderWeight * (1f - prone) : 0f;
             if (blade > 0f) torso *= Quaternion.Euler(0f, blade, 0f); // skręt wokół kręgosłupa
+            // Agresywna postawa z bronią w górze: tułów pochylony do przodu, mocniej przy patrzeniu w dół (bez limitu pochylenia kręgosłupa:
+            // ciężar idzie na przednią nogę). Broń dalej celuje osią widoku, głowa odrabia pochylenie.
+            float raised = weapon != null ? weapon.RaisedWeight * (1f - prone) : 0f;
+            ForwardLean = PostureMath.ForwardLean(raised, torsoPitch, posture);
+            if (ForwardLean > 0f) torso = Quaternion.Euler(ForwardLean, 0f, 0f) * torso;
             if (prone > 0f) torso = Quaternion.Euler(-proneArch * prone, 0f, 0f) * torso;
             Quaternion cameraRotation = state.CameraRotation;
             ApplySpineAndNeck(body, torso, cameraRotation);
@@ -380,7 +390,9 @@ namespace Strefa.Body
             {
                 // Broń bez kolby: oko zostaje na miejscu (nie ma do czego przyłożyć policzka).
                 float cheek = rig != null && rig.Stockless ? 0f : ads;
-                Vector3 eyeTarget = eyeUnleaned + (def != null ? aim * (def.AdsCheekOffset * cheek) : Vector3.zero) + body * ViewOffset;
+                // Patrzenie w dół: głowa schyla się do przodu, oko jest przed kamizelką (nie nad kołnierzem i nie w środku modelu).
+                Vector3 lookDown = Quaternion.Euler(0f, state.CameraYaw, 0f) * Vector3.forward * (PostureMath.EyeForward(state.CameraPitch, posture) * (1f - ads));
+                Vector3 eyeTarget = eyeUnleaned + (def != null ? aim * (def.AdsCheekOffset * cheek) : Vector3.zero) + body * ViewOffset + lookDown;
                 if (!_cameraInitialized) { _cameraPosition = eyeTarget; _cameraInitialized = true; }
                 _cameraPosition = Vector3.SmoothDamp(_cameraPosition, eyeTarget, ref _cameraVelocity, cameraSmoothTime);
                 // Wygładzane jest oko bez wychylenia; ruch głowy z wychylenia (wygładzony już w modelu) dochodzi bez opóźnienia,
@@ -446,6 +458,10 @@ namespace Strefa.Body
 
                 // 5) Ręce.
                 Vector3 rHint = rightElbowHint != null ? rightElbowHint.position : rightLowerArm.position + body * Vector3.down;
+                // Kolba w ramieniu, broń w górze: łokieć strzelecki przy boku, nie odstawiony w bok.
+                float tuck = weapon != null ? weapon.RaisedWeight * RightHandWeightOf(weapon) : 0f;
+                if (tuck > 0f && rightElbowHint != null && rightElbowHint.parent != null)
+                    rHint = Vector3.Lerp(rHint, rightElbowHint.parent.TransformPoint(posture.TuckedRightElbow), tuck);
                 if (RightElbowHintWeight > 0f) rHint = Vector3.Lerp(rHint, RightElbowHintOverride, RightElbowHintWeight);
                 float rGrip = rw * (1f - sling);
                 Vector3 rFreePos = transform.TransformPoint(rightHandRest);
