@@ -157,6 +157,10 @@ namespace Strefa.Inventory
         public bool ModeActive => _modeActive;
         /// <summary>Inny system ma pod F cel poza ciałem gracza (np. martwe ciało do przeszukania); wtedy F bez kieszeni w spojrzeniu nie podpowiada.</summary>
         public bool ExternalInteractTarget { get; set; }
+        /// <summary>Inny system trzyma postać nad czymś na ziemi (przeszukanie ciała): tułów nachyla się jak nad plecakiem na ziemi.</summary>
+        public bool ExternalGroundView { get; set; }
+        /// <summary>Wychylenie kamery (układ ciała) od innego systemu (przeszukanie ciała), dodawane jak wychylenie nad plecakiem.</summary>
+        public Vector3 ExternalViewLean { get; set; }
         /// <summary>Lewe przedramię uniesione przed oczy (Tab, po dojściu ręki).</summary>
         public bool ForearmRaised => _forearmRaised;
         private bool _forearmRaised, _forearmPhase, _forearmPending;
@@ -278,11 +282,11 @@ namespace Strefa.Inventory
             {
                 // Oko zostaje w głowie (bez cofania za kamizelkę). Przy kieszeniach na ciele tułów prawie się nie skręca,
                 // więc ładownice na nim nie uciekają spod wzroku, gdy głowa obraca się w ich stronę.
-                bodySolver.ViewOffset = viewOffset * blend + (backpack != null ? backpack.ViewLean : Vector3.zero);
-                bool overGround = BackpackOpen && !BackpackInHands;
+                bodySolver.ViewOffset = viewOffset * blend + (backpack != null ? backpack.ViewLean : Vector3.zero) + ExternalViewLean;
+                bool overGround = (BackpackOpen && !BackpackInHands) || ExternalGroundView;
                 bodySolver.TorsoPitchScale = Mathf.Lerp(1f, overGround ? groundTorsoPitchScale : torsoPitchScale, blend);
-                bodySolver.TorsoYawScale = Mathf.Lerp(1f, BackpackOpen ? 1f : pocketTorsoYawScale, blend);
-                look.HoldBody = _modeActive && !BackpackOpen;
+                bodySolver.TorsoYawScale = Mathf.Lerp(1f, BackpackOpen || ExternalGroundView ? 1f : pocketTorsoYawScale, blend);
+                look.HoldBody = _modeActive && !BackpackOpen && !ExternalGroundView;
             }
 
             _elbowBlend = Mathf.MoveTowards(_elbowBlend, _forearmPhase ? 1f : 0f, Time.deltaTime / Mathf.Max(0.05f, moveTime));
@@ -1387,7 +1391,7 @@ namespace Strefa.Inventory
 
             if (_wheelOpen) { DrawWheel(); return; }
             if (_schematicOpen && !_radial.IsOpen) { DrawSchematic(); return; }
-            if (!_modeActive) return;
+            if (!_modeActive || ExternalGroundView) return; // nad ciałem cele rysuje przeszukanie (BodySearch)
             if (_radial.IsOpen) return; // pierścień jest w 3D
             if (_focus != null) { DrawFocusGui(); return; }
             // Kieszenie na ciele: szara kropka bez zawartości; wskazana wzrokiem świeci i ma opis jak przy plecaku (F otwiera).

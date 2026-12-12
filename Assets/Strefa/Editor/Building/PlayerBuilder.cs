@@ -180,7 +180,7 @@ namespace Strefa.Editor.Building
 
             // Drzwi: F (wytrych, łom z lewej dłoni), K kopniak.
             player.AddComponent<Strefa.World.DoorInteraction>().Configure(input, camGo.transform, pockets, motor, vitals);
-            // Przeszukanie ciał przeciwników: kucnij przy martwym, F (mrugnięcie, ciało na plecach, pierścień kieszeni).
+            // Przeszukanie ciał przeciwników: kucnij przy martwym, F (mrugnięcie, ciało na plecach, gracz klęka obok; kieszeń wzrokiem i F, E / Q obraca ciało).
             player.AddComponent<Strefa.Enemies.BodySearch>().Configure(input, look, motor, camGo.transform, pockets, equipment);
             // Jeniec: F przy poddanym przeciwniku (plansza: rozbrój i puść / zwiąż / zostaw).
             player.AddComponent<Strefa.Enemies.PrisonerInteraction>().Configure(input, look, camGo.transform, pockets);
