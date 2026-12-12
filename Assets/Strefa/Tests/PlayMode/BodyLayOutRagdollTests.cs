@@ -193,6 +193,65 @@ namespace Strefa.Tests
         }
 
         /// <summary>
+        /// Przeszukanie jak plecaka: otwiera się w pozie 0 (na plecach), gracz klęczy w jednym z miejsc przy ciele; ładownica na
+        /// plecach (klucz żołnierza) jest zasłonięta, obrót (E) odsłania ją; inne ciała bez zmian.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Search_RotateRevealsRearPouch_OtherBodiesUnaffected()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+
+            var bandit = Find("Enemy_Bandit");
+            var soldier = Find("Enemy_Soldier");
+            var search = Object.FindFirstObjectByType<BodySearch>();
+            Assert.IsNotNull(search, "Brak BodySearch w scenie");
+            bandit.KillOffline("test");
+            soldier.KillOffline("test");
+            yield return new WaitForSeconds(1.5f);
+
+            typeof(BodySearch).GetMethod("Begin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(search, new object[] { soldier });
+            yield return new WaitForSeconds(1f);
+            Assert.IsTrue(search.Searching && search.Open == soldier, "Przeszukanie się nie otworzyło");
+            Assert.IsTrue(soldier.LaidOut, "Ciało nie ułożone");
+            Assert.AreEqual(CorpsePose.Back, soldier.SearchPose, "Przeszukanie nie zaczyna się na plecach");
+            Assert.AreEqual(4, search.LeanPoints.Count);
+            Assert.GreaterOrEqual(search.LeanIndex, 0, "Gracz nie klęczy przy ciele");
+
+            int rear = -1;
+            for (int i = 0; i < search.Spots.Count; i++) if (search.Spots[i].Zone == Strefa.Inventory.BodyZone.Back) rear = i;
+            Assert.GreaterOrEqual(rear, 0, "Żołnierz bez ładownicy na plecach");
+            Assert.IsFalse(search.IsAccessible(rear), "Ładownica na plecach dostępna, choć ciało leży na plecach");
+            int front = -1;
+            for (int i = 0; i < search.Spots.Count; i++) if (search.Spots[i].Zone == Strefa.Inventory.BodyZone.Chest) front = i;
+
+            Vector3 laidAt = soldier.LaidAt;
+            Vector3 banditHips = bandit.Hips.position;
+            search.Rotate(1);
+            yield return new WaitForSeconds(1f);
+            Debug.Log($"[Test] po obrocie: poza {soldier.SearchPose}, miejsce {search.LeanIndex}, biodra od miejsca ułożenia {(new Vector2(soldier.Hips.position.x - laidAt.x, soldier.Hips.position.z - laidAt.z)).magnitude:0.000} m");
+            Assert.AreEqual(CorpsePose.LeftSide, soldier.SearchPose, "Obrót nie zmienił pozy");
+            Assert.IsTrue(search.IsAccessible(rear), "Ładownica na plecach dalej zasłonięta po obrocie");
+            Assert.Less(new Vector2(soldier.Hips.position.x - laidAt.x, soldier.Hips.position.z - laidAt.z).magnitude, 0.05f, "Biodra uciekły przy obrocie");
+            if (front >= 0)
+            {
+                search.Rotate(1);
+                yield return new WaitForSeconds(1f);
+                Assert.AreEqual(CorpsePose.Belly, soldier.SearchPose);
+                Assert.IsFalse(search.IsAccessible(front), "Ładownica na piersi dostępna na brzuchu");
+            }
+
+            Assert.IsFalse(bandit.LaidOut, "Obrót ułożył inne ciało");
+            Assert.IsTrue(AllDynamic(bandit), $"Inne ciało zatrzymane: kinematycznych {Kinematic(bandit)}");
+            Assert.Less((bandit.Hips.position - banditHips).magnitude, 0.3f, "Inne ciało przestawione");
+
+            search.Exit();
+            Assert.IsFalse(search.Searching, "Wyjście nie zamknęło przeszukania");
+        }
+
+        /// <summary>
         /// Prawdziwa potyczka oddziałów: ranny na ziemi pada jak ragdoll (zaraz po powaleniu ciała z fizyką), a po upadku zastyga
         /// w miejscu (kinematyczny), nie w stałej pozie przeszukania. Zgłoszenie Damiana: „zabici w potyczce od razu w pozie przeszukania”.
         /// </summary>
