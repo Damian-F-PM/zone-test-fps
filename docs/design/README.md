@@ -29,6 +29,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Rany, krew, ból, hałas kroków | [rany.md](rany.md) | pierwsza wersja |
 | Przeciwnicy: warstwy AI (plan), manekin: trafienia w segmenty i strefy krytyczne, pancerz jako dane, rany, ragdoll, przeszukanie ciała, podwórko; żołnierz: percepcja, utility AI, osłony z NavMesha, ukryty dyrektor walki, plac; oddział: mózg oddziału, doktryny bandyci/wojsko, dowódca, okrzyki, frakcje, pole starcia, scenariusze bez gracza; morale; relacje frakcji i oddziały poza bańką (żetony, starcia z tabeli, pustkowie) | [przeciwnicy.md](przeciwnicy.md) | etap 6 (poza bańką, nieskompilowany w Unity) |
 | Ruch: inercja z obciążeniem, skok, leżenie, przeskoki i wspinanie, obrys postaci ze sprzętem (przeciskanie, plecak przed sobą), upadki | [ruch.md](ruch.md) | pierwsza wersja |
+| Swobodne celowanie (O): broń nie w środku ekranu, martwa strefa, bezwładność (jak w Bodycam) | [swobodne-celowanie.md](swobodne-celowanie.md) | domyślne, O = stare celowanie |
 | Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
 | Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | pierwsza wersja |
 | Trafienie gracza: miejsce zależne od sprzętu (płyta), wstrząs, rana nieobejrzana do oględzin, strzelec testowy | [trafienie-gracza.md](trafienie-gracza.md) | pierwsza wersja (nieskompilowana) |

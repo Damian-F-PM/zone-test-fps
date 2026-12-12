@@ -4,7 +4,7 @@ namespace Strefa.Player
 {
     /// <summary>
     /// Stan trzech niezależnych osi. Pitch dodatni = w górę.
-    /// Ciało: BodyYaw. Broń / celowanie: AimYaw, AimPitch. Kamera: celowanie + przesunięcie freelooka.
+    /// Ciało: BodyYaw. Celowanie (oś widoku): AimYaw, AimPitch; broń: celowanie + WeaponOffset (swobodne celowanie). Kamera: celowanie + przesunięcie freelooka.
     /// </summary>
     public struct LookState
     {
@@ -14,6 +14,8 @@ namespace Strefa.Player
         public float FreeYaw;
         public float FreePitch;
         public bool Freelook;
+        /// <summary>Swobodne celowanie: odchyłka broni od osi kamery (°, x = yaw, y = pitch). Zero = broń w środku ekranu.</summary>
+        public Vector2 WeaponOffset;
 
         public float CameraYaw => AimYaw + FreeYaw;
         public float CameraPitch => AimPitch + FreePitch;
@@ -21,6 +23,8 @@ namespace Strefa.Player
         public Quaternion BodyRotation => Quaternion.Euler(0f, BodyYaw, 0f);
         public Quaternion AimRotation => Quaternion.Euler(-AimPitch, AimYaw, 0f);
         public Quaternion CameraRotation => Quaternion.Euler(-CameraPitch, CameraYaw, 0f);
+        /// <summary>Kierunek broni: oś celowania z odchyłką swobodnego celowania.</summary>
+        public Quaternion WeaponRotation => AimRotation * FreeAimSolver.Rotation(WeaponOffset);
     }
 
     public static class LookSolver

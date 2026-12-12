@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -1
   Components:
-  - rid: 508706932719616422
+  - rid: 508706932824474022
   Connector: Connector.Rail.Picatinny
   Description: "Kolimator na szyn\u0119 g\xF3rn\u0105: kropka na osi, cel wida\u0107 przez otwarty tubus."
   RailFootprint: 0.05
@@ -52,7 +52,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706932719616422
+    - rid: 508706932824474022
       type: {class: ReflexSightComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DotColor: {r: 1, g: 0.08, b: 0.05, a: 1}

@@ -1,5 +1,6 @@
 using Strefa.Debugging;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Strefa.Player
 {
@@ -15,13 +16,30 @@ namespace Strefa.Player
         [SerializeField] private PlayerMotor motor;
         [SerializeField] private Transform cameraTransform;
 
+        [Header("Swobodne celowanie (jak w Bodycam)")]
+        [Tooltip("Broń nie jest przyklejona do środka ekranu: mysz najpierw rusza bronią w martwej strefie. Klawisz O przełącza.")]
+        [SerializeField] private bool freeAimEnabled = true;
+        [SerializeField] private FreeAimSettings freeAim = new FreeAimSettings();
+        [SerializeField] private Key freeAimToggleKey = Key.O;
+
         private LookState _state;
+        private FreeAimState _freeAim;
+        private float _freeAimBlend = 1f;
 
         public LookState State => _state;
         public LookSettings Settings => settings;
         public Transform CameraTransform => cameraTransform;
         /// <summary>Mnożnik czułości (celowanie zwęża pole widzenia, więc czułość spada proporcjonalnie).</summary>
         public float SensitivityScale { get; set; } = 1f;
+
+        public bool FreeAimEnabled { get => freeAimEnabled; set => freeAimEnabled = value; }
+        public FreeAimSettings FreeAim => freeAim;
+        /// <summary>Ustawia system broni co klatkę: 0..1 celowanie przez przyrządy.</summary>
+        public float FreeAimAds { get; set; }
+        /// <summary>Ustawia system broni co klatkę: 0..1 broń w górze przed sobą (0 = bez martwej strefy).</summary>
+        public float FreeAimActive { get; set; }
+        /// <summary>Masa broni w rękach (kg), do bezwładności.</summary>
+        public float FreeAimMass { get; set; } = 3.5f;
 
         public void Configure(PlayerInputReader reader, PlayerMotor playerMotor, Transform cam)
         {
@@ -33,6 +51,7 @@ namespace Strefa.Player
             float yaw = transform.eulerAngles.y;
             _state.BodyYaw = yaw;
             _state.AimYaw = yaw;
+            _freeAimBlend = freeAimEnabled ? 1f : 0f;
         }
 
         // --- Oglądanie przedmiotu (plecak w ręce albo na ziemi) ---
@@ -79,6 +98,7 @@ namespace Strefa.Player
             Vector2 delta = input != null && !MouseCaptured ? input.LookDelta * settings.Sensitivity * SensitivityScale : Vector2.zero;
             if (_inspecting)
             {
+                _freeAim = default; _state.WeaponOffset = Vector2.zero;
                 UpdateInspect(delta);
                 transform.rotation = _state.BodyRotation;
                 DebugOverlay.SetLine("Celowanie yaw/pitch", $"{_state.AimYaw:0.0} / {_state.AimPitch:0.0} (oglądanie)");
@@ -87,12 +107,25 @@ namespace Strefa.Player
             bool freelook = input != null && input.Freelook;
             bool moving = motor != null && motor.IsMoving;
 
+            var keyboard = Keyboard.current;
+            if (keyboard != null && keyboard[freeAimToggleKey].wasPressedThisFrame) freeAimEnabled = !freeAimEnabled;
+            // Swobodne celowanie bierze ruch myszy (poza freelookiem) i oddaje kamerze tylko nadmiar ponad martwą strefę.
+            // Po wyłączeniu odchyłka wygasa w ok. 0,3 s, potem broń jest dokładnie w osi jak w zwykłym trybie.
+            _freeAimBlend = Mathf.MoveTowards(_freeAimBlend, freeAimEnabled ? 1f : 0f, Time.deltaTime / 0.3f);
+            if (_freeAimBlend <= 0f) _freeAim = default;
+            else if (!freelook)
+                delta = FreeAimSolver.Step(ref _freeAim, delta, FreeAimAds, FreeAimActive * (freeAimEnabled ? 1f : _freeAimBlend), FreeAimMass, Time.deltaTime, freeAim);
+            _state.WeaponOffset = _freeAim.Offset * _freeAimBlend;
+
             LookSolver.Step(ref _state, delta, freelook, moving, Time.deltaTime, settings, HoldBody);
 
             transform.rotation = _state.BodyRotation;
 
             DebugOverlay.SetLine("Ciało yaw", _state.BodyYaw.ToString("0.0"));
             DebugOverlay.SetLine("Celowanie yaw/pitch", $"{_state.AimYaw:0.0} / {_state.AimPitch:0.0}");
+            DebugOverlay.SetLine("Swobodne celowanie (O)", freeAimEnabled
+                ? $"tak, broń od środka ekranu {_freeAim.Offset.x:0.0}° / {_freeAim.Offset.y:0.0}°, strefa ×{FreeAimActive:0.00}"
+                : "nie (broń w środku ekranu)");
             DebugOverlay.SetLine("Freelook", _state.Freelook ? $"TAK ({_state.FreeYaw:0.0} / {_state.FreePitch:0.0})" : $"nie ({_state.FreeYaw:0.0} / {_state.FreePitch:0.0})");
         }
     }
