@@ -321,7 +321,7 @@ namespace Strefa.Editor.Inventory
                 PocketSpec.Carabiner("carabiner", "Karabińczyk", BodyZone.Chest, new Vector3(0.17f, -0.02f, 0.16f), Vector3.forward),
             };
 
-            var carrier = Item<GearDefinition>(c, "plate_carrier", "Plate carrier (sloty)", 4, 4, 3.2f, "Gear.PlateCarrier");
+            var carrier = Item<GearDefinition>(c, "plate_carrier", "Plate carrier (MOLLE)", 4, 4, 3.2f, "Gear.PlateCarrier");
             carrier.GreyboxColor = new Color(0.26f, 0.28f, 0.22f);
             carrier.Model = WearableModel("Gear_PlateCarrier");
             // Płyty z przodu i z tyłu, na brzuchu tylko wkład miękki (pas).

@@ -206,7 +206,7 @@ namespace Strefa.Debugging
         }
 
         /// <summary>
-        /// Skrzynia „Zdjęte rzeczy” (przy stole MOLLE): ładownica z zawartością – wyjęcie zawartości do kieszeni na ciele
+        /// Skrzynia „Zdjęte rzeczy” (przy stole MOLLE): ładownica z zawartością – wyjęcie zawartości na ciało (kieszenie, karabińczyki, troki), plecak na końcu
         /// (co się nie mieści, zostaje w ładownicy; pusta wraca do puli), odpięty przedmiot – weź (kieszeń, ręka, ziemia).
         /// </summary>
         private void DepositOptions(ItemDeposit deposit, bool showEmpty)
@@ -231,11 +231,11 @@ namespace Strefa.Debugging
                         var where = new List<string>();
                         int moved = deposit.Unpack(it, c =>
                         {
-                            var pocket = Armory.StoreOnBody(equipment, c);
-                            if (pocket != null) where.Add($"{c.Definition.DisplayName} → {pocket.Spec.DisplayName}");
+                            var pocket = Armory.StoreOnBody(equipment, c, out var line);
+                            if (pocket != null) where.Add($"{c.Definition.DisplayName} → {Armory.Describe(pocket, line)}");
                             return pocket != null;
                         });
-                        if (moved == 0) return $"{name}: nic się nie mieści w kieszeniach";
+                        if (moved == 0) return $"{name}: nic się nie mieści na ciele ani w plecaku";
                         bool left = deposit.Contains(it);
                         return $"{string.Join(", ", where)}{(left ? $" (reszta zostaje w: {name})" : "")}";
                     }, RadialIcons.For(it.Definition)));
@@ -478,8 +478,8 @@ namespace Strefa.Debugging
                 int slot = equipment.Forearm.TryEquip(item);
                 if (slot >= 0) return $"Na przedramieniu ({equipment.Forearm.Spec(slot).DisplayName}): {def.DisplayName}  (Tab: spójrz)";
             }
-            var pocket = Armory.StoreOnBody(equipment, item);
-            if (pocket != null) return $"{def.DisplayName} → {pocket.Spec.DisplayName}";
+            var pocket = Armory.StoreOnBody(equipment, item, out var line);
+            if (pocket != null) return $"{def.DisplayName} → {Armory.Describe(pocket, line)}";
             if (pockets != null && pockets.TryGiveToHand(item)) return $"{def.DisplayName}: nigdzie się nie mieści, w ręce";
             WorldItem.Spawn(item, transform.position + transform.forward * 0.5f + Vector3.up * 0.3f, transform.rotation, equipment.GreyboxMaterial);
             return $"{def.DisplayName}: nie ma miejsca ani wolnej ręki, leży u stóp";

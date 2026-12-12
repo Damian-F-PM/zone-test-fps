@@ -87,6 +87,26 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void StoreOnBody_BodyAttachPointsBeforeBackpack_AndSaysBackpack()
+        {
+            var carrier = New("plate_carrier");
+            Assert.IsTrue(_eq.TryWear(carrier));
+            Assert.IsTrue(_eq.TryWear(New("backpack_small")));
+            var p = Armory.StoreOnBody(_eq, New("gloves_work"), out var line);
+            Assert.IsNotNull(p);
+            Assert.AreNotEqual(InventoryLine.Backpack, line, "Na ciele jest wolny karabińczyk: plecak dopiero na końcu");
+            Assert.IsTrue(p.Spec.IsAttachPoint);
+            StringAssert.DoesNotContain("plecak", Armory.Describe(p, line));
+
+            Pocket last; InventoryLine lastLine; int guard = 0;
+            do { last = Armory.StoreOnBody(_eq, New("gloves_work"), out lastLine); guard++; }
+            while (last != null && lastLine != InventoryLine.Backpack && guard < 50);
+            Assert.IsNotNull(last, "Ciało pełne: plecak");
+            Assert.AreEqual(InventoryLine.Backpack, lastLine);
+            StringAssert.StartsWith("plecak: ", Armory.Describe(last, lastLine));
+        }
+
+        [Test]
         public void StoreOnBody_NothingFits_ReturnsNull()
         {
             Assert.IsTrue(_eq.TryWear(New("shirt")));

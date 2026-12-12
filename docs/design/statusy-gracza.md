@@ -10,7 +10,7 @@ Pełny projekt z kolejnymi etapami: https://claude.ai/artifact/DfHmVT43DNNacigUc
 
 ## Etap 2 (zmieniony): broń na prawym ramieniu
 
-Zamiast symulacji pasa nośnego umownie: przy zdejmowaniu plecaka (B) postać przewiesza karabin na prawe ramię jak na klasycznym pasie dwupunktowym (stopka za barkiem, lufa w dół za prawym ramieniem) i ma obie ręce wolne. Poza: `slungPosition` / `slungEuler` w `FirstPersonBodySolver`. Szybkie sięganie do kieszeni zostaje w low ready jedną ręką.
+Zamiast symulacji pasa nośnego umownie: przy zdejmowaniu plecaka (B) postać przewiesza karabin na prawe ramię jak na klasycznym pasie dwupunktowym (kolba za barkiem, broń pionowo przy prawym boku tuż za ręką, lufą w dół; widać ją z przodu i z tyłu) i ma obie ręce wolne. Poza: `slungPosition` / `slungEuler` w `FirstPersonBodySolver`. Szybkie sięganie do kieszeni zostaje w low ready jedną ręką.
 
 TODO: poprawić animację zdejmowania plecaka (mało immersyjna).
 

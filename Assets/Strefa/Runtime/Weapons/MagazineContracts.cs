@@ -32,6 +32,8 @@ namespace Strefa.Weapons
         bool Take(IMagazine magazine);
         /// <summary>Chowa magazynek: najpierw do kieszeni, z której wzięto nowy, potem do innej pod ręką. False = brak miejsca.</summary>
         bool Store(IMagazine magazine);
+        /// <summary>Chowa magazynek gdziekolwiek przy sobie, także w plecaku (zmiana broni w testach). Opis miejsca albo null = brak miejsca.</summary>
+        string StoreAnywhere(IMagazine magazine) => Store(magazine) ? "kieszeń" : null;
         /// <summary>Magazynek spada na ziemię jako przedmiot w świecie. <paramref name="visual"/> to wzór wyglądu (kopiowany).</summary>
         void Drop(IMagazine magazine, Transform visual, Vector3 velocity);
     }

@@ -127,9 +127,16 @@ namespace Strefa.Weapons
                 ? inserted.Capacity == capacity && AmmoCaliber.Matches(inserted.AmmoTag, caliber)
                 : capacity == ammo.Capacity && (ammo.Caliber.Length == 0 || ammo.Caliber == caliber);
             if (fits) { ammo.Configure(capacity, caliber); return; }
-            if (inserted != null && Supply != null && !Supply.Store(inserted)) Supply.Drop(inserted, rig.Magazine, Vector3.zero);
+            // Magazynek poprzedniej broni: do kieszeni (także plecaka), a bez miejsca pod nogi – nie w dłoniach nowej broni.
+            string stored = null;
+            if (inserted != null && Supply != null)
+            {
+                stored = Supply.StoreAnywhere(inserted);
+                if (stored == null) Supply.Drop(inserted, null, Vector3.zero);
+            }
             ammo.Rearm(capacity, caliber);
-            _status = $"inna amunicja: {(rig.CaliberName.Length > 0 ? rig.CaliberName : caliber)}, magazynek {capacity}";
+            _status = $"inna amunicja: {(rig.CaliberName.Length > 0 ? rig.CaliberName : caliber)}, magazynek {capacity}"
+                + (inserted == null || Supply == null ? "" : stored != null ? $"; stary magazynek → {stored}" : "; stary magazynek pod nogami (brak miejsca)");
         }
 
         private void TryBegin(WeaponAmmo ammo, float timeScale)

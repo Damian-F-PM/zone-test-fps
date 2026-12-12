@@ -259,7 +259,7 @@ namespace Strefa.UI
                 }
                 _mesh.colors = _colors;
                 var e = front >= 0 ? menu.Entries[front] : default;
-                _name.text = front < 0 ? "" : e.Enabled ? e.Label : $"{e.Label}  {DisabledSuffix}";
+                _name.text = front < 0 ? "" : e.Enabled || e.Label.EndsWith(")") ? e.Label : $"{e.Label}  {DisabledSuffix}"; // pozycja z własnym powodem w nawiasie bez dopisku
             }
             // Napisy w układzie kamery: nazwa pod przodem, tytuł nad tyłem, podpowiedź pod nazwą.
             var cam = _root.transform;
