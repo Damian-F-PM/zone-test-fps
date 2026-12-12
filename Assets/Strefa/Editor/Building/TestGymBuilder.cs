@@ -54,7 +54,7 @@ namespace Strefa.Editor.Building
 
         /// <summary>
         /// Buduje od zera zawsze wszystkie sceny testowe (nowe identyfikatory w scenach i zasobach): TestGym (wszystko naraz),
-        /// Strzelnicę (<see cref="WeaponRangeBuilder"/>) i Tor przeszkód (<see cref="ObstacleCourseSceneBuilder"/>).
+        /// Strzelnicę (<see cref="WeaponRangeBuilder"/>), Tor przeszkód (<see cref="ObstacleCourseSceneBuilder"/>) i Przeciwników (<see cref="EnemySceneBuilder"/>).
         /// Wszystkie składają się z tych samych klocków (<see cref="TestSceneKit"/>), więc budują się razem i nie rozjeżdżają.
         /// </summary>
         public static Scene BuildForced()
@@ -62,6 +62,7 @@ namespace Strefa.Editor.Building
             BuildGym();
             WeaponRangeBuilder.Build();
             ObstacleCourseSceneBuilder.Build();
+            EnemySceneBuilder.Build();
             // Odcisk liczony po budowie: import modeli w trakcie mógł poprawić ich ustawienia.
             File.WriteAllText(FingerprintPath, BuildFingerprint.ComputeFromDisk("Assets/Strefa") + "\n");
             AssetDatabase.ImportAsset(FingerprintPath);
@@ -69,17 +70,13 @@ namespace Strefa.Editor.Building
         }
 
         /// <summary>Wszystkie sceny testowe na dysku (brak którejkolwiek wymusza przebudowę).</summary>
-        public static readonly string[] AllScenePaths = { ScenePath, WeaponRangeBuilder.ScenePath, ObstacleCourseSceneBuilder.ScenePath };
+        public static readonly string[] AllScenePaths = { ScenePath, WeaponRangeBuilder.ScenePath, ObstacleCourseSceneBuilder.ScenePath, EnemySceneBuilder.ScenePath };
 
         /// <summary>Sama scena TestGym: wszystkie pokoje testowe, zbrojownia, rusznikarz, strzelnica z panelem strojenia (F1, schowany).</summary>
         private static Scene BuildGym()
         {
             var scene = K.NewScene();
-            _wall = K.Wall;
-            _floor = K.Floor;
-            _accent = K.Accent;
-            _target = K.Target;
-            _mannequin = K.Mannequin;
+            UseKitMaterials();
 
             var level = new GameObject("Level").transform;
             GreyboxFactory.Box("Floor", level, new Vector3(0f, -0.1f, 30f), new Vector3(L.FloorSize, 0.2f, L.FloorSize), _floor);
@@ -107,6 +104,16 @@ namespace Strefa.Editor.Building
             K.SaveScene(scene, ScenePath, first: true);
             Debug.Log($"[Strefa] Zbudowano scenę testową: {ScenePath}");
             return scene;
+        }
+
+        /// <summary>Materiały greyboxu z <see cref="TestSceneKit.NewScene"/> dla pokoi tej klasy (też dla <see cref="EnemySceneBuilder"/>).</summary>
+        internal static void UseKitMaterials()
+        {
+            _wall = K.Wall;
+            _floor = K.Floor;
+            _accent = K.Accent;
+            _target = K.Target;
+            _mannequin = K.Mannequin;
         }
 
         private static Transform Group(Transform parent, string name, Vector3 position) => K.Group(parent, name, position);
@@ -397,12 +404,12 @@ namespace Strefa.Editor.Building
             GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
             BuildDarkRoom();
             BuildHealRoom(catalog);
-            BuildHitRoom(catalog);
+            BuildHitRoom(catalog, L.HitRoomOrigin);
             BuildCamp();
-            BuildYard(catalog);
-            BuildSquare(catalog);
-            BuildSkirmish(catalog);
-            BuildWasteland(catalog);
+            BuildYard(catalog, L.YardOrigin);
+            BuildSquare(catalog, L.SquareOrigin);
+            BuildSkirmish(catalog, L.SkirmishOrigin);
+            BuildWasteland(catalog, L.WastelandOrigin);
             return player;
         }
 
@@ -412,10 +419,11 @@ namespace Strefa.Editor.Building
         /// na plecach, przy ciele na plecach szuka się w niej 3× wolniej), tragarz z dużym plecakiem (dużo rzeczy, długie szukanie).
         /// Decyzja: kogo i jak zastrzelić (płyta zatrzymuje kulę, trzeba w głowę albo nogi) i kogo przeszukać najpierw.
         /// </summary>
-        private static void BuildYard(Strefa.Editor.Inventory.ItemCatalog catalog)
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        internal static void BuildYard(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin)
         {
             var root = new GameObject("Yard").transform;
-            root.position = L.YardOrigin;
+            root.position = origin;
             var steelMat = MaterialLibrary.GetOrCreate("Greybox_DoorSteel", new Color(0.30f, 0.33f, 0.36f));
             var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
             float h = 2.6f, t = L.WallThickness, w = 3f, d = 3f, dw = L.DoorRoomDoorWidth;
@@ -464,10 +472,12 @@ namespace Strefa.Editor.Building
         /// wolno, za skrzyniami) czy wejść głośno (żołnierz w płycie i hełmie, chowa się za skrzyniami, strzela seriami).
         /// NavMesh i osłony wypiekane w obszarze placu.
         /// </summary>
-        private static void BuildSquare(Strefa.Editor.Inventory.ItemCatalog catalog)
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        /// <param name="navPrefix">Przedrostek assetu NavMesha (osobny dla każdej sceny).</param>
+        internal static void BuildSquare(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin, string navPrefix = "")
         {
             var root = new GameObject("Square").transform;
-            root.position = L.SquareOrigin;
+            root.position = origin;
             var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
             var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
             var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
@@ -520,7 +530,7 @@ namespace Strefa.Editor.Building
             // NavMesh i osłony w obszarze placu (przed żołnierzem; on sam nie jest przeszkodą).
             var volumeCenter = new Vector3(0f, 1.5f, d / 2f);
             var volumeSize = new Vector3(w + 4f, 4f, d + 4f);
-            NavigationBaker.Bake(root, volumeCenter, volumeSize, "Square");
+            NavigationBaker.Bake(root, volumeCenter, volumeSize, navPrefix + "Square");
             var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
             cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w, 4f, d));
 
@@ -542,10 +552,12 @@ namespace Strefa.Editor.Building
         /// wycofuje się w porządku; decyzja: gonić, puścić czy wziąć jeńca. Układ wspólny z symulacją scenariuszy (<see cref="Strefa.Editor.Enemies.SkirmishLayout"/>).
         /// NavMesh i osłony wypiekane w obszarze pola.
         /// </summary>
-        private static void BuildSkirmish(Strefa.Editor.Inventory.ItemCatalog catalog)
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        /// <param name="navPrefix">Przedrostek assetu NavMesha (osobny dla każdej sceny).</param>
+        internal static void BuildSkirmish(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin, string navPrefix = "")
         {
             var root = new GameObject("Skirmish").transform;
-            root.position = L.SkirmishOrigin;
+            root.position = origin;
             var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
             var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
             var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
@@ -566,7 +578,7 @@ namespace Strefa.Editor.Building
 
             // NavMesh i osłony w obszarze pola (przed żołnierzami; oni sami nie są przeszkodami).
             var volumeCenter = new Vector3(0f, 1.5f, d / 2f);
-            NavigationBaker.Bake(root, volumeCenter, new Vector3(w + 2f, 4f, d + 2f), "Skirmish");
+            NavigationBaker.Bake(root, volumeCenter, new Vector3(w + 2f, 4f, d + 2f), navPrefix + "Skirmish");
             var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
             cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w, 4f, d));
 
@@ -590,10 +602,12 @@ namespace Strefa.Editor.Building
         /// zanim nadejdzie zwycięzca, czy ominąć patrol. Dyrektor (<see cref="Strefa.Enemies.SquadDirector"/>) z relacjami frakcji.
         /// Układ wspólny ze scenariuszem bez gracza (<see cref="Strefa.Editor.Enemies.WastelandLayout"/>).
         /// </summary>
-        private static void BuildWasteland(Strefa.Editor.Inventory.ItemCatalog catalog)
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        /// <param name="navPrefix">Przedrostek assetu NavMesha (osobny dla każdej sceny).</param>
+        internal static void BuildWasteland(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin, string navPrefix = "")
         {
             var root = new GameObject("Wasteland").transform;
-            root.position = L.WastelandOrigin;
+            root.position = origin;
             var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
             var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
             float w = Strefa.Editor.Enemies.WastelandLayout.Width, d = Strefa.Editor.Enemies.WastelandLayout.Depth;
@@ -610,7 +624,7 @@ namespace Strefa.Editor.Building
                 CreateLabel(root, n.name, n.at + Vector3.up * 3f);
 
             var volumeCenter = new Vector3(0f, 1.5f, start + d / 2f);
-            NavigationBaker.Bake(root, volumeCenter, new Vector3(w, 4f, d), "Wasteland");
+            NavigationBaker.Bake(root, volumeCenter, new Vector3(w, 4f, d), navPrefix + "Wasteland");
             var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
             cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w - 2f, 4f, d - 2f), 1f, 1.5f);
 
@@ -800,10 +814,11 @@ namespace Strefa.Editor.Building
         /// albo chest rig bez płyty (lżej, kule częściej w kończyny). Po trafieniu wiesz tylko, że coś trafiło: za niską osłoną
         /// kucnij i obejrzyj się (I), czy to draśnięcie, czy krwawiący postrzał. Szafka z opatrunkami i zielone pole przy wejściu.
         /// </summary>
-        private static void BuildHitRoom(Strefa.Editor.Inventory.ItemCatalog catalog)
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        internal static void BuildHitRoom(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin)
         {
             var root = new GameObject("HitRoom").transform;
-            root.position = L.HitRoomOrigin;
+            root.position = origin;
             var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
             var white = MaterialLibrary.GetOrCreate("Greybox_MedCabinet", new Color(0.85f, 0.85f, 0.82f));
             var healMat = MaterialLibrary.GetOrCreate("Greybox_HealPad", new Color(0.25f, 0.70f, 0.35f));

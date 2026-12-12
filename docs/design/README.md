@@ -4,7 +4,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 
 | System | Notatka | Stan |
 | --- | --- | --- |
-| Sceny testowe: TestGym (wszystko), Strzelnica (broń), Tor przeszkód (ruch i ekwipunek); wspólne klocki | [sceny-testowe.md](sceny-testowe.md) | pierwsza wersja |
+| Sceny testowe: TestGym (wszystko), Strzelnica (broń), Tor przeszkód (ruch i ekwipunek), Przeciwnicy (pokoje z przeciwnikami); wspólne klocki | [sceny-testowe.md](sceny-testowe.md) | pierwsza wersja |
 | Statusy gracza, kołysanie broni; feeling broni (odrzut jako wymuszenie + PID, chwyt wypoczęty i zmęczony, strojenie pod F1) | [statusy-gracza.md](statusy-gracza.md) | etap 1 + feeling broni |
 | Ekwipunek, kieszenie, plecaki | [ekwipunek.md](ekwipunek.md) | zrobione (placeholdery) |
 | Ekwipunek: opis całości (jest / planowane) i recenzja | [ekwipunek-opis-systemu.md](ekwipunek-opis-systemu.md), [ekwipunek-recenzja.md](ekwipunek-recenzja.md) | opis na 2026-12-03 |
