@@ -4,6 +4,7 @@ using Strefa.Body;
 using Strefa.Debugging;
 using Strefa.Player;
 using Strefa.UI;
+using Strefa.Player.Hands;
 using Strefa.Weapons;
 using UnityEngine;
 
@@ -297,7 +298,11 @@ namespace Strefa.Inventory
             }
 
             bool busy = _busy || ExternalBusy;
-            if (handler != null) handler.StanceOverride = _modeActive || busy ? ReadyStance.LowReady : (ReadyStance?)null;
+            if (handler != null)
+            {
+                if (_modeActive || busy) handler.Hands.ClaimStance(this, ReadyStance.LowReady);
+                else handler.Hands.ReleaseStance(this);
+            }
             if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null || BackpackInHands || _radial.IsOpen;
 
             var focus = _modeActive && !_busy ? FindFocus() : (_busy ? _focus : null);
@@ -777,6 +782,8 @@ namespace Strefa.Inventory
                     _held = item;
                     _heldFrom = pocket;
                     _heldHand = _hand;
+                    // Ręka trzyma przedmiot (przy narzędziu broń jest już na pasie z żądaniem obu rąk).
+                    if (!_toolSlung) handler.Hands.ClaimHand(this, _hand, HandUse.Item);
                     _toolPose = null;
                     if (tool) _quick.Remember(item, equipment.AnchorOf(pocket) != null ? pocket : null);
                     ShowHeld(item, _hand);
@@ -846,15 +853,15 @@ namespace Strefa.Inventory
         /// <summary>Dłoń puszcza broń: lewa łoże (kolba zostaje w dołku), prawa chwyt (broń przejmuje lewa, lufą w dół).</summary>
         private IEnumerator Release(System.Func<(Vector3, Quaternion)> goal)
         {
+            // Żądanie ręki: lewa puszcza łoże (kolba zostaje), prawa chwyt (broń w lewej za łoże). Odmowa (ręce ma np. plecak)
+            // niczego nie zmienia: broń i tak jest wtedy na pasie, dłonie z niej zeszły.
+            handler.Hands.ClaimHand(this, _hand, HandUse.Reach);
             if (_hand == Hand.Left)
             {
-                handler.SetAnchorTargets(1f, 0f);
                 for (float t = 0f; t < blendTimeout && handler.LeftHandWeight > 0.02f; t += Time.deltaTime) { SetGoal(goal()); yield return null; }
             }
             else
             {
-                handler.SetRightHandTarget(0f);
-                handler.SetAnchorTargets(0f, 1f);
                 for (float t = 0f; t < blendTimeout && handler.RightHandWeight > 0.02f; t += Time.deltaTime) { SetGoal(goal()); yield return null; }
             }
         }
@@ -864,20 +871,19 @@ namespace Strefa.Inventory
         {
             if (_hand == Hand.Right && BackpackInHands)
             {
-                // Broń wisi na ramieniu: prawa wraca przy bok (albo na plecak, jeśli go trzyma).
+                // Broń wisi na ramieniu: prawa wraca przy bok (albo na plecak, jeśli go trzyma); broń odda plecak.
+                handler.Hands.ReleaseHand(this, Hand.Right);
                 yield return Move(from, () => RestPose(Hand.Right), moveTime);
                 ClearGoal();
                 yield break;
             }
+            handler.Hands.ReleaseHand(this, _hand);
             if (_hand == Hand.Left)
             {
-                handler.SetAnchorTargets(1f, 1f);
                 for (float t = 0f; t < blendTimeout && handler.LeftHandWeight < 0.98f; t += Time.deltaTime) { SetGoal(from()); yield return null; }
             }
             else
             {
-                handler.SetRightHandTarget(1f);
-                handler.SetAnchorTargets(1f, 1f);
                 for (float t = 0f; t < blendTimeout && handler.RightHandWeight < 0.98f; t += Time.deltaTime) { SetGoal(from()); yield return null; }
             }
             ClearGoal();
@@ -957,8 +963,7 @@ namespace Strefa.Inventory
         {
             _toolPose = null;
             if (_toolSlung) { UnslingNow(); return; }
-            if (_heldHand == Hand.Right && !BackpackInHands) { handler.SetRightHandTarget(1f); handler.SetAnchorTargets(1f, 1f); }
-            if (_heldHand == Hand.Left) handler.SetAnchorTargets(1f, 1f);
+            if (handler != null) handler.Hands.ReleaseHand(this, _heldHand);
         }
 
         // --- Broń na pas przy narzędziu w dłoni ---
@@ -966,21 +971,35 @@ namespace Strefa.Inventory
         private IEnumerator SlingRoutine(bool slung)
         {
             if (handler == null) yield break;
-            if (!slung && BackpackOpen) { _toolSlung = false; yield break; } // plecak w rękach/na ziemi: broń zostaje na pasie, steruje nią plecak
+            if (!slung && BackpackOpen)
+            {
+                // Plecak w rękach/na ziemi: broń zostaje na pasie, steruje nią plecak.
+                _toolSlung = false;
+                handler.Hands.ReleaseHands(this, keepSlung: true);
+                yield break;
+            }
             _toolSlung = slung;
-            handler.SetSlingTarget(slung ? 1f : 0f);
-            handler.SetRightHandTarget(slung ? 0f : 1f);
-            handler.SetAnchorTargets(slung ? 0f : 1f, slung ? 0f : 1f);
+            if (slung) handler.Hands.ClaimFreeHands(this);
+            else Unsling();
             for (float t = 0f; t < blendTimeout * 2f && (slung ? handler.SlingWeight < 0.95f : handler.SlingWeight > 0.05f); t += Time.deltaTime) yield return null;
         }
 
         private void UnslingNow()
         {
             _toolSlung = false;
-            if (handler == null || BackpackOpen) return;
-            handler.SetSlingTarget(0f);
-            handler.SetRightHandTarget(1f);
-            handler.SetAnchorTargets(1f, 1f);
+            if (handler == null) return;
+            if (BackpackOpen) { handler.Hands.ReleaseHands(this, keepSlung: true); return; }
+            Unsling();
+        }
+
+        /// <summary>
+        /// Broń z pasa do rąk: koniec żądania pasu kieszeni, a gdy pas przejęto od plecaka (<see cref="AdoptSling"/>, cel
+        /// bezpośredni) – broń w obu rękach także w celach bezpośrednich.
+        /// </summary>
+        private void Unsling()
+        {
+            handler.Hands.ReleaseHands(this);
+            handler.Hands.SetDirect(Strefa.Player.Hands.WeaponAnchorTargets.Ready);
         }
 
         // --- Szybki dostęp (Y): broń ↔ wybrane narzędzie ---

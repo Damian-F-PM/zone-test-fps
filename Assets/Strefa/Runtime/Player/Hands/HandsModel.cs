@@ -64,8 +64,8 @@ namespace Strefa.Player.Hands
     /// <item>Pierwszeństwo przy celach broni: obie ręce / obie ręce zajęte &gt; pas &gt; pojedyncza ręka &gt; cele bezpośrednie.
     /// Zajęta lewa: lewa puszcza łoże (kolba zostaje w dołku). Zajęta prawa: prawa puszcza chwyt, broń trzyma lewa za łoże.</item>
     /// <item>Postawa: wygrywa najpóźniejsze żądanie postawy; bez żądań – postawa bezpośrednia (<see cref="SetDirectStance"/>).</item>
-    /// <item>Zwolnienie po właścicielu. Gdy znika ostatnie żądanie „obie ręce”, cele bezpośrednie wracają do broni w rękach
-    /// (albo zostają na pasie przy przekazaniu: <c>keepSlung</c>, np. narzędzie w dłoni); gdy znika ostatni „pas”, bezpośredni pas wraca do 0.</item>
+    /// <item>Zwolnienie po właścicielu. Gdy znika ostatnie żądanie pasu / obu rąk, cele bezpośrednie wracają do broni w rękach
+    /// (albo zostają na pasie przy przekazaniu: <c>keepSlung</c>, np. narzędzie w dłoni).</item>
     /// </list>
     /// Cele bezpośrednie (<see cref="SetDirect"/>) to stary interfejs dla systemów jeszcze nieprzepiętych (kieszenie, przeładowanie):
     /// ostatni zapis wygrywa, jak dawniej.
@@ -81,6 +81,8 @@ namespace Strefa.Player.Hands
             public Hand Hand;
             public HandUse Use;
             public ReadyStance Stance;
+            /// <summary>Pas z wolnymi rękami (czynność na dwie ręce, której ręce ma już ktoś inny): dłonie puszczają broń.</summary>
+            public bool FreeHands;
             public int Order;
         }
 
@@ -95,10 +97,12 @@ namespace Strefa.Player.Hands
         // ---- żądania ----
 
         /// <summary>Broń na pas (bez zajmowania rąk). Zawsze przyznane.</summary>
-        public bool ClaimSling(object owner)
+        public bool ClaimSling(object owner) => ClaimSling(owner, false);
+
+        private bool ClaimSling(object owner, bool freeHands)
         {
             Remove(owner, Kind.Sling);
-            Add(new Claim { Owner = owner, Kind = Kind.Sling });
+            Add(new Claim { Owner = owner, Kind = Kind.Sling, FreeHands = freeHands });
             return true;
         }
 
@@ -113,12 +117,13 @@ namespace Strefa.Player.Hands
 
         /// <summary>
         /// Czynność na dwie ręce (plecak w rękach, wspinaczka, stół): obie ręce dla właściciela i broń na pas.
-        /// Gdy ręce ma już inny właściciel, zostaje samo żądanie pasu (broń i tak idzie na pas). Zwraca, czy dostał ręce.
+        /// Gdy rękę ma już inny właściciel, zostaje żądanie pasu z wolnymi rękami (broń i tak idzie na pas, dłonie ją puszczają).
+        /// Zwraca, czy dostał ręce na wyłączność.
         /// </summary>
         public bool ClaimFreeHands(object owner)
         {
             if (ClaimBothHands(owner)) return true;
-            ClaimSling(owner);
+            ClaimSling(owner, true);
             return false;
         }
 
@@ -143,27 +148,39 @@ namespace Strefa.Player.Hands
         /// <summary>Narzucona postawa broni (np. low ready przy patrzeniu na kieszenie). Najpóźniejsza wygrywa.</summary>
         public void ClaimStance(object owner, ReadyStance stance)
         {
+            if (_claims.Exists(c => c.Owner == owner && c.Kind == Kind.Stance && c.Stance == stance)) return; // to samo żądanie co klatkę: kolejność bez zmian
             Remove(owner, Kind.Stance);
             Add(new Claim { Owner = owner, Kind = Kind.Stance, Stance = stance });
         }
 
         /// <summary>
-        /// Zwalnia wszystkie żądania właściciela. <paramref name="keepSlung"/>: broń zostaje na pasie (cele bezpośrednie
-        /// przejmują pas, np. gdy w dłoni zostało narzędzie, a kieszenie same zdejmą broń z pasa).
+        /// Zwalnia wszystkie żądania właściciela (ręce, pas i postawę). <paramref name="keepSlung"/>: zob. <see cref="ReleaseHands"/>.
         /// </summary>
         public void Release(object owner, bool keepSlung = false)
         {
-            bool hadBoth = _claims.Exists(c => c.Owner == owner && c.Kind == Kind.BothHands);
-            bool hadSling = _claims.Exists(c => c.Owner == owner && c.Kind == Kind.Sling);
-            _claims.RemoveAll(c => c.Owner == owner);
-            if (keepSlung)
-            {
-                if (hadBoth || hadSling) _direct = WeaponAnchorTargets.SlungBundle;
-                return;
-            }
-            if (hadBoth && !Any(Kind.BothHands)) _direct = WeaponAnchorTargets.Ready;
-            if (hadSling && !Any(Kind.Sling)) _direct.Sling = 0f;
+            ReleaseStance(owner);
+            ReleaseHands(owner, keepSlung);
         }
+
+        /// <summary>
+        /// Zwalnia ręce i pas właściciela. Gdy znika ostatnie żądanie pasu / obu rąk, broń wraca do rąk (cele bezpośrednie
+        /// = broń w obu rękach). <paramref name="keepSlung"/>: broń zostaje na pasie jako cel bezpośredni (przekazanie,
+        /// np. narzędzie w dłoni: kieszenie same zdejmą potem broń z pasa).
+        /// </summary>
+        public void ReleaseHands(object owner, bool keepSlung = false)
+        {
+            bool hadSlung = _claims.Exists(c => c.Owner == owner && (c.Kind == Kind.BothHands || c.Kind == Kind.Sling));
+            _claims.RemoveAll(c => c.Owner == owner && c.Kind != Kind.Stance);
+            if (!hadSlung) return;
+            if (keepSlung) _direct = WeaponAnchorTargets.SlungBundle;
+            else if (!Any(Kind.BothHands) && !Any(Kind.Sling)) _direct = WeaponAnchorTargets.Ready;
+        }
+
+        /// <summary>Zwalnia jedną rękę właściciela (sięgnięcie skończone, przedmiot schowany).</summary>
+        public void ReleaseHand(object owner, Hand hand) => _claims.RemoveAll(c => c.Owner == owner && c.Kind == Kind.Hand && c.Hand == hand);
+
+        /// <summary>Zwalnia żądanie postawy właściciela.</summary>
+        public void ReleaseStance(object owner) => Remove(owner, Kind.Stance);
 
         /// <summary>Czy właściciel ma jakieś żądanie.</summary>
         public bool Holds(object owner) => _claims.Exists(c => c.Owner == owner);
@@ -184,7 +201,8 @@ namespace Strefa.Player.Hands
             get
             {
                 bool leftTaken = TakenBySingle(Hand.Left), rightTaken = TakenBySingle(Hand.Right);
-                if (Any(Kind.BothHands) || (leftTaken && rightTaken)) return WeaponAnchorTargets.SlungBundle;
+                if (Any(Kind.BothHands) || (leftTaken && rightTaken) || _claims.Exists(c => c.Kind == Kind.Sling && c.FreeHands))
+                    return WeaponAnchorTargets.SlungBundle;
                 var t = _direct;
                 if (Any(Kind.Sling)) t.Sling = 1f;
                 if (rightTaken) { t.RightHand = 0f; t.Shoulder = 0f; t.LeftHand = 1f; }

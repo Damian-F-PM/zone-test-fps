@@ -124,8 +124,8 @@ namespace Strefa.Tests
             Assert.IsTrue(m.ClaimFreeHands(_backpack));
             Assert.IsFalse(m.ClaimFreeHands(_bench));
             m.Release(_backpack);
-            // Stół dalej trzyma pas: broń nie wraca do rąk w trakcie jego pracy.
-            Assert.AreEqual(1f, m.Targets.Sling, 1e-4f);
+            // Stół dalej trzyma pas z wolnymi rękami: broń nie wraca do rąk w trakcie jego pracy.
+            AssertTargets(m.Targets, 1f, 0f, 0f, 0f);
             m.Release(_bench);
             AssertTargets(m.Targets, 0f, 1f, 1f, 1f);
         }
@@ -177,6 +177,43 @@ namespace Strefa.Tests
             Assert.AreEqual(ReadyStance.HighReady, m.StanceOverride);
             m.Release(_pockets);
             Assert.AreEqual(ReadyStance.LowReady, m.StanceOverride);
+        }
+
+        [Test]
+        public void PowtórzonaTaSamaPostawa_NieZmieniaKolejności()
+        {
+            var m = new HandsModel();
+            m.ClaimStance(_pockets, ReadyStance.LowReady);
+            m.ClaimStance(_bench, ReadyStance.HighReady);
+            m.ClaimStance(_pockets, ReadyStance.LowReady); // co klatkę to samo
+            Assert.AreEqual(ReadyStance.HighReady, m.StanceOverride);
+        }
+
+        [Test]
+        public void ZwolnienieRęki_NieRuszaPasuIPostawy()
+        {
+            var m = new HandsModel();
+            m.ClaimStance(_pockets, ReadyStance.LowReady);
+            m.ClaimHand(_pockets, Hand.Right, HandUse.Reach);
+            m.ReleaseHand(_pockets, Hand.Right);
+            AssertTargets(m.Targets, 0f, 1f, 1f, 1f);
+            Assert.AreEqual(ReadyStance.LowReady, m.StanceOverride);
+            m.ReleaseHands(_pockets);
+            Assert.AreEqual(ReadyStance.LowReady, m.StanceOverride);
+            m.Release(_pockets);
+            Assert.IsNull(m.StanceOverride);
+        }
+
+        [Test]
+        public void NarzędzieNaPasieKieszeni_PlecakPrzejmujeIOddaje()
+        {
+            var m = new HandsModel();
+            Assert.IsTrue(m.ClaimFreeHands(_pockets));     // narzędzie w dłoni: broń na pas
+            Assert.IsFalse(m.ClaimFreeHands(_backpack));   // plecak w ręce: sam pas z wolnymi rękami
+            m.ReleaseHands(_pockets, keepSlung: true);     // narzędzie schowane przy otwartym plecaku
+            AssertTargets(m.Targets, 1f, 0f, 0f, 0f);
+            m.Release(_backpack);
+            AssertTargets(m.Targets, 0f, 1f, 1f, 1f);
         }
 
         [Test]
