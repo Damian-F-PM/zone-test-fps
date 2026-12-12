@@ -283,6 +283,71 @@ namespace Strefa.Tests
             }
         }
 
+        /// <summary>
+        /// Ranny (manekin z podwórka) zastyga w pozie, w której upadł, innej niż ułożenie do przeszukania; zabity potem leci
+        /// dalej jako ragdoll z tej pozy.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Downed_PoseDiffersFromSearch_DeathResumesRagdoll()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+
+            var bandit = Find("Enemy_Bandit");
+            var soldier = Find("Enemy_Soldier");
+            Assert.IsNotNull(bandit, "Brak Enemy_Bandit w scenie");
+            Assert.IsNotNull(soldier, "Brak Enemy_Soldier w scenie");
+
+            // Powalenie bez zabicia: flaga modelu ran, ciało samo kładzie się w następnej klatce (EnemyBody.Update).
+            typeof(EnemyVitals).GetField("downed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .SetValue(bandit.Vitals, true);
+            Vector3 hipsBefore = bandit.Hips.position;
+            yield return null;
+            yield return null;
+            Assert.IsTrue(bandit.Lying, "Ranny się nie położył");
+            Assert.IsTrue(AllDynamic(bandit), $"Ranny w trakcie upadku: kinematycznych {Kinematic(bandit)}");
+
+            yield return new WaitForSeconds(bandit.DownedSettleTime + 0.5f);
+            Debug.Log($"[Test] ranny: biodra opadły o {hipsBefore.y - bandit.Hips.position.y:0.000} m, kinematycznych {Kinematic(bandit)}/{bandit.Bodies.Count}");
+            Assert.AreEqual(bandit.Bodies.Count(b => b != null), Kinematic(bandit), "Ranny nie zastygł");
+            Assert.Greater(hipsBefore.y - bandit.Hips.position.y, 0.3f, "Ranny nie upadł");
+
+            soldier.KillOffline("test");
+            yield return new WaitForSeconds(1.5f);
+            soldier.LayOut();
+            Assert.IsTrue(soldier.LaidOut, "LayOut nie ułożył ciała");
+            float differs = MaxJointDifference(bandit, soldier);
+            Debug.Log($"[Test] ranny a ułożony: największa różnica stawu {differs:0.0}°");
+            Assert.Greater(differs, 5f, "Ranny leży w tej samej pozie co ciało ułożone do przeszukania");
+
+            Vector3 frozen = bandit.Hips.position;
+            bandit.KillOffline("test");
+            yield return null;
+            Assert.IsTrue(bandit.Dead, "Ranny nie zginął");
+            Assert.IsTrue(AllDynamic(bandit), $"Zabity ranny bez fizyki: kinematycznych {Kinematic(bandit)}");
+            yield return new WaitForSeconds(1f);
+            Debug.Log($"[Test] zabity ranny: biodra przesunięte o {(bandit.Hips.position - frozen).magnitude:0.000} m od pozy zastygnięcia");
+            Assert.Less((bandit.Hips.position - frozen).magnitude, 0.6f, "Zabity ranny poleciał z innej pozy niż ta, w której leżał");
+        }
+
+        /// <summary>Największa różnica obrotu lokalnego stawów ragdolla (bez bioder i ramion, które ułożenie ustawia) między dwoma ciałami.</summary>
+        private static float MaxJointDifference(EnemyBody a, EnemyBody b)
+        {
+            var other = b.Hips.GetComponentsInChildren<Transform>(true).GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
+            float max = 0f;
+            int compared = 0;
+            foreach (var t in a.Hips.GetComponentsInChildren<Transform>(true))
+            {
+                if (t == a.Hips || t.GetComponent<Rigidbody>() == null || t.name.Contains("UpperArm")) continue;
+                if (!other.TryGetValue(t.name, out var u)) continue;
+                compared++;
+                max = Mathf.Max(max, Quaternion.Angle(t.localRotation, u.localRotation));
+            }
+            Assert.Greater(compared, 2, "Za mało wspólnych stawów do porównania");
+            return max;
+        }
+
         private static void Shoot(EnemyBody body)
         {
             var head = body.Head.GetComponent<Collider>();
