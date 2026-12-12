@@ -664,7 +664,7 @@ namespace Strefa.Inventory
             if (slung) handler.Hands.ClaimFreeHands(this);
             else
             {
-                bool tool = pockets != null && pockets.HoldsTool;
+                bool tool = pockets != null && pockets.HoldsTwoHanded;
                 if (tool) pockets.AdoptSling();
                 handler.Hands.Release(this, keepSlung: tool);
                 if (tool) yield break;

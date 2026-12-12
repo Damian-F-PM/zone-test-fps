@@ -222,10 +222,10 @@ namespace Strefa.Body
             : leftSupportPreset != null ? leftSupportPreset.Pose : leftSupport;
 
         [Header("Broń bez prawej dłoni")]
-        [Tooltip("Broń w samej lewej dłoni (prawa puściła chwyt): przesunięcie względem pozy w prawej dłoni (układ tułowia).")]
-        [SerializeField] private Vector3 leftOnlyOffset = new Vector3(-0.08f, -0.10f, 0.02f);
+        [Tooltip("Broń w samej lewej dłoni za łoże (prawa puściła chwyt, np. sięga do kieszeni): przesunięcie względem pozy w prawej dłoni (układ tułowia). Domyślnie lufą w górę przed lewym barkiem, broń w kadrze.")]
+        [SerializeField] private Vector3 leftOnlyOffset = new Vector3(0.10f, 0.05f, -0.20f);
         [Tooltip("Obrót broni w samej lewej dłoni względem pozy w prawej dłoni (stopnie; x > 0 = lufa w dół).")]
-        [SerializeField] private Vector3 leftOnlyEuler = new Vector3(55f, -15f, 0f);
+        [SerializeField] private Vector3 leftOnlyEuler = new Vector3(-50f, 25f, 20f);
         [Tooltip("Broń przewieszona na prawe ramię (umowny pas dwupunktowy, obie ręce wolne): położenie stopki kolby względem dołka strzeleckiego (układ tułowia). Stopka za barkiem, lufa w dół wzdłuż prawego boku za ramieniem.")]
         [SerializeField] private Vector3 slungPosition = new Vector3(0.08f, -0.03f, -0.27f);
         [Tooltip("Broń przewieszona na prawe ramię: obrót w układzie tułowia (stopnie; x = 90 to lufa pionowo w dół).")]

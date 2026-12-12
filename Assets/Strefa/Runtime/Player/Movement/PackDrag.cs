@@ -164,7 +164,7 @@ namespace Strefa.Player
             if (!slung && _setHandsBusy) { input.HandsBusy = false; _setHandsBusy = false; }
             if (handler == null) return;
             if (slung) { handler.Hands.ClaimFreeHands(this); return; }
-            bool tool = pockets != null && pockets.HoldsTool;
+            bool tool = pockets != null && pockets.HoldsTwoHanded;
             if (tool) pockets.AdoptSling();
             handler.Hands.Release(this, keepSlung: tool);
         }
