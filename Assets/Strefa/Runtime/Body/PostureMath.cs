@@ -22,6 +22,10 @@ namespace Strefa.Body
         public float Blade = 30f;
         [Tooltip("Prawy łokieć przy boku z kolbą w ramieniu: punkt bieguna łokcia względem górnej klatki (m; x w prawo, y w górę, z do przodu).")]
         public Vector3 TuckedRightElbow = new Vector3(0.28f, -0.60f, -0.05f);
+        [Tooltip("Patrząc w dół tułów prostuje się: skręt postawy skośnej maleje od tego kąta w dół (stopnie)…")]
+        public float StraightenStartPitch = 30f;
+        [Tooltip("…do zera przy tym kącie (stopnie). W celowaniu przez przyrządy skręt zostaje.")]
+        public float StraightenFullPitch = 60f;
     }
 
     /// <summary>Model postawy bez MonoBehaviour: pochylenie do przodu, wysunięcie oka przy patrzeniu w dół.</summary>
@@ -36,6 +40,13 @@ namespace Strefa.Body
         {
             float down = Mathf.Clamp01(-pitchUp / Mathf.Max(1f, s.LookDownLeanPitch));
             return Mathf.Clamp01(raised) * (s.AggressiveLean + s.LookDownLean * down);
+        }
+
+        /// <summary>Ile zostaje ze skrętu postawy skośnej (1 = cały, 0 = tułów prosto) przy patrzeniu w dół; w ADS (<paramref name="ads"/>) skręt wraca.</summary>
+        public static float BladeShare(float pitchUp, float ads, PostureSettings s)
+        {
+            float straighten = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(s.StraightenStartPitch, s.StraightenFullPitch, -pitchUp));
+            return 1f - straighten * (1f - Mathf.Clamp01(ads));
         }
 
         /// <summary>Wysunięcie oka do przodu (m, w poziomie) przy patrzeniu w dół.</summary>

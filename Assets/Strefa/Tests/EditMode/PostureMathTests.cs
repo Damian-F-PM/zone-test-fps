@@ -29,5 +29,16 @@ namespace Strefa.Tests
             Assert.That(mid, Is.GreaterThan(0f).And.LessThan(S.LookDownEyeForward));
             Assert.AreEqual(S.LookDownEyeForward, PostureMath.EyeForward(-85f, S), 1e-4f);
         }
+
+        [Test]
+        public void BladeShare_TorsoStraightensLookingDown_ButNotInAds()
+        {
+            var s = new PostureSettings();
+            Assert.AreEqual(1f, PostureMath.BladeShare(0f, 0f, s), 1e-4f, "patrząc prosto skręt cały");
+            Assert.AreEqual(1f, PostureMath.BladeShare(-s.StraightenStartPitch, 0f, s), 1e-4f);
+            Assert.AreEqual(0f, PostureMath.BladeShare(-s.StraightenFullPitch, 0f, s), 1e-4f, "w dół tułów prosto");
+            Assert.AreEqual(0f, PostureMath.BladeShare(-85f, 0f, s), 1e-4f);
+            Assert.AreEqual(1f, PostureMath.BladeShare(-85f, 1f, s), 1e-4f, "w celowaniu skręt zostaje");
+        }
     }
 }

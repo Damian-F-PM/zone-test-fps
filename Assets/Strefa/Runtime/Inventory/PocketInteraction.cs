@@ -327,8 +327,10 @@ namespace Strefa.Inventory
             if (handler != null)
             {
                 // Ręka przy kieszeniach albo z przedmiotem (broń w jednej ręce): broń w postawie sięgania (domyślnie low ready, nie zasłania kadru).
+                // Samo patrzenie na kieszenie (tryb kieszeni, także w freelooku) postawy nie zmienia: dopiero czynność (sięgnięcie,
+                // pierścień kieszeni, plecak, dotyk) bierze postawę przez model rąk.
                 bool oneHanded = _held != null && !_toolSlung;
-                if (_modeActive || busy || oneHanded || _touchOn || _touchFrozen) handler.Hands.ClaimStance(this, reachStance);
+                if (busy || oneHanded || _radial.IsOpen || BackpackOpen || _touchOn || _touchFrozen) handler.Hands.ClaimStance(this, reachStance);
                 else handler.Hands.ReleaseStance(this);
                 // Przedmiot w jednej ręce: ręka zostaje zajęta (np. po odłożeniu plecaka, który miał ręce w trakcie wyjmowania).
                 if (oneHanded && !_busy) handler.Hands.ClaimHand(this, _heldHand, HandUse.Item);
