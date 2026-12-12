@@ -1,0 +1,163 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using Strefa.Enemies;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Strefa.Tests
+{
+    /// <summary>
+    /// Ułożenie ciała do przeszukania (<see cref="EnemyBody.LayOut"/>) zatrzymuje tylko ragdoll tego ciała: inne martwe ciała
+    /// dalej mają fizykę, a przeciwnik zabity później normalnie upada. Scena TestGym, przeciwnicy z Podwórka.
+    /// </summary>
+    public sealed class BodyLayOutRagdollTests
+    {
+        private const string ScenePath = "Assets/Strefa/Scenes/Przeciwnicy.unity";
+
+        private static EnemyBody Find(string name) =>
+            Object.FindObjectsByType<EnemyBody>(FindObjectsInactive.Exclude).FirstOrDefault(b => b.name == name);
+
+        private static bool AllDynamic(EnemyBody body) => body.Bodies.Where(b => b != null).All(b => !b.isKinematic);
+        private static int Kinematic(EnemyBody body) => body.Bodies.Count(b => b != null && b.isKinematic);
+
+        [UnityTest]
+        public IEnumerator LayOut_StopsOnlyItsOwnRagdoll()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+
+            var bandit = Find("Enemy_Bandit");
+            var soldier = Find("Enemy_Soldier");
+            var packer = Find("Enemy_Packer");
+            Assert.IsNotNull(bandit, "Brak Enemy_Bandit w scenie");
+            Assert.IsNotNull(soldier, "Brak Enemy_Soldier w scenie");
+            Assert.IsNotNull(packer, "Brak Enemy_Packer w scenie");
+            Assert.AreNotSame(bandit.Bodies[0], soldier.Bodies[0], "Ciała ragdolla współdzielone między przeciwnikami");
+
+            var simMode = Physics.simulationMode;
+            float timeScale = Time.timeScale;
+            var gravity = Physics.gravity;
+
+            bandit.KillOffline("test");
+            soldier.KillOffline("test");
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsTrue(AllDynamic(bandit), $"Bandyta po śmierci: kinematycznych {Kinematic(bandit)}");
+            Assert.IsTrue(AllDynamic(soldier), $"Żołnierz po śmierci: kinematycznych {Kinematic(soldier)}");
+
+            bandit.LayOut();
+            Assert.IsTrue(bandit.LaidOut, "LayOut nie ułożył ciała");
+            yield return new WaitForSeconds(0.5f);
+
+            Debug.Log($"[Test] po LayOut: żołnierz kinematycznych {Kinematic(soldier)}/{soldier.Bodies.Count}, tragarz {Kinematic(packer)}/{packer.Bodies.Count}, " +
+                      $"simMode {Physics.simulationMode}, timeScale {Time.timeScale}, gravity {Physics.gravity}");
+            Assert.IsTrue(AllDynamic(soldier), $"Żołnierz (martwy, nieułożony) po ułożeniu bandyty: kinematycznych {Kinematic(soldier)}");
+
+            // Martwe, nieułożone ciało reaguje na pchnięcie.
+            var limb = soldier.Hips.GetComponent<Rigidbody>() ?? soldier.Bodies[0];
+            Vector3 before = limb.position;
+            limb.AddForce(Vector3.up * 40f, ForceMode.VelocityChange);
+            yield return new WaitForSeconds(0.2f);
+            Debug.Log($"[Test] żołnierz po pchnięciu: przesunięcie {(limb.position - before).magnitude:0.000} m");
+            Assert.Greater((limb.position - before).magnitude, 0.05f, "Ciało żołnierza nie rusza się po pchnięciu");
+
+            // Zabity po ułożeniu innego ciała upada jak ragdoll.
+            Vector3 hipsBefore = packer.Hips.position;
+            packer.KillOffline("test");
+            yield return null;
+            var animator = packer.GetComponent<Animator>();
+            Assert.IsTrue(animator == null || !animator.enabled, "Animator tragarza dalej włączony");
+            Assert.IsTrue(AllDynamic(packer), $"Tragarz zabity po ułożeniu: kinematycznych {Kinematic(packer)}");
+            yield return new WaitForSeconds(1.5f);
+            Debug.Log($"[Test] tragarz: biodra opadły o {hipsBefore.y - packer.Hips.position.y:0.000} m, kinematycznych {Kinematic(packer)}");
+            Assert.Greater(hipsBefore.y - packer.Hips.position.y, 0.3f, "Tragarz nie upadł");
+
+            Assert.AreEqual(simMode, Physics.simulationMode, "Zmieniony Physics.simulationMode");
+            Assert.AreEqual(timeScale, Time.timeScale, "Zmieniony Time.timeScale");
+            Assert.AreEqual(gravity, Physics.gravity, "Zmieniona grawitacja");
+        }
+
+        /// <summary>Pełna ścieżka gracza: zabicie kulą w głowę, przeszukanie przez <see cref="BodySearch"/> (mrugnięcie, ułożenie).</summary>
+        [UnityTest]
+        public IEnumerator SearchByPlayer_KeepsOtherRagdolls()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return null;
+
+            var bandit = Find("Enemy_Bandit");
+            var soldier = Find("Enemy_Soldier");
+            var packer = Find("Enemy_Packer");
+            var search = Object.FindFirstObjectByType<BodySearch>();
+            Assert.IsNotNull(search, "Brak BodySearch w scenie");
+
+            Shoot(bandit);
+            Shoot(soldier);
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsTrue(bandit.Dead && soldier.Dead, "Strzał w głowę nie zabił");
+            Assert.IsTrue(AllDynamic(soldier), $"Żołnierz po śmierci: kinematycznych {Kinematic(soldier)}");
+
+            typeof(BodySearch).GetMethod("Begin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(search, new object[] { bandit });
+            yield return new WaitForSeconds(1f);
+            Assert.IsTrue(bandit.LaidOut, "Przeszukanie nie ułożyło ciała");
+            Debug.Log($"[Test] po przeszukaniu: żołnierz kinematycznych {Kinematic(soldier)}/{soldier.Bodies.Count}, simMode {Physics.simulationMode}, timeScale {Time.timeScale}");
+            Assert.IsTrue(AllDynamic(soldier), $"Żołnierz po przeszukaniu bandyty: kinematycznych {Kinematic(soldier)}");
+
+            Vector3 hipsBefore = packer.Hips.position;
+            Shoot(packer);
+            yield return new WaitForSeconds(1.5f);
+            Debug.Log($"[Test] tragarz po strzale: martwy {packer.Dead}, biodra opadły o {hipsBefore.y - packer.Hips.position.y:0.000} m, kinematycznych {Kinematic(packer)}");
+            Assert.IsTrue(packer.Dead, "Tragarz nie zginął");
+            Assert.IsTrue(AllDynamic(packer), $"Tragarz zabity po przeszukaniu: kinematycznych {Kinematic(packer)}");
+            Assert.Greater(hipsBefore.y - packer.Hips.position.y, 0.3f, "Tragarz nie upadł");
+        }
+
+        /// <summary>Wszyscy przeciwnicy w scenie (także żołnierze z agentem i oddziały): ułożenie wartownika nie zatrzymuje innych ciał.</summary>
+        [UnityTest]
+        public IEnumerator SearchSoldier_KeepsAllOtherRagdolls()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return new WaitForSeconds(0.5f);
+
+            var all = Object.FindObjectsByType<EnemyBody>(FindObjectsInactive.Exclude).ToList();
+            foreach (var b in all) { Shoot(b); if (!b.Dead) b.KillOffline("test"); }
+            yield return new WaitForSeconds(2f);
+            var dead = all.Where(b => b != null && b.isActiveAndEnabled && b.Dead).ToList();
+            Debug.Log($"[Test] przed: ciał {dead.Count}, z kinematycznymi: {string.Join(", ", dead.Where(b => Kinematic(b) > 0).Select(b => $"{b.name}:{Kinematic(b)}"))}");
+
+            var target = Find("Enemy_Sentry") ?? dead.First(b => b.GetComponent<EnemySoldier>() != null);
+            var search = Object.FindFirstObjectByType<BodySearch>();
+            typeof(BodySearch).GetMethod("Begin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(search, new object[] { target });
+            yield return new WaitForSeconds(1f);
+            Assert.IsTrue(target.LaidOut, "Przeszukanie nie ułożyło ciała");
+            var frozen = dead.Where(b => b != target && b != null && Kinematic(b) > 0).Select(b => $"{b.name}:{Kinematic(b)}/{b.Bodies.Count}").ToList();
+            Debug.Log($"[Test] po ułożeniu {target.name}: zatrzymane {frozen.Count}: {string.Join(", ", frozen)}");
+            Assert.IsEmpty(frozen, "Ciała zatrzymane po ułożeniu innego");
+
+            var foreign = new System.Collections.Generic.List<string>();
+            foreach (var b in all.Where(x => x != null))
+                foreach (var smr in b.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                {
+                    if (smr.rootBone != null && !smr.rootBone.IsChildOf(b.transform)) foreign.Add($"{b.name}/{smr.name}: rootBone {smr.rootBone.root.name}");
+                    if (smr.bones.Any(x => x != null && !x.IsChildOf(b.transform))) foreign.Add($"{b.name}/{smr.name}: kości z {smr.bones.First(x => x != null && !x.IsChildOf(b.transform)).root.name}");
+                }
+            Debug.Log($"[Test] siatki z cudzymi kośćmi: {foreign.Count}: {string.Join("; ", foreign.Take(10))}");
+            Assert.IsEmpty(foreign, "Siatka przeciwnika podpięta do kości innego");
+        }
+
+        private static void Shoot(EnemyBody body)
+        {
+            var head = body.Head.GetComponent<Collider>();
+            Vector3 dir = -body.transform.forward;
+            Vector3 point = head.bounds.center - dir * 0.05f;
+            body.ReceiveBullet(new Strefa.Weapons.BulletHit(point, dir, head, head.attachedRigidbody, "7.62x39"));
+        }
+    }
+}
+#endif
