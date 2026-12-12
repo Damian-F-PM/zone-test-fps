@@ -243,7 +243,10 @@ namespace Strefa.Inventory
             if (equipment != null) equipment.Changed -= RefreshHotkeys;
             CloseWheel();
             SetSchematic(false);
+            _glideOn = false;
         }
+
+        private void OnDestroy() => DestroyBoard();
 
         private void Start()
         {
@@ -319,7 +322,8 @@ namespace Strefa.Inventory
             }
 
             TickTouchFrozen();
-            bool busy = _busy || ExternalBusy;
+            TickBoardGlide();
+            bool busy = _busy || ExternalBusy || _glideOn;
             if (handler != null)
             {
                 // Ręka przy kieszeniach albo z przedmiotem (broń w jednej ręce): broń w postawie sięgania (domyślnie low ready, nie zasłania kadru).
@@ -365,7 +369,9 @@ namespace Strefa.Inventory
             else if (!busy && input.LineRingPressedThisFrame) { OpenLineWheel(); if (_wheelOpen) { SetSchematic(false); return; } }
             // H przytrzymane: plansza albo dotyk (U przełącza); cyfra sięga do ładownicy linii 2 jak w trybie kieszeni.
             TickVariantKey();
-            SetSchematic((input.SchematicHeld || ForceSchematic) && !busy && !BackpackOpen);
+            bool schematicHeld = input.SchematicHeld || ForceSchematic;
+            if (!schematicHeld) _boardSpent = false; // po wyborze z planszy H trzeba puścić, zanim plansza wróci
+            SetSchematic(schematicHeld && !busy && !BackpackOpen && !_boardSpent);
             if (_schematicOpen) RefreshSchematic();
             if (TickSchematicVariant()) return;
             if (_schematicOpen && !_modeActive && input.DigitPressedThisFrame >= 0)
@@ -1304,75 +1310,6 @@ namespace Strefa.Inventory
             GUI.Box(new Rect((Screen.width - size.x) * 0.5f, Screen.height * 0.5f + 24f, size.x, size.y), content, _gazeStyle);
         }
 
-        /// <summary>Schemat ciała (IMGUI, placeholder): półprzezroczysta sylwetka w pozie T, czerwone znaczniki z numerem, opisy w kolumnach.</summary>
-        private void DrawSchematic()
-        {
-            _schematicStyle ??= new GUIStyle(GUI.skin.box) { fontSize = fontSize, alignment = TextAnchor.MiddleLeft, wordWrap = false, padding = new RectOffset(8, 8, 4, 4), richText = true };
-            _schematicKeyStyle ??= new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(fontSize * 0.9f), alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
-            float size = Screen.height * 0.78f;
-            float cx = Screen.width * 0.5f, feet = Screen.height * 0.5f + size * 0.5f;
-            Vector2 Gui(Vector2 p) => new Vector2(cx + p.x * size, feet - p.y * size);
-            var old = GUI.color;
-
-            GUI.color = new Color(0f, 0f, 0f, 0.35f);
-            GUI.DrawTexture(new Rect(cx - size * 0.5f, feet - size, size, size), Texture2D.whiteTexture);
-            GUI.color = new Color(0.85f, 0.88f, 0.85f, 0.28f);
-            foreach (var r in BodySchematic.Body)
-            {
-                var a = Gui(new Vector2(r.xMin, r.yMax));
-                GUI.DrawTexture(new Rect(a.x, a.y, r.width * size, r.height * size), Texture2D.whiteTexture);
-            }
-            GUI.color = old;
-            var head = Gui(new Vector2(BodySchematic.Head.x, BodySchematic.Head.y));
-            DrawIcon(GazeIcons.Dot, head, BodySchematic.Head.z * 2f * size, new Color(0.85f, 0.88f, 0.85f, 0.28f));
-
-            var title = new GUIContent("Kieszenie (widok od tyłu)   czerwone: linia 1   żółte: linia 2 (cyfra sięga)   kreski: pod okryciem\n" +
-                                       "mysz: dłoń po planszy, F / LPM sięga do kieszeni pod dłonią, U: dotyk");
-            Vector2 ts = _iconStyle.CalcSize(title);
-            GUI.Box(new Rect(cx - ts.x * 0.5f, feet - size - ts.y - 6f, ts.x, ts.y), title, _iconStyle);
-
-            float marker = Mathf.Max(22f, size * 0.042f);
-            for (int mi = 0; mi < _schematic.Count; mi++)
-            {
-                var m = _schematic[mi];
-                var p = Gui(m.Point);
-                bool line2 = m.Pocket.Line == 2;
-                bool hover = mi == _boardHover;
-                if (hover) DrawIcon(GazeIcons.Dot, p, marker * 1.9f, new Color(1f, 1f, 1f, 0.9f)); // pod dłonią: biała obwódka
-                // Linia 1 czerwona, linia 2 żółta (wyraźnie inna).
-                var color = line2 ? new Color(1f, 0.84f, 0.1f, 0.95f) : new Color(0.9f, 0.12f, 0.1f, 0.95f);
-                var text = new GUIContent($"<b>{m.Key}</b>  {m.Pocket.Name}{(m.Pocket.Veiled ? "  <i>(pod okryciem)</i>" : "")}\n{m.Contents}");
-                Vector2 ls = _schematicStyle.CalcSize(text);
-                var l = Gui(m.Label);
-                var rect = new Rect(m.Side < 0 ? l.x - ls.x : l.x, l.y - ls.y * 0.5f, ls.x, ls.y);
-                DrawLine(p, new Vector2(m.Side < 0 ? rect.xMax : rect.xMin, l.y), new Color(color.r, color.g, color.b, 0.55f), 2f);
-                GUI.color = new Color(0.07f, 0.07f, 0.07f, 0.85f); // nieprzezroczyste tło (pod spodem bywa nakładka debug)
-                GUI.DrawTexture(rect, Texture2D.whiteTexture);
-                GUI.color = old;
-                GUI.Box(rect, text, _schematicStyle);
-                DrawIcon(GazeIcons.Dot, p, marker, color);
-                if (m.Back) DrawIcon(GazeIcons.Dot, p, marker * 0.55f, new Color(0.1f, 0.1f, 0.1f, 0.9f)); // z tyłu: pusty środek
-                if (m.Pocket.Veiled)
-                {
-                    // Zasłonięta okryciem: kreskowanie ukośne przez znacznik.
-                    float h = marker * 0.5f;
-                    var hatch = new Color(0.05f, 0.05f, 0.05f, 0.9f);
-                    for (int k = -1; k <= 1; k++)
-                    {
-                        float o = k * h * 0.6f;
-                        float half = h * 0.8f - Mathf.Abs(o) * 0.55f;
-                        DrawLine(p + new Vector2(o - half * 0.7f, half * 0.7f), p + new Vector2(o + half * 0.7f, -half * 0.7f), hatch, 2f);
-                    }
-                }
-                _schematicKeyStyle.normal.textColor = line2 && !m.Back ? Color.black : Color.white;
-                if (line2) GUI.Label(new Rect(p.x - marker, p.y - marker * 0.5f, marker * 2f, marker), m.Key, _schematicKeyStyle); // linia 1 bez numerów
-            }
-            // Znacznik dłoni (kursor planszy): jasna dłoń z ciemnym środkiem.
-            var hand = Gui(_boardCursor);
-            DrawIcon(GazeIcons.Dot, hand, marker * 1.3f, new Color(0.93f, 0.8f, 0.66f, 0.95f));
-            DrawIcon(GazeIcons.Dot, hand, marker * 0.45f, new Color(0.25f, 0.18f, 0.12f, 0.95f));
-        }
-
         /// <summary>Koło linii 1 (IMGUI, placeholder): ikony przedmiotów równo wokół środka ekranu, wskazana większa, nazwa w środku.</summary>
         private void DrawWheel()
         {
@@ -1489,7 +1426,7 @@ namespace Strefa.Inventory
             GUI.Box(new Rect(16, Screen.height - lineSize.y - (_held != null ? 50f : 16f), lineSize.x, lineSize.y), lineLabel, _iconStyle);
 
             if (_wheelOpen) { DrawWheel(); return; }
-            if (_schematicOpen && !_radial.IsOpen) { if (touchVariant == TouchVariant.Touch) DrawTouch(); else DrawSchematic(); return; }
+            if (_schematicOpen && !_radial.IsOpen) { if (touchVariant == TouchVariant.Touch) DrawTouch(); else DrawBoard(); return; }
             if (!_modeActive || ExternalGroundView) return; // nad ciałem cele rysuje przeszukanie (BodySearch)
             if (_radial.IsOpen) return; // pierścień jest w 3D
             if (_focus != null) { DrawFocusGui(); return; }

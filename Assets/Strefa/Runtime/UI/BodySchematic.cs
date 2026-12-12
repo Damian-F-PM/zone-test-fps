@@ -147,38 +147,6 @@ namespace Strefa.UI
             }
         }
 
-        /// <summary>Plansza (wariant H): znacznik dłoni startuje na środku klatki.</summary>
-        public static readonly Vector2 CursorStart = new Vector2(0f, 0.68f);
-        /// <summary>Promień „dotyku” znacznika dłoni na planszy (część wysokości postaci).</summary>
-        public const float CursorRadius = 0.035f;
-
-        /// <summary>Znacznik dłoni po ruchu myszy (<paramref name="delta"/> w częściach wysokości planszy, y w górę), w granicach sylwetki.</summary>
-        public static Vector2 MoveCursor(Vector2 cursor, Vector2 delta) =>
-            new Vector2(Mathf.Clamp(cursor.x + delta.x, -0.5f, 0.5f), Mathf.Clamp(cursor.y + delta.y, 0f, 1f));
-
-        /// <summary>
-        /// Znacznik pod dłonią (−1: żaden): najbliższy w promieniu <paramref name="radius"/>; obecny zostaje do promienia × 1,4
-        /// (drobny ruch myszy go nie gasi).
-        /// </summary>
-        public static int MarkerAt(IReadOnlyList<SchematicMarker> markers, Vector2 cursor, int current, float radius = CursorRadius)
-        {
-            if (markers == null) return -1;
-            if (current >= 0 && current < markers.Count && Vector2.Distance(markers[current].Point, cursor) <= radius * 1.4f)
-            {
-                int other = MarkerAt(markers, cursor, -1, radius);
-                if (other < 0 || other == current) return current;
-                return Vector2.Distance(markers[other].Point, cursor) < Vector2.Distance(markers[current].Point, cursor) * 0.6f ? other : current;
-            }
-            int best = -1;
-            float bestDist = radius;
-            for (int i = 0; i < markers.Count; i++)
-            {
-                float d = Vector2.Distance(markers[i].Point, cursor);
-                if (d <= bestDist) { bestDist = d; best = i; }
-            }
-            return best;
-        }
-
         /// <summary>Sylwetka w pozie T (prostokąty w układzie schematu: x, y = lewy dolny róg, szerokość, wysokość) i głowa (środek, promień).</summary>
         public static readonly Rect[] Body =
         {
