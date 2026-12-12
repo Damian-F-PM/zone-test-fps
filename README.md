@@ -17,7 +17,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | --- | --- |
 | Chodzenie | W, S, A, D |
 | Low ready / przed siebie / high ready | kółko myszy (w górę podnosi, w dół opuszcza) |
-| Celowanie przez przyrządy (ADS) | prawy przycisk myszy (przytrzymany; z low/high ready najpierw wyprowadza broń przed siebie) |
+| Celowanie przez przyrządy (ADS) | prawy przycisk myszy (przytrzymany; z low/high ready, także narzuconego przy kieszeniach, i ze sprintu taktycznego od razu do przyrządów, bez czekania na przejście postawy) |
 | Strzał: pojedynczy (kliknięcie), seria (kliknięcie, cała seria), ciągły (trzymany LPM). Szybkostrzelność z konfiguracji broni; broń powtarzalna i pompka strzelają w tempie przeładowania | lewy przycisk myszy, gdy kursor jest zablokowany |
 | Tryb ognia: następna pozycja przełącznika (tryby z konfiguracji, np. AK pojedynczy / ciągły, M16A2 pojedynczy / seria 3, PKM tylko ciągły); pozycja zostaje przy broni | X |
 | Przeładowanie (w otwartym menu R cofa / zamyka zamiast przeładowania) | R: najpełniejszy magazynek z ładownic pod ręką (plecak się nie liczy). Częściowy wraca do ładownicy, pusty spada na ziemię jako przedmiot. Każdy magazynek pamięta swoje naboje (F3: Magazynki) |
