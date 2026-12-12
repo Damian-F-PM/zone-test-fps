@@ -1,3 +1,4 @@
+﻿using System.Collections.Generic;
 using Strefa.Debugging;
 using Strefa.Player;
 using Strefa.Weapons;
@@ -26,6 +27,8 @@ namespace Strefa.Body
         [SerializeField] private float pronePitchShare = 0.3f;
         [Tooltip("Agresywna postawa strzelecka (pochylenie do przodu, postawa skośna, łokieć przy boku) i oko przed klatką przy patrzeniu w dół.")]
         [SerializeField] private PostureSettings posture = new PostureSettings();
+        [Tooltip("Broń poza celowaniem nie wchodzi w tułów i oporządzenie: obrys liczony z siatek ciała i oporządzenia.")]
+        [SerializeField] private TorsoClearanceSettings clearance = new TorsoClearanceSettings();
         public PostureSettings Posture => posture;
 
         /// <summary>Jaką część długości ręki może zająć wypoczęte sięgnięcie lewej dłoni po łożu (reszta to zapas, żeby IK nie prostowało ręki do końca).</summary>
@@ -232,6 +235,17 @@ namespace Strefa.Body
         [SerializeField] private Vector3 leftOnlyHighEuler = new Vector3(-50f, 25f, 20f);
         /// <summary>0..1: broń w samej lewej w pozie high ready (wygładzone za postawą broni).</summary>
         private float _leftOnlyHigh;
+        private TorsoOutline _outline;
+        private float _outlineAt = float.NegativeInfinity;
+        private int _outlineSig, _weaponSig;
+        private readonly List<Vector3> _weaponLocal = new List<Vector3>();
+        private readonly List<Vector3> _weaponFrame = new List<Vector3>();
+        private Mesh _bake;
+        /// <summary>Bieżące odsunięcie broni od tułowia (m, do przodu), zob. <see cref="TorsoClearanceSettings"/>.</summary>
+        public float ClearancePush { get; private set; }
+        public TorsoOutline Outline => _outline;
+        /// <summary>Renderery wzięte do obrysu (diagnostyka).</summary>
+        public string OutlineReport { get; private set; } = "";
         [Tooltip("Broń przewieszona na prawe ramię (umowny pas dwupunktowy, obie ręce wolne): położenie stopki kolby względem dołka strzeleckiego (układ tułowia). Stopka za barkiem, lufa w dół wzdłuż prawego boku za ramieniem.")]
         [SerializeField] private Vector3 slungPosition = new Vector3(0.08f, -0.03f, -0.27f);
         [Tooltip("Broń przewieszona na prawe ramię: obrót w układzie tułowia (stopnie; x = 90 to lufa pionowo w dół).")]
@@ -304,6 +318,138 @@ namespace Strefa.Body
 
         /// <summary>Pochylenie tułowia do przodu z ostatniej klatki (stopnie, <see cref="PostureMath.ForwardLean"/>).</summary>
         public float ForwardLean { get; private set; }
+        /// <summary>
+        /// O ile (m) przesunąć broń do przodu tułowia, żeby żaden jej punkt (poza kolbą w dołku) nie był w ciele
+        /// ani oporządzeniu. Obrys tułowia i punkty broni są liczone od nowa co <see cref="TorsoClearanceSettings.RebuildInterval"/>.
+        /// </summary>
+        private float UpdateClearance(Transform holder, Vector3 holderPos, Quaternion holderRot, Quaternion frameRot)
+        {
+            var chest = spine != null && spine.Length > 0 ? spine[spine.Length - 1] : null;
+            if (chest == null) return 0f;
+            if (Time.time - _outlineAt >= clearance.RebuildInterval || _outline == null)
+            {
+                // Co chwilę tani odcisk (renderery ciała i broni); obrys i punkty broni liczone od nowa tylko po zmianie.
+                _outlineAt = Time.time;
+                int sig = Signature(transform), wsig = Signature(holder);
+                if (sig != _outlineSig || _outline == null) { _outlineSig = sig; RebuildOutline(chest.position, frameRot, holder); }
+                if (wsig != _weaponSig) { _weaponSig = wsig; SampleWeapon(holder); }
+            }
+            var inv = Quaternion.Inverse(frameRot);
+            _weaponFrame.Clear();
+            Vector3 stock = shoulderPocket != null ? shoulderPocket.position : chest.position;
+            float stockR2 = clearance.StockZone * clearance.StockZone;
+            float stockDepth = (inv * (stock - chest.position)).z - clearance.Clearance;
+            for (int i = 0; i < _weaponLocal.Count; i++)
+            {
+                var w = holderPos + holderRot * _weaponLocal[i];
+                var p = inv * (w - chest.position);
+                // Kolba w dołku: może dotykać ciała, ale nie wchodzić głębiej niż dołek.
+                if ((w - stock).sqrMagnitude < stockR2 && p.z >= stockDepth) continue;
+                _weaponFrame.Add(p);
+            }
+            float need = _outline.Penetration(_weaponFrame, clearance.Clearance);
+            ClearancePush = Mathf.Max(need, Mathf.MoveTowards(ClearancePush, need, clearance.ReleaseSpeed * Time.deltaTime));
+            return ClearancePush;
+        }
+
+        /// <summary>Nazwa kości bez sufiksu kształtu (siatki skórowane wiążą się z kośćmi *_Shape).</summary>
+        private static string BoneName(Transform t) =>
+            t.name.EndsWith(SkeletonLayout.ShapeSuffix) ? t.name.Substring(0, t.name.Length - SkeletonLayout.ShapeSuffix.Length) : t.name;
+
+        private static int Signature(Transform root)
+        {
+            unchecked
+            {
+                int h = 17;
+                foreach (var r in root.GetComponentsInChildren<Renderer>())
+                    if (r.enabled) h = h * 31 + r.GetEntityId().GetHashCode();
+                return h;
+            }
+        }
+
+        private void RebuildOutline(Vector3 origin, Quaternion frameRot, Transform holder)
+        {
+            _outline ??= new TorsoOutline(clearance.CellSize);
+            _outline.Clear();
+            var torsoBones = new HashSet<string>();
+            foreach (var b in spine) if (b != null) torsoBones.Add(BoneName(b));
+            if (spine.Length > 0 && spine[0] != null && spine[0].parent != null) torsoBones.Add(BoneName(spine[0].parent)); // biodra
+            var stop = new HashSet<Transform> { rightUpperArm, leftUpperArm, neck, head, holder, cameraTransform };
+            var inv = Quaternion.Inverse(frameRot);
+            var report = new System.Text.StringBuilder();
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                if (!r.enabled || !OnTorso(r.transform, torsoBones, stop)) continue;
+                int before = _outline.CellCount;
+                if (r is SkinnedMeshRenderer smr)
+                {
+                    var mesh = smr.sharedMesh;
+                    if (mesh == null) continue;
+                    _bake ??= new Mesh();
+                    smr.BakeMesh(_bake);
+                    var v = _bake.vertices;
+                    var tri = _bake.triangles;
+                    var bw = mesh.isReadable ? mesh.boneWeights : null;
+                    var bones = smr.bones;
+                    var t = smr.transform;
+                    var onTorso = new bool[v.Length];
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        bool ok = true;
+                        if (bw != null && i < bw.Length)
+                        {
+                            int bi = bw[i].boneIndex0;
+                            ok = bi >= 0 && bi < bones.Length && bones[bi] != null && torsoBones.Contains(BoneName(bones[bi]));
+                        }
+                        onTorso[i] = ok;
+                        v[i] = inv * (t.position + t.rotation * v[i] - origin);
+                    }
+                    int kept = 0; foreach (bool k in onTorso) if (k) kept++;
+                    report.Append($"{r.name} ({kept}/{v.Length}); ");
+                    for (int i = 0; i + 2 < tri.Length; i += 3)
+                        if (onTorso[tri[i]] && onTorso[tri[i + 1]] && onTorso[tri[i + 2]]) _outline.AddTriangle(v[tri[i]], v[tri[i + 1]], v[tri[i + 2]]);
+                }
+                else if (r is MeshRenderer && r.TryGetComponent<MeshFilter>(out var mf) && mf.sharedMesh != null && mf.sharedMesh.isReadable)
+                {
+                    var v = mf.sharedMesh.vertices;
+                    var tri = mf.sharedMesh.triangles;
+                    var t = mf.transform;
+                    for (int i = 0; i < v.Length; i++) v[i] = inv * (t.TransformPoint(v[i]) - origin);
+                    for (int i = 0; i + 2 < tri.Length; i += 3) _outline.AddTriangle(v[tri[i]], v[tri[i + 1]], v[tri[i + 2]]);
+                    report.Append($"{r.name}; ");
+                }
+            }
+            OutlineReport = report.ToString();
+        }
+
+        /// <summary>Renderer na tułowiu: skórowany (wagi wybiorą wierzchołki tułowia) albo zawieszony pod kością tułowia, nie pod ręką, głową ani bronią.</summary>
+        private bool OnTorso(Transform t, HashSet<string> torsoBones, HashSet<Transform> stop)
+        {
+            bool skinned = t.TryGetComponent<SkinnedMeshRenderer>(out _);
+            for (var p = t; p != null && p != transform; p = p.parent)
+            {
+                if (stop.Contains(p)) return false;
+                if (!skinned && torsoBones.Contains(BoneName(p)) && p != t) return true;
+            }
+            return skinned;
+        }
+
+        private void SampleWeapon(Transform holder)
+        {
+            _weaponLocal.Clear();
+            var filters = holder.GetComponentsInChildren<MeshFilter>();
+            int total = 0;
+            foreach (var mf in filters) if (mf.sharedMesh != null && mf.sharedMesh.isReadable) total += mf.sharedMesh.vertexCount;
+            int stride = Mathf.Max(1, total / Mathf.Max(1, clearance.WeaponSamples));
+            var inv = Quaternion.Inverse(holder.rotation);
+            foreach (var mf in filters)
+            {
+                if (mf.sharedMesh == null || !mf.sharedMesh.isReadable) continue;
+                var v = mf.sharedMesh.vertices;
+                for (int i = 0; i < v.Length; i += stride) _weaponLocal.Add(inv * (mf.transform.TransformPoint(v[i]) - holder.position));
+            }
+        }
+
         private static float RightHandWeightOf(WeaponHandler w) => w.RightHandWeight * w.ShoulderWeight;
 
         /// <summary>Podpowiedź łokcia lewej ręki ustawiana przez inny system (np. przedramię przed oczami), z wagą 0–1.</summary>
@@ -345,7 +491,9 @@ namespace Strefa.Body
             // Postawa skośna: z bronią z kolbą w ramieniu tułów obraca się lewym barkiem do przodu (jak strzelec), głowa dalej patrzy w cel.
             // Lewa ręka sięga wtedy dalej po łożu, a broń jest bliżej osi ciała.
             var bladeRig = weapon != null ? weapon.Weapon : null;
-            float blade = bladeRig != null && !bladeRig.Stockless ? posture.Blade * weapon.ShoulderWeight * (1f - prone) : 0f;
+            // Patrząc w dół (poza celowaniem przez przyrządy) tułów prostuje się: skręt maleje do zera. Kąt celowania, nie głowy: freelook rusza tylko głową.
+            float blade = bladeRig != null && !bladeRig.Stockless
+                ? posture.Blade * weapon.ShoulderWeight * (1f - prone) * PostureMath.BladeShare(state.AimPitch, weapon.AdsWeight, posture) : 0f;
             if (blade > 0f) torso *= Quaternion.Euler(0f, blade, 0f); // skręt wokół kręgosłupa
             // Agresywna postawa z bronią w górze: tułów pochylony do przodu, mocniej przy patrzeniu w dół (bez limitu pochylenia kręgosłupa:
             // ciężar idzie na przednią nogę). Broń dalej celuje osią widoku, głowa odrabia pochylenie.
@@ -454,6 +602,10 @@ namespace Strefa.Body
                     holderPos = Vector3.Lerp(holderPos, sp, k);
                     holderRot = Quaternion.Slerp(holderRot, sr, k);
                 }
+                // Broń poza celowaniem i pasem nie wchodzi w tułów ani oporządzenie: odsunięcie do przodu wg obrysu.
+                float clearW = (1f - ads) * (1f - sling);
+                if (clearW > 0.001f) holderPos += (body * torso) * Vector3.forward * (UpdateClearance(holder, holderPos, holderRot, body * torso) * clearW);
+                else ClearancePush = 0f;
                 holder.SetPositionAndRotation(holderPos, holderRot);
 
                 // 5) Ręce.

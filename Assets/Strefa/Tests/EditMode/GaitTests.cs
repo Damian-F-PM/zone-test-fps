@@ -24,8 +24,24 @@ namespace Strefa.Tests
             g.Reset(Vector3.zero, 0f, Flat);
             for (int i = 0; i < 120; i++) g.Step(Vector3.zero, Vector3.zero, 0f, 1f / 60f, Flat);
             Assert.AreEqual(0, g.Steps);
-            Assert.AreEqual(-0.11f, g.Feet[0].Planted.x, 1e-4f);
-            Assert.AreEqual(0.11f, g.Feet[1].Planted.x, 1e-4f);
+            Assert.AreEqual(-g.Settings.StandHalfWidth, g.Feet[0].Planted.x, 1e-4f);
+            Assert.AreEqual(g.Settings.StandHalfWidth, g.Feet[1].Planted.x, 1e-4f);
+        }
+
+        [Test]
+        public void StanceWidth_WideStanding_NarrowWalking_SettlesWideAfterStop()
+        {
+            var g = new GaitModel(new GaitSettings());
+            Assert.That(g.Settings.StandHalfWidth, Is.GreaterThan(g.Settings.HalfWidth), "w miejscu szerzej (barki)");
+            Assert.AreEqual(g.Settings.HalfWidth, g.HalfWidthAt(1.5f), 1e-4f, "w marszu węziej");
+            g.Reset(Vector3.zero, 0f, Flat);
+            var v = new Vector3(0f, 0f, 1.5f);
+            var body = Vector3.zero;
+            for (int i = 0; i < 120; i++) { body += v / 60f; g.Step(body, v, 0f, 1f / 60f, Flat); }
+            float walkingGap = Mathf.Abs(g.Feet[1].Planted.x - g.Feet[0].Planted.x);
+            Assert.That(walkingGap, Is.EqualTo(2f * g.Settings.HalfWidth).Within(0.03f), "krok się nie rozjeżdża");
+            for (int i = 0; i < 120; i++) g.Step(body, Vector3.zero, 0f, 1f / 60f, Flat);
+            Assert.AreEqual(2f * g.Settings.StandHalfWidth, g.Feet[1].Planted.x - g.Feet[0].Planted.x, 0.01f, "po zatrzymaniu stopy dostawiają się szerzej");
         }
 
         [Test]
@@ -98,7 +114,7 @@ namespace Strefa.Tests
             var g = new GaitModel(new GaitSettings());
             g.Reset(Vector3.zero, 0f, Flat);
             g.Step(new Vector3(10f, 0f, 0f), Vector3.zero, 0f, 1f / 60f, Flat);
-            Assert.AreEqual(10.11f, g.Feet[1].Planted.x, 1e-3f);
+            Assert.AreEqual(10f + g.Settings.StandHalfWidth, g.Feet[1].Planted.x, 1e-3f);
         }
 
         [Test]
