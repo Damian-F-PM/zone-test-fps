@@ -15,8 +15,8 @@ namespace Strefa.UI
     }
 
     /// <summary>
-    /// Plansza pod H jako rzut prawdziwej postaci (kamera ortograficzna od przodu, obraz odbity jak w lustrze, więc lewa strona ciała jest po lewej).
-    /// Model bez MonoBehaviour: kadr kamery, prostokąty kieszeni z narożników ich klocków, kieszeń pod znacznikiem dłoni.
+    /// Plansza pod H jako rzut techniczny postaci od tyłu (jak w lustrze: lewa strona ciała po lewej), w układzie postaci
+    /// (x w prawo, y w górę od stóp, z do przodu). Model bez MonoBehaviour: kadr, rzut punktu, prostokąty kieszeni, kieszeń pod dłonią.
     /// </summary>
     public static class BoardProjection
     {
@@ -36,16 +36,16 @@ namespace Strefa.UI
             return (h * 0.5f, stature * 0.5f);
         }
 
-        /// <summary>Punkt z ekranu kamery (viewport 0..1) do obrazu planszy: odbicie w poziomie (lustro).</summary>
-        public static Vector2 Mirror(Vector2 viewport) => new Vector2(1f - viewport.x, viewport.y);
+        /// <summary>Punkt w układzie postaci do obrazu planszy (0..1, y w górę) przy kadrze <see cref="Frame"/>.</summary>
+        public static Vector2 ToSheet(Vector3 local, float orthoSize, float centerHeight) =>
+            new Vector2(0.5f + local.x / (2f * orthoSize * Aspect), (local.y - (centerHeight - orthoSize)) / (2f * orthoSize));
 
-        /// <summary>Prostokąt kieszeni z rzutów narożników jej klocka (viewport kamery), odbity, powiększony do <see cref="MinSize"/>.</summary>
-        public static Rect RegionOf(IList<Vector3> viewportCorners)
+        /// <summary>Prostokąt kieszeni z rzutów narożników jej klocka (obraz planszy 0..1), powiększony do <see cref="MinSize"/>.</summary>
+        public static Rect RegionOf(IList<Vector2> sheetCorners)
         {
             float xMin = float.MaxValue, xMax = float.MinValue, yMin = float.MaxValue, yMax = float.MinValue;
-            foreach (var c in viewportCorners)
+            foreach (var p in sheetCorners)
             {
-                var p = Mirror(c);
                 xMin = Mathf.Min(xMin, p.x); xMax = Mathf.Max(xMax, p.x);
                 yMin = Mathf.Min(yMin, p.y); yMax = Mathf.Max(yMax, p.y);
             }
@@ -54,8 +54,8 @@ namespace Strefa.UI
             return new Rect(r.center - size * 0.5f, size);
         }
 
-        /// <summary>Kieszeń z tyłu: jej otwór (normalna od ciała) patrzy od kamery.</summary>
-        public static bool IsBehind(Vector3 outward, Vector3 cameraForward) => Vector3.Dot(outward.normalized, cameraForward.normalized) > 0.25f;
+        /// <summary>Kieszeń z tyłu ciała: jej otwór (normalna od ciała, w układzie postaci) patrzy do tyłu.</summary>
+        public static bool IsBehind(Vector3 outward) => Vector3.Dot(outward.normalized, Vector3.back) > 0.25f;
 
         private static Rect Grow(Rect r, float m) => new Rect(r.x - m, r.y - m, r.width + 2f * m, r.height + 2f * m);
 
