@@ -9,7 +9,7 @@ namespace Strefa.Player
     /// cyfry 1–9 i 0 wybór kieszeni (przy spojrzeniu w dół),
     /// B zdjęcie / założenie plecaka, G upuszczenie przedmiotu z lewej dłoni, F interakcja (przytrzymane: wytrych, łom, lina), K kopniak, Q / E (przytrzymane) wychylenie w lewo / w prawo, spacja odbicie od ściany na linie, Tab (przytrzymany) przedramię przed oczy.
     /// Przy otwartym menu ekwipunku (<see cref="SetMenu"/>: pierścień, schemat H, koło linii 1) wejście idzie do menu (<see cref="ControlScheme"/>):
-    /// E / Q obrót, F zatwierdź, R wstecz; mysz dalej obraca kamerę. Tylko <see cref="BlockLook"/> (koło linii 1) zeruje <see cref="LookDelta"/>
+    /// E / Q obrót, F zatwierdź, R wstecz; mysz dalej obraca kamerę. Tylko <see cref="BlockLook"/> (koło linii 1, H: plansza / dotyk) zeruje <see cref="LookDelta"/>
     /// (surowy ruch zawsze w <see cref="PointerDelta"/>).
     /// Gdy ręce są zajęte (<see cref="HandsBusy"/>, np. lina), LPM i PPM nie strzelają ani nie celują, tylko trafiają do LeftClick/RightClick.
     /// Gdy kursor jest wolny, LPM tylko go blokuje (bez strzału). Escape zwalnia kursor.

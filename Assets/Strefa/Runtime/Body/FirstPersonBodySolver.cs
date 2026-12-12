@@ -304,6 +304,12 @@ namespace Strefa.Body
         /// <summary>Podpowiedź łokcia lewej ręki ustawiana przez inny system (np. przedramię przed oczami), z wagą 0–1.</summary>
         public Vector3 LeftElbowHintOverride { get; set; }
         public float LeftElbowHintWeight { get; set; }
+        /// <summary>Biegun prawego łokcia od innego systemu (sięganie za siebie: łokieć w bok i do tyłu) i jego waga.</summary>
+        public Vector3 RightElbowHintOverride { get; set; }
+        public float RightElbowHintWeight { get; set; }
+        /// <summary>Zaciśnięcie palców dłoni z zadaniem (0 otwarta … 1 chwyt; ujemne = domyślne 0,7): sięganie do kieszeni otwiera i zamyka dłoń.</summary>
+        public float LeftTaskCurl { get; set; } = -1f;
+        public float RightTaskCurl { get; set; } = -1f;
 
         private void ApplySpineAndNeck(Quaternion body, Quaternion torso, Quaternion cameraRotation)
         {
@@ -440,6 +446,7 @@ namespace Strefa.Body
 
                 // 5) Ręce.
                 Vector3 rHint = rightElbowHint != null ? rightElbowHint.position : rightLowerArm.position + body * Vector3.down;
+                if (RightElbowHintWeight > 0f) rHint = Vector3.Lerp(rHint, RightElbowHintOverride, RightElbowHintWeight);
                 float rGrip = rw * (1f - sling);
                 Vector3 rFreePos = transform.TransformPoint(rightHandRest);
                 Quaternion rFreeRot = transform.rotation * Quaternion.Euler(0f, 0f, -90f);
@@ -520,7 +527,7 @@ namespace Strefa.Body
 
                 // Palce owijają chwyt (walec o promieniu chwytu broni przy wnętrzu dłoni), gdy dłoń jest na broni.
                 GripCylinder? rCyl = wrapGrips && rGrip > 0.5f && !rightHasTask ? rightFingers.PalmGrip(rightHand, rig.RightGripRadius) : (GripCylinder?)null;
-                rightFingers.Apply(RightPoseFor(rig), rightHasTask ? Mathf.Max(rGrip, 0.7f) : rGrip, rCyl);
+                rightFingers.Apply(RightPoseFor(rig), rightHasTask ? (RightTaskCurl >= 0f ? RightTaskCurl : Mathf.Max(rGrip, 0.7f)) : rGrip, rCyl);
                 // Z zadaniem dłoń jest półzaciśnięta (trzyma magazynek), bez zadania otwarta.
                 GripCylinder? lCyl = wrapGrips && lw > 0.5f && !leftHasTask ? leftFingers.PalmGrip(leftHand, rig.SupportGripRadius) : (GripCylinder?)null;
                 // Dłoń leży na łożu ukośnie: walec do owijania (przy wnętrzu dłoni) obraca się w większości (LeftWrapTowardGuard) do osi łoża,
@@ -531,7 +538,7 @@ namespace Strefa.Body
                     Vector3 guard = rig.LeftGrip.up * Mathf.Sign(Vector3.Dot(rig.LeftGrip.up, c.Axis));
                     lCyl = new GripCylinder(c.Center, Vector3.Slerp(c.Axis, guard, LeftWrapTowardGuard), c.Radius);
                 }
-                leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? Mathf.Max(lw, 0.7f) : lw, lCyl);
+                leftFingers.Apply(LeftSupportPose(rig), leftHasTask ? (LeftTaskCurl >= 0f ? Mathf.Lerp(LeftTaskCurl, 1f, lw) : Mathf.Max(lw, 0.7f)) : lw, lCyl);
                 // Kciuk i wskazujący domykają się opuszką na prawdziwym łożu (oś punktu chwytu, promień łoża): przy ukosie dłoni
                 // wskazujący leży najdalej od walca przy wnętrzu dłoni, a kciuk leży wzdłuż lewego boku.
                 if (lCyl.HasValue && !rig.LeftGripIsForegrip)

@@ -18,8 +18,8 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Lina: kotwiczenie, zjazd, wspinanie | [lina.md](lina.md) | pierwsza wersja |
 | Zbrojownia testowa (szafa, broń, sprzęt, przedmioty) | [zbrojownia.md](zbrojownia.md) | placeholder do debugowania |
 | Pierścień wyboru 3D (kieszenie, plecak, zbrojownia, lustro; rozmiar wg pojemności, F/E/Q/R) i koło 2D linii 1 (V) | [pierscien.md](pierscien.md) | druga wersja |
-| Schemat ciała z kieszeniami (H) | [schemat-kieszeni.md](schemat-kieszeni.md) | pierwsza wersja |
-| Ręce: model rąk (żądania pasu, obu rąk, jednej ręki i postawy), low ready przy sięganiu, broń w jednej ręce, przedmioty jedno- i dwuręczne, zamiana trzymanego | [rece.md](rece.md) | etap 3 |
+| Kieszenie pod H: plansza z sylwetką i dotyk (dłoń po ciele), U przełącza | [schemat-kieszeni.md](schemat-kieszeni.md) | etap 4, dwa warianty |
+| Ręce: model rąk (żądania pasu, obu rąk, jednej ręki i postawy), low ready przy sięganiu, broń w jednej ręce, przedmioty jedno- i dwuręczne, zamiana trzymanego, proceduralne sięganie do ładownic | [rece.md](rece.md) | etap 4 |
 | Przedramię (Tab): sloty na urządzenia naręczne, zegarek z czasem gry, kompas | [przedramie.md](przedramie.md) | pierwsza wersja |
 | Nakrycia głowy i twarzy, okrycia wierzchnie (płaszcz, rozpięta kurtka: zasłaniają ładownice) | [glowa-i-okrycia.md](glowa-i-okrycia.md) | pierwsza wersja |
 | Organizery i warstwy w komorach plecaka (wejścia z kilku stron) | [organizery.md](organizery.md) | pierwsza wersja |

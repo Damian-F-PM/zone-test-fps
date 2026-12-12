@@ -1,16 +1,17 @@
-# Schemat kieszeni (H)
+# Kieszenie pod H: plansza i dotyk
 
 ## Stan
-- **Przytrzymanie H** pokazuje półprzezroczysty schemat 2D: sylwetka w pozie T na ciemnym tle, czerwone znaczniki kieszeni linii 1 (ubranie) i żółte linii 2 (oporządzenie) (linia 1 bez numeru: cała jest pod V; linia 2 z numerem cyfry), kreska do opisu w kolumnie obok sylwetki: klawisz („V” albo „3”), nazwa kieszeni, krótka zawartość („STANAG ×2”, „+2” za resztę). Puszczenie H chowa schemat. Tab zostaje wolny (przedramię). Póki schemat jest otwarty, klawisze idą do menu (`PlayerInputReader.SetMenu`), a mysz dalej obraca kamerę.
-- **Widok od tyłu** (jak gracz widzi siebie): lewa strona ciała po lewej. Kieszeń za osią ciała (np. tylna kieszeń spodni) ma znacznik z ciemnym środkiem.
-- **Cyfra przy schemacie** działa jak w trybie kieszeni, bez patrzenia w dół: zawsze ładownica linii 2 (Alt nie jest potrzebny). Linia 1 bierze się kołem V. Kieszeń z kilkoma rzeczami otwiera pierścień, z jedną – ręka sięga od razu (magazynek z ładownicy: przeładowanie taktyczne). Pierścień i sięganie trwają po puszczeniu H.
-- Plecak (linia 3) nie jest na schemacie; przy oglądanym plecaku H nic nie pokazuje.
+- Dwa równoległe warianty pod **przytrzymanym H**, do porównania; **U** przełącza (poza otwartym H), komunikat w nakładce F3. Domyślnie plansza (`PocketInteraction.touchVariant`). Przy otwartym H mysz należy do wariantu (kamera stoi, LPM nie strzela), klawisze idą do menu (`PlayerInputReader.SetMenu`). Cyfry działają jak dotąd: zawsze ładownica linii 2, kieszeń z kilkoma rzeczami otwiera pierścień, z jedną ręka sięga od razu. Plecak (linia 3) nie jest pod H; przy oglądanym plecaku H nic nie pokazuje.
+- **Plansza:** półprzezroczysta sylwetka 2D w pozie T na ciemnym tle, widok od tyłu (lewa strona ciała po lewej). Czerwone znaczniki linii 1 (ubranie), żółte linii 2 (oporządzenie, z numerem cyfry), kreska do opisu w kolumnie: klawisz, nazwa, krótka zawartość („STANAG ×2”, „+2”). Kieszeń za osią ciała: znacznik z ciemnym środkiem; pod okryciem: kreskowany. Mysz przesuwa znacznik dłoni (startuje na środku klatki); kieszeń pod dłonią (najbliższa w promieniu, z histerezą) ma białą obwódkę i wpis w nakładce. **F / LPM** wybiera ją jak cyfra (`UsePocket`): sięgnięcie, pierścień, a z przedmiotem w dłoni schowanie albo zamiana. Ładownice jedna nad drugą to osobne znaczniki (rozsunięte, gdy za blisko).
+- **Dotyk** (diegetyczny): bez planszy, kamera stoi, broń w low ready. Dłoń leży na mapie tułowia (eliptyczny walec od dołu bioder do góry klatki, promienie z wysokości: biodra, pas, klatka; grubość oporządzenia 5 cm) i mysz przesuwa ją po powierzchni (kąt wokół osi, wysokość; bez przejścia przez środek pleców). Ręka z zegara jak przy sięganiu (prawa od 1:30 do tyłu, histereza ±10°), ręka z przedmiotem nie dotyka. Kieszeń pod palcami: najbliższa po powierzchni w promieniu 7 cm (wysokość rozróżnia ładownice jedna nad drugą), dłoń „przykleja się” do jej klapy; sygnał `PocketTouched` (hak na dźwięk, pole `touchSound` puste) i jedna linijka „pod palcami: <kieszeń>, <zawartość krótko>”. **F / LPM** sięga z miejsca, gdzie jest dłoń (ta sama ręka); przy kilku rzeczach dłoń czeka na ładownicy, aż pierścień się zamknie. Puszczenie H bez wyboru: dłoń wraca na broń.
 
 ## Kluczowe klasy
-- `BodySchematic` (Runtime/UI): model bez MonoBehaviour. `PointOf` (punkt kieszeni w układzie postaci → schemat, wysokość postaci = 1), `Layout` (rozsunięcie znaczników bliżej niż `MinMarkerGap`, kolumny opisów po stronie znacznika, kolejność od góry, odstęp `LabelGap`, podniesienie kolumny, gdy za nisko), `ContentsLine`, kształt sylwetki `Body`/`Head`.
-- `PocketInteraction.RefreshSchematic` (punkty z rzeczywistych punktów kieszeni na ciele względem postaci, wzrost z wysokości oczu), `DrawSchematic` (IMGUI, placeholder wyglądu). `PlayerInputReader.SchematicHeld` (H).
-- Testy: `BodySchematicTests`.
+- `BodySchematic` (Runtime/UI): model planszy bez MonoBehaviour. `PointOf`, `Layout` (rozsunięcie znaczników, kolumny opisów), `ContentsLine`, `MoveCursor`, `MarkerAt` (kieszeń pod znacznikiem dłoni), sylwetka `Body`/`Head`.
+- `BodyTouch`, `SurfacePoint`, `BodyTouchSettings`, `TouchVariant` (Runtime/Inventory/BodyTouch.cs): model dotyku – `Radii`, `PointOf` / `ToSurface` (punkt na powierzchni ↔ układ gracza), `Step` (mysz → ruch dłoni), `PocketUnder`, `HandFor`.
+- `PocketInteraction` (część `PocketInteraction.Touch.cs`): `SetSchematic`, `TickSchematicVariant`, `TickTouch`, `UsePocket`, `DrawSchematic` / `DrawTouch` (IMGUI, placeholder). `PlayerInputReader.SchematicHeld` (H).
+- Testy: `BodySchematicTests`, `BodyTouchTests`, `BoardCursorTests`.
 
 ## Otwarte kwestie
-- Punkty idą z bieżącej pozy: w kucki schemat się zgniata (wzrost liczony z wysokości oczu, nogi zgięte).
-- Wygląd to placeholder IMGUI (prostokąty, kropki); docelowo rysunek sylwetki w stylu gry.
+- Wygląd planszy to placeholder IMGUI; docelowo rysunek sylwetki w stylu gry. W kucki punkty planszy się zgniatają (wzrost z wysokości oczu).
+- Dotyk: mapa tułowia nie idzie za pochyleniem tułowia (wybór kieszeni jest spójny, bo oba punkty są żywe, ale dłoń może lekko odstawać od kamizelki); brak dźwięku (hak gotowy); czułość myszy do strojenia na żywo.
+- Zrzuty kontrolne (batch, poza repo): `C:\claude\zrzuty_siegniecie` (`dotyk_*`, `plansza_*` – układ planszy narysowany z modelu, bez napisów IMGUI).
