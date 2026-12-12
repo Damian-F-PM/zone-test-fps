@@ -172,6 +172,7 @@ namespace Strefa.Debugging
                 case ArmoryStationKind.Kit: KitOptions(_open); break;
                 case ArmoryStationKind.MolleTable: MolleOptions(_open); break;
                 case ArmoryStationKind.StrapBench: StrapBenchOptions(_open); break;
+                case ArmoryStationKind.Deposit: DepositOptions(_open.Deposit, true); break;
                 default: SupplyOptions(_open); break;
             }
         }
@@ -199,6 +200,48 @@ namespace Strefa.Debugging
                     s.Return(item);
                     return "Nie da się edytować";
                 }, RadialIcons.For(d)));
+            }
+            // Bez osobnej skrzyni w scenie zdjęte rzeczy czekają przy samym stole.
+            if (ArmoryStation.DepositFor(s) == s.Deposit) DepositOptions(s.Deposit, false);
+        }
+
+        /// <summary>
+        /// Skrzynia „Zdjęte rzeczy” (przy stole MOLLE): ładownica z zawartością – wyjęcie zawartości do kieszeni na ciele
+        /// (co się nie mieści, zostaje w ładownicy; pusta wraca do puli), odpięty przedmiot – weź (kieszeń, ręka, ziemia).
+        /// </summary>
+        private void DepositOptions(ItemDeposit deposit, bool showEmpty)
+        {
+            if (deposit == null) return;
+            if (deposit.Count == 0)
+            {
+                if (showEmpty) _options.Add(new Option("(pusto: tu trafiają ładownice z zawartością zdjęte na stole MOLLE)", () => "Skrzynia jest pusta", RadialIcon.Gear));
+                return;
+            }
+            foreach (var stored in new List<ItemInstance>(deposit.Items))
+            {
+                var it = stored;
+                string name = it.Definition.DisplayName;
+                var contents = ItemDeposit.ContentsOf(it);
+                if (it.Definition is PouchDefinition || contents.Count > 0)
+                {
+                    var names = new List<string>();
+                    foreach (var c in contents) names.Add(c.Definition.DisplayName);
+                    _options.Add(new Option($"Wyjmij z: {name} ({BodySchematic.ContentsLine(names)})", () =>
+                    {
+                        var where = new List<string>();
+                        int moved = deposit.Unpack(it, c =>
+                        {
+                            var pocket = Armory.StoreOnBody(equipment, c);
+                            if (pocket != null) where.Add($"{c.Definition.DisplayName} → {pocket.Spec.DisplayName}");
+                            return pocket != null;
+                        });
+                        if (moved == 0) return $"{name}: nic się nie mieści w kieszeniach";
+                        bool left = deposit.Items.Contains(it);
+                        return $"{string.Join(", ", where)}{(left ? $" (reszta zostaje w: {name})" : "")}";
+                    }, RadialIcons.For(it.Definition)));
+                }
+                else
+                    _options.Add(new Option($"Weź: {name}", () => deposit.Take(it, c => GiveInstance(c) != null) ? $"Wzięte: {name}" : $"{name}: zostaje w skrzyni", RadialIcons.For(it.Definition)));
             }
         }
 
@@ -424,9 +467,12 @@ namespace Strefa.Debugging
             return $"Zdjęte: {string.Join(", ", names)} (w skrzyni)";
         }
 
-        private string GiveItem(ItemDefinition def)
+        private string GiveItem(ItemDefinition def) => GiveInstance(def.CreateItem(def.MaxStack));
+
+        /// <summary>Daje egzemplarz graczowi: przedramię, kieszeń na ciele, ręka, na końcu ziemia. Zwraca komunikat.</summary>
+        private string GiveInstance(ItemInstance item)
         {
-            var item = def.CreateItem(def.MaxStack);
+            var def = item.Definition;
             if (WristDevice.Of(item) != null)
             {
                 int slot = equipment.Forearm.TryEquip(item);

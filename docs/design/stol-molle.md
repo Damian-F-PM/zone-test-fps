@@ -9,6 +9,7 @@ Stan: stół 3D (etap 2b). Siatki MOLLE na kamizelkach i plecakach, ładownice z
 - `Molle` (statyczne, bez MonoBehaviour): `CanPlace` z powodem („brak panelu”, „poza panelem”, „koliduje z: …”), `TryPlace`, `TryMove`, `Remove`, `Placements` (pozycja, normalna, linia ekwipunku) — z tego korzystają `Equipment`, `GearModel`, `WorldItem` i `WornSet.Pockets`.
 - Ładownice na plecaku należą do linii 3 (dostępne dopiero po zdjęciu plecaka), na kamizelce do linii 2 (Alt).
 - `MolleEditor`: model przeciągania (z palety, z siatki, upuszczenie → `MolleDrop` Placed/Moved/Removed/Rejected), `MolleBenchLayout`: układ ekranu i trafienia myszy (panele po lewej, paleta po prawej, przyciski, presety).
+- **Zdjęte rzeczy:** pusta ładownica wraca do puli palety. Ładownica z zawartością, odpięty przedmiot (lina, kubek) i ładownice wyparte przez preset trafiają od razu do skrzyni „Zdjęte rzeczy” obok stołu (`ItemDeposit`, `MolleEditor.Deposit`, stanowisko `ArmoryStationKind.Deposit`; bez skrzyni w scenie czekają przy samym stole). F przy skrzyni: „Wyjmij z: …” chowa zawartość do kieszeni na ciele (co się nie mieści, zostaje; pusta ładownica wraca do puli), „Weź: …” daje odpięty przedmiot (kieszeń, ręka, ziemia). Skrzynia nie zapisuje się ze sceną.
 - `MollePreset` / `MollePresetLibrary`: układ = lista (adres, ładownica) dla danego wearable; zapis JSON w `persistentDataPath/molle_presets.json`; nazwy „Układ N”. Zastosowanie presetu używa ponownie ładownic tego samego typu (z zawartością).
 - Stół 3D: F przy stole i wybór sprzętu → krótkie przejście (0,5 s) do pozycji siedzącej przed blatem (ruch zablokowany, kucanie jako „siad”, broń na pasie, wzrok w dół na blat). R / Esc wstaje. `MolleBench3D` (zwykła klasa) buduje na blacie model (`GearModel`) na obrotnicy, półprzezroczyste prostokąty slotów na taśmach paneli, podgląd zielony/czerwony, sześciany przypiętych ładownic i kratownicę (placeholder z prętów) z ładownicami z palety, które pasują do sprzętu (`MolleSurface.Fits`).
 - Panel widać tylko od strony, w którą patrzy (`MolleSurface.Facing`); obrót modelu co 90° (Q / E albo strzałki w górnych rogach). Kursor: promień z kamery (`MolleSurface.Raycast` / `Pick` — tylko od frontu, wygrywa najbliższy panel) daje komórkę; ładownice i kratownica trafiane colliderami modelu. Przeciąganie z palety UI, z kratownicy i z modelu idzie tym samym `MolleEditor`; puszczenie poza modelem albo PPM zdejmuje.
@@ -20,13 +21,13 @@ Stan: stół 3D (etap 2b). Siatki MOLLE na kamizelkach i plecakach, ładownice z
 - Loadout testowy używa adresów MOLLE (`front@0,0` …).
 
 ## Testy
-`MolleSurfaceTests` (normalna i kierunek kolumn, promień → komórka, chybienie od tyłu, widoczność paneli od strony, obrócony model, plate carrier, `Fits`, obrót co 90°, układ ekranu przy modelu), `MolleTests` (adresy, granice, kolizje, przesuwanie, pozycje, linia 3 plecaka, presety, JSON, edytor, trafienia układu) oraz zaktualizowane `EquipmentTests`, `InventoryTests`, `PocketUiTests`.
+`MolleSurfaceTests` (normalna i kierunek kolumn, promień → komórka, chybienie od tyłu, widoczność paneli od strony, obrócony model, plate carrier, `Fits`, obrót co 90°, układ ekranu przy modelu), `MolleTests` (skrzynia zdjętych rzeczy, adresy, granice, kolizje, przesuwanie, pozycje, linia 3 plecaka, presety, JSON, edytor, trafienia układu) oraz zaktualizowane `EquipmentTests`, `InventoryTests`, `PocketUiTests`.
 
 ## Otwarte kwestie
 - Paleta, presety i punkty karabińczyków są nadal w IMGUI (placeholder); w trybie batch IMGUI nie widać — model 3D i kratownica są na zrzutach, wygląd UI do sprawdzenia ręcznie.
 - Punkty karabińczyków / troków nie są jeszcze rysowane na modelu 3D (kafelki IMGUI).
 - Napis stanowiska (TextMesh nad stołem) wpada w kadr przy siedzeniu, odbity i rozmyty; do przeniesienia albo ukrycia na czas siedzenia.
 - Kratownica i sześciany ładownic to placeholdery (bez modeli ładownic).
-- Zdjęcie ładownicy z noszonej kamizelki na stole oddaje ją bez zawartości do puli stołu (zawartość nie przechodzi do plecaka).
+- Pula ładownic na palecie jest na razie nieograniczona (decyzja Damiana 2026-12-12); ograniczenie wróci przy balansowaniu ekonomii.
 - Karabińczyki i troki na tym samym stole: [karabinczyki.md](karabinczyki.md). Etap 4: lustro do oglądania siebie.
 - Kamizelka chest rig nie ma jeszcze siatki MOLLE (stare sloty).
