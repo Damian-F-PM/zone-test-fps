@@ -87,8 +87,8 @@ namespace Strefa.Inventory
         [SerializeField] private float blendTimeout = 1f;
         [Tooltip("Od którego kąta (zegar z góry, 0 = na wprost, 45 = 1:30) kieszeń obsługuje prawa ręka.")]
         [SerializeField] private float rightHandFromDegrees = 45f;
-        [Tooltip("Postawa broni, gdy ręka sięga do kieszeni albo trzyma przedmiot (broń w jednej ręce). High ready: broń wysoko, blisko kamery.")]
-        [SerializeField] private ReadyStance reachStance = ReadyStance.HighReady;
+        [Tooltip("Postawa broni przy patrzeniu na kieszenie, sięganiu i z przedmiotem w drugiej ręce (broń w jednej ręce). Low ready: broń nisko, nie zasłania ładownic.")]
+        [SerializeField] private ReadyStance reachStance = ReadyStance.LowReady;
         [Tooltip("Prawa dłoń przy boku (układ gracza), gdy trzyma przedmiot.")]
         [SerializeField] private Vector3 rightHandRest = new Vector3(0.20f, 1.00f, 0.22f);
         [Tooltip("Narzędzie w dłoni (broń na pasie): dłoń względem oka w układzie ciała (lewa; prawa odbita), żeby narzędzie było w kadrze.")]
@@ -305,7 +305,7 @@ namespace Strefa.Inventory
             bool busy = _busy || ExternalBusy;
             if (handler != null)
             {
-                // Ręka przy kieszeniach albo z przedmiotem (broń w jednej ręce): broń w postawie sięgania (domyślnie high ready, blisko kamery).
+                // Ręka przy kieszeniach albo z przedmiotem (broń w jednej ręce): broń w postawie sięgania (domyślnie low ready, nie zasłania kadru).
                 bool oneHanded = _held != null && !_toolSlung;
                 if (_modeActive || busy || oneHanded) handler.Hands.ClaimStance(this, reachStance);
                 else handler.Hands.ReleaseStance(this);

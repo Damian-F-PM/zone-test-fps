@@ -25,11 +25,11 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.03
   Components:
-  - rid: 508706932326400380
+  - rid: 508706932719616381
   references:
     version: 2
     RefIds:
-    - rid: 508706932326400380
+    - rid: 508706932719616381
       type: {class: DoorToolComponent, ns: Strefa.World, asm: Strefa.Runtime}
       data:
         Kind: 2
