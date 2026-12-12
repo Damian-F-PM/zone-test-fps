@@ -29,8 +29,8 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 3d1560255356761488105cb6892f169b, type: 2}
       Value: 1.08
   Components:
-  - rid: 508706931903824287
-  - rid: 508706931903824288
+  - rid: 508706931996361119
+  - rid: 508706931996361120
   Connector: Connector.Barrel.AR15
   Description: "Kr\xF3tka lufa: \u0142o\u017Ce karabinkowe, bro\u0144 zwrotna, mocniej podbija."
   RailFootprint: 0
@@ -357,13 +357,13 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706931903824287
+    - rid: 508706931996361119
       type: {class: ConditionComponent, ns: Strefa.Devices, asm: Strefa.Runtime}
       data:
         DirtPerUse: 0.003
         WearPerUse: 0.0002
         DirtWearBoost: 2
-    - rid: 508706931903824288
+    - rid: 508706931996361120
       type: {class: FirearmPartComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         DirtChance: 0.012

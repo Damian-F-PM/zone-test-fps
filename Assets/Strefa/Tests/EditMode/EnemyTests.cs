@@ -189,18 +189,16 @@ namespace Strefa.Tests
         // --- Przeszukanie ciała ---
 
         [Test]
-        public void CorpseSearch_RearPouchAndCoveredPocketsAreSlow()
+        public void CorpseSearch_RearPouchNeedsRotation()
         {
             var worn = new WornSet();
             foreach (var id in new[] { "shirt", "pants_cargo", "plate_carrier", "belt_rear_pouch" }) Assert.IsTrue(worn.TryWear(New(id)), id);
             var spots = CorpseSearch.Spots(worn);
             var rear = spots.Single(s => s.Owner.Definition.Id == "belt_rear_pouch");
             Assert.AreEqual(BodyZone.Back, rear.Zone);
-            Assert.IsTrue(rear.Hidden, "ładownica na plecach leży pod ciałem");
-            Assert.IsFalse(spots.First(s => s.Pocket.Spec.Id == "hip_left").Hidden);
-            Assert.IsTrue(spots.Single(s => s.Owner.Definition.Id == "shirt").Hidden, "kieszeń koszuli pod kamizelką");
-            Assert.AreEqual(3f, CorpseSearch.StepTime(1f, true), 1e-5f);
-            Assert.AreEqual(1f, CorpseSearch.StepTime(1f, false), 1e-5f);
+            Assert.IsFalse(CorpsePoses.Accessible(rear.Zone, 0f, CorpsePose.Back), "ładownica na plecach leży pod ciałem");
+            Assert.IsTrue(CorpsePoses.Accessible(rear.Zone, 0f, CorpsePose.Belly), "po obróceniu na brzuch jest pod ręką");
+            Assert.IsTrue(spots.Any(s => s.Owner.Definition.Id == "shirt"), "kieszeń koszuli pod kamizelką też jest celem");
         }
 
         [Test]

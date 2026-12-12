@@ -11,7 +11,7 @@ Moduł FPP gry o Strefie (jednoosobowa gra FPP, Unity 6.6, URP, Input System, An
 - **Plany etapów (historyczne):** `docs/superpowers/plans/`.
 
 ## Architektura w skrócie
-- Asemblacje: `Strefa.Runtime` (`Assets/Strefa/Runtime`), `Strefa.Editor` (`Assets/Strefa/Editor`), `Strefa.Tests.EditMode` (`Assets/Strefa/Tests/EditMode`).
+- Asemblacje: `Strefa.Runtime` (`Assets/Strefa/Runtime`), `Strefa.Editor` (`Assets/Strefa/Editor`), `Strefa.Tests.EditMode` (`Assets/Strefa/Tests/EditMode`), `Strefa.Tests.PlayMode` (`Assets/Strefa/Tests/PlayMode`: testy w scenie, np. ragdoll i przeszukanie w scenie Przeciwnicy; batch `-runTests -testPlatform PlayMode`).
 - **Logika bez MonoBehaviour** (modele testowalne w EditMode), komponent Unity tylko spina model ze sceną. Przykład: `VitalsModel` + `PlayerVitals`.
 - **Kompozycja przez komponenty z `[SerializeReference]` + `SubclassPicker`:** statusy gracza (`PlayerStatus`), komponenty przedmiotów (`ItemComponent` + `ItemState` per egzemplarz). Nowa mechanika = nowa podklasa komponentu, nie nowa hierarchia.
 - **Kanały statystyk (`StatChannel`, `VitalChannels`):** statusy i modyfikatory czasowe dokładają wkłady (suma / iloczyn / max), systemy (broń, ruch, w przyszłości shader) czytają tylko kanały.

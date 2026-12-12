@@ -3,24 +3,22 @@ using Strefa.Inventory;
 
 namespace Strefa.Enemies
 {
-    /// <summary>Kieszeń na ciele do przeszukania: właściciel (ubranie, kamizelka), strefa i czy leży pod ciałem albo pod inną warstwą.</summary>
+    /// <summary>Kieszeń na ciele do przeszukania: właściciel (ubranie, kamizelka) i strefa (z niej strona ciała, <see cref="CorpsePoses"/>).</summary>
     public readonly struct SearchSpot
     {
         public readonly ItemInstance Owner;
         public readonly Pocket Pocket;
         public readonly BodyZone Zone;
-        /// <summary>Pod ciałem (plecy) albo zakryta inną warstwą: szuka się w niej wolniej.</summary>
-        public readonly bool Hidden;
 
-        public SearchSpot(ItemInstance owner, Pocket pocket, BodyZone zone, bool hidden) { Owner = owner; Pocket = pocket; Zone = zone; Hidden = hidden; }
+        public SearchSpot(ItemInstance owner, Pocket pocket, BodyZone zone) { Owner = owner; Pocket = pocket; Zone = zone; }
 
-        public string Label => Hidden ? $"{Pocket.Spec.DisplayName} ({(Zone == BodyZone.Back ? "pod ciałem" : "zakryta")})" : Pocket.Spec.DisplayName;
+        public string Label => Pocket.Spec.DisplayName;
     }
 
     /// <summary>
-    /// Przeszukanie ciała bez Unity: które kieszenie są do przeszukania i jak długo trwa krok pierścienia. Ciało leży na plecach,
-    /// więc ładownice na plecach są „zasłonięte” jak pod okryciem wierzchnim (<see cref="WornSet.VeiledStepFactor"/>, 3× wolniej);
-    /// tak samo kieszenie zakryte inną warstwą (koszula pod kamizelką). Plecak odpina się i leży obok jak zwykły plecak.
+    /// Przeszukanie ciała bez Unity: które kieszenie są do przeszukania. Każda to osobny cel (spojrzenie na nią i F); czy jest
+    /// pod ręką, rozstrzyga poza ciała (<see cref="CorpsePoses"/>: kieszeń po stronie leżącej na ziemi trzeba odsłonić obrotem).
+    /// Plecak odpina się i leży obok jak zwykły plecak.
     /// </summary>
     public static class CorpseSearch
     {
@@ -32,14 +30,10 @@ namespace Strefa.Enemies
             foreach (var (owner, pocket) in worn.Pockets(false, true))
             {
                 var zone = worn.TryLocate(pocket, out _, out var z) ? z : pocket.Spec.Zone;
-                bool hidden = zone == BodyZone.Back || worn.IsCovered(owner, zone) || worn.IsVeiled(pocket);
-                result.Add(new SearchSpot(owner, pocket, zone, hidden));
+                result.Add(new SearchSpot(owner, pocket, zone));
             }
             return result;
         }
-
-        /// <summary>Czas kroku pierścienia w kieszeni ciała: zwykły albo 3× dłuższy dla ukrytej.</summary>
-        public static float StepTime(float baseStep, bool hidden) => hidden ? baseStep * WornSet.VeiledStepFactor : baseStep;
 
         /// <summary>Plecak założony na ciało (odpinany przy przeszukaniu); null bez plecaka.</summary>
         public static ItemInstance Backpack(WornSet worn)
