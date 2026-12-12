@@ -87,6 +87,8 @@ namespace Strefa.Inventory
         [SerializeField] private float blendTimeout = 1f;
         [Tooltip("Od którego kąta (zegar z góry, 0 = na wprost, 45 = 1:30) kieszeń obsługuje prawa ręka.")]
         [SerializeField] private float rightHandFromDegrees = 45f;
+        [Tooltip("Postawa broni, gdy ręka sięga do kieszeni albo trzyma przedmiot (broń w jednej ręce). High ready: broń wysoko, blisko kamery.")]
+        [SerializeField] private ReadyStance reachStance = ReadyStance.HighReady;
         [Tooltip("Prawa dłoń przy boku (układ gracza), gdy trzyma przedmiot.")]
         [SerializeField] private Vector3 rightHandRest = new Vector3(0.20f, 1.00f, 0.22f);
         [Tooltip("Narzędzie w dłoni (broń na pasie): dłoń względem oka w układzie ciała (lewa; prawa odbita), żeby narzędzie było w kadrze.")]
@@ -210,7 +212,10 @@ namespace Strefa.Inventory
         public void SetToolPose((Vector3, Quaternion)? pose) => _toolPose = pose;
 
         /// <summary>Broń została na pasie po innej czynności (plecak), a w dłoni jest narzędzie: od teraz broń wraca dopiero po schowaniu narzędzia.</summary>
-        public void AdoptSling() { if (HoldsTool) _toolSlung = true; }
+        public void AdoptSling() { if (HoldsTwoHanded) _toolSlung = true; }
+
+        /// <summary>W dłoni przedmiot na dwie ręce (łom, wytrychy, lina): broń na pasie. Inne systemy oddają wtedy pas kieszeniom.</summary>
+        public bool HoldsTwoHanded => HandRules.NeedsBothHands(_held);
 
         public void SetBodySolver(FirstPersonBodySolver solver) => bodySolver = solver;
 
@@ -300,8 +305,12 @@ namespace Strefa.Inventory
             bool busy = _busy || ExternalBusy;
             if (handler != null)
             {
-                if (_modeActive || busy) handler.Hands.ClaimStance(this, ReadyStance.LowReady);
+                // Ręka przy kieszeniach albo z przedmiotem (broń w jednej ręce): broń w postawie sięgania (domyślnie high ready, blisko kamery).
+                bool oneHanded = _held != null && !_toolSlung;
+                if (_modeActive || busy || oneHanded) handler.Hands.ClaimStance(this, reachStance);
                 else handler.Hands.ReleaseStance(this);
+                // Przedmiot w jednej ręce: ręka zostaje zajęta (np. po odłożeniu plecaka, który miał ręce w trakcie wyjmowania).
+                if (oneHanded && !_busy) handler.Hands.ClaimHand(this, _heldHand, HandUse.Item);
             }
             if (reload != null) reload.InputBlocked = _modeActive || busy || _held != null || BackpackInHands || _radial.IsOpen;
 
@@ -428,7 +437,7 @@ namespace Strefa.Inventory
             _entryPocket = entry.Pocket == target ? target : null;
             _entryAnchor = entry.Pocket == target ? entry.Anchor : null;
             if (AnchorOf(target) == null) return;
-            if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
+            if (HeldSwapRules.StoreDirectly(_held, target)) { StartCoroutine(StoreRoutine(target)); return; }
             if (target.IsEmpty) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
             OpenRadial(target, _focus.IsContainer ? PocketLayers.Title(target.Spec, entry.Entry) : _focus.DisplayName, entry.Pocket == target ? entry.Side : EntrySide.Top);
         }
@@ -455,7 +464,7 @@ namespace Strefa.Inventory
         {
             if (_bodyGaze == null) { if (!HoldsTool && !ExternalInteractTarget) _lastMessage = "spójrz na kieszeń albo użyj cyfry"; return; } // z narzędziem F może iść do drzwi
             if (AnchorOf(_bodyGaze) == null) return;
-            if (_held != null) { StartCoroutine(StoreRoutine(_bodyGaze)); return; }
+            if (HeldSwapRules.StoreDirectly(_held, _bodyGaze)) { StartCoroutine(StoreRoutine(_bodyGaze)); return; }
             if (_bodyGaze.IsEmpty) { _lastMessage = $"{_bodyGaze.Spec.DisplayName}: pusta"; return; }
             OpenRadial(_bodyGaze, _bodyGaze.Spec.DisplayName);
         }
@@ -475,7 +484,7 @@ namespace Strefa.Inventory
         }
 
         /// <summary>
-        /// Przedmiot prosto do prawej ręki (np. ze zbrojowni testowej, gdy nigdzie się nie mieści); broń idzie na pas jak przy narzędziu.
+        /// Przedmiot prosto do prawej ręki (np. ze zbrojowni testowej, gdy nigdzie się nie mieści); przy przedmiocie na dwie ręce broń idzie na pas.
         /// False, gdy ręka jest zajęta albo trwa sięganie.
         /// </summary>
         public bool TryGiveToHand(ItemInstance item)
@@ -487,7 +496,9 @@ namespace Strefa.Inventory
             _toolPose = null;
             if (ToolRules.IsTool(item)) _quick.Remember(item, null);
             ShowHeld(item, Hand.Right);
-            StartCoroutine(SlingRoutine(true));
+            // Przedmiot na dwie ręce: broń na pas; jednoręczny: prawa trzyma przedmiot, broń zostaje w lewej za łoże.
+            if (HandRules.NeedsBothHands(item)) StartCoroutine(SlingRoutine(true));
+            else if (handler != null) handler.Hands.ClaimHand(this, Hand.Right, HandUse.Item);
             _lastMessage = $"W ręce: {item.Definition.DisplayName}";
             return true;
         }
@@ -505,12 +516,43 @@ namespace Strefa.Inventory
         private void ReturnHeld()
         {
             if (_held == null || BackpackInHands) { if (BackpackInHands) _lastMessage = "Ręce zajęte plecakiem"; return; }
+            var target = ReturnTarget();
+            if (target == null) { _lastMessage = $"{_held.Definition.DisplayName}: brak miejsca w kieszeniach, upuść (G)"; return; }
+            StartCoroutine(StoreRoutine(target));
+        }
+
+        /// <summary>Kieszeń, do której wraca trzymany przedmiot: pochodzenia, a gdy tam nie wejdzie – pierwsza na ciele z miejscem; null: nigdzie.</summary>
+        private Pocket ReturnTarget()
+        {
+            if (_held == null) return null;
             var origin = _heldFrom != null && AnchorOf(_heldFrom) != null ? _heldFrom : null;
             var fallback = new List<Pocket>(_line1Pockets);
             fallback.AddRange(BodyPockets());
             var target = HandReturn.Target(origin, fallback, _held);
-            if (target == null || AnchorOf(target) == null) { _lastMessage = $"{_held.Definition.DisplayName}: brak miejsca w kieszeniach, upuść (G)"; return; }
-            StartCoroutine(StoreRoutine(target));
+            return target != null && AnchorOf(target) != null ? target : null;
+        }
+
+        /// <summary>
+        /// Sięgnięcie po kolejny przedmiot z czymś w dłoni: trzymany wraca z animacją do kieszeni pochodzenia (albo pierwszej z miejscem),
+        /// potem dłoń sięga po wybrany. Bez miejsca trzymany zostaje w dłoni z komunikatem.
+        /// </summary>
+        private void SwapThenPick(Pocket pocket, ItemInstance item)
+        {
+            if (BackpackInHands) { _lastMessage = "Ręce zajęte plecakiem"; return; }
+            var target = ReturnTarget();
+            if (HeldSwapRules.Decide(_held, target) == HeldSwap.Refuse)
+            {
+                _lastMessage = $"{_held.Definition.DisplayName}: brak miejsca w kieszeniach – schowaj ręcznie albo upuść (G)";
+                return;
+            }
+            StartCoroutine(SwapRoutine(target, pocket, item));
+        }
+
+        private IEnumerator SwapRoutine(Pocket returnTo, Pocket pocket, ItemInstance item)
+        {
+            yield return StoreRoutine(returnTo);
+            if (_held != null) yield break; // nie zmieścił się: komunikat z chowania
+            if (pocket.Contains(item)) Pick(pocket, item);
         }
 
         /// <summary>Kieszeń, z której wzięto trzymany przedmiot (null: nie z kieszeni); do testów.</summary>
@@ -536,10 +578,11 @@ namespace Strefa.Inventory
             var target = Target(digit);
             if (target == null || AnchorOf(target) == null) return;
 
-            if (_held != null) { StartCoroutine(StoreRoutine(target)); return; }
+            if (HeldSwapRules.StoreDirectly(_held, target)) { StartCoroutine(StoreRoutine(target)); return; }
             int count = target.ItemCount;
             if (count == 0) { _lastMessage = $"{target.Spec.DisplayName}: pusta"; return; }
-            if (count == 1) { foreach (var item in target.Items) { Choose(target, item, null); break; } return; }
+            // Z przedmiotem w dłoni zawsze pierścień: wybór rzeczy = zamiana, „Schowaj tutaj” = schowanie.
+            if (count == 1 && _held == null) { foreach (var item in target.Items) { Choose(target, item, null); break; } return; }
             OpenRadial(target, target.Spec.DisplayName);
         }
 
@@ -554,6 +597,10 @@ namespace Strefa.Inventory
             var entries = new List<RadialEntry>();
             foreach (var item in items)
                 entries.Add(new RadialEntry(Label(item), RadialIcons.For(item.Definition), true, CombinedPockets.CellsOf(item), item));
+            // Przedmiot w dłoni: ostatnia pozycja chowa go tutaj (wybór innej rzeczy oddaje trzymany do kieszeni pochodzenia).
+            var heldHere = _held != null && pocket.CanAdd(_held) ? _held : null;
+            if (heldHere != null)
+                entries.Add(new RadialEntry($"Schowaj tutaj: {heldHere.Definition.DisplayName}", RadialIcons.For(heldHere.Definition), true, CombinedPockets.CellsOf(heldHere), heldHere));
             // Kieszeń pod okryciem wierzchnim (płaszcz, rozpięta kurtka): dostępna, ale szuka się w niej wolniej.
             var veil = equipment != null ? equipment.Worn.VeiledBy(pocket) : null;
             if (veil != null) title = $"{title} (pod: {veil.Definition.DisplayName})";
@@ -565,6 +612,8 @@ namespace Strefa.Inventory
             {
                 if (index < items.Count && pocket.Contains(items[index]))
                     Choose(pocket, items[index], () => OpenRadial(pocket, title, side, index));
+                else if (index == items.Count && heldHere != null && _held == heldHere)
+                    StartCoroutine(StoreRoutine(pocket));
             }, pocket.FreeCells, select);
         }
 
@@ -716,6 +765,7 @@ namespace Strefa.Inventory
         /// <summary>Wybrany przedmiot: zgodny magazynek z kieszeni na ciele → przeładowanie (taktyczne, gdy jest wpięty); reszta → akcja przedmiotu.</summary>
         private void Pick(Pocket pocket, ItemInstance item)
         {
+            if (_held != null) { SwapThenPick(pocket, item); return; }
             if (TryReloadWith(pocket, item)) return;
             StartCoroutine(TakeRoutine(pocket, item));
         }
@@ -750,10 +800,11 @@ namespace Strefa.Inventory
             _busy = true;
             _hand = HandFor(anchor);
             bool tool = action.Motion == ActionMotion.TakeToHand && ToolRules.IsTool(item);
+            bool twoHands = action.Motion == ActionMotion.TakeToHand && HandRules.NeedsBothHands(item);
 
-            if (tool && !_toolSlung && !BackpackOpen)
+            if (twoHands && !_toolSlung && !BackpackOpen)
             {
-                // Narzędzie zajmuje ręce: najpierw broń na pas (jak przy zdejmowaniu plecaka), potem dłoń do kieszeni.
+                // Przedmiot na dwie ręce: najpierw broń na pas (jak przy zdejmowaniu plecaka), potem dłoń do kieszeni.
                 yield return SlingRoutine(true);
                 yield return Move(() => RestPose(_hand), () => PocketPose(anchor), moveTime);
             }

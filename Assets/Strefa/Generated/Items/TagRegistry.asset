@@ -56,6 +56,7 @@ MonoBehaviour:
   - Clothing.Overcoat
   - Gear.Belt
   - Tool.Key
+  - Hands.Two
   - Magazine.Shotgun.12ga
   - Ammo.12ga.Std
   - Magazine.Rifle.762x54R

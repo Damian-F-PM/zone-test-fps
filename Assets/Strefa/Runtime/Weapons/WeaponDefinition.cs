@@ -47,7 +47,8 @@ namespace Strefa.Weapons
         [Header("Pozy z kolbą w dołku (stopka kolby względem dołka strzeleckiego, w układzie celowania)")]
         public WeaponPose ForwardPose = new WeaponPose(Vector3.zero, Vector3.zero);
         public WeaponPose LowReadyPose = new WeaponPose(new Vector3(0f, -0.03f, 0.02f), new Vector3(40f, -8f, 0f));
-        public WeaponPose HighReadyPose = new WeaponPose(new Vector3(0f, -0.20f, 0.10f), new Vector3(-45f, -5f, 0f));
+        // Wysoko i blisko kamery: broń dobrze widać, gdy ręka sięga do kieszeni (domyślna postawa sięgania).
+        public WeaponPose HighReadyPose = new WeaponPose(new Vector3(0f, -0.12f, 0.06f), new Vector3(-50f, -6f, 0f));
 
         [Header("Broń w prawej dłoni, kolba poza ramieniem (np. przeładowanie); względem dołka, w układzie tułowia")]
         public WeaponPose HandHeldPose = new WeaponPose(new Vector3(-0.06f, -0.10f, 0.08f), new Vector3(10f, -35f, -30f));

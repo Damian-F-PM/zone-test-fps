@@ -374,7 +374,7 @@ namespace Strefa.Player
             if (handler == null) return false;
             if (slung && handler.SlingWeight > 0.95f) return false; // już na pasie
             if (slung) { handler.Hands.ClaimFreeHands(this); return true; }
-            bool tool = pockets != null && pockets.HoldsTool;
+            bool tool = pockets != null && pockets.HoldsTwoHanded;
             if (tool) pockets.AdoptSling();
             handler.Hands.Release(this, keepSlung: tool);
             return true;

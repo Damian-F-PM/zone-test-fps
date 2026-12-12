@@ -62,8 +62,8 @@ MonoBehaviour:
     Position: {x: 0, y: -0.03, z: 0.02}
     Euler: {x: 40, y: -8, z: 0}
   HighReadyPose:
-    Position: {x: 0, y: -0.2, z: 0.1}
-    Euler: {x: -45, y: -5, z: 0}
+    Position: {x: 0, y: -0.12, z: 0.06}
+    Euler: {x: -50, y: -6, z: 0}
   HandHeldPose:
     Position: {x: -0.06, y: -0.1, z: 0.08}
     Euler: {x: 10, y: -35, z: -30}

@@ -121,6 +121,8 @@ namespace Strefa.Editor.Inventory
                 "Device.Wrist", "Device.Wrist.Watch", "Device.Wrist.Compass",
                 "Clothing.Head", "Clothing.Face", "Clothing.Overcoat",
                 "Gear.Belt", "Tool.Key",
+                // Ile rąk zabiera przedmiot w dłoni (HandRules): dwuręczne idą z bronią na pasie.
+                "Hands.Two",
             };
 
             // Nazwy tagów dla gracza (opisy kieszeni w lustrze); tag bez wpisu dziedziczy nazwę rodzica.
@@ -177,17 +179,17 @@ namespace Strefa.Editor.Inventory
             Item<SimpleItemDefinition>(c, "matches", "Zapałki", 1, 1, 0.02f, "Survival.Fire");
             Item<SimpleItemDefinition>(c, "food_can", "Konserwa", 1, 1, 0.35f, "Survival.Food");
             Item<SimpleItemDefinition>(c, "knife_folding", "Nóż składany", 1, 1, 0.12f, "Survival.Knife").ShortName = "Nóż";
-            var lockpick = Item<SimpleItemDefinition>(c, "lockpick_set", "Wytrychy w etui", 1, 1, 0.08f, "Tool.Lockpick");
+            var lockpick = Item<SimpleItemDefinition>(c, "lockpick_set", "Wytrychy w etui", 1, 1, 0.08f, "Tool.Lockpick", "Hands.Two");
             lockpick.ShortName = "Wytrych";
             lockpick.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Lockpick, Quality = 1f });
-            var crowbar = Item<SimpleItemDefinition>(c, "crowbar_short", "Łom krótki 45 cm", 2, 1, 1.1f, "Tool.Crowbar", "Attach.Strap");
+            var crowbar = Item<SimpleItemDefinition>(c, "crowbar_short", "Łom krótki 45 cm", 2, 1, 1.1f, "Tool.Crowbar", "Attach.Strap", "Hands.Two");
             crowbar.ShortName = "Łom";
             crowbar.Components.Add(new Strefa.World.DoorToolComponent { Kind = Strefa.World.DoorToolKind.Crowbar, Quality = 1f });
             ToolModel(crowbar, "Tool_Crowbar", new Color(0.55f, 0.08f, 0.06f), new Color(0.12f, 0.12f, 0.12f), new Color(0.45f, 0.46f, 0.48f));
-            var rope15 = Item<SimpleItemDefinition>(c, "rope_15", "Lina statyczna 15 m", 2, 2, 1.0f, "Tool.Rope", "Attach.Carabiner", "Attach.Strap");
+            var rope15 = Item<SimpleItemDefinition>(c, "rope_15", "Lina statyczna 15 m", 2, 2, 1.0f, "Tool.Rope", "Attach.Carabiner", "Attach.Strap", "Hands.Two");
             rope15.ShortName = "Lina 15 m";
             rope15.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Rope, Length = 15f });
-            var rope30 = Item<SimpleItemDefinition>(c, "rope_30", "Lina statyczna 30 m", 2, 3, 2.0f, "Tool.Rope", "Attach.Strap");
+            var rope30 = Item<SimpleItemDefinition>(c, "rope_30", "Lina statyczna 30 m", 2, 3, 2.0f, "Tool.Rope", "Attach.Strap", "Hands.Two");
             rope30.ShortName = "Lina 30 m";
             rope30.Components.Add(new Strefa.World.RopeGearComponent { Kind = Strefa.World.RopeGearKind.Rope, Length = 30f });
             var gloves = Item<SimpleItemDefinition>(c, "gloves_work", "Rękawice robocze", 1, 1, 0.15f, "Clothing.Gloves", "Attach.Carabiner");
