@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: plate_carrier
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.GearDefinition
   Id: plate_carrier
-  DisplayName: Plate carrier (sloty)
+  DisplayName: Plate carrier (MOLLE)
   ShortName: 
   Size: {x: 4, y: 4}
   MaxStack: 1
