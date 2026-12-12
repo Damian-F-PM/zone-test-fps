@@ -4,7 +4,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 
 | System | Notatka | Stan |
 | --- | --- | --- |
-| Sceny testowe: TestGym (wszystko), Strzelnica (broń), Tor przeszkód (ruch i ekwipunek); wspólne klocki | [sceny-testowe.md](sceny-testowe.md) | pierwsza wersja |
+| Sceny testowe: TestGym (wszystko), Strzelnica (broń), Tor przeszkód (ruch i ekwipunek), Przeciwnicy (pokoje z przeciwnikami); wspólne klocki | [sceny-testowe.md](sceny-testowe.md) | pierwsza wersja |
 | Statusy gracza, kołysanie broni; feeling broni (odrzut jako wymuszenie + PID, chwyt wypoczęty i zmęczony, strojenie pod F1) | [statusy-gracza.md](statusy-gracza.md) | etap 1 + feeling broni |
 | Ekwipunek, kieszenie, plecaki | [ekwipunek.md](ekwipunek.md) | zrobione (placeholdery) |
 | Ekwipunek: opis całości (jest / planowane) i recenzja | [ekwipunek-opis-systemu.md](ekwipunek-opis-systemu.md), [ekwipunek-recenzja.md](ekwipunek-recenzja.md) | opis na 2026-12-03 |
@@ -19,6 +19,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Zbrojownia testowa (szafa, broń, sprzęt, przedmioty) | [zbrojownia.md](zbrojownia.md) | placeholder do debugowania |
 | Pierścień wyboru 3D (kieszenie, plecak, zbrojownia, lustro; rozmiar wg pojemności, F/E/Q/R) i koło 2D linii 1 (V) | [pierscien.md](pierscien.md) | druga wersja |
 | Schemat ciała z kieszeniami (H) | [schemat-kieszeni.md](schemat-kieszeni.md) | pierwsza wersja |
+| Ręce: model rąk (żądania pasu, obu rąk, jednej ręki i postawy), low ready przy sięganiu, broń w jednej ręce, przedmioty jedno- i dwuręczne, zamiana trzymanego | [rece.md](rece.md) | etap 3 |
 | Przedramię (Tab): sloty na urządzenia naręczne, zegarek z czasem gry, kompas | [przedramie.md](przedramie.md) | pierwsza wersja |
 | Nakrycia głowy i twarzy, okrycia wierzchnie (płaszcz, rozpięta kurtka: zasłaniają ładownice) | [glowa-i-okrycia.md](glowa-i-okrycia.md) | pierwsza wersja |
 | Organizery i warstwy w komorach plecaka (wejścia z kilku stron) | [organizery.md](organizery.md) | pierwsza wersja |
@@ -26,10 +27,12 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Karabińczyki, troki i kieszenie na butelkę (przypinanie na zewnątrz, mocowania plecaków, biwak, hałas, odpadanie) | [karabinczyki.md](karabinczyki.md) | pierwsza wersja |
 | Lustro przy szafie (przebieranie, opisy kieszeni) | [lustro.md](lustro.md) | pierwsza wersja |
 | Rany, krew, ból, hałas kroków | [rany.md](rany.md) | pierwsza wersja |
+| Przeciwnicy: warstwy AI (plan), manekin: trafienia w segmenty i strefy krytyczne, pancerz jako dane, rany, ragdoll, przeszukanie ciała, podwórko; żołnierz: percepcja, utility AI, osłony z NavMesha, ukryty dyrektor walki, plac; oddział: mózg oddziału, doktryny bandyci/wojsko, dowódca, okrzyki, frakcje, pole starcia, scenariusze bez gracza; morale; relacje frakcji i oddziały poza bańką (żetony, starcia z tabeli, pustkowie) | [przeciwnicy.md](przeciwnicy.md) | etap 6 (poza bańką, nieskompilowany w Unity) |
 | Ruch: inercja z obciążeniem, skok, leżenie, przeskoki i wspinanie, obrys postaci ze sprzętem (przeciskanie, plecak przed sobą), upadki | [ruch.md](ruch.md) | pierwsza wersja |
 | Swobodne celowanie (O): broń nie w środku ekranu, martwa strefa, bezwładność (jak w Bodycam) | [swobodne-celowanie.md](swobodne-celowanie.md) | wariant do porównania |
 | Wychylanie (Q / E): kamera, tułów i broń w bok, skrócenie przy ścianie | [wychylanie.md](wychylanie.md) | pierwsza wersja |
 | Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | pierwsza wersja |
+| Trafienie gracza: miejsce zależne od sprzętu (płyta), wstrząs, rana nieobejrzana do oględzin, strzelec testowy | [trafienie-gracza.md](trafienie-gracza.md) | pierwsza wersja (nieskompilowana) |
 | Obraz retro i efekty stanu na pikselach | (brak) | wycofany (PR #47 cofnięty w PR #50), wróci później |
 | Obóz (ognisko, namiot, wejście; czynności nocy, sen, zapis z noclegu) | [oboz.md](oboz.md) | pierwsza wersja |
 | Rig postaci: szkielet, łańcuchy IK, wymiary postaci (preset, kości kształtu rozciągające ciało i ubrania), dłonie (rozstaw, kciuk, pozy jako assety, owijanie chwytu), nogi (krok proceduralny, IK stóp do ziemi) | [rig-postaci.md](rig-postaci.md) | etapy 1–3 |

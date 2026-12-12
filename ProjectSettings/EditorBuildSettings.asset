@@ -14,4 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Strefa/Scenes/TorPrzeszkod.unity
     guid: f38fd4d897bc3df40af0f32649dd1a3a
+  - enabled: 1
+    path: Assets/Strefa/Scenes/Przeciwnicy.unity
+    guid: cc84126f2daee0a459fb02fb2c3b8bfc
   m_configObjects: {}

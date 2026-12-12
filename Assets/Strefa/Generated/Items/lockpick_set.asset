@@ -20,17 +20,19 @@ MonoBehaviour:
   Tags:
     tags:
     - Tool.Lockpick
+    - Hands.Two
   Properties:
     values:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 0.08
   Components:
-  - rid: 508706886760005929
+  - rid: 508706932719616405
   references:
     version: 2
     RefIds:
-    - rid: 508706886760005929
+    - rid: 508706932719616405
       type: {class: DoorToolComponent, ns: Strefa.World, asm: Strefa.Runtime}
       data:
         Kind: 0
         Quality: 1
+        KeyId: 

@@ -20,6 +20,15 @@ namespace Strefa.Vitals
         [Tooltip("Mnożnik bólu tej rany (szyna zmniejsza).")]
         [Range(0f, 1f)] public float PainScale = 1f;
         [Tooltip("Oczyszczona i porządnie opatrzona w obozie.")] public bool Cleaned;
+        [Tooltip("Świeże trafienie, jeszcze nieobejrzane: zwykły interfejs mówi tylko „coś cię trafiło”, prawdę pokazują oględziny.")]
+        public bool Unchecked;
+        [Tooltip("Adrenalina po trafieniu: pozostały czas, przez który ból tej rany jest stłumiony (s).")]
+        [Min(0f)] public float PainMaskSeconds;
+        [Tooltip("Siła stłumienia bólu przez adrenalinę (0..1).")]
+        [Range(0f, 1f)] public float PainMask;
+
+        /// <summary>Ostatnie sekundy adrenaliny: ból wraca stopniowo.</summary>
+        public const float PainMaskFadeSeconds = 1.5f;
 
         public Wound() { }
         public Wound(WoundDefinition definition, BodyPart part) { Definition = definition; Part = part; }
@@ -42,7 +51,8 @@ namespace Strefa.Vitals
             {
                 if (Definition == null) return 0f;
                 float r = Definition.PainResidual;
-                return PainScale * Definition.Pain * (r + (1f - r) * Mathf.Pow(0.5f, Age / Definition.PainHalfLife));
+                float adrenaline = PainMaskSeconds > 0f ? 1f - PainMask * Mathf.Clamp01(PainMaskSeconds / PainMaskFadeSeconds) : 1f;
+                return adrenaline * PainScale * Definition.Pain * (r + (1f - r) * Mathf.Pow(0.5f, Age / Definition.PainHalfLife));
             }
         }
 
@@ -51,7 +61,7 @@ namespace Strefa.Vitals
             channel.Aggregation == ChannelAggregation.Product ? Mathf.Lerp(1f, effect.Value, EffectScale) : effect.Value * EffectScale;
 
         public string Describe() =>
-            $"{(Definition != null ? Definition.DisplayName : "?")} ({WoundDefinition.PartName(Part)}{(Bleed > 0f ? $", krwawi {Bleed * 100f:0.#}%/min" : "")})";
+            $"{(Definition != null ? Definition.DisplayName : "?")} ({WoundDefinition.PartName(Part)}{(Bleed > 0f ? $", krwawi {Bleed * 100f:0.#}%/min" : "")}{(Unchecked ? ", nieobejrzana" : "")})";
     }
 
     /// <summary>
@@ -86,6 +96,8 @@ namespace Strefa.Vitals
         [SerializeField, Range(0f, 1f)] private float painkillerRelief;
         [Tooltip("Ostatnie sekundy działania leków: ich siła wygasa.")]
         public float PainkillerFadeSeconds = 60f;
+        [Tooltip("Wstrząs po trafieniu kulą (drżenie i tętno przez kilka sekund).")]
+        [SerializeField] private HitShock shock = new HitShock();
 
         public override string DisplayName => "Krew";
         public override float Value { get => blood; set => blood = Mathf.Clamp01(value); }
@@ -113,6 +125,22 @@ namespace Strefa.Vitals
         public float PainkillerSeconds => painkillerSeconds;
         /// <summary>Leki zagłuszają ból tak, że oględziny go nie pokazują.</summary>
         public bool PainMasked => PainkillerStrength >= 0.5f;
+        /// <summary>Wstrząs po trafieniu (null w starych zapisach sceny traktowany jak brak wstrząsu).</summary>
+        public HitShock Shock => shock ??= new HitShock();
+
+        /// <summary>Jest rana, której gracz jeszcze nie obejrzał.</summary>
+        public bool HasUnchecked { get { foreach (var w in wounds) if (w.Unchecked) return true; return false; } }
+
+        /// <summary>Oględziny: wszystkie świeże rany stają się znane. Zwraca, ile ich było.</summary>
+        public int MarkChecked()
+        {
+            int n = 0;
+            foreach (var w in wounds) if (w.Unchecked) { w.Unchecked = false; n++; }
+            return n;
+        }
+
+        /// <summary>Krwawienie z ran, o których gracz wie (bez nieobejrzanych).</summary>
+        public float KnownBleed { get { float b = 0f; foreach (var w in wounds) if (!w.Unchecked) b += BleedOf(w); return b; } }
 
         /// <summary>Leki przeciwbólowe: silniejsza dawka zastępuje słabszą, czas nie sumuje się ponad dłuższy.</summary>
         public void TakePainkiller(float relief, float seconds)
@@ -154,13 +182,15 @@ namespace Strefa.Vitals
             blood = 1f;
             painkillerSeconds = 0f;
             painkillerRelief = 0f;
+            Shock.Clear();
         }
 
         public override void Tick(VitalsModel model, in ExertionContext context, float dt)
         {
             if (dt <= 0f) return;
             float bleed = TotalBleed;
-            foreach (var w in wounds) w.Age += dt;
+            foreach (var w in wounds) { w.Age += dt; w.PainMaskSeconds = Mathf.Max(0f, w.PainMaskSeconds - dt); }
+            Shock.Tick(dt);
             painkillerSeconds = Mathf.Max(0f, painkillerSeconds - dt);
             float change = bleed > 0f ? -bleed : BloodRegenPerMinute;
             Value = blood + change * dt / 60f;
@@ -187,6 +217,8 @@ namespace Strefa.Vitals
                 totals.Add(VitalChannels.HeartRateOffset, PainHeartRate * pain);
             }
 
+            Shock.Contribute(totals);
+
             if (BloodLoss > 0.001f) totals.Add(WoundChannels.BloodLoss, BloodLoss);
             float s = BloodSymptoms;
             if (s > 0f)
@@ -201,7 +233,8 @@ namespace Strefa.Vitals
         {
             string list = wounds.Count == 0 ? "bez ran" : string.Join("; ", wounds.ConvertAll(w => w.Describe()));
             string pills = painkillerSeconds > 0f ? $", leki {PainkillerStrength:P0} ({painkillerSeconds:0} s)" : "";
-            return $"{blood:P0}, ból {TotalPain:P0}{pills}, {list}";
+            string shocked = Shock.Active ? $", wstrząs {Shock.Remaining:0.0} s" : "";
+            return $"{blood:P0}, ból {TotalPain:P0}{pills}{shocked}, {list}";
         }
     }
 }

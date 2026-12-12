@@ -661,10 +661,14 @@ namespace Strefa.Inventory
         {
             if (handler == null) yield break;
             // Narzędzie w dłoni (wzięte przy otwartym plecaku): broń zostaje na pasie, dopóki narzędzie nie wróci do kieszeni.
-            if (!slung && pockets != null && pockets.HoldsTool) { pockets.AdoptSling(); yield break; }
-            handler.SetSlingTarget(slung ? 1f : 0f);
-            handler.SetRightHandTarget(slung ? 0f : 1f);
-            handler.SetAnchorTargets(slung ? 0f : 1f, slung ? 0f : 1f);
+            if (slung) handler.Hands.ClaimFreeHands(this);
+            else
+            {
+                bool tool = pockets != null && pockets.HoldsTwoHanded;
+                if (tool) pockets.AdoptSling();
+                handler.Hands.Release(this, keepSlung: tool);
+                if (tool) yield break;
+            }
             yield return new WaitForSeconds(slingTime);
         }
 

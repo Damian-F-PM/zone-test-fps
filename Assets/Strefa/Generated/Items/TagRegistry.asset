@@ -54,6 +54,9 @@ MonoBehaviour:
   - Clothing.Head
   - Clothing.Face
   - Clothing.Overcoat
+  - Gear.Belt
+  - Tool.Key
+  - Hands.Two
   - Magazine.Shotgun.12ga
   - Ammo.12ga.Std
   - Magazine.Rifle.762x54R
@@ -109,6 +112,8 @@ MonoBehaviour:
     Label: "n\xF3\u017C"
   - Tag: Tool.Lockpick
     Label: wytrychy
+  - Tag: Tool.Key
+    Label: klucz
   - Tag: Tool.Crowbar
     Label: "\u0142om"
   - Tag: Tool.Rope

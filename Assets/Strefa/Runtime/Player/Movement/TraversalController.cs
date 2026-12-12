@@ -373,10 +373,10 @@ namespace Strefa.Player
         {
             if (handler == null) return false;
             if (slung && handler.SlingWeight > 0.95f) return false; // już na pasie
-            if (!slung && pockets != null && pockets.HoldsTool) { pockets.AdoptSling(); return true; }
-            handler.SetSlingTarget(slung ? 1f : 0f);
-            handler.SetRightHandTarget(slung ? 0f : 1f);
-            handler.SetAnchorTargets(slung ? 0f : 1f, slung ? 0f : 1f);
+            if (slung) { handler.Hands.ClaimFreeHands(this); return true; }
+            bool tool = pockets != null && pockets.HoldsTwoHanded;
+            if (tool) pockets.AdoptSling();
+            handler.Hands.Release(this, keepSlung: tool);
             return true;
         }
 

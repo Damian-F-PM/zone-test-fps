@@ -1,12 +1,13 @@
 using Strefa.Debugging;
 using Strefa.Player;
+using Strefa.World;
 using UnityEngine;
 
 namespace Strefa.Weapons
 {
     /// <summary>
     /// Strzał LPM według trybu ognia (X przełącza: pojedynczy, seria, ciągły; tryby i szybkostrzelność z konfiguracji broni): promień z wylotu lufy (lufa przystrzelana na WeaponDefinition.ZeroDistance), ślad trafienia,
-    /// zapis trafienia w tarczy, odrzut i błysk. Działa po FirstPersonBodySolver, więc lufa jest już na miejscu.
+    /// zapis trafienia w tarczy, trafienie przeciwnika (<see cref="IBulletReceiver"/>), odrzut i błysk. Działa po FirstPersonBodySolver, więc lufa jest już na miejscu.
     /// </summary>
     [DefaultExecutionOrder(110)]
     public sealed class WeaponShooter : MonoBehaviour
@@ -17,6 +18,8 @@ namespace Strefa.Weapons
         [SerializeField] private int maxImpactMarks = 64;
         [SerializeField] private float impactMarkSize = 0.02f;
         [SerializeField] private float flashDuration = 0.04f;
+        [Tooltip("Strzał słychać do tylu metrów (NoiseBus; słyszą go przeciwnicy).")]
+        [SerializeField] private float shotNoiseRadius = 60f;
 
         private readonly RaycastHit[] _hits = new RaycastHit[16];
         private GameObject[] _marks;
@@ -29,6 +32,9 @@ namespace Strefa.Weapons
         private MaterialPropertyBlock _markBlock;
 
         private readonly ShotEvent _shot = new ShotEvent();
+
+        /// <summary>Źródło hałasu strzału gracza w <see cref="NoiseBus"/>.</summary>
+        public const string ShotNoiseSource = "strzał";
 
         public int ShotsFired { get; private set; }
         public WeaponHandler Handler => handler;
@@ -146,17 +152,23 @@ namespace Strefa.Weapons
                 PlaceMark(hit.point, hit.normal);
                 var target = hit.collider.GetComponentInParent<RangeTarget>();
                 if (target != null && target.Accepts(hit.collider)) target.RegisterHit(hit.point);
+                // Przeciwnik (i w przyszłości każdy inny cel z ranami): trafienie z kalibrem broni.
+                var receiver = hit.collider.GetComponentInParent<IBulletReceiver>();
+                receiver?.ReceiveBullet(new BulletHit(hit.point, dir.normalized, hit.collider, hit.rigidbody, rig.Caliber));
                 Debug.DrawLine(origin, hit.point, Color.yellow, 1f);
                 DebugOverlay.SetLine("Strzał", $"#{ShotsFired}: {hit.collider.name}, {hit.distance:0.0} m");
+                Strefa.World.ShotTraces.Emit(origin, hit.point, ShotNoiseSource);
             }
             else
             {
+                Strefa.World.ShotTraces.Emit(origin, origin + dir.normalized * def.MaxRange, ShotNoiseSource);
                 Debug.DrawRay(origin, dir * def.MaxRange, Color.gray, 1f);
                 DebugOverlay.SetLine("Strzał", $"#{ShotsFired}: pudło");
             }
 
             handler.AddRecoil();
             Flash(rig.Muzzle);
+            NoiseBus.Emit(origin, shotNoiseRadius, ShotNoiseSource);
         }
 
         /// <summary>Najbliższe trafienie, z pominięciem własnych colliderów gracza.</summary>

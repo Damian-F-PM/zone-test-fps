@@ -1,5 +1,6 @@
 using Strefa.Debugging;
 using Strefa.Player;
+using Strefa.Player.Hands;
 using UnityEngine;
 
 namespace Strefa.Weapons
@@ -26,11 +27,8 @@ namespace Strefa.Weapons
         [SerializeField] private Transform shoulderPocket;
         [SerializeField] private LayerMask collisionMask = ~0;
 
-        [Header("Zaczepienie (cel; wartości bieżące dochodzą płynnie)")]
-        [Range(0f, 1f), Tooltip("1 = kolba w dołku strzeleckim, 0 = broń trzymana samą prawą dłonią.")]
-        [SerializeField] private float shoulderTarget = 1f;
-        [Range(0f, 1f), Tooltip("1 = lewa dłoń na łożu, 0 = lewa dłoń wolna.")]
-        [SerializeField] private float leftHandTarget = 1f;
+        /// <summary>Kto ma ręce: żądania systemów rozstrzygnięte w cele zaczepienia (pas, prawa dłoń, kolba, lewa dłoń) i postawę.</summary>
+        private readonly HandsModel _hands = new HandsModel();
 
         private WeaponPoseSmoother _smoother;
         private Vector2 _sway, _swayVelocity;
@@ -45,7 +43,9 @@ namespace Strefa.Weapons
         /// <summary>Pozycja faktyczna: wymuszona przez przeszkodę albo wybrana przez gracza.</summary>
         public ReadyStance EffectiveStance => _forced ?? StanceOverride ?? (motor != null && motor.TacticalSprint ? ReadyStance.HighReady : stance);
         /// <summary>Pozycja narzucona przez inny system (np. low ready przy patrzeniu na kieszenie); przeszkoda ma pierwszeństwo.</summary>
-        public ReadyStance? StanceOverride { get; set; }
+        public ReadyStance? StanceOverride { get => _hands.StanceOverride; set => _hands.SetDirectStance(value); }
+        /// <summary>Model rąk: żądania (pas, obie ręce, jedna ręka, postawa) zamiast bezpośrednich celów.</summary>
+        public HandsModel Hands => _hands;
         public ReadyStance? ForcedStance => _forced;
         /// <summary>0 = biodro, 1 = pełne celowanie przez przyrządy.</summary>
         public float AdsWeight { get; private set; }
@@ -65,12 +65,11 @@ namespace Strefa.Weapons
         public float RightHandWeight { get; private set; } = 1f;
         /// <summary>1 = broń przewieszona na prawe ramię (umowny pas dwupunktowy; obie ręce wolne, np. plecak w rękach).</summary>
         public float SlingWeight { get; private set; }
-        private float _rightHandTarget = 1f, _slingTarget;
 
-        /// <summary>Prawa dłoń na chwyt (1) albo wolna (0).</summary>
-        public void SetRightHandTarget(float value) => _rightHandTarget = Mathf.Clamp01(value);
-        /// <summary>Broń na pas (1) albo w ręce (0).</summary>
-        public void SetSlingTarget(float value) => _slingTarget = Mathf.Clamp01(value);
+        /// <summary>Prawa dłoń na chwyt (1) albo wolna (0). Cel bezpośredni; nowe systemy składają żądania w <see cref="Hands"/>.</summary>
+        public void SetRightHandTarget(float value) => _hands.SetDirectRightHand(value);
+        /// <summary>Broń na pas (1) albo w ręce (0). Cel bezpośredni; nowe systemy składają żądania w <see cref="Hands"/>.</summary>
+        public void SetSlingTarget(float value) => _hands.SetDirectSling(value);
         public WeaponRig Weapon => weapon;
         public Transform Holder => holder;
 
@@ -123,12 +122,8 @@ namespace Strefa.Weapons
         public float ShoulderWeight { get; private set; } = 1f;
         public float LeftHandWeight { get; private set; } = 1f;
 
-        /// <summary>Ustawia cele wag (np. sekwencja przeładowania w etapie 5).</summary>
-        public void SetAnchorTargets(float shoulder, float leftHand)
-        {
-            shoulderTarget = Mathf.Clamp01(shoulder);
-            leftHandTarget = Mathf.Clamp01(leftHand);
-        }
+        /// <summary>Ustawia cele wag kolby i lewej dłoni (np. sekwencja przeładowania). Cel bezpośredni, jak <see cref="SetRightHandTarget"/>.</summary>
+        public void SetAnchorTargets(float shoulder, float leftHand) => _hands.SetDirectAnchors(shoulder, leftHand);
 
         public void Configure(PlayerInputReader reader, LookController lookController, PlayerMotor playerMotor, Transform weaponHolder, WeaponRig rig, Transform pocket)
         {
@@ -194,10 +189,11 @@ namespace Strefa.Weapons
             Vector2 swayTarget = freeAim ? Vector2.zero : Vector2.ClampMagnitude(-lookDeg * def.SwayPerDegree, def.MaxSwayDegrees);
             _sway = Vector2.SmoothDamp(_sway, swayTarget, ref _swayVelocity, def.SwaySmoothTime, Mathf.Infinity, dt);
 
-            ShoulderWeight = Mathf.MoveTowards(ShoulderWeight, shoulderTarget, def.AnchorBlendSpeed * dt);
-            LeftHandWeight = Mathf.MoveTowards(LeftHandWeight, leftHandTarget, def.AnchorBlendSpeed * dt);
-            RightHandWeight = Mathf.MoveTowards(RightHandWeight, _rightHandTarget, def.AnchorBlendSpeed * dt);
-            SlingWeight = Mathf.MoveTowards(SlingWeight, _slingTarget, def.AnchorBlendSpeed * 0.6f * dt);
+            var anchors = _hands.Targets;
+            ShoulderWeight = Mathf.MoveTowards(ShoulderWeight, anchors.Shoulder, def.AnchorBlendSpeed * dt);
+            LeftHandWeight = Mathf.MoveTowards(LeftHandWeight, anchors.LeftHand, def.AnchorBlendSpeed * dt);
+            RightHandWeight = Mathf.MoveTowards(RightHandWeight, anchors.RightHand, def.AnchorBlendSpeed * dt);
+            SlingWeight = Mathf.MoveTowards(SlingWeight, anchors.Sling, def.AnchorBlendSpeed * 0.6f * dt);
             // Dłoń przesuwa się po łożu w ok. 0,6 s; pochylenie idzie za bronią w górze.
             GripFatigue = Mathf.MoveTowards(GripFatigue, _gripFatigueTarget, dt / 0.6f);
             bool raised = EffectiveStance == ReadyStance.Forward && SlingWeight < 0.05f && RightHandWeight > 0.95f && LeftHandWeight > 0.95f;
@@ -206,7 +202,7 @@ namespace Strefa.Weapons
             bool sprinting = input != null && input.Sprint && motor != null && motor.IsMoving;
             AimRequested = ForceAim || (input != null && input.Aim);
             bool aiming = AimRequested && RightHandWeight > 0.95f && SlingWeight < 0.05f
-                          && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, shoulderTarget, LeftHandWeight, sprinting);
+                          && AdsMath.CanAim(EffectiveStance, _forced.HasValue, _retract, anchors.Shoulder, LeftHandWeight, sprinting);
             AdsWeight = Mathf.MoveTowards(AdsWeight, aiming ? 1f : 0f, def.AdsSpeed * weapon.AdsSpeedScale * _adsSpeedScale
                 * GripScale(def.RestedAdsSpeedScale, def.TiredAdsSpeedScale) * dt);
             if (look != null)

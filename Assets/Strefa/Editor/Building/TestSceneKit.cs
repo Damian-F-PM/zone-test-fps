@@ -246,7 +246,7 @@ namespace Strefa.Editor.Building
 
         /// <summary>
         /// Zbrojownia testowa za punktem startu (obróć się): szafa z ubraniami i lustro, stojak z bronią, skrzynia ze sprzętem
-        /// (zestawy oporządzenia i plecaki), skrzynka z narzędziami i przedmiotami (z magazynkami do wszystkich broni) i stół MOLLE.
+        /// (zestawy oporządzenia i plecaki), skrzynka z narzędziami i przedmiotami (z magazynkami do wszystkich broni), stół MOLLE i skrzynia na zdjęte z niego rzeczy.
         /// Spojrzenie na stanowisko + F: pierścień wyboru. <paramref name="parts"/> wybiera stanowiska (każde ma stałe miejsce),
         /// <paramref name="supplyIds"/> zawartość skrzynki (domyślnie <see cref="AllSupplies"/>).
         /// </summary>
@@ -356,6 +356,10 @@ namespace Strefa.Editor.Building
                 foreach (var item in catalog.Items)
                     if (!(item is PouchDefinition) && !(item is WearableDefinition) && (item.Tags.Has("Attach.Carabiner") || item.Tags.Has("Attach.Strap")))
                         molle.Items.Add(item);
+
+                // Skrzynia „Zdjęte rzeczy” obok stołu: ładownice z zawartością i odpięte przedmioty (puste ładownice wracają do puli).
+                Station(root, "Zdjęte rzeczy", ArmoryStationKind.Deposit, new Vector3(9.3f, 0.3f, 0f), new Vector3(0.9f, 0.6f, 0.6f), metal,
+                    "Zdjęte rzeczy\nładownice z zawartością");
             }
         }
 

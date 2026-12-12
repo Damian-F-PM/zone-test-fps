@@ -163,10 +163,10 @@ namespace Strefa.Player
             if (slung && !input.HandsBusy) { input.HandsBusy = true; _setHandsBusy = true; }
             if (!slung && _setHandsBusy) { input.HandsBusy = false; _setHandsBusy = false; }
             if (handler == null) return;
-            if (!slung && pockets != null && pockets.HoldsTool) { pockets.AdoptSling(); return; }
-            handler.SetSlingTarget(slung ? 1f : 0f);
-            handler.SetRightHandTarget(slung ? 0f : 1f);
-            handler.SetAnchorTargets(slung ? 0f : 1f, slung ? 0f : 1f);
+            if (slung) { handler.Hands.ClaimFreeHands(this); return; }
+            bool tool = pockets != null && pockets.HoldsTwoHanded;
+            if (tool) pockets.AdoptSling();
+            handler.Hands.Release(this, keepSlung: tool);
         }
 
         public static Bounds RotatedBounds(Bounds b, Quaternion rot)

@@ -72,6 +72,31 @@ namespace Strefa.Editor.Building
         public static readonly Vector3 HealRoomOrigin = new Vector3(36f, 0f, 50f);
         public const float HealCorridorLength = 20f;
 
+        // Pokój testowy trafień: korytarz pod ostrzałem wzdłuż +Z (strzelec na końcu), osłony, stojak z oporządzeniem przy wejściu.
+        public static readonly Vector3 HitRoomOrigin = new Vector3(50f, 0f, 52f);
+        public const float HitCorridorLength = 18f;
+        public const float HitCorridorWidth = 3f;
+        /// <summary>Niska osłona: zasłania kucającego, stojący wystaje barkami.</summary>
+        public const float HitLowCoverHeight = 1.1f;
+
+        // Podwórko (przeciwnicy): trzy manekiny w rzędzie frontem do -Z, za nimi szopa z drzwiami na klucz.
+        public static readonly Vector3 YardOrigin = new Vector3(18f, 0f, 50f);
+        public const float YardEnemySpacing = 3f;
+
+        // Plac (żołnierz, etap 2): ogrodzony plac ze skrzyniami za podwórkiem (+Z), wejście od -Z; x ≈ 12–28, z ≈ 66–84.
+        public static readonly Vector3 SquareOrigin = new Vector3(20f, 0f, 66f);
+        public const float SquareWidth = 16f;
+        public const float SquareDepth = 18f;
+        public const float SquareFenceHeight = 2.0f;
+
+        // Pole starcia (oddziały, etap 4): wojsko przeciw bandytom, x ≈ -57..-31, z ≈ 54..86 (obóz od x -23, tunel do z 48).
+        // Układ w środku: Strefa.Editor.Enemies.SkirmishLayout (wspólny z symulacją scenariuszy).
+        public static readonly Vector3 SkirmishOrigin = new Vector3(-44f, 0f, 54f);
+
+        // Pustkowie (oddziały poza bańką, etap 6): za placem i polem starcia (+Z), podłoga z ≈ 90..290, x -60..60; graf i ruiny
+        // w Strefa.Editor.Enemies.WastelandLayout. Węzły od z ≈ 107, więc na starcie gracza (0,0,0) wszystkie oddziały są poza bańką (80 m).
+        public static readonly Vector3 WastelandOrigin = new Vector3(0f, 0f, 95f);
+
         // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
         public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
 

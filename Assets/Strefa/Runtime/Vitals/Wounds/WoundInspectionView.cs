@@ -7,27 +7,44 @@ namespace Strefa.Vitals
     /// <summary>
     /// Oględziny (I przytrzymane): po chwili oglądania się sylwetka z zaznaczonymi częściami ciała i opis ran słowami
     /// (<see cref="WoundInspection"/>). Zamiast paska życia; po lekach przeciwbólowych ból znika z opisu.
-    /// IMGUI jako placeholder.
+    /// Świeże trafienie (<see cref="Wound.Unchecked"/>) da się sprawdzić tylko nisko (kucnięcie albo leżenie, np. za osłoną):
+    /// po <see cref="CheckSeconds"/> oglądania rana staje się znana. IMGUI jako placeholder.
     /// </summary>
     [DefaultExecutionOrder(7)]
     public sealed class WoundInspectionView : MonoBehaviour
     {
         [SerializeField] private PlayerInputReader input;
         [SerializeField] private PlayerWounds wounds;
+        [SerializeField] private PlayerMotor motor;
         [Tooltip("Ile trwa obejrzenie się, zanim widać opis (s).")]
         [Min(0f)] public float InspectSeconds = 0.8f;
+        [Tooltip("Ile trwa sprawdzenie świeżej rany po obejrzeniu się, w kucnięciu albo leżąc (s).")]
+        [Min(0f)] public float CheckSeconds = 1.5f;
         public int FontSize = 16;
 
-        private float _held;
+        private float _held, _checking;
         private GUIStyle _text, _title;
 
         public bool Open => _held >= InspectSeconds && input != null && input.InspectHeld;
 
-        public void Configure(PlayerInputReader reader, PlayerWounds playerWounds) { input = reader; wounds = playerWounds; }
+        /// <summary>Świeżą ranę sprawdza się tylko nisko: kucnięcie albo leżenie (bez silnika: zawsze).</summary>
+        public bool CanCheck => motor == null || motor.Low;
+
+        public void Configure(PlayerInputReader reader, PlayerWounds playerWounds, PlayerMotor playerMotor = null)
+        {
+            input = reader; wounds = playerWounds; motor = playerMotor;
+        }
 
         private void Update()
         {
             _held = input != null && input.InspectHeld ? _held + Time.deltaTime : 0f;
+            var status = wounds != null ? wounds.Status : null;
+            if (Open && status != null && status.HasUnchecked && CanCheck)
+            {
+                _checking += Time.deltaTime;
+                if (_checking >= CheckSeconds) { status.MarkChecked(); _checking = 0f; }
+            }
+            else _checking = 0f;
         }
 
         private static Color ColorOf(PartSeverity s) => s switch
@@ -94,6 +111,8 @@ namespace Strefa.Vitals
             GUI.Label(new Rect(x, y, w, 26f), "Oględziny", _title);
             y += 28f;
             y += Paragraph(x, y, w, WoundInspection.General(status)) + 8f;
+            if (status.HasUnchecked)
+                y += Paragraph(x, y, w, CanCheck ? "<i>Sprawdzasz, co cię trafiło…</i>" : "<i>Kucnij (C), żeby sprawdzić, co cię trafiło.</i>") + 8f;
             if (reports.Count == 0) Paragraph(x, y, w, "Żadnych ran.");
             foreach (var rep in reports)
             {

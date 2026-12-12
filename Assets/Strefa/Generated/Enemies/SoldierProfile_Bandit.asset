@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 590070aef0884b93a2a0715ef5ff86f9, type: 3}
+  m_Name: SoldierProfile_Bandit
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Enemies.SoldierProfile
+  DisplayName: Bandyta
+  ThinkRate: 5
+  WalkSpeed: 1.3
+  RunSpeed: 3.8
+  GuardSweepAngle: 45
+  GuardSweepPeriod: 14
+  Perception:
+    SightRange: 35
+    FieldOfView: 120
+    CloseRange: 2.5
+    LowStanceRangeScale: 0.55
+    NoticeSecondsNear: 1.1
+    NoticeSecondsFar: 6.5
+    FastNoticeScale: 1.8
+    FastSpeed: 2.5
+    SuspiciousAt: 0.3
+    CombatHoldAt: 0.6
+    CombatMemorySeconds: 10
+    CalmDownSeconds: 30
+    HearingAwareness: 0.45
+    UncertaintyBase: 0.5
+    HeardUncertainty: 3
+    UncertaintyGrowth: 1.2
+    UncertaintyMax: 12
+    ForgetSeconds: 60
+  Weights:
+    Guard: 0.2
+    Investigate: 0.6
+    TakeCover: 0.5
+    CoverUnderFire: 0.3
+    Shoot: 0.9
+    ShootFromCover: 0.15
+    ShootExposedUnderFire: 0.1
+    Reload: 0.9
+    FollowOrder: 0.65
+    OrderArriveDistance: 1
+    ShakenCover: 0.3
+    ShakenExposedShoot: 0.3
+    ShakenInvestigate: 0.4
+    Flee: 3
+    Surrender: 5
+    Roles:
+    - Role: 1
+      Guard: 1
+      Investigate: 0.8
+      TakeCover: 0.8
+      Shoot: 0.8
+      FollowOrder: 1.4
+    - Role: 2
+      Guard: 1
+      Investigate: 0.5
+      TakeCover: 1.1
+      Shoot: 1.1
+      FollowOrder: 0.8
+    - Role: 3
+      Guard: 1
+      Investigate: 0.3
+      TakeCover: 0.9
+      Shoot: 1.3
+      FollowOrder: 0.6
+    - Role: 4
+      Guard: 1
+      Investigate: 0.5
+      TakeCover: 0.5
+      Shoot: 0.5
+      FollowOrder: 1.6
+    - Role: 5
+      Guard: 1
+      Investigate: 0.2
+      TakeCover: 0.3
+      Shoot: 0.3
+      FollowOrder: 2.2
+    Hysteresis: 0.15
+    MinActionSeconds: 0.8
+    ArriveDistance: 1.5
+    InvestigateCooldown: 3
+    TakeCoverCooldown: 3
+    ShootCooldown: 1.2
+    ReloadCooldown: 0.5
+    FollowOrderCooldown: 0.5
+  Cover:
+    CrouchHeight: 0.9
+    ThreatHeight: 1.4
+    FacingMinDot: 0.3
+    MinThreatDistance: 5
+    IdealThreatDistance: 15
+    MaxSearch: 20
+    WeightProtection: 1
+    WeightNear: 0.6
+    WeightRange: 0.3
+    ArriveDistance: 0.7
+  Fire:
+    AimDelay: 0.5
+    BurstMin: 3
+    BurstMax: 6
+    RoundInterval: 0.12
+    BurstPauseMin: 0.5
+    BurstPauseMax: 1.2
+    ReloadSeconds: 2.6
+    Range: 80
+    MissSpread: 1
+    MissMinOffset: 0.45
+    NpcHitChance: 0.1
+    UnderFireRadius: 30
+    UnderFireSeconds: 3

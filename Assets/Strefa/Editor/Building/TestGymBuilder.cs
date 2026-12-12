@@ -54,7 +54,7 @@ namespace Strefa.Editor.Building
 
         /// <summary>
         /// Buduje od zera zawsze wszystkie sceny testowe (nowe identyfikatory w scenach i zasobach): TestGym (wszystko naraz),
-        /// Strzelnicę (<see cref="WeaponRangeBuilder"/>) i Tor przeszkód (<see cref="ObstacleCourseSceneBuilder"/>).
+        /// Strzelnicę (<see cref="WeaponRangeBuilder"/>), Tor przeszkód (<see cref="ObstacleCourseSceneBuilder"/>) i Przeciwników (<see cref="EnemySceneBuilder"/>).
         /// Wszystkie składają się z tych samych klocków (<see cref="TestSceneKit"/>), więc budują się razem i nie rozjeżdżają.
         /// </summary>
         public static Scene BuildForced()
@@ -62,6 +62,7 @@ namespace Strefa.Editor.Building
             BuildGym();
             WeaponRangeBuilder.Build();
             ObstacleCourseSceneBuilder.Build();
+            EnemySceneBuilder.Build();
             // Odcisk liczony po budowie: import modeli w trakcie mógł poprawić ich ustawienia.
             File.WriteAllText(FingerprintPath, BuildFingerprint.ComputeFromDisk("Assets/Strefa") + "\n");
             AssetDatabase.ImportAsset(FingerprintPath);
@@ -69,17 +70,13 @@ namespace Strefa.Editor.Building
         }
 
         /// <summary>Wszystkie sceny testowe na dysku (brak którejkolwiek wymusza przebudowę).</summary>
-        public static readonly string[] AllScenePaths = { ScenePath, WeaponRangeBuilder.ScenePath, ObstacleCourseSceneBuilder.ScenePath };
+        public static readonly string[] AllScenePaths = { ScenePath, WeaponRangeBuilder.ScenePath, ObstacleCourseSceneBuilder.ScenePath, EnemySceneBuilder.ScenePath };
 
         /// <summary>Sama scena TestGym: wszystkie pokoje testowe, zbrojownia, rusznikarz, strzelnica z panelem strojenia (F1, schowany).</summary>
         private static Scene BuildGym()
         {
             var scene = K.NewScene();
-            _wall = K.Wall;
-            _floor = K.Floor;
-            _accent = K.Accent;
-            _target = K.Target;
-            _mannequin = K.Mannequin;
+            UseKitMaterials();
 
             var level = new GameObject("Level").transform;
             GreyboxFactory.Box("Floor", level, new Vector3(0f, -0.1f, 30f), new Vector3(L.FloorSize, 0.2f, L.FloorSize), _floor);
@@ -107,6 +104,16 @@ namespace Strefa.Editor.Building
             K.SaveScene(scene, ScenePath, first: true);
             Debug.Log($"[Strefa] Zbudowano scenę testową: {ScenePath}");
             return scene;
+        }
+
+        /// <summary>Materiały greyboxu z <see cref="TestSceneKit.NewScene"/> dla pokoi tej klasy (też dla <see cref="EnemySceneBuilder"/>).</summary>
+        internal static void UseKitMaterials()
+        {
+            _wall = K.Wall;
+            _floor = K.Floor;
+            _accent = K.Accent;
+            _target = K.Target;
+            _mannequin = K.Mannequin;
         }
 
         private static Transform Group(Transform parent, string name, Vector3 position) => K.Group(parent, name, position);
@@ -246,24 +253,29 @@ namespace Strefa.Editor.Building
                 GreyboxFactory.Box("Goal", cell, new Vector3(w / 2f, 0.4f, d - 0.6f), new Vector3(0.6f, 0.8f, 0.6f), _accent);
                 CreateLabel(cell, $"{cells[i].Name}\n{cells[i].Hint}", new Vector3(w / 2f, L.DoorHeight + 0.35f, -0.15f));
 
-                // Oś na lewej krawędzi otworu, skrzydło otwiera się do środka (+Z).
-                var pivot = new GameObject($"Door_{cells[i].Name}");
-                pivot.transform.SetParent(cell, false);
-                pivot.transform.localPosition = new Vector3(w / 2f - dw / 2f, 0f, 0f);
-                var leaf = GreyboxFactory.Box("Leaf", pivot.transform, new Vector3(dw / 2f, (L.DoorHeight - 0.01f) / 2f, 0f),
-                    new Vector3(dw - 0.02f, L.DoorHeight - 0.01f, 0.05f), cells[i].Spec.KickStrength > 10f ? steelMat : doorMat);
-                GreyboxFactory.VisualBox("Handle", leaf.transform.parent, new Vector3(dw - 0.1f, 1.0f, -0.05f), new Vector3(0.12f, 0.03f, 0.03f), Quaternion.identity, _accent);
-                var door = pivot.AddComponent<Strefa.World.Door>();
-                door.Label = cells[i].Name;
-                door.Spec = cells[i].Spec;
-                door.OpenAngle = -95f;
-                var lockPoint = new GameObject("LockPoint").transform;
-                lockPoint.SetParent(pivot.transform, false);
-                lockPoint.localPosition = new Vector3(dw - 0.03f, 1.0f, -0.04f); // szczelina przy klamce, od strony korytarza
-                door.LockPoint = lockPoint;
-                doors.Add(pivot);
+                doors.Add(CreateDoor(cell, cells[i].Name, cells[i].Spec, w / 2f, dw, cells[i].Spec.KickStrength > 10f ? steelMat : doorMat));
             }
             return doors;
+        }
+
+        /// <summary>Skrzydło drzwi w otworze ściany (środek otworu w x = <paramref name="centerX"/>): oś na lewej krawędzi, otwiera się do środka (+Z).</summary>
+        private static GameObject CreateDoor(Transform parent, string label, Strefa.World.DoorSpec spec, float centerX, float dw, Material leafMaterial)
+        {
+            var pivot = new GameObject($"Door_{label}");
+            pivot.transform.SetParent(parent, false);
+            pivot.transform.localPosition = new Vector3(centerX - dw / 2f, 0f, 0f);
+            var leaf = GreyboxFactory.Box("Leaf", pivot.transform, new Vector3(dw / 2f, (L.DoorHeight - 0.01f) / 2f, 0f),
+                new Vector3(dw - 0.02f, L.DoorHeight - 0.01f, 0.05f), leafMaterial);
+            GreyboxFactory.VisualBox("Handle", leaf.transform.parent, new Vector3(dw - 0.1f, 1.0f, -0.05f), new Vector3(0.12f, 0.03f, 0.03f), Quaternion.identity, _accent);
+            var door = pivot.AddComponent<Strefa.World.Door>();
+            door.Label = label;
+            door.Spec = spec;
+            door.OpenAngle = -95f;
+            var lockPoint = new GameObject("LockPoint").transform;
+            lockPoint.SetParent(pivot.transform, false);
+            lockPoint.localPosition = new Vector3(dw - 0.03f, 1.0f, -0.04f); // szczelina przy klamce, od strony korytarza
+            door.LockPoint = lockPoint;
+            return pivot;
         }
 
         /// <summary>
@@ -392,8 +404,288 @@ namespace Strefa.Editor.Building
             GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
             BuildDarkRoom();
             BuildHealRoom(catalog);
+            BuildHitRoom(catalog, L.HitRoomOrigin);
             BuildCamp();
+            BuildYard(catalog, L.YardOrigin);
+            BuildSquare(catalog, L.SquareOrigin);
+            BuildSkirmish(catalog, L.SkirmishOrigin);
+            BuildWasteland(catalog, L.WastelandOrigin);
             return player;
+        }
+
+        /// <summary>
+        /// Podwórko (przeciwnicy, etap manekina) z zadaniem: wejdź do szopy. Drzwi stalowe na klucz (wytrych zajmie minutę,
+        /// łom i kopniak nic nie dadzą). Klucz ma jeden z trzech: bandyta bez pancerza, żołnierz z płytą i hełmem (klucz w ładownicy
+        /// na plecach, przy ciele na plecach szuka się w niej 3× wolniej), tragarz z dużym plecakiem (dużo rzeczy, długie szukanie).
+        /// Decyzja: kogo i jak zastrzelić (płyta zatrzymuje kulę, trzeba w głowę albo nogi) i kogo przeszukać najpierw.
+        /// </summary>
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        internal static void BuildYard(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin)
+        {
+            var root = new GameObject("Yard").transform;
+            root.position = origin;
+            var steelMat = MaterialLibrary.GetOrCreate("Greybox_DoorSteel", new Color(0.30f, 0.33f, 0.36f));
+            var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            float h = 2.6f, t = L.WallThickness, w = 3f, d = 3f, dw = L.DoorRoomDoorWidth;
+
+            CreateLabel(root, "PODWÓRKO. ZADANIE: wejdź do szopy (drzwi stalowe na klucz; wytrych: około minuty). Klucz ma jeden z trzech.\n" +
+                "Płyta w kamizelce zatrzymuje kulę (stłuczenie): celuj w głowę albo nogi. Martwego przeszukasz w kucaniu (C) klawiszem F;\n" +
+                "kieszenie pod ciałem (na plecach) przeszukuje się 3× wolniej, plecak ląduje obok.", new Vector3(0f, 3.2f, -3f));
+
+            // Szopa za manekinami: ściana frontowa z drzwiami od strony gracza (-Z).
+            var shed = Group(root, "Shed", new Vector3(-w / 2f, 0f, 4f));
+            WallBuilder.Build("Front", shed, w, h, t, plank, new[] { new Opening(w / 2f, dw, 0f, L.DoorHeight) });
+            GreyboxFactory.Box("Back", shed, new Vector3(w / 2f, h / 2f, d), new Vector3(w, h, t), plank);
+            GreyboxFactory.Box("Side_L", shed, new Vector3(0f, h / 2f, d / 2f), new Vector3(t, h, d), plank);
+            GreyboxFactory.Box("Side_R", shed, new Vector3(w, h / 2f, d / 2f), new Vector3(t, h, d), plank);
+            GreyboxFactory.Box("Roof", shed, new Vector3(w / 2f, h + 0.1f, d / 2f), new Vector3(w + t, 0.2f, d + t), plank);
+            GreyboxFactory.Box("Goal", shed, new Vector3(w / 2f, 0.4f, d - 0.6f), new Vector3(0.6f, 0.8f, 0.6f), _accent);
+            CreateDoor(shed, "Szopa", new Strefa.World.DoorSpec
+            {
+                KeyId = Strefa.Editor.Inventory.ItemCatalogBuilder.ShedKeyId, PickSeconds = 60f, CanPry = false, KickStrength = 100f,
+            }, w / 2f, dw, steelMat);
+            CreateLabel(shed, "Szopa\nna klucz", new Vector3(w / 2f, L.DoorHeight + 0.35f, -0.15f));
+
+            var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var enemies = new (string id, string name, string loadout)[]
+            {
+                ("Bandit", "Bandyta", "loadout_enemy_bandit"),
+                ("Soldier", "Żołnierz", "loadout_enemy_soldier"),
+                ("Packer", "Tragarz", "loadout_enemy_packer"),
+            };
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                var e = enemies[i];
+                var body = EnemyBuilder.Build($"Enemy_{e.id}", e.name, catalog.EnemyLoadout(e.loadout), catalog, wounds, _mannequin, gear, GetOrCreateAvatar());
+                body.transform.SetParent(root, false);
+                body.transform.localPosition = new Vector3((i - 1) * L.YardEnemySpacing, 0f, 0f);
+                body.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); // frontem do gracza (-Z)
+                CreateLabel(root, e.name, new Vector3((i - 1) * L.YardEnemySpacing, 2.3f, 0f));
+            }
+        }
+
+        /// <summary>
+        /// Plac (żołnierz i dyrektor walki, etap 2) z zadaniem: zabierz rzeczy ze skrzynki za wartownikiem. Ogrodzenie 2 m, brama
+        /// od -Z na wprost wartownika, boczne przejście z lewej (-X) za rzędem skrzyń. Wartownik stoi przy skrzynce, rozgląda się,
+        /// widzi w stożku przed sobą (kucającego z bliższej odległości), słyszy kroki i strzały. Decyzja: skradać się (kucnięcie,
+        /// wolno, za skrzyniami) czy wejść głośno (żołnierz w płycie i hełmie, chowa się za skrzyniami, strzela seriami).
+        /// NavMesh i osłony wypiekane w obszarze placu.
+        /// </summary>
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        /// <param name="navPrefix">Przedrostek assetu NavMesha (osobny dla każdej sceny).</param>
+        internal static void BuildSquare(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin, string navPrefix = "")
+        {
+            var root = new GameObject("Square").transform;
+            root.position = origin;
+            var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            float w = L.SquareWidth, d = L.SquareDepth, h = L.SquareFenceHeight, t = L.WallThickness, hw = w / 2f;
+            float gate = 2.4f, sideZ = 3.5f, side = 1.4f;
+
+            CreateLabel(root, "PLAC. ZADANIE: zabierz rzeczy ze skrzynki za wartownikiem (F przy skrzynce).\n" +
+                "Skradaj się: kucnięcie (C), powoli, za skrzyniami; boczne przejście z lewej. Albo wejdź głośno.\n" +
+                "Wartownik trzyma broń nisko, gdy jest spokojny, wysoko, gdy coś zauważył, i przed sobą, gdy walczy.", new Vector3(0f, 3.0f, -2.5f));
+
+            // Ogrodzenie: brama od -Z, przejście z boku od -X.
+            float southSide = (w - gate) / 2f;
+            GreyboxFactory.Box("Fence_S_L", root, new Vector3(-hw + southSide / 2f, h / 2f, 0f), new Vector3(southSide, h, t), plank);
+            GreyboxFactory.Box("Fence_S_R", root, new Vector3(hw - southSide / 2f, h / 2f, 0f), new Vector3(southSide, h, t), plank);
+            GreyboxFactory.Box("Fence_N", root, new Vector3(0f, h / 2f, d), new Vector3(w + t, h, t), plank);
+            GreyboxFactory.Box("Fence_E", root, new Vector3(hw, h / 2f, d / 2f), new Vector3(t, h, d), plank);
+            float wA = sideZ - side / 2f, wB = sideZ + side / 2f;
+            GreyboxFactory.Box("Fence_W1", root, new Vector3(-hw, h / 2f, wA / 2f), new Vector3(t, h, wA), plank);
+            GreyboxFactory.Box("Fence_W2", root, new Vector3(-hw, h / 2f, (wB + d) / 2f), new Vector3(t, h, d - wB), plank);
+            CreateLabel(root, "Brama", new Vector3(0f, h + 0.4f, -0.2f));
+            CreateLabel(root, "Przejście", new Vector3(-hw - 0.2f, h + 0.4f, sideZ));
+
+            // Skrzynie: niskie (1,1 m, kucający schowany) i wysokie stosy (2 m). Rząd z lewej prowadzi od przejścia do celu.
+            var crates = new (Vector3 at, Vector3 size)[]
+            {
+                (new Vector3(-6f, 0f, 6f), new Vector3(1.2f, 1.1f, 1.2f)),
+                (new Vector3(-6.3f, 0f, 9.5f), new Vector3(1.2f, 2.0f, 1.2f)),
+                (new Vector3(-4.8f, 0f, 12.5f), new Vector3(2.0f, 1.1f, 1.0f)),
+                (new Vector3(-2.6f, 0f, 15.6f), new Vector3(1.2f, 1.1f, 1.2f)),
+                (new Vector3(1f, 0f, 5.5f), new Vector3(1.5f, 2.0f, 1.5f)),
+                (new Vector3(4.5f, 0f, 8.5f), new Vector3(2.0f, 1.1f, 1.0f)),
+                (new Vector3(-1.5f, 0f, 10f), new Vector3(1.2f, 1.1f, 1.2f)),
+                (new Vector3(5.5f, 0f, 13f), new Vector3(1.2f, 2.0f, 1.2f)),
+            };
+            for (int i = 0; i < crates.Length; i++)
+            {
+                var c = crates[i];
+                GreyboxFactory.Box($"Crate_{i}", root, c.at + Vector3.up * c.size.y / 2f, c.size, crate);
+            }
+
+            // Cel: skrzynka z łupem przy ogrodzeniu za wartownikiem.
+            var loot = Station(root, "Skrzynka z łupem", ArmoryStationKind.Supplies, new Vector3(1.5f, 0.4f, d - 0.8f), new Vector3(1.0f, 0.8f, 0.6f), metal,
+                "Skrzynka\nz łupem");
+            foreach (var id in new[] { "documents", "map_local" })
+            {
+                var item = catalog.Get<ItemDefinition>(id);
+                if (item != null) loot.Items.Add(item);
+            }
+
+            // NavMesh i osłony w obszarze placu (przed żołnierzem; on sam nie jest przeszkodą).
+            var volumeCenter = new Vector3(0f, 1.5f, d / 2f);
+            var volumeSize = new Vector3(w + 4f, 4f, d + 4f);
+            NavigationBaker.Bake(root, volumeCenter, volumeSize, navPrefix + "Square");
+            var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
+            cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w, 4f, d));
+
+            // Wartownik: żołnierz z płytą i hełmem, G36 (magazynki STANAG z zestawu), frontem do bramy.
+            var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var body = EnemyBuilder.Build("Enemy_Sentry", "Wartownik", catalog.EnemyLoadout("loadout_enemy_soldier"), catalog, wounds, _mannequin, gear, GetOrCreateAvatar());
+            body.transform.SetParent(root, false);
+            body.transform.localPosition = new Vector3(1.5f, 0f, d - 3f);
+            body.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            EnemyBuilder.AddSoldier(body, Strefa.Editor.Enemies.SoldierProfileBuilder.Generate(), cover, "g36", metal);
+        }
+
+        /// <summary>
+        /// Pole starcia (oddziały, etap 4) z zadaniem: dwa oddziały, wojsko (4, dowódca, klin, G36) i bandyci (4, herszt, luźna
+        /// gromada, AKM od biodra), patrolują i trafiają na siebie za murkiem w środku. Decyzja: przeczekać i dobić resztę
+        /// zwycięzców (łup z obu), czy najpierw zdjąć dowódcę wojska (chaos, potem słabsza koordynacja następcy) i ryzykować,
+        /// że oba oddziały wezmą na cel gracza. Etap 5 (morale): dwie szybkie straty łamią bandytów (ucieczka, poddanie), wojsko
+        /// wycofuje się w porządku; decyzja: gonić, puścić czy wziąć jeńca. Układ wspólny z symulacją scenariuszy (<see cref="Strefa.Editor.Enemies.SkirmishLayout"/>).
+        /// NavMesh i osłony wypiekane w obszarze pola.
+        /// </summary>
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        /// <param name="navPrefix">Przedrostek assetu NavMesha (osobny dla każdej sceny).</param>
+        internal static void BuildSkirmish(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin, string navPrefix = "")
+        {
+            var root = new GameObject("Skirmish").transform;
+            root.position = origin;
+            var plank = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            var fireMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
+            float w = Strefa.Editor.Enemies.SkirmishLayout.Width, d = Strefa.Editor.Enemies.SkirmishLayout.Depth;
+
+            CreateLabel(root, "POLE STARCIA. ZADANIE: dwa oddziały (wojsko z dowódcą i bandyci) patrolują i zaraz na siebie wpadną.\n" +
+                "Przeczekaj i dobij zwycięzców albo najpierw zdejmij dowódcę wojska (bez niego chaos, potem słabszy następca).\n" +
+                "Zabij szybko dwóch bandytów: reszta ucieka albo się poddaje. Wojsko cofa się skokami i ciąga rannych.\n" +
+                "Gonić, puścić czy wziąć jeńca (F przy poddanym)? Okrzyki nad głowami, F3: plan, role i morale.", new Vector3(0f, 3.4f, -2.5f));
+
+            foreach (var b in Strefa.Editor.Enemies.SkirmishLayout.Fence()) GreyboxFactory.Box(b.Name, root, b.Center, b.Size, plank);
+            foreach (var b in Strefa.Editor.Enemies.SkirmishLayout.Cover())
+                GreyboxFactory.Box(b.Name, root, b.Center, b.Size, b.Name.StartsWith("Wall") ? _wall : crate);
+            GreyboxFactory.VisualBox("Campfire", root, Strefa.Editor.Enemies.SkirmishLayout.Campfire + Vector3.up * 0.15f, new Vector3(0.8f, 0.3f, 0.8f),
+                Quaternion.identity, fireMat);
+            CreateLabel(root, "Brama", new Vector3(0f, Strefa.Editor.Enemies.SkirmishLayout.FenceHeight + 0.4f, -0.2f));
+
+            // NavMesh i osłony w obszarze pola (przed żołnierzami; oni sami nie są przeszkodami).
+            var volumeCenter = new Vector3(0f, 1.5f, d / 2f);
+            NavigationBaker.Bake(root, volumeCenter, new Vector3(w + 2f, 4f, d + 2f), navPrefix + "Skirmish");
+            var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
+            cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w, 4f, d));
+
+            var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var army = Strefa.Editor.Enemies.SquadDoctrineBuilder.GenerateArmy();
+            var bandits = Strefa.Editor.Enemies.SquadDoctrineBuilder.GenerateBandits();
+            BuildSquad(root, "Army", "Dowódca", "Żołnierz", army, catalog.EnemyLoadout("loadout_enemy_soldier"), "g36",
+                Strefa.Editor.Enemies.SkirmishLayout.ArmySpawn, Strefa.Editor.Enemies.SkirmishLayout.ArmyYaw, Strefa.Editor.Enemies.SkirmishLayout.ArmyLeader,
+                Strefa.Editor.Enemies.SkirmishLayout.ArmyRoute, cover, catalog, wounds, gear, metal);
+            BuildSquad(root, "Bandits", "Herszt", "Bandyta", bandits, catalog.EnemyLoadout("loadout_enemy_bandit_gunman"), "akm",
+                Strefa.Editor.Enemies.SkirmishLayout.BanditSpawn, Strefa.Editor.Enemies.SkirmishLayout.BanditYaw, Strefa.Editor.Enemies.SkirmishLayout.BanditLeader,
+                Strefa.Editor.Enemies.SkirmishLayout.BanditRoute, cover, catalog, wounds, gear, metal);
+        }
+
+        /// <summary>
+        /// Pustkowie (etap 6, oddziały poza bańką) z zadaniem: za placem i polem starcia (+Z) duży teren z grafem punktów i ruinami.
+        /// Trzy oddziały (patrol wojska, dwie bandy) zaczynają poza bańką (dalej niż 80 m od startu gracza), krążą po grafie jako
+        /// żetony i ścierają się ze sobą z tabeli. Gracz idzie na północ: oddziały wchodzą w bańkę ze stanem po starciach (mniej ludzi,
+        /// ranni, mniej amunicji), a w miejscach starć leżą ciała z ekwipunkiem. Decyzja: znaleźć pobojowisko i przeszukać ciała,
+        /// zanim nadejdzie zwycięzca, czy ominąć patrol. Dyrektor (<see cref="Strefa.Enemies.SquadDirector"/>) z relacjami frakcji.
+        /// Układ wspólny ze scenariuszem bez gracza (<see cref="Strefa.Editor.Enemies.WastelandLayout"/>).
+        /// </summary>
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        /// <param name="navPrefix">Przedrostek assetu NavMesha (osobny dla każdej sceny).</param>
+        internal static void BuildWasteland(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin, string navPrefix = "")
+        {
+            var root = new GameObject("Wasteland").transform;
+            root.position = origin;
+            var crate = MaterialLibrary.GetOrCreate("Greybox_Crate", new Color(0.36f, 0.40f, 0.26f));
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            float w = Strefa.Editor.Enemies.WastelandLayout.Width, d = Strefa.Editor.Enemies.WastelandLayout.Depth;
+            float start = Strefa.Editor.Enemies.WastelandLayout.FloorStart;
+
+            GreyboxFactory.Box("Floor", root, new Vector3(0f, -0.1f, start + d / 2f), new Vector3(w, 0.2f, d), _floor);
+            CreateLabel(root, "PUSTKOWIE. ZADANIE: trzy oddziały (patrol wojska i dwie bandy) krążą tu poza bańką i ścierają się ze sobą.\n" +
+                "Podchodzą do ciebie ze stanem po starciach (mniej ludzi, ranni, mniej amunicji); w miejscach starć leżą ciała z ekwipunkiem.\n" +
+                "Znajdź pobojowisko i przeszukaj ciała, zanim wróci zwycięzca, albo omiń patrol. F3: „Poza bańką” (ostatnie starcie).",
+                new Vector3(0f, 3.4f, 2f));
+            foreach (var b in Strefa.Editor.Enemies.WastelandLayout.Ruins())
+                GreyboxFactory.Box(b.Name, root, b.Center, b.Size, b.Name.EndsWith("Wall") ? _wall : crate);
+            foreach (var n in Strefa.Editor.Enemies.WastelandLayout.Nodes)
+                CreateLabel(root, n.name, n.at + Vector3.up * 3f);
+
+            var volumeCenter = new Vector3(0f, 1.5f, start + d / 2f);
+            NavigationBaker.Bake(root, volumeCenter, new Vector3(w, 4f, d), navPrefix + "Wasteland");
+            var cover = root.gameObject.AddComponent<Strefa.Enemies.CoverSet>();
+            cover.Points = NavigationBaker.BakeCover(root.TransformPoint(volumeCenter), new Vector3(w - 2f, 4f, d - 2f), 1f, 1.5f);
+
+            var wounds = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
+            var gear = MaterialLibrary.GetOrCreate("Greybox_Gear", Color.white);
+            var army = Strefa.Editor.Enemies.SquadDoctrineBuilder.GenerateArmy();
+            var bandits = Strefa.Editor.Enemies.SquadDoctrineBuilder.GenerateBandits();
+            var graph = Strefa.Editor.Enemies.WastelandLayout.Graph(root.TransformPoint);
+            var managed = new List<Strefa.Enemies.ManagedSquad>();
+            foreach (var def in Strefa.Editor.Enemies.WastelandLayout.Squads)
+            {
+                // Żołnierze stoją (nieaktywni) w punkcie startu żetonu; dyrektor rozstawi ich przy wejściu w bańkę.
+                var nodes = Strefa.Editor.Enemies.WastelandLayout.Nodes;
+                Vector3 at = nodes[def.Route[def.Start]].at;
+                Vector3 next = nodes[def.Route[(def.Start + 1) % def.Route.Length]].at;
+                Vector3 forward = (next - at).normalized;
+                Vector3 right = new Vector3(forward.z, 0f, -forward.x);
+                var spawn = new Vector3[def.Members];
+                for (int i = 0; i < spawn.Length; i++) spawn[i] = at + Strefa.Enemies.SquadToken.SpawnOffset(i, forward, right, 2.5f);
+                var route = new Vector3[def.Route.Length];
+                for (int i = 0; i < route.Length; i++) route[i] = nodes[def.Route[i]].at;
+                float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+                var squad = def.Army
+                    ? BuildSquad(root, def.Id, "Dowódca", "Żołnierz", army, catalog.EnemyLoadout("loadout_enemy_soldier"), "g36", spawn, yaw, def.Leader,
+                        route, cover, catalog, wounds, gear, metal)
+                    : BuildSquad(root, def.Id, "Herszt", "Bandyta", bandits, catalog.EnemyLoadout("loadout_enemy_bandit_gunman"), "akm", spawn, yaw, def.Leader,
+                        route, cover, catalog, wounds, gear, metal);
+                foreach (var soldier in squad.Members) soldier.gameObject.SetActive(false);
+                squad.enabled = false;
+                managed.Add(new Strefa.Enemies.ManagedSquad
+                {
+                    Name = def.Name, Squad = squad, Route = new List<int>(def.Route), StartIndex = def.Start, Armor = def.Armor,
+                });
+            }
+            var director = new GameObject("SquadDirector").AddComponent<Strefa.Enemies.SquadDirector>();
+            director.transform.SetParent(root, false);
+            director.Configure(Strefa.Editor.Enemies.FactionRelationsBuilder.Generate(), graph, managed, 1);
+        }
+
+        /// <summary>Oddział: żołnierze z manekina (<see cref="EnemyBuilder.AddSoldier"/>) z profilem doktryny, <see cref="Strefa.Enemies.EnemySquad"/> z trasą.</summary>
+        private static Strefa.Enemies.EnemySquad BuildSquad(Transform root, string id, string leaderName, string memberName, Strefa.Enemies.SquadDoctrine doctrine,
+            LoadoutDefinition loadout, string weapon, Vector3[] spawn, float yaw, int leader, Vector3[] route, Strefa.Enemies.CoverSet cover,
+            Strefa.Editor.Inventory.ItemCatalog catalog, Strefa.Vitals.WoundCatalog wounds, Material gear, Material weaponMaterial)
+        {
+            var group = new GameObject($"Squad_{id}").transform;
+            group.SetParent(root, false);
+            var soldiers = new List<Strefa.Enemies.EnemySoldier>();
+            for (int i = 0; i < spawn.Length; i++)
+            {
+                string display = i == leader ? leaderName : $"{memberName} {i}";
+                var body = EnemyBuilder.Build($"Enemy_{id}_{i}", display, loadout, catalog, wounds, _mannequin, gear, GetOrCreateAvatar());
+                body.transform.SetParent(group, false);
+                body.transform.localPosition = spawn[i];
+                body.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                soldiers.Add(EnemyBuilder.AddSoldier(body, doctrine.Profile, cover, weapon, weaponMaterial));
+            }
+            var worldRoute = new List<Vector3>();
+            foreach (var p in route) worldRoute.Add(root.TransformPoint(p));
+            var squad = group.gameObject.AddComponent<Strefa.Enemies.EnemySquad>();
+            squad.Configure(doctrine, soldiers, leader, worldRoute, cover);
+            return squad;
         }
 
         /// <summary>
@@ -514,6 +806,87 @@ namespace Strefa.Editor.Building
             GreyboxFactory.Box("Corridor_E", root, new Vector3(w / 2f + t / 2f, h / 2f, z0 + len / 2f), new Vector3(t, h, len), _wall);
             GreyboxFactory.Box("Exit", root, new Vector3(0f, 1.0f, z0 + len + 0.3f), new Vector3(w, 2.0f, 0.3f), _accent);
             CreateLabel(root, "WYJŚCIE", new Vector3(0f, 2.3f, z0 + len));
+        }
+
+        /// <summary>
+        /// Pokój testowy trafień z zadaniem: przejdź korytarzem pod ostrzałem do wyjścia z boku przy końcu. Strzelec na końcu
+        /// strzela, gdy cię widzi (pierwszy strzał pudłuje). Przy wejściu stojak: plate carrier (kule częściej w płytę, stłuczenie)
+        /// albo chest rig bez płyty (lżej, kule częściej w kończyny). Po trafieniu wiesz tylko, że coś trafiło: za niską osłoną
+        /// kucnij i obejrzyj się (I), czy to draśnięcie, czy krwawiący postrzał. Szafka z opatrunkami i zielone pole przy wejściu.
+        /// </summary>
+        /// <param name="origin">Wejście pokoju (świat).</param>
+        internal static void BuildHitRoom(Strefa.Editor.Inventory.ItemCatalog catalog, Vector3 origin)
+        {
+            var root = new GameObject("HitRoom").transform;
+            root.position = origin;
+            var metal = MaterialLibrary.GetOrCreate("Greybox_ArmoryMetal", new Color(0.30f, 0.34f, 0.30f));
+            var white = MaterialLibrary.GetOrCreate("Greybox_MedCabinet", new Color(0.85f, 0.85f, 0.82f));
+            var healMat = MaterialLibrary.GetOrCreate("Greybox_HealPad", new Color(0.25f, 0.70f, 0.35f));
+            var shooterMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
+            float len = L.HitCorridorLength, hw = L.HitCorridorWidth / 2f, h = 2.6f, t = L.WallThickness, low = L.HitLowCoverHeight;
+            float exitZ = len - 3f, exitW = 1.4f;
+
+            CreateLabel(root, "ZADANIE: przejdź korytarzem pod ostrzałem do wyjścia z prawej przy końcu. Strzelec strzela, gdy cię widzi.\n" +
+                "Stojak: płyta (kule idą w płytę) albo lżej bez płyty. Trafiony? Za osłoną kucnij (C) i obejrzyj się (I): draśnięcie czy postrzał?",
+                new Vector3(0f, 3.0f, -2.5f));
+
+            // Korytarz wzdłuż +Z: ściana lewa cała, prawa z wyjściem przy końcu, ściana za strzelcem.
+            GreyboxFactory.Box("Hit_Wall_W", root, new Vector3(-hw - t / 2f, h / 2f, len / 2f), new Vector3(t, h, len), _wall);
+            float eastA = exitZ - exitW / 2f, eastB = exitZ + exitW / 2f;
+            GreyboxFactory.Box("Hit_Wall_E1", root, new Vector3(hw + t / 2f, h / 2f, eastA / 2f), new Vector3(t, h, eastA), _wall);
+            GreyboxFactory.Box("Hit_Wall_E2", root, new Vector3(hw + t / 2f, h / 2f, (eastB + len) / 2f), new Vector3(t, h, len - eastB), _wall);
+            GreyboxFactory.Box("Hit_Wall_N", root, new Vector3(0f, h / 2f, len + t / 2f), new Vector3(2f * hw + 2f * t, h, t), _wall);
+            // Ściany wejścia: stojak i szafka poza linią strzału.
+            GreyboxFactory.Box("Hit_Entry_W", root, new Vector3(-hw - 1.5f, h / 2f, 0f), new Vector3(3f, h, t), _wall);
+            // Wyjście: wnęka z prawej, poza zasięgiem wzroku strzelca.
+            GreyboxFactory.Box("Hit_Exit_N", root, new Vector3(hw + 1.2f, h / 2f, eastB + t / 2f), new Vector3(2.4f, h, t), _wall);
+            GreyboxFactory.Box("Hit_Exit_S", root, new Vector3(hw + 1.2f, h / 2f, eastA - t / 2f), new Vector3(2.4f, h, t), _wall);
+            GreyboxFactory.Box("Hit_Exit", root, new Vector3(hw + 2.4f, 1.0f, exitZ), new Vector3(0.3f, 2.0f, exitW), _accent);
+            CreateLabel(root, "WYJŚCIE", new Vector3(hw + 2.2f, 2.3f, exitZ));
+
+            // Osłony na zmianę: niskie (kucnięcie) i słup (na stojąco).
+            GreyboxFactory.Box("Hit_Cover_Low1", root, new Vector3(-hw + 0.6f, low / 2f, 4f), new Vector3(1.2f, low, 0.5f), _accent);
+            GreyboxFactory.Box("Hit_Cover_Pillar", root, new Vector3(hw - 0.5f, h / 2f, 8f), new Vector3(1.0f, h, 0.6f), _wall);
+            GreyboxFactory.Box("Hit_Cover_Low2", root, new Vector3(-hw + 0.6f, low / 2f, 11.5f), new Vector3(1.2f, low, 0.5f), _accent);
+            GreyboxFactory.Box("Hit_Cover_Low3", root, new Vector3(hw - 0.6f, low / 2f, exitZ - 1.6f), new Vector3(1.2f, low, 0.5f), _accent);
+
+            // Strzelec: słupek z lufą na końcu korytarza, patrzy w stronę wejścia.
+            var post = GreyboxFactory.Box("Hit_ShooterPost", root, new Vector3(0f, 0.7f, len - 0.6f), new Vector3(0.5f, 1.4f, 0.5f), shooterMat);
+            var muzzle = new GameObject("Muzzle").transform;
+            muzzle.SetParent(root, false);
+            muzzle.localPosition = new Vector3(0f, 1.45f, len - 1.0f);
+            muzzle.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var shooter = post.AddComponent<Strefa.Debugging.TestShooterPost>();
+            shooter.Muzzle = muzzle;
+            CreateLabel(root, "Strzelec", new Vector3(0f, 2.0f, len - 0.6f));
+
+            // Przy wejściu (poza linią strzału): stojak z oporządzeniem, szafka z opatrunkami, pole leczące.
+            var mag = catalog.Get<ItemDefinition>("mag_stanag30");
+            var rack = Station(root, "Stojak z oporządzeniem", ArmoryStationKind.Kit, new Vector3(-hw - 2.2f, 0.9f, -1.2f), new Vector3(1.2f, 1.8f, 0.4f), metal,
+                "Stojak\npłyta albo bez płyty");
+            var carrier = catalog.Get<WearableDefinition>("plate_carrier");
+            var rig = catalog.Get<WearableDefinition>("chest_rig");
+            // Plate carrier jak w zestawie startowym (ładownice z magazynkami).
+            var loadoutCarrier = catalog.Loadout != null ? catalog.Loadout.Entries.Find(e => e.Wearable != null && e.Wearable == carrier) : null;
+            if (loadoutCarrier != null)
+                rack.Kits.Add(new ArmoryKit { Name = "Plate carrier z płytą: ładownice z magazynkami", Entry = new LoadoutDefinition.Entry
+                {
+                    Wearable = carrier,
+                    Mounts = loadoutCarrier.Mounts.ConvertAll(m => new LoadoutDefinition.Mount { SlotId = m.SlotId, Pouch = m.Pouch }),
+                    Contents = new List<ItemDefinition>(loadoutCarrier.Contents),
+                } });
+            if (rig != null) rack.Kits.Add(new ArmoryKit { Name = "Chest rig bez płyty: 3 magazynki", Entry = new LoadoutDefinition.Entry { Wearable = rig, Contents = new List<ItemDefinition> { mag, mag, mag } } });
+
+            var cabinet = Station(root, "Szafka medyczna", ArmoryStationKind.Supplies, new Vector3(-hw - 0.8f, 1.0f, -1.2f), new Vector3(0.8f, 1.2f, 0.4f), white,
+                "Szafka\nopatrunki");
+            foreach (var id in new[] { "bandage", "gauze", "tourniquet", "painkillers" })
+            {
+                var d = catalog.Get<ItemDefinition>(id);
+                if (d != null) cabinet.Items.Add(d);
+            }
+            var heal = GreyboxFactory.VisualBox("HitHealPad", root, new Vector3(-hw - 1.5f, 0.01f, -3f), new Vector3(1f, 0.02f, 1f), Quaternion.identity, healMat);
+            heal.AddComponent<WoundTestPad>().HealAll = true;
+            CreateLabel(root, "Wylecz\nwszystko", new Vector3(-hw - 1.5f, 0.8f, -3f));
         }
 
         public static readonly Vector3 ArmoryOrigin = K.ArmoryOrigin;
