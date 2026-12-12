@@ -22,7 +22,7 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 | Tryb ognia: następna pozycja przełącznika (tryby z konfiguracji, np. AK pojedynczy / ciągły, M16A2 pojedynczy / seria 3, PKM tylko ciągły); pozycja zostaje przy broni | X |
 | Przeładowanie (w otwartym menu R cofa / zamyka zamiast przeładowania) | R: najpełniejszy magazynek z ładownic pod ręką (plecak się nie liczy). Częściowy wraca do ładownicy, pusty spada na ziemię jako przedmiot. Każdy magazynek pamięta swoje naboje (F3: Magazynki) |
 | Freelook | lewy Alt (przytrzymany) |
-| Swobodne celowanie (broń nie w środku ekranu, mysz najpierw rusza bronią w martwej strefie, jak w Bodycam): włącz / wyłącz | O |
+| Swobodne celowanie jest domyślne (broń nie w środku ekranu, mysz najpierw rusza bronią w martwej strefie, jak w Bodycam). Przełączenie na stare celowanie (broń zawsze w środku ekranu) i z powrotem | O |
 | Linie ekwipunku: linia 1 (kieszenie ubrania) nie ma cyfr – cała jest pod V (koło 2D); cyfry 1–9, 0 to zawsze ładownice linii 2 (kamizelka, rig). W trybie kieszeni numer widać przy ładownicach blisko środka ekranu (krąg 30% wysokości) i przy krawędzi dla tych poza kadrem; cyfra działa i tak. Lewy Alt (freelook) przełącza, którą linię wskazuje się wzrokiem. Plecak (linia 3) bez zmian | V, cyfra, lewy Alt |
 | Bieg | lewy Shift; dwa razy Shift: sprint taktyczny (broń w górze, szybciej, kończy się przy wysokim tętnie) |
 | Wstrzymanie oddechu | lewy Shift w celowaniu na stojąco (3–8 s, krócej przy wysokim tętnie) |

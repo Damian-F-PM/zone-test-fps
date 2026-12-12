@@ -125,5 +125,14 @@ namespace Strefa.Tests
             Assert.AreEqual(10f, c.x, 1e-4f);
             Assert.AreEqual(Vector2.zero, FreeAimSolver.ClampEllipse(new Vector2(3f, 3f), Vector2.zero));
         }
+
+        [Test]
+        public void FreeAim_IsDefaultMode_OnNewPlayer()
+        {
+            // Swobodne celowanie jest domyślne; klawisz O przełącza na broń w środku ekranu.
+            var go = new GameObject("look");
+            try { Assert.IsTrue(go.AddComponent<LookController>().FreeAimEnabled); }
+            finally { Object.DestroyImmediate(go); }
+        }
     }
 }
