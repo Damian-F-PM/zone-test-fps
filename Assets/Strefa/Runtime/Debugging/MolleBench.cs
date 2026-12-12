@@ -177,7 +177,7 @@ namespace Strefa.Debugging
             if (_weapon == null) _weapon = GetComponent<Strefa.Weapons.WeaponHandler>();
             if (_weapon != null && _weapon.SlingWeight < 0.5f)
             {
-                _weapon.SetSlingTarget(1f); _weapon.SetRightHandTarget(0f); _weapon.SetAnchorTargets(0f, 0f);
+                _weapon.Hands.ClaimFreeHands(this);
                 _slung = true;
             }
             if (_look != null) _look.BeginInspect(_gazeFrom);
@@ -192,7 +192,7 @@ namespace Strefa.Debugging
             _seated = false;
             if (_motor != null) { _motor.ExternalControl = false; _motor.SetCrouched(false); }
             if (_look != null) _look.EndInspect();
-            if (_slung && _weapon != null) { _weapon.SetSlingTarget(0f); _weapon.SetRightHandTarget(1f); _weapon.SetAnchorTargets(1f, 1f); }
+            if (_slung && _weapon != null) _weapon.Hands.Release(this);
             _slung = false;
         }
 

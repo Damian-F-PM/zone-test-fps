@@ -93,7 +93,7 @@ namespace Strefa.Debugging
             if (_look != null) { _look.SetBodyYaw(Mathf.Atan2(-flat.x, -flat.z) * Mathf.Rad2Deg); _look.MouseCaptured = true; }
             if (input != null) input.HandsBusy = true;
             if (pockets != null) pockets.ExternalBusy = true;
-            if (handler != null) { handler.SetSlingTarget(1f); handler.SetRightHandTarget(0f); handler.SetAnchorTargets(0f, 0f); }
+            if (handler != null) handler.Hands.ClaimFreeHands(this);
 
             var go = new GameObject("MirrorCamera");
             _cam = go.AddComponent<Camera>();
@@ -132,7 +132,7 @@ namespace Strefa.Debugging
             if (_look != null) _look.MouseCaptured = false;
             if (input != null) input.HandsBusy = false;
             if (pockets != null) { pockets.ExternalBusy = false; pockets.RefreshHotkeys(); }
-            if (handler != null) { handler.SetSlingTarget(0f); handler.SetRightHandTarget(1f); handler.SetAnchorTargets(1f, 1f); }
+            if (handler != null) handler.Hands.Release(this);
             LastResult = string.IsNullOrEmpty(_message) ? "Lustro zamknięte" : _message;
             _labels.Clear();
         }

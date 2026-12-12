@@ -19,6 +19,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Zbrojownia testowa (szafa, broń, sprzęt, przedmioty) | [zbrojownia.md](zbrojownia.md) | placeholder do debugowania |
 | Pierścień wyboru 3D (kieszenie, plecak, zbrojownia, lustro; rozmiar wg pojemności, F/E/Q/R) i koło 2D linii 1 (V) | [pierscien.md](pierscien.md) | druga wersja |
 | Schemat ciała z kieszeniami (H) | [schemat-kieszeni.md](schemat-kieszeni.md) | pierwsza wersja |
+| Ręce: model rąk (żądania pasu, obu rąk, jednej ręki i postawy; cele broni) | [rece.md](rece.md) | etap 1 (bez zmiany zachowania) |
 | Przedramię (Tab): sloty na urządzenia naręczne, zegarek z czasem gry, kompas | [przedramie.md](przedramie.md) | pierwsza wersja |
 | Nakrycia głowy i twarzy, okrycia wierzchnie (płaszcz, rozpięta kurtka: zasłaniają ładownice) | [glowa-i-okrycia.md](glowa-i-okrycia.md) | pierwsza wersja |
 | Organizery i warstwy w komorach plecaka (wejścia z kilku stron) | [organizery.md](organizery.md) | pierwsza wersja |
