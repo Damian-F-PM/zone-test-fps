@@ -26,18 +26,18 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
       Value: 1.1
   Components:
-  - rid: 508706931780354443
-  - rid: 508706931780354444
+  - rid: 508706931935019403
+  - rid: 508706931935019404
   references:
     version: 2
     RefIds:
-    - rid: 508706931780354443
+    - rid: 508706931935019403
       type: {class: DoorToolComponent, ns: Strefa.World, asm: Strefa.Runtime}
       data:
         Kind: 1
         Quality: 1
         KeyId: 
-    - rid: 508706931780354444
+    - rid: 508706931935019404
       type: {class: ItemModelComponent, ns: Strefa.Inventory, asm: Strefa.Runtime}
       data:
         Model: {fileID: 919132149155446097, guid: 4d5e29d2870f4cadb29d6a24d8e24c38, type: 3}
