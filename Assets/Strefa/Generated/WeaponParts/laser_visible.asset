@@ -27,7 +27,7 @@ MonoBehaviour:
     - Property: {fileID: 11400000, guid: e270dfad2c022944db731d846ec4f342, type: 2}
       Value: -1
   Components:
-  - rid: 508706932326400428
+  - rid: 508706932719616428
   Connector: Connector.Rail.Picatinny
   Description: "Czerwona kropka tam, gdzie celuje laser (J w\u0142\u0105cza)."
   RailFootprint: 0.03
@@ -48,7 +48,7 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: 508706932326400428
+    - rid: 508706932719616428
       type: {class: LaserComponent, ns: Strefa.Weapons, asm: Strefa.Runtime}
       data:
         Infrared: 0
