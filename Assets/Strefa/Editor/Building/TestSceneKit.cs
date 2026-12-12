@@ -363,6 +363,9 @@ namespace Strefa.Editor.Building
             }
         }
 
+        /// <summary>Najniższa wysokość napisu stanowiska nad podłogą (m): nad głową gracza.</summary>
+        public const float StationSignHeight = 2.3f;
+
         /// <summary>Stanowisko zbrojowni: bryła z komponentem <see cref="ArmoryStation"/> i napisem nad frontem.</summary>
         public static ArmoryStation Station(Transform root, string label, ArmoryStationKind kind, Vector3 center, Vector3 size, Material material, string sign)
         {
@@ -370,7 +373,8 @@ namespace Strefa.Editor.Building
             var station = go.AddComponent<ArmoryStation>();
             station.Label = label;
             station.Kind = kind;
-            Label(root, sign, new Vector3(center.x, center.y + size.y * 0.5f + 0.35f, -size.z * 0.5f - 0.05f));
+            // Napis wysoko nad stanowiskiem i mniejszy: przy stanowisku (także siedząc przy stole) nie zasłania kadru.
+            Label(root, sign, new Vector3(center.x, Mathf.Max(center.y + size.y * 0.5f + 0.35f, StationSignHeight), -size.z * 0.5f - 0.05f), 0.05f);
             return station;
         }
 

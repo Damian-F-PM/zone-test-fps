@@ -40,5 +40,17 @@ namespace Strefa.Tests
             var o = Box();
             Assert.AreEqual(0f, o.Penetration(new List<Vector3> { new Vector3(0f, 0f, -0.3f) }, 0.02f));
         }
+
+        [Test]
+        public void ContainsAndSideEdge()
+        {
+            var o = Box();
+            Assert.IsTrue(o.Contains(new Vector3(0f, 0f, 0f)));
+            Assert.IsFalse(o.Contains(new Vector3(0f, 0f, 0.3f)));
+            Assert.IsFalse(o.Contains(new Vector3(0.4f, 0f, 0f)));
+            Assert.AreEqual(0.2f, o.EdgeX(0f, 1f), 0.041f, "prawa krawędź ok. 0,18–0,2");
+            Assert.AreEqual(-0.2f, o.EdgeX(0f, -1f), 0.041f);
+            Assert.IsNaN(o.EdgeX(1.5f, 1f));
+        }
     }
 }
