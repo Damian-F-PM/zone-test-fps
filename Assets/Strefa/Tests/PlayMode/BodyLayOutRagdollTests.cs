@@ -151,6 +151,79 @@ namespace Strefa.Tests
             Assert.IsEmpty(foreign, "Siatka przeciwnika podpięta do kości innego");
         }
 
+        /// <summary>
+        /// Zgłoszenie Damiana: po ułożeniu jednego ciała żołnierze w potyczce po śmierci od razu leżą w pozie przeszukania.
+        /// Ułożenie bandyty, chwila walki oddziałów, potem strzał w głowę każdemu stojącemu żołnierzowi potyczki: ma upaść jak ragdoll.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SkirmishDeathsAfterLayOut_FallAsRagdoll()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            yield return new WaitForSeconds(0.5f);
+
+            var bandit = Find("Enemy_Bandit");
+            Shoot(bandit);
+            yield return new WaitForSeconds(1f);
+            var search = Object.FindFirstObjectByType<BodySearch>();
+            typeof(BodySearch).GetMethod("Begin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .Invoke(search, new object[] { bandit });
+            yield return new WaitForSeconds(1f);
+            Assert.IsTrue(bandit.LaidOut);
+
+            var squads = Object.FindObjectsByType<EnemySquad>(FindObjectsInactive.Exclude);
+            var soldiers = squads.SelectMany(q => q.GetComponentsInChildren<EnemyBody>()).Where(b => b != bandit && !b.Dead).ToList();
+            Debug.Log($"[Test] oddziały {squads.Length}, żywych żołnierzy {soldiers.Count}");
+            Assert.IsNotEmpty(soldiers, "Brak żołnierzy w oddziałach");
+            var bad = new System.Collections.Generic.List<string>();
+            foreach (var s in soldiers)
+            {
+                if (s == null || s.Dead || !s.isActiveAndEnabled) continue;
+                Vector3 hips = s.Hips.position;
+                bool lying = s.Lying, laid = s.LaidOut;
+                Shoot(s);
+                yield return null;
+                yield return new WaitForSeconds(1.2f);
+                float drop = hips.y - s.Hips.position.y;
+                string line = $"{s.name}: martwy {s.Dead}, leżał wcześniej {lying}, ułożony {s.LaidOut} (wcześniej {laid}), kinematycznych {Kinematic(s)}, biodra -{drop:0.00} m";
+                Debug.Log($"[Test] {line}");
+                if (s.Dead && (s.LaidOut || Kinematic(s) > 0 || (!lying && drop < 0.3f))) bad.Add(line);
+            }
+            Assert.IsEmpty(bad, "Zabici po ułożeniu innego ciała nie upadli jak ragdoll");
+        }
+
+        /// <summary>
+        /// Prawdziwa potyczka oddziałów: ranny na ziemi pada jak ragdoll (zaraz po powaleniu ciała z fizyką), a po upadku zastyga
+        /// w miejscu (kinematyczny), nie w stałej pozie przeszukania. Zgłoszenie Damiana: „zabici w potyczce od razu w pozie przeszukania”.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SkirmishDowned_FallsAsRagdollThenFreezes()
+        {
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var bodies = Object.FindObjectsByType<EnemySquad>(FindObjectsInactive.Exclude).SelectMany(q => q.GetComponentsInChildren<EnemyBody>()).ToList();
+            var downedAt = new System.Collections.Generic.Dictionary<EnemyBody, float>();
+            var dynamicSeen = new System.Collections.Generic.HashSet<EnemyBody>();
+            foreach (var b in bodies) b.WentDown += e => downedAt[e] = Time.time;
+
+            float end = Time.time + 40f;
+            while (Time.time < end)
+            {
+                foreach (var e in downedAt.Keys)
+                    if (!e.Dead && Kinematic(e) == 0) dynamicSeen.Add(e);
+                yield return null;
+            }
+            Debug.Log($"[Test] powaleni: {downedAt.Count}; upadli jak ragdoll: {dynamicSeen.Count}; zastygli: {downedAt.Keys.Count(e => !e.Dead && Kinematic(e) == e.Bodies.Count)}");
+            Assert.IsNotEmpty(downedAt, "Nikt nie padł ranny w 40 s potyczki");
+            foreach (var e in downedAt.Keys)
+            {
+                Assert.IsTrue(dynamicSeen.Contains(e), $"{e.name}: ranny nie upadł jak ragdoll");
+                Assert.IsFalse(e.LaidOut, $"{e.name}: ranny w pozie przeszukania");
+                if (!e.Dead && Time.time - downedAt[e] > e.DownedSettleTime + 0.5f)
+                    Assert.AreEqual(e.Bodies.Count, Kinematic(e), $"{e.name}: ranny nie zastygł po upadku");
+            }
+        }
+
         private static void Shoot(EnemyBody body)
         {
             var head = body.Head.GetComponent<Collider>();
