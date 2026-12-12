@@ -34,5 +34,6 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Obraz retro i efekty stanu na pikselach | (brak) | wycofany (PR #47 cofnięty w PR #50), wróci później |
 | Obóz (ognisko, namiot, wejście; czynności nocy, sen, zapis z noclegu) | [oboz.md](oboz.md) | pierwsza wersja |
 | Rig postaci: szkielet, łańcuchy IK, wymiary postaci (preset, kości kształtu rozciągające ciało i ubrania), dłonie (rozstaw, kciuk, pozy jako assety, owijanie chwytu), nogi (krok proceduralny, IK stóp do ziemi) | [rig-postaci.md](rig-postaci.md) | etapy 1–3 |
+| Teren z fikcyjnej mapy topograficznej (QGIS → GeoJSON → Unity Terrain: poziomice, formy terenu, erozja, drogi, woda, las, bryły budynków) | [teren.md](teren.md) | pierwsza wersja |
 | Assety graficzne (modele, materiały, Blender) | [assety.md](assety.md) | greybox + modele z Blendera |
 | Strefa CAD: dodatek Blendera w stylu Fusion 360 (parametry, historia, relacje złożeniowe) | [blender-cad.md](blender-cad.md) | MVP |

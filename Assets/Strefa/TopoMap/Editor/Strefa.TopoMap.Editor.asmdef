@@ -1,0 +1,7 @@
+{
+  "name": "Strefa.TopoMap.Editor",
+  "rootNamespace": "Strefa.TopoMap",
+  "references": ["Strefa.TopoMap"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
