@@ -249,10 +249,10 @@ namespace Strefa.Body
         public TorsoOutline Outline => _outline;
         /// <summary>Renderery wzięte do obrysu (diagnostyka).</summary>
         public string OutlineReport { get; private set; } = "";
-        [Tooltip("Broń przewieszona na prawe ramię (umowny pas dwupunktowy, obie ręce wolne): położenie stopki kolby względem dołka strzeleckiego (układ tułowia). Stopka za barkiem, lufa w dół wzdłuż prawego boku za ramieniem.")]
-        [SerializeField] private Vector3 slungPosition = new Vector3(0.08f, -0.03f, -0.27f);
+        [Tooltip("Broń przewieszona na prawe ramię (umowny pas dwupunktowy, obie ręce wolne): położenie stopki kolby względem dołka strzeleckiego (układ tułowia). Kolba za barkiem, broń pionowo przy prawym boku tuż za ręką, lufą w dół (widać ją z przodu i z tyłu, nie chowa się za plecakiem).")]
+        [SerializeField] private Vector3 slungPosition = new Vector3(0.11f, -0.05f, -0.10f);
         [Tooltip("Broń przewieszona na prawe ramię: obrót w układzie tułowia (stopnie; x = 90 to lufa pionowo w dół).")]
-        [SerializeField] private Vector3 slungEuler = new Vector3(82f, 23f, 23f);
+        [SerializeField] private Vector3 slungEuler = new Vector3(88f, 0f, 8f);
         [Tooltip("Prawa dłoń przy boku (układ gracza), gdy puściła chwyt i nie ma zadania.")]
         [SerializeField] private Vector3 rightHandRest = new Vector3(0.22f, 0.95f, 0.08f);
 

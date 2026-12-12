@@ -30,6 +30,22 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void StoreHere_BlockedEntrySaysWhy()
+        {
+            var tiny = Cargo("tiny", 1, 1);
+            var bottle = Make("water_bottle");
+            Assume.That(tiny.CanAdd(bottle), Is.False);
+            StringAssert.Contains("Schowaj tutaj: ", PocketInteraction.StoreHereBlocked(tiny, bottle));
+            StringAssert.Contains("za duży", PocketInteraction.StoreHereBlocked(tiny, bottle));
+
+            var full = Cargo("full", 4, 4);
+            while (full.TryAdd(Make("water_bottle"))) { }
+            var another = Make("water_bottle");
+            Assume.That(full.Accepts(another), Is.True);
+            StringAssert.Contains("brak miejsca", PocketInteraction.StoreHereBlocked(full, another));
+        }
+
+        [Test]
         public void OriginFull_FallsBackToFirstPocketWithRoom()
         {
             var origin = Cargo("tiny", 1, 1);

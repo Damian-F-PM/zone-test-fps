@@ -617,9 +617,12 @@ namespace Strefa.Inventory
             foreach (var item in items)
                 entries.Add(new RadialEntry(Label(item), RadialIcons.For(item.Definition), true, CombinedPockets.CellsOf(item), item));
             // Przedmiot w dłoni: ostatnia pozycja chowa go tutaj (wybór innej rzeczy oddaje trzymany do kieszeni pochodzenia).
+            // Gdy się tu nie zmieści, pozycja jest wyszarzona i mówi dlaczego (nie znika bez słowa).
             var heldHere = _held != null && pocket.CanAdd(_held) ? _held : null;
             if (heldHere != null)
                 entries.Add(new RadialEntry($"Schowaj tutaj: {heldHere.Definition.DisplayName}", RadialIcons.For(heldHere.Definition), true, CombinedPockets.CellsOf(heldHere), heldHere));
+            else if (_held != null && !pocket.Contains(_held))
+                entries.Add(new RadialEntry(StoreHereBlocked(pocket, _held), RadialIcons.For(_held.Definition), false, CombinedPockets.CellsOf(_held), _held));
             // Kieszeń pod okryciem wierzchnim (płaszcz, rozpięta kurtka): dostępna, ale szuka się w niej wolniej.
             var veil = equipment != null ? equipment.Worn.VeiledBy(pocket) : null;
             if (veil != null) title = $"{title} (pod: {veil.Definition.DisplayName})";
@@ -635,6 +638,10 @@ namespace Strefa.Inventory
                     StartCoroutine(StoreRoutine(pocket));
             }, pocket.FreeCells, select);
         }
+
+        /// <summary>Napis wyszarzonej pozycji „Schowaj tutaj”, gdy trzymany przedmiot nie pasuje do kieszeni.</summary>
+        public static string StoreHereBlocked(Pocket pocket, ItemInstance held) =>
+            $"Schowaj tutaj: {held.Definition.DisplayName} ({(pocket.Accepts(held) ? "brak miejsca" : pocket.Spec.Accepts.Matches(held.Tags) ? "za duży" : "nie pasuje do tej kieszeni")})";
 
         /// <summary>Napis pozycji: organizer dostaje znak, że otwiera się dalej.</summary>
         private static string Label(ItemInstance item) => OrganizerDefinition.Is(item) ? $"{item} »" : item.ToString();

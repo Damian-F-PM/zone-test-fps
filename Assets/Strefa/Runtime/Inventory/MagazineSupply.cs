@@ -175,11 +175,22 @@ namespace Strefa.Inventory
         public bool Store(IMagazine magazine) =>
             magazine is ItemMagazine m && MagazineRules.Store(m.Item, _lastPocket, Reachable()) != null;
 
+        public string StoreAnywhere(IMagazine magazine)
+        {
+            if (!(magazine is ItemMagazine m)) return null;
+            var pocket = MagazineRules.Store(m.Item, _lastPocket, Reachable());
+            if (pocket != null) return pocket.Spec.DisplayName;
+            pocket = Armory.StoreOnBody(equipment, m.Item, out var line);
+            return pocket != null ? Armory.Describe(pocket, line) : null;
+        }
+
         public void Drop(IMagazine magazine, Transform visual, Vector3 velocity)
         {
             if (!(magazine is ItemMagazine m)) return;
-            var at = visual != null ? visual : transform;
-            WorldItem.Spawn(m.Item, at.position, at.rotation, equipment != null ? equipment.GreyboxMaterial : null, visual, velocity);
+            // Bez wzoru wyglądu (np. magazynek poprzedniej broni) spada przed stopami gracza.
+            var pos = visual != null ? visual.position : transform.position + transform.forward * 0.4f + Vector3.up * 0.3f;
+            var rot = visual != null ? visual.rotation : transform.rotation;
+            WorldItem.Spawn(m.Item, pos, rot, equipment != null ? equipment.GreyboxMaterial : null, visual, velocity);
         }
 
         private void Update()

@@ -41,20 +41,53 @@ namespace Strefa.Inventory
         public static ItemInstance CreateKit(ArmoryKit kit) => kit != null ? LoadoutDefinition.CreateItem(kit.Entry, kit.Name) : null;
 
         /// <summary>
-        /// Chowa przedmiot do pierwszej pasującej kieszeni: najpierw ubranie (linia 1), potem oporządzenie (2), plecak (3),
-        /// a gdy nigdzie się nie mieści: wolny karabińczyk albo troki (oporządzenie, potem plecak). Null, gdy nic nie pasuje.
+        /// Chowa przedmiot na ciele, plecak na końcu: kieszenie ubrania (linia 1) i oporządzenia (2), potem wolny karabińczyk
+        /// albo troki (oporządzenie, ubranie), a dopiero gdy na ciele nie ma miejsca: kieszenie plecaka (3), potem jego troki.
+        /// Null, gdy nic nie pasuje.
         /// </summary>
-        public static Pocket StoreOnBody(Equipment equipment, ItemInstance item)
+        public static Pocket StoreOnBody(Equipment equipment, ItemInstance item) => StoreOnBody(equipment, item, out _);
+
+        /// <inheritdoc cref="StoreOnBody(Equipment, ItemInstance)"/>
+        /// <param name="line">Linia, do której trafił przedmiot (do komunikatu: plecak jest poza zasięgiem bez zdjęcia).</param>
+        public static Pocket StoreOnBody(Equipment equipment, ItemInstance item, out InventoryLine line)
         {
+            line = InventoryLine.Clothing;
             if (equipment == null || item == null) return null;
-            foreach (var line in new[] { InventoryLine.Clothing, InventoryLine.Combat, InventoryLine.Backpack })
-                foreach (var worn in equipment.Items)
-                {
-                    if (InventoryLines.LineOf(WornSet.WearableOf(worn)) != line) continue;
-                    var pocket = InventoryQuery.TryStore(worn, item);
-                    if (pocket != null) return pocket;
-                }
-            return AttachOnBody(equipment, item);
+            foreach (var l in new[] { InventoryLine.Clothing, InventoryLine.Combat })
+            {
+                var pocket = StoreInLine(equipment, item, l);
+                if (pocket != null) { line = l; return pocket; }
+            }
+            foreach (var l in new[] { InventoryLine.Combat, InventoryLine.Clothing })
+            {
+                var point = AttachInLine(equipment, item, l);
+                if (point != null) { line = l; return point; }
+            }
+            line = InventoryLine.Backpack;
+            return StoreInLine(equipment, item, InventoryLine.Backpack) ?? AttachInLine(equipment, item, InventoryLine.Backpack);
+        }
+
+        /// <summary>Gdzie trafił przedmiot, do komunikatu: kieszeń, a w plecaku „plecak: komora…”.</summary>
+        public static string Describe(Pocket pocket, InventoryLine line) =>
+            pocket == null ? "" : line == InventoryLine.Backpack ? $"plecak: {pocket.Spec.DisplayName}" : pocket.Spec.DisplayName;
+
+        private static Pocket StoreInLine(Equipment equipment, ItemInstance item, InventoryLine line)
+        {
+            foreach (var worn in equipment.Items)
+            {
+                if (InventoryLines.LineOf(WornSet.WearableOf(worn)) != line) continue;
+                var pocket = InventoryQuery.TryStore(worn, item);
+                if (pocket != null) return pocket;
+            }
+            return null;
+        }
+
+        private static Pocket AttachInLine(Equipment equipment, ItemInstance item, InventoryLine line)
+        {
+            var owners = new List<ItemInstance>();
+            foreach (var worn in equipment.Items)
+                if (InventoryLines.LineOf(WornSet.WearableOf(worn)) == line) owners.Add(worn);
+            return Attachments.TryAttach(owners, item);
         }
 
         /// <summary>Przypina przedmiot do wolnego karabińczyka albo troków: najpierw oporządzenie (linia 2), potem plecak (3).</summary>
