@@ -70,6 +70,8 @@ namespace Strefa.Enemies
         public bool Lying { get; private set; }
         /// <summary>Ciało ułożone do przeszukania (po mrugnięciu).</summary>
         public bool LaidOut { get; private set; }
+        /// <summary>Do przeszukania: martwy albo ranny na ziemi (nie walczy, wykrwawia się).</summary>
+        public bool Searchable => Dead || (Downed && Lying);
         /// <summary>Poza ułożonego ciała (obrót przy przeszukaniu, <see cref="SetSearchPose"/>).</summary>
         public CorpsePose SearchPose { get; private set; }
         /// <summary>Ułożone ciało: kierunek od bioder do głowy (poziomy, jednostkowy).</summary>
@@ -207,7 +209,7 @@ namespace Strefa.Enemies
         /// </summary>
         public void DragTo(Vector3 hipsAt, Vector3 headToward)
         {
-            if (!Lying || Dead || hips == null) return;
+            if (!Lying || Dead || LaidOut || hips == null) return;
             if (_settling) Freeze();
             Vector3 want = headToward - hipsAt;
             want.y = 0f;
@@ -254,6 +256,14 @@ namespace Strefa.Enemies
         /// <summary>Śmierć: Animator i rig IK wyłączone przed fizyką, potem ragdoll z pchnięciem trafionego segmentu.</summary>
         private void Die(Rigidbody hitBody, Vector3 point, Vector3 direction)
         {
+            if (LaidOut)
+            {
+                // Ranny ułożony do przeszukania umiera w tej pozie: ciało zostaje kinematyczne, bez ragdolla.
+                _settling = false;
+                DebugOverlay.SetLine(OverlayKey, vitals.Describe());
+                Died?.Invoke(this);
+                return;
+            }
             _settling = false;
             if (animator != null) animator.enabled = false;
             foreach (var rig in GetComponentsInChildren<UnityEngine.Animations.Rigging.RigBuilder>(true)) rig.enabled = false;
@@ -276,7 +286,7 @@ namespace Strefa.Enemies
         /// </summary>
         public WorldItem LayOut()
         {
-            if (!Dead || LaidOut || hips == null || _bones == null) return null;
+            if (!Searchable || LaidOut || hips == null || _bones == null) return null;
             LaidOut = true;
             Vector3 fallen = hips.position;
             Vector3 along = head != null ? head.position - hips.position : transform.up;
