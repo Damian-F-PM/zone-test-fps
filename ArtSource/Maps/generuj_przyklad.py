@@ -6,7 +6,7 @@ Uruchomienie (Python z geopandas, scikit-image):
 Wynik:
     ArtSource/Maps/szablon/szablon_mapy.gpkg   puste warstwy z polami, do kopiowania pod nową mapę
     ArtSource/Maps/przyklad/przyklad.gpkg      przykładowa mapa 1 x 1 km do otwarcia w QGIS
-    Assets/Strefa/Art/Maps/Przyklad/*.geojson  eksport dla importera w Unity (jak z eksport_do_unity.py)
+    Assets/Strefa/TopoMap/Maps/Przyklad/*.geojson  eksport dla importera w Unity (jak z eksport_do_unity.py)
 
 Rzeźba przykładu: wzgórza z funkcji, z której wyciągnięte są poziomice co 5 m. W Unity rzeźba powstaje
 z powrotem z samych poziomic, tak jak z mapy narysowanej ręcznie.
@@ -197,7 +197,7 @@ def main():
     write_gpkg(os.path.join(ROOT, "ArtSource", "Maps", "szablon", "szablon_mapy.gpkg"), {n: empty(n) for n in WARSTWY})
     layers = example()
     write_gpkg(os.path.join(ROOT, "ArtSource", "Maps", "przyklad", "przyklad.gpkg"), layers)
-    write_geojson(os.path.join(ROOT, "Assets", "Strefa", "Art", "Maps", "Przyklad"), layers)
+    write_geojson(os.path.join(ROOT, "Assets", "Strefa", "TopoMap", "Maps", "Przyklad"), layers)
     print("poziomic:", len(layers["poziomice"]), "budynkow:", len(layers["budynki"]))
 
 

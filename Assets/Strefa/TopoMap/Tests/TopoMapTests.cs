@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
-using Strefa.Editor.TopoMap;
+using Strefa.TopoMap;
 
-namespace Strefa.Tests
+namespace Strefa.TopoMap.Tests
 {
     public class TopoMapTests
     {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>
     /// Minimalny parser JSON (GeoJSON z QGIS ma zagnieżdżone tablice, których JsonUtility nie czyta).

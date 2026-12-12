@@ -1,6 +1,6 @@
 """Wspólny opis warstw mapy terenu (szablon QGIS) dla skryptów w ArtSource/Maps.
 
-Ten sam zestaw warstw i pól czyta importer w Unity (Assets/Strefa/Editor/TopoMap, TopoLayers).
+Ten sam zestaw warstw i pól czyta importer w Unity (Assets/Strefa/TopoMap/Editor, TopoLayers).
 """
 
 # Układ współrzędnych map: PUWG 1992 (metry). Mapy są fikcyjne, układ daje tylko metry w QGIS.

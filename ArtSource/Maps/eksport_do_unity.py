@@ -2,8 +2,8 @@
 
 Jak użyć: w QGIS otwórz mapę (GeoPackage z warstwami szablonu), potem Wtyczki → Konsola Pythona → Pokaż edytor,
 otwórz ten plik i uruchom (zielona strzałka). Skrypt zapisze każdą warstwę szablonu jako <warstwa>.geojson
-w folderze Assets/Strefa/Art/Maps/<NazwaMapy> repo gry. Nazwa mapy: pole „nazwa” w warstwie obszar
-(bez niej nazwa pliku GeoPackage). Potem w Unity: Strefa → Zbuduj teren z wybranej mapy… i wskaż ten folder.
+w folderze Assets/Strefa/TopoMap/Maps/<NazwaMapy> repo gry. Nazwa mapy: pole „nazwa” w warstwie obszar
+(bez niej nazwa pliku GeoPackage). Potem w Unity: Strefa → Teren → Zbuduj teren z wybranej mapy… i wskaż ten folder.
 
 Współrzędne zostają w układzie warstwy (metry), bez przeliczania na stopnie.
 """
@@ -48,7 +48,7 @@ def main():
             warstwy[lyr.name()] = lyr
     if not warstwy:
         raise RuntimeError("Brak warstw szablonu w projekcie (obszar, poziomice, drogi…).")
-    folder = os.path.join(REPO, "Assets", "Strefa", "Art", "Maps", nazwa_mapy(warstwy))
+    folder = os.path.join(REPO, "Assets", "Strefa", "TopoMap", "Maps", nazwa_mapy(warstwy))
     os.makedirs(folder, exist_ok=True)
     for name in WARSTWY:
         path = os.path.join(folder, name + ".geojson")

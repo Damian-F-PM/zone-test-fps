@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>Geometria płaska mapy: odległości od linii, wnętrze poligonu, triangulacja obrysu.</summary>
     public static class Geometry2D

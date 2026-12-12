@@ -50,13 +50,5 @@ namespace Strefa.Tests
             var b = BuildFingerprint.Compute(new[] { F("Runtime/A.cs", "a"), F("Runtime/B.cs", "bc") });
             Assert.AreNotEqual(a, b);
         }
-
-        [Test]
-        public void MapsAreNotSceneInputs()
-        {
-            Assert.IsTrue(BuildFingerprint.IsExcluded("Art/Maps/Przyklad/drogi.geojson"));
-            Assert.IsTrue(BuildFingerprint.IsExcluded("Art\\Maps.meta"));
-            Assert.IsFalse(BuildFingerprint.IsExcluded("Art/Characters/BaseBody/BaseBody.fbx"));
-        }
     }
 }

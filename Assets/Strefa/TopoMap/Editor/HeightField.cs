@@ -1,6 +1,6 @@
 using System;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>
     /// Siatka wysokości w metrach (n.p.m. z mapy). Komórka (x, y) leży w punkcie (x·Cell, y·Cell) układu mapy,

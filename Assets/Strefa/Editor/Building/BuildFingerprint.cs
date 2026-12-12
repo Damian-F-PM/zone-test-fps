@@ -19,7 +19,7 @@ namespace Strefa.Editor.Building
 
         private static readonly HashSet<string> TextExtensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
-            ".cs", ".meta", ".asmdef", ".asset", ".mat", ".json", ".geojson", ".txt", ".md", ".shader", ".hlsl", ".uss", ".uxml", ".obj",
+            ".cs", ".meta", ".asmdef", ".asset", ".mat", ".json", ".txt", ".md", ".shader", ".hlsl", ".uss", ".uxml", ".obj",
         };
 
         /// <summary>
@@ -56,16 +56,11 @@ namespace Strefa.Editor.Building
                 foreach (var path in Directory.GetFiles(dir, "*", SearchOption.AllDirectories))
                 {
                     string rel = folder + "/" + path.Substring(dir.Length).TrimStart('\\', '/');
-                    if (IsExcluded(rel)) continue;
                     files.Add(new KeyValuePair<string, byte[]>(rel, File.ReadAllBytes(path)));
                 }
             }
             return Compute(files);
         }
-
-        /// <summary>Mapy terenu (Art/Maps) budują osobną scenę „Teren” z menu, nie sceny testowe.</summary>
-        public static bool IsExcluded(string relativePath) =>
-            relativePath.Replace('\\', '/').StartsWith("Art/Maps", StringComparison.OrdinalIgnoreCase);
 
         private static byte[] StripCarriageReturns(byte[] data)
         {

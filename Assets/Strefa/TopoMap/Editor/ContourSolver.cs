@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>
     /// Rzeźba z poziomic i punktów wysokościowych. Poziomice i punkty przypinają wysokość komórek, reszta to rozwiązanie

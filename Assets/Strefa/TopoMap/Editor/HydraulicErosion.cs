@@ -1,6 +1,6 @@
 using System;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>
     /// Erozja wodna kroplami (H. Beyer, „Implementation of a method for hydraulic erosion”, 2015): każda kropla spływa po

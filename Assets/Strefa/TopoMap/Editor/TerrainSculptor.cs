@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>
     /// Operacje na rzeźbie z obiektów mapy: drogi, wąwozy, rzeki, nasypy, wykopy, skarpy, wypłaszczenia, jeziora, skały.

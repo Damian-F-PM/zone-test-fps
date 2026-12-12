@@ -1,26 +1,25 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Strefa.Editor.Building;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using K = Strefa.Editor.Building.TestSceneKit;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>
-    /// Scena „Teren”: teren Unity z mapy topograficznej (GeoJSON z QGIS w <c>Art/Maps/&lt;mapa&gt;</c>), bryły budynków,
-    /// woda, las i gracz na pierwszej drodze. Logika rzeźby jest w <see cref="TopoTerrainPlanner"/>, tu tylko przeniesienie
+    /// Scena „Teren”: teren Unity z mapy topograficznej (GeoJSON z QGIS w <c>TopoMap/Maps/&lt;mapa&gt;</c>), bryły budynków,
+    /// woda, las i obserwator (<see cref="TerrainWalker"/>) na pierwszej drodze. Moduł jest niezależny od scen testowych:
+    /// nie używa gracza ani zasobów TestGym i nie wchodzi do ich odcisku. Logika rzeźby jest w <see cref="TopoTerrainPlanner"/>, tu tylko przeniesienie
     /// wyniku do obiektów Unity. Scena i teren są pochodną plików mapy (kilka MB), więc nie trafiają do repo
     /// (<c>.gitignore</c>), tylko budują się z menu.
     /// </summary>
     public static class TopoMapSceneBuilder
     {
-        public const string MapsFolder = "Assets/Strefa/Art/Maps";
-        public const string GeneratedFolder = "Assets/Strefa/Generated/TopoMap";
-        public const string ScenePath = "Assets/Strefa/Scenes/Teren.unity";
+        public const string MapsFolder = "Assets/Strefa/TopoMap/Maps";
+        public const string GeneratedFolder = "Assets/Strefa/TopoMap/Generated";
+        public const string ScenePath = "Assets/Strefa/TopoMap/Scenes/Teren.unity";
         public const string DefaultMap = "Przyklad";
 
         private static readonly Color[] LayerColors =
@@ -34,7 +33,7 @@ namespace Strefa.Editor.TopoMap
 
         private static readonly string[] LayerNames = { "Trawa", "Sciolka", "Asfalt", "Ziemia", "Skala" };
 
-        [MenuItem("Strefa/Zbuduj teren z mapy (Przyklad)", priority = 5)]
+        [MenuItem("Strefa/Teren/Zbuduj teren z mapy (Przyklad)", priority = 1)]
         public static void BuildFromMenu()
         {
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
@@ -42,7 +41,7 @@ namespace Strefa.Editor.TopoMap
             if (!Application.isBatchMode) EditorSceneManager.OpenScene(ScenePath);
         }
 
-        [MenuItem("Strefa/Zbuduj teren z wybranej mapy…", priority = 6)]
+        [MenuItem("Strefa/Teren/Zbuduj teren z wybranej mapy…", priority = 2)]
         public static void BuildChosenFromMenu()
         {
             string folder = EditorUtility.OpenFolderPanel("Folder mapy (pliki GeoJSON)", MapsFolder, "");
@@ -54,7 +53,7 @@ namespace Strefa.Editor.TopoMap
 
         /// <summary>
         /// Budowa mapy przykładowej i zrzuty bez okna:
-        /// <c>Unity.exe -batchmode -projectPath … -executeMethod Strefa.Editor.TopoMap.TopoMapSceneBuilder.CaptureBatch -zrzuty C:\claude\zrzuty_teren -quit</c>.
+        /// <c>Unity.exe -batchmode -projectPath … -executeMethod Strefa.TopoMap.TopoMapSceneBuilder.CaptureBatch -zrzuty C:\claude\zrzuty_teren -quit</c>.
         /// Widoki: z lotu ptaka nad rogiem mapy, z góry, z oczu gracza na starcie.
         /// </summary>
         public static void CaptureBatch()
@@ -65,7 +64,7 @@ namespace Strefa.Editor.TopoMap
             Capture(outDir);
         }
 
-        [MenuItem("Strefa/Narzędzia/Zrzuty terenu (otwarta scena Teren)")]
+        [MenuItem("Strefa/Teren/Zrzuty terenu (otwarta scena Teren)", priority = 3)]
         public static void CaptureFromMenu() => Capture(Path.GetFullPath("Zrzuty/Teren"));
 
         public static void Capture(string outDir)
@@ -75,7 +74,7 @@ namespace Strefa.Editor.TopoMap
             if (terrain == null) { Debug.LogError("[Strefa] Brak terenu w scenie."); return; }
             var size = terrain.terrainData.size;
             var origin = terrain.transform.position;
-            var player = Object.FindFirstObjectByType<CharacterController>();
+            var player = Object.FindFirstObjectByType<TerrainWalker>();
             Vector3 center = origin + new Vector3(size.x * 0.5f, size.y * 0.5f, size.z * 0.5f);
 
             var views = new List<(string name, Vector3 pos, Vector3 target, float fov)>
@@ -85,7 +84,7 @@ namespace Strefa.Editor.TopoMap
             };
             if (player != null)
             {
-                Vector3 eye = player.transform.position + Vector3.up * 1.7f;
+                Vector3 eye = player.transform.position + Vector3.up * 1.7f; // jak Oko obserwatora
                 views.Add(("03_oczy_gracza_na_srodek", eye, new Vector3(center.x, eye.y, center.z), 75f));
                 views.Add(("04_oczy_gracza_wstecz", eye, eye + (eye - new Vector3(center.x, eye.y, center.z)), 75f));
             }
@@ -96,9 +95,6 @@ namespace Strefa.Editor.TopoMap
             terrain.treeDistance = 3000f;
             terrain.basemapDistance = 3000f;
             terrain.heightmapPixelError = 1f;
-            // W edytorze głowa i ręce gracza nie są ukryte jak w FPP: na czas zrzutów wyłączone.
-            var hidden = player != null ? player.GetComponentsInChildren<Renderer>().Where(r => r.enabled).ToList() : new List<Renderer>();
-            foreach (var r in hidden) r.enabled = false;
             var camGo = new GameObject("ZrzutKamera");
             var cam = camGo.AddComponent<Camera>();
             cam.farClipPlane = 4000f;
@@ -124,7 +120,6 @@ namespace Strefa.Editor.TopoMap
             terrain.treeDistance = treeDistance;
             terrain.basemapDistance = basemap;
             terrain.heightmapPixelError = pixelError;
-            foreach (var r in hidden) r.enabled = true;
             cam.targetTexture = null;
             Object.DestroyImmediate(camGo);
             Object.DestroyImmediate(rt);
@@ -179,7 +174,14 @@ namespace Strefa.Editor.TopoMap
             AssetDatabase.Refresh();
             _materialFolder = outFolder;
 
-            var scene = K.NewScene();
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var sun = new GameObject("Slonce").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.intensity = 1.2f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.45f, 0.47f, 0.50f);
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = new Color(0.62f, 0.64f, 0.66f);
@@ -191,16 +193,11 @@ namespace Strefa.Editor.TopoMap
             terrain.transform.SetParent(root, false);
             CreateBuildings(plan, root, outFolder);
             CreateWater(plan, root, outFolder);
-            K.MarkStatic(root);
+            foreach (var t in root.GetComponentsInChildren<Transform>())
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
 
-            var catalog = Strefa.Editor.Inventory.ItemCatalogBuilder.Generate();
-            var player = K.CreatePlayer(K.GetOrCreateM16Definition(), catalog);
-            float y = (float)plan.Heights.Sample(plan.Spawn) + 0.2f;
-            player.transform.position = new Vector3((float)plan.Spawn.X, y, (float)plan.Spawn.Y);
-            foreach (var cam in player.GetComponentsInChildren<Camera>(true))
-                if (cam.CompareTag("MainCamera")) cam.farClipPlane = 1500f;
+            CreateWalker(plan);
 
-            new GameObject("DebugOverlay").AddComponent<Strefa.Debugging.DebugOverlay>();
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
@@ -208,6 +205,29 @@ namespace Strefa.Editor.TopoMap
                       $"wysokości {plan.MinHeight:0.#}–{plan.MaxHeight:0.#} m, drzew {plan.Trees.Count}, budynków {plan.Buildings.Count}, " +
                       $"{watch.Elapsed.TotalSeconds:0.#} s → {ScenePath}");
             return scene;
+        }
+
+        /// <summary>Obserwator na pierwszej drodze, patrzy wzdłuż niej (zamiast gracza gry).</summary>
+        private static void CreateWalker(TopoTerrainResult plan)
+        {
+            var go = new GameObject("Obserwator");
+            var controller = go.AddComponent<CharacterController>();
+            controller.height = 1.8f;
+            controller.radius = 0.3f;
+            controller.center = new Vector3(0f, 0.9f, 0f);
+            controller.slopeLimit = 45f;
+            controller.stepOffset = 0.4f;
+            float y = (float)plan.Heights.Sample(plan.Spawn) + 0.2f;
+            go.transform.position = new Vector3((float)plan.Spawn.X, y, (float)plan.Spawn.Y);
+            var eye = new GameObject("Oko") { tag = "MainCamera" };
+            eye.transform.SetParent(go.transform, false);
+            eye.transform.localPosition = new Vector3(0f, 1.7f, 0f);
+            var cam = eye.AddComponent<Camera>();
+            cam.fieldOfView = 75f;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 1500f;
+            eye.AddComponent<AudioListener>();
+            go.AddComponent<TerrainWalker>().Eye = eye.transform;
         }
 
         // ───────────────────────────── Teren ─────────────────────────────

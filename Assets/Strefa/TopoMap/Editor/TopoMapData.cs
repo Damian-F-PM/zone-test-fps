@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>Punkt na mapie w metrach: X na wschód, Y na północ (w Unity: X i Z).</summary>
     public readonly struct Vec2

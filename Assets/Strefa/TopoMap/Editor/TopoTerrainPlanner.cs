@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Strefa.Editor.TopoMap
+namespace Strefa.TopoMap
 {
     /// <summary>Warstwy powierzchni terenu (kolejność = kolejność TerrainLayer w Unity).</summary>
     public enum SurfaceLayer { Grass = 0, ForestFloor = 1, Asphalt = 2, Dirt = 3, Rock = 4 }

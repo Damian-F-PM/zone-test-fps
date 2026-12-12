@@ -1,0 +1,10 @@
+{
+  "name": "Strefa.TopoMap.Tests.EditMode",
+  "rootNamespace": "Strefa.TopoMap.Tests",
+  "references": ["Strefa.TopoMap.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

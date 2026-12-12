@@ -1,19 +1,20 @@
 # Teren z mapy topograficznej
 
 ## Stan
-Pierwsza wersja. Fikcyjną mapę rysuje się w QGIS na warstwach szablonu, eksportuje do GeoJSON, a edytor Unity składa
+Pierwsza wersja, osobny moduł `Assets/Strefa/TopoMap` (własne asmdef: `Strefa.TopoMap`, `Strefa.TopoMap.Editor`,
+`Strefa.TopoMap.Tests.EditMode`). Nie korzysta z kodu ani zasobów scen testowych i nie wchodzi do odcisku TestGym:
+zmiany terenu nie wymagają przebudowy TestGym. Fikcyjną mapę rysuje się w QGIS na warstwach szablonu, eksportuje do GeoJSON, a edytor Unity składa
 z niej teren: rzeźbę z poziomic, formy terenu, erozję, drogi, wypłaszczenia pod budynki, wodę i las. Budynki są na razie
 bryłami z obrysu i liczby pięter (pole `preset` czeka na generator budynków).
 
 ## Przepływ
 1. Kopia `ArtSource/Maps/szablon/szablon_mapy.gpkg` (puste warstwy z polami) albo przykład `ArtSource/Maps/przyklad/przyklad.gpkg`.
 2. Rysowanie w QGIS (układ EPSG:2180, metry). Warstwy i pola: `ArtSource/Maps/szablon_mapy.py` (opisy są też w GeoPackage).
-3. Eksport: konsola Pythona QGIS → `ArtSource/Maps/eksport_do_unity.py` → `Assets/Strefa/Art/Maps/<nazwa>/<warstwa>.geojson`.
-4. Unity: **Strefa → Zbuduj teren z mapy (Przyklad)** albo **…z wybranej mapy…** → scena `Scenes/Teren.unity` z graczem na pierwszej drodze.
-5. Zrzuty bez okna: `-executeMethod Strefa.Editor.TopoMap.TopoMapSceneBuilder.CaptureBatch -zrzuty <folder> [-mapa <nazwa>]`.
+3. Eksport: konsola Pythona QGIS → `ArtSource/Maps/eksport_do_unity.py` → `Assets/Strefa/TopoMap/Maps/<nazwa>/<warstwa>.geojson`.
+4. Unity: **Strefa → Teren → Zbuduj teren z mapy (Przyklad)** albo **…z wybranej mapy…** → scena `TopoMap/Scenes/Teren.unity` z obserwatorem (`TerrainWalker`: chodzenie i lot, F) na pierwszej drodze.
+5. Zrzuty bez okna: `-executeMethod Strefa.TopoMap.TopoMapSceneBuilder.CaptureBatch -zrzuty <folder> [-mapa <nazwa>]`.
 
-Scena `Teren` i `Generated/TopoMap` są w `.gitignore` (pochodna map, kilka MB na przebudowę). Mapy (`Art/Maps`) nie wchodzą
-do odcisku scen testowych.
+`TopoMap/Scenes` i `TopoMap/Generated` są w `.gitignore` (pochodna map, kilka MB na przebudowę).
 
 ## Warstwy
 | Warstwa | Geometria | Pola (domyślne) |
@@ -35,10 +36,10 @@ Poziomice (Laplace wielosiatkowo + wygładzenie) → płaskowyże i skały → w
 wały, wykopy, rowy → drogi → wypłaszczenia pod budynki → powierzchnia (trawa, ściółka, asfalt, ziemia, skała na stokach > 30°)
 i las. Formy naturalne dostają ślady erozji, budowle zostają równe.
 
-## Kluczowe klasy (`Assets/Strefa/Editor/TopoMap`)
+## Kluczowe klasy (`Assets/Strefa/TopoMap/Editor`)
 `GeoJsonReader` + `MiniJson` (wczytanie), `TopoMapSource` (przesunięcie do rogu obszaru, stopnie → metry), `ContourSolver`,
 `TerrainSculptor` (formy), `HydraulicErosion`, `TopoTerrainPlanner` (całość, bez typów Unity, testy `TopoMapTests`),
-`TopoMapSceneBuilder` (TerrainData, warstwy, drzewa PSX z jednej siatki, bryły budynków, woda, gracz, zrzuty).
+`TopoMapSceneBuilder` (TerrainData, warstwy, drzewa PSX z jednej siatki, bryły budynków, woda, obserwator, zrzuty).
 Przykład: `ArtSource/Maps/generuj_przyklad.py` (1×1 km: wzgórza, dolina ze strugą i stawem, blokowisko, koszary z wałem,
 wieś, nasyp i wykop kolejowy, wąwóz, skarpa, skały, obszar erozji).
 
@@ -47,3 +48,4 @@ wieś, nasyp i wykop kolejowy, wąwóz, skarpa, skały, obszar erozji).
 - Style QGIS (wygląd mapy topograficznej, etykiety poziomic) w szablonie; ta sama mapa jako papierowa mapa w grze.
 - Mosty i przepusty: droga przez rzekę lub wąwóz na razie zasypuje koryto.
 - Tekstury terenu: jednolite kolory z szumem, do wymiany na tekstury PSX.
+- Gracz gry w scenie terenu (świadomie nie: moduł ma być niezależny; wróci przy lokacjach).
