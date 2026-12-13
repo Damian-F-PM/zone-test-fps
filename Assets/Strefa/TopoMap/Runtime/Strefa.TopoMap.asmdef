@@ -1,0 +1,6 @@
+{
+  "name": "Strefa.TopoMap",
+  "rootNamespace": "Strefa.TopoMap",
+  "references": ["Unity.InputSystem"],
+  "autoReferenced": true
+}
