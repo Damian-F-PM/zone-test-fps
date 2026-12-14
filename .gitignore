@@ -40,3 +40,9 @@ __pycache__/
 /Assets/Strefa/TopoMap/Scenes/
 /Assets/Strefa/TopoMap/Scenes.meta
 __pycache__/
+
+# Wyprawa (MVP): scena i zasoby z terenem, budowane z menu Strefa → Wyprawa (pochodna map TopoMap)
+/Assets/Strefa/Wyprawa/Generated/
+/Assets/Strefa/Wyprawa/Generated.meta
+/Assets/Strefa/Wyprawa/Scenes/
+/Assets/Strefa/Wyprawa/Scenes.meta

@@ -1,0 +1,7 @@
+{
+  "name": "Strefa.Wyprawa.Editor",
+  "rootNamespace": "Strefa.Wyprawa",
+  "references": ["Strefa.Wyprawa", "Strefa.Runtime", "Strefa.Editor", "Strefa.TopoMap", "Strefa.TopoMap.Editor", "Unity.AI.Navigation", "Unity.InputSystem", "Unity.Animation.Rigging", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
