@@ -1,0 +1,6 @@
+{
+  "name": "Strefa.Wyprawa",
+  "rootNamespace": "Strefa.Wyprawa",
+  "references": ["Strefa.Runtime", "Unity.InputSystem"],
+  "autoReferenced": true
+}

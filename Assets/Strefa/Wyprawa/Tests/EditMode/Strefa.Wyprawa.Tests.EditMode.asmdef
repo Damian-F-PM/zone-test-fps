@@ -1,0 +1,10 @@
+{
+  "name": "Strefa.Wyprawa.Tests.EditMode",
+  "rootNamespace": "Strefa.Wyprawa.Tests",
+  "references": ["Strefa.Wyprawa", "Strefa.Runtime", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}
