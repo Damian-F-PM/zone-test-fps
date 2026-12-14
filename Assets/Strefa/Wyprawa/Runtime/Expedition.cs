@@ -185,6 +185,23 @@ namespace Strefa.Wyprawa
         /// <summary>Wpis do dziennika z zewnątrz (np. starcie w lokacji, nocleg).</summary>
         public void Note(string text) => Write(text);
 
+        /// <summary>
+        /// Gracz znalazł się w innym punkcie bez podróży (np. śmierć cofnęła go do noclegu): ustawia punkt i fazę jak przy powrocie
+        /// z mapy (bez raportu w bazie). Nic nie robi w raporcie albo przy nieznanym punkcie.
+        /// </summary>
+        public bool Relocate(string nodeId, string note = null)
+        {
+            var node = _map.Node(nodeId);
+            if (node == null || Phase == ExpeditionPhase.Report) return false;
+            PendingEvent = null;
+            _pendingRoute = null;
+            NodeId = nodeId;
+            _visited.Add(nodeId);
+            if (!string.IsNullOrEmpty(note)) Write(note);
+            SetPhase(PhaseFor(node.Kind, arriving: false));
+            return true;
+        }
+
         /// <summary>Śmierć: wyprawa kończy się raportem.</summary>
         public void Die(string cause = null)
         {
