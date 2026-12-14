@@ -176,6 +176,8 @@ namespace Strefa.Editor.Inventory
             Item<SimpleItemDefinition>(c, "passport", "Paszport", 1, 1, 0.04f, "Documents");
             Item<SimpleItemDefinition>(c, "map_local", "Mapa okolicy", 1, 1, 0.05f, "Documents").ShortName = "Mapa";
             Item<SimpleItemDefinition>(c, "notes", "Notatki", 1, 1, 0.03f, "Documents");
+            // Cel kontraktu wyprawy (MvpContent.ObjectiveItemId): notatnik przy ciele kuriera w lokacji.
+            Item<SimpleItemDefinition>(c, "courier_notebook", "Notatnik kuriera", 1, 1, 0.1f, "Documents").ShortName = "Notatnik";
             Item<SimpleItemDefinition>(c, "matches", "Zapałki", 1, 1, 0.02f, "Survival.Fire");
             Item<SimpleItemDefinition>(c, "food_can", "Konserwa", 1, 1, 0.35f, "Survival.Food");
             Item<SimpleItemDefinition>(c, "knife_folding", "Nóż składany", 1, 1, 0.12f, "Survival.Knife").ShortName = "Nóż";
