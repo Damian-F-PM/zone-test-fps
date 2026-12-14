@@ -161,19 +161,9 @@ namespace Strefa.TopoMap
 
         public static Scene Build(string mapName, string folder = null)
         {
-            folder = folder ?? $"{MapsFolder}/{mapName}";
-            if (!Directory.Exists(folder)) throw new DirectoryNotFoundException($"Brak folderu mapy {folder}");
-            var map = LoadMap(folder);
+            string source = folder ?? $"{MapsFolder}/{mapName}";
+            if (!Directory.Exists(source)) throw new DirectoryNotFoundException($"Brak folderu mapy {source}");
             var watch = System.Diagnostics.Stopwatch.StartNew();
-            var plan = TopoTerrainPlanner.Plan(map);
-            foreach (var w in plan.Warnings) Debug.LogWarning($"[Strefa] Mapa {mapName}: {w}");
-
-            string outFolder = $"{GeneratedFolder}/{mapName}";
-            if (AssetDatabase.IsValidFolder(outFolder)) AssetDatabase.DeleteAsset(outFolder);
-            Directory.CreateDirectory(outFolder);
-            AssetDatabase.Refresh();
-            _materialFolder = outFolder;
-
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var sun = new GameObject("Slonce").AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -182,20 +172,10 @@ namespace Strefa.TopoMap
             sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.45f, 0.47f, 0.50f);
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = new Color(0.62f, 0.64f, 0.66f);
-            RenderSettings.fogStartDistance = 250f;
-            RenderSettings.fogEndDistance = 1400f;
+            ApplyFog();
 
-            var root = new GameObject($"Teren_{mapName}").transform;
-            var terrain = CreateTerrain(plan, mapName, outFolder);
-            terrain.transform.SetParent(root, false);
-            CreateBuildings(plan, root, outFolder);
-            CreateWater(plan, root, outFolder);
-            foreach (var t in root.GetComponentsInChildren<Transform>())
-                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
-
+            var built = BuildInto(mapName, null, $"{GeneratedFolder}/{mapName}", folder);
+            var plan = built.Plan;
             CreateWalker(plan);
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
@@ -205,6 +185,45 @@ namespace Strefa.TopoMap
                       $"wysokości {plan.MinHeight:0.#}–{plan.MaxHeight:0.#} m, drzew {plan.Trees.Count}, budynków {plan.Buildings.Count}, " +
                       $"{watch.Elapsed.TotalSeconds:0.#} s → {ScenePath}");
             return scene;
+        }
+
+        /// <summary>Mgła terenu (liniowa 250–1400 m): widoki z oczu gracza jak w grze.</summary>
+        public static void ApplyFog()
+        {
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.62f, 0.64f, 0.66f);
+            RenderSettings.fogStartDistance = 250f;
+            RenderSettings.fogEndDistance = 1400f;
+        }
+
+        /// <summary>
+        /// Teren, bryły budynków i woda z mapy <paramref name="mapName"/> w otwartej scenie, pod <paramref name="parent"/> (null: korzeń sceny),
+        /// róg mapy (0, 0) w początku układu rodzica. Assety (TerrainData, warstwy, drzewa, siatki) w <paramref name="outFolder"/>,
+        /// czyszczonym na starcie. Bez światła, mgły, obserwatora i zapisu sceny: to robi wołający (scena „Teren”, scena wyprawy).
+        /// </summary>
+        public static TopoMapBuild BuildInto(string mapName, Transform parent, string outFolder, string folder = null)
+        {
+            folder = folder ?? $"{MapsFolder}/{mapName}";
+            if (!Directory.Exists(folder)) throw new DirectoryNotFoundException($"Brak folderu mapy {folder}");
+            var map = LoadMap(folder);
+            var plan = TopoTerrainPlanner.Plan(map);
+            foreach (var w in plan.Warnings) Debug.LogWarning($"[Strefa] Mapa {mapName}: {w}");
+
+            if (AssetDatabase.IsValidFolder(outFolder)) AssetDatabase.DeleteAsset(outFolder);
+            Directory.CreateDirectory(outFolder);
+            AssetDatabase.Refresh();
+            _materialFolder = outFolder;
+
+            var root = new GameObject($"Teren_{mapName}").transform;
+            root.SetParent(parent, false);
+            var terrain = CreateTerrain(plan, mapName, outFolder);
+            terrain.transform.SetParent(root, false);
+            CreateBuildings(plan, root, outFolder);
+            CreateWater(plan, root, outFolder);
+            foreach (var t in root.GetComponentsInChildren<Transform>())
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
+            return new TopoMapBuild { Source = map, Plan = plan, Root = root, Terrain = terrain };
         }
 
         /// <summary>Obserwator na pierwszej drodze, patrzy wzdłuż niej (zamiast gracza gry).</summary>
@@ -542,5 +561,21 @@ namespace Strefa.TopoMap
                 Add(m);
             }
         }
+    }
+
+    /// <summary>Wynik <see cref="TopoMapSceneBuilder.BuildInto"/>: mapa źródłowa (drogi, warstwy), plan terenu (budynki, start), obiekty w scenie.</summary>
+    public sealed class TopoMapBuild
+    {
+        public TopoMapSource Source;
+        public TopoTerrainResult Plan;
+        public Transform Root;
+        public Terrain Terrain;
+
+        /// <summary>Wysokość terenu (m, w układzie rodzica korzenia) w punkcie mapy x (wschód), z (północ).</summary>
+        public float HeightAt(float x, float z) => (float)Plan.Heights.Sample(new Vec2(x, z));
+
+        /// <summary>Linie dróg (wszystkie części) w metrach mapy.</summary>
+        public IEnumerable<List<Vec2>> Roads() =>
+            Source.Layer(TopoLayers.Roads).Where(f => f.Kind == FeatureKind.Line).SelectMany(f => f.Parts).Where(p => p.Count >= 2);
     }
 }

@@ -665,7 +665,7 @@ namespace Strefa.Editor.Building
         }
 
         /// <summary>Oddział: żołnierze z manekina (<see cref="EnemyBuilder.AddSoldier"/>) z profilem doktryny, <see cref="Strefa.Enemies.EnemySquad"/> z trasą.</summary>
-        private static Strefa.Enemies.EnemySquad BuildSquad(Transform root, string id, string leaderName, string memberName, Strefa.Enemies.SquadDoctrine doctrine,
+        internal static Strefa.Enemies.EnemySquad BuildSquad(Transform root, string id, string leaderName, string memberName, Strefa.Enemies.SquadDoctrine doctrine,
             LoadoutDefinition loadout, string weapon, Vector3[] spawn, float yaw, int leader, Vector3[] route, Strefa.Enemies.CoverSet cover,
             Strefa.Editor.Inventory.ItemCatalog catalog, Strefa.Vitals.WoundCatalog wounds, Material gear, Material weaponMaterial)
         {
@@ -693,19 +693,24 @@ namespace Strefa.Editor.Building
         /// i brud w broni, i ustawia 22:00; „Późne przybycie” to samo o 01:00. Do świtu (05:00) zdecyduj: opatrzyć rany, zdjąć
         /// opaskę, wyczyścić broń, a resztę przespać (6 h to pełny odpoczynek). Sen zapisuje grę, śmierć wraca do noclegu.
         /// </summary>
-        private static void BuildCamp()
+        private static void BuildCamp() => BuildCamp(L.CampOrigin, testRoom: true);
+
+        /// <param name="origin">Środek ogniska (świat).</param>
+        /// <param name="testRoom">Z napisem zadania i polami ran (pokój testowy); bez nich sam obóz (scena wyprawy).</param>
+        internal static Transform BuildCamp(Vector3 origin, bool testRoom)
         {
             var root = new GameObject("Camp").transform;
-            root.position = L.CampOrigin;
+            root.position = origin;
             var tentMat = MaterialLibrary.GetOrCreate("Greybox_Tent", new Color(0.30f, 0.36f, 0.24f));
             var fireMat = MaterialLibrary.GetOrCreate("Greybox_Fire", new Color(0.95f, 0.45f, 0.12f));
             var wood = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
             var padMat = MaterialLibrary.GetOrCreate("Greybox_WoundPad", new Color(0.75f, 0.20f, 0.20f));
             var healMat = MaterialLibrary.GetOrCreate("Greybox_HealPad", new Color(0.25f, 0.70f, 0.35f));
 
-            CreateLabel(root, "ZADANIE: przetrwaj noc (zmrok 22:00, świt 05:00). Wejdź na czerwone pole, potem przy ognisku i namiocie F:\n" +
-                "opatrz rany, zdejmij opaskę, wyczyść broń, a resztę nocy prześpij (6 h = wypoczęty). Sen zapisuje grę, śmierć wraca do noclegu.",
-                new Vector3(0f, 3.0f, -4.5f));
+            if (testRoom)
+                CreateLabel(root, "ZADANIE: przetrwaj noc (zmrok 22:00, świt 05:00). Wejdź na czerwone pole, potem przy ognisku i namiocie F:\n" +
+                    "opatrz rany, zdejmij opaskę, wyczyść broń, a resztę nocy prześpij (6 h = wypoczęty). Sen zapisuje grę, śmierć wraca do noclegu.",
+                    new Vector3(0f, 3.0f, -4.5f));
 
             // Ognisko na środku, namiot za nim, wejście (dwa paliki) od strony gracza.
             var fire = GreyboxFactory.Box("Fire", root, new Vector3(0f, 0.15f, 0f), new Vector3(0.8f, 0.3f, 0.8f), fireMat);
@@ -730,6 +735,7 @@ namespace Strefa.Editor.Building
             Spot(post, Strefa.World.CampSpotKind.Entrance, "Wejście do obozu");
             CreateLabel(root, "Wejście", new Vector3(0f, 1.6f, -3f));
 
+            if (!testRoom) return root;
             var pads = new (string label, float hour, bool heal, Vector3 at)[]
             {
                 ("Ranny przybysz\n(22:00)", 22f, false, new Vector3(-3f, 0.01f, -5.5f)),
@@ -753,6 +759,7 @@ namespace Strefa.Editor.Building
                 }
                 CreateLabel(root, p.label, p.at + new Vector3(0f, 0.8f, 0f));
             }
+            return root;
         }
 
         private static void Spot(GameObject go, Strefa.World.CampSpotKind kind, string label)

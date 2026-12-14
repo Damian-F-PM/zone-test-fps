@@ -13,12 +13,14 @@ namespace Strefa.Wyprawa
         [Min(0f)] public float Radius = 2f;
         [Tooltip("Pół-wymiary prostokąta wyjścia (m, lokalnie X i Z); zero: koło o promieniu Radius.")]
         public Vector2 HalfExtents;
+        [Tooltip("Pół-wysokość obszaru (m, lokalnie Y): pas wzdłuż skraju terenu ma duży zapas na różnice wysokości.")]
+        [Min(0.1f)] public float HalfHeight = 3f;
 
-        /// <summary>Czy punkt (świat) leży w obszarze wyjścia (w poziomie, ±3 m w pionie).</summary>
+        /// <summary>Czy punkt (świat) leży w obszarze wyjścia (w poziomie, ±<see cref="HalfHeight"/> m w pionie).</summary>
         public bool Contains(Vector3 world)
         {
             var local = transform.InverseTransformPoint(world);
-            if (Mathf.Abs(local.y) > 3f) return false;
+            if (Mathf.Abs(local.y) > HalfHeight) return false;
             if (HalfExtents.x > 0f && HalfExtents.y > 0f) return Mathf.Abs(local.x) <= HalfExtents.x && Mathf.Abs(local.z) <= HalfExtents.y;
             return new Vector2(local.x, local.z).magnitude <= Radius;
         }
