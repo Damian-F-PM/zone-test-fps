@@ -14,7 +14,7 @@ i stan ciała zostają bez zapisu między scenami. Scena i jej zasoby są genero
   `ContractDefinition` (odprawa, cel jako id przedmiotu, termin, teksty raportu). Treść MVP: `MvpContent`.
 - `ExpeditionReport`: wynik (wykonany / bez celu / śmierć), spóźnienie wobec terminu, tekst planszy końcowej.
 - Scena: `ExpeditionSite` (treść, miejsca wejścia gracza), `BriefingTable` (stół odprawy, potrzebuje kolidera nie-triggera),
-  `ExpeditionExit` (obszar wyjścia: promień / prostokąt albo kolider-trigger).
+  `ExpeditionExit` (obszar wyjścia: promień / prostokąt z `HalfHeight` albo kolider-trigger), `ExpeditionCorpse` (ciało martwe od startu sceny).
 - `ExpeditionDirector` (kolejność 9, po obozie): dodaje się sam do obiektu z `ExpeditionSite` po załadowaniu sceny (także po
   „Jeszcze raz”, które wczytuje scenę od nowa). Start w `BaseSpawn`; F przy stole (wzrok ≤ 3 m) otwiera odprawę; wejście w wyjście
   otwiera mapę (ponownie dopiero po wyjściu z obszaru). Trasa: zegar gry + godziny, niewyspanie + zmęczenie, zaciemnienie,
@@ -27,11 +27,29 @@ i stan ciała zostają bez zapisu między scenami. Scena i jej zasoby są genero
   i powodem), `ReportScreen`; reguły w `ExpeditionRules` (godziny → sekundy gry, zmęczenie → niewyspanie, część ciała rany,
   czas od wyjścia, linia HUD). Rysowanie za `IExpeditionView`; placeholder IMGUI `ExpeditionGuiView` (klik, cyfry 1–9, Enter, Esc).
 
+## Scena (`ExpeditionSceneBuilder`, `Strefa.Wyprawa.Editor`)
+Menu **Strefa → Wyprawa (MVP) → Zbuduj scenę wyprawy** → `Wyprawa/Scenes/Wyprawa.unity` (dopisana do Build Settings), zasoby
+w `Wyprawa/Generated/` (treść `Content`, teren `Teren`, NavMesh `Navigation`, materiały); obie ścieżki w `.gitignore`, czyszczone przy budowie.
+Batch: `-executeMethod Strefa.Wyprawa.ExpeditionSceneBuilder.BuildBatch -quit`; zrzuty: `…ExpeditionSceneBuilder.CaptureBatch -zrzuty <folder> -quit`
+(baza, oczy w bazie, obóz, wejście do lokacji, kurier, banda, osiedle z góry; menu „Zrzuty” dla otwartej sceny).
+- **Lokacja „osiedle”** (teren w początku układu): mapa `TopoMap/Maps/Przyklad` (1×1 km) przez `TopoMapSceneBuilder.BuildInto`.
+  Wejście na drodze 40 m od krawędzi mapy, przodem w głąb (`LocationLayout.EdgeRoadSpawn`: najbliższe osiedlu, ale ≥ 250 m; na przykładzie zachodni
+  koniec głównej drogi). Wyjścia: cztery pasy 6 m wzdłuż skraju („Skraj mapy: mapa podróży”, `HalfHeight` obejmuje cały teren).
+  Kurier (`ExpeditionCorpse`: ginie na starcie sceny, przeszukanie jak każde ciało) przy ścianie bloku najdalszego od wejścia, od jego strony;
+  zestaw `Loadout_Kurier` z notatnikiem `courier_notebook` w kurtce. Banda (4, doktryna bandytów, AKM) patroluje pętlę wokół bloków
+  (margines 15 m), startuje w jej punkcie najbliższym wejścia (~380 m, poza zasięgiem wzroku). NavMesh z koliderów (teren z drzewami, budynki)
+  w obszarze ≥ 250 × 250 m wokół osiedla, osłony przy budynkach.
+- **Baza** (x = −2500, z = 0): plac w murze, stół odprawy (`BriefingTable` na rodzicu, kolider na blacie, „Odprawa: F”), zbrojownia
+  (szafa, broń, oporządzenie, skrzynka), brama na północy z ogrodzonym podwórkiem = wyjście; gracz (`TestSceneKit.CreatePlayer`) na `BaseSpawn`.
+- **Obóz** (x = −2500, z = 2500): polana 50 × 50 m z obozem z TestGym bez pól testowych (ognisko, namiot, wejście), drzewa,
+  pasy wyjścia na skraju („Skraj polany: mapa podróży”).
+Obszary 2500 m od siebie: dalej niż zasięg kamery gracza (1000 m) i lunety (1500 m). Logika układu bez edytora: `LocationLayout` (testy).
+
 ## Zasady
 Kary drobne i widoczne (czas, zmęczenie jako niewyspanie, draśnięcie, siniak); każde zdarzenie ma opcję bez warunku.
 Przedmioty dawane przez zdarzenia muszą mieć definicję w scenie albo wśród wczytanych assetów (albo w `ExtraItems` komponentu).
 
 ## Otwarte
-- Generator sceny wyprawy (kolejny PR).
+- Zrzut kuriera w edytorze pokazuje go stojącego (ragdoll pada dopiero w grze).
 - Zapis ekwipunku przy noclegu (dziś nocleg bez ekwipunku); powrót do noclegu ustawia punkt mapy na pierwszy obóz.
 - Zegar gry płynie przy otwartej mapie; przeciwnicy nie są wstrzymywani.

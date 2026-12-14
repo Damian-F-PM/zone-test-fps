@@ -40,6 +40,8 @@ i las. Formy naturalne dostają ślady erozji, budowle zostają równe.
 `GeoJsonReader` + `MiniJson` (wczytanie), `TopoMapSource` (przesunięcie do rogu obszaru, stopnie → metry), `ContourSolver`,
 `TerrainSculptor` (formy), `HydraulicErosion`, `TopoTerrainPlanner` (całość, bez typów Unity, testy `TopoMapTests`),
 `TopoMapSceneBuilder` (TerrainData, warstwy, drzewa PSX z jednej siatki, bryły budynków, woda, obserwator, zrzuty).
+`TopoMapSceneBuilder.BuildInto(mapa, rodzic, folder)` składa teren, budynki i wodę w otwartej scenie i zwraca `TopoMapBuild`
+(mapa źródłowa z drogami, plan z budynkami i startem, `HeightAt`): używa go scena wyprawy (`docs/design/wyprawa.md`).
 Przykład: `ArtSource/Maps/generuj_przyklad.py` (1×1 km: wzgórza, dolina ze strugą i stawem, blokowisko, koszary z wałem,
 wieś, nasyp i wykop kolejowy, wąwóz, skarpa, skały, obszar erozji).
 
