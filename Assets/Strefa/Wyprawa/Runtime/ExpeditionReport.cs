@@ -41,11 +41,12 @@ namespace Strefa.Wyprawa
         };
 
         /// <summary>Pełny tekst raportu (nagłówek, wynik, liczby, dziennik).</summary>
-        public string ToText()
+        public string ToText() => $"RAPORT: {Contract?.Title ?? "wyprawa"}\n{Headline}\n" + Body();
+
+        /// <summary>Treść raportu bez nagłówka (plansza końcowa ma nagłówek osobno): werdykt, liczby, dziennik.</summary>
+        public string Body()
         {
             var sb = new StringBuilder();
-            sb.AppendLine($"RAPORT: {Contract?.Title ?? "wyprawa"}");
-            sb.AppendLine(Headline);
             string verdict = Outcome == ExpeditionOutcome.Success ? Contract?.SuccessText : Contract?.FailureText;
             if (!string.IsNullOrEmpty(verdict)) sb.AppendLine(verdict);
             sb.AppendLine();

@@ -12,8 +12,11 @@ namespace Strefa.Wyprawa
     {
         public string Cause = "zabity przed przybyciem gracza";
 
-        private void Start()
+        // Dwie klatki po starcie: EnemyBody i jego ragdoll muszą się najpierw ustawić (inaczej ciało zostaje stojące).
+        private System.Collections.IEnumerator Start()
         {
+            yield return null;
+            yield return new WaitForFixedUpdate();
             var body = GetComponent<EnemyBody>();
             if (body != null && !body.Dead) body.KillOffline(Cause);
         }

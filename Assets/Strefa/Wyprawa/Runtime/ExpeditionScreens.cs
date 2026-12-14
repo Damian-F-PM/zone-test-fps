@@ -253,8 +253,8 @@ namespace Strefa.Wyprawa
                 string need = string.IsNullOrEmpty(o.RequiresItemId) ? null : NameOf(o.RequiresItemId, itemName);
                 var cost = new List<string>();
                 if (o.Hours > 0f) cost.Add("+" + ExpeditionRules.Hours(o.Hours));
-                if (need != null && o.ConsumesItem) cost.Add("zużywa: " + need);
-                else if (need != null) cost.Add("trzeba mieć: " + need);
+                if (need != null && enabled) cost.Add((o.ConsumesItem ? "zużywa: " : "masz: ") + need);
+                if (!string.IsNullOrEmpty(o.WoundId)) cost.Add("ryzyko urazu");
                 string costText = string.Join(", ", cost);
                 s._rows.Add(new EventOptionRow
                 {
@@ -291,7 +291,7 @@ namespace Strefa.Wyprawa
         public static ReportScreen Build(ExpeditionReport report)
         {
             if (report == null) throw new ArgumentNullException(nameof(report));
-            return new ReportScreen { Title = report.Headline, Text = report.ToText(), Outcome = report.Outcome };
+            return new ReportScreen { Title = report.Headline, Text = report.Body(), Outcome = report.Outcome };
         }
     }
 }

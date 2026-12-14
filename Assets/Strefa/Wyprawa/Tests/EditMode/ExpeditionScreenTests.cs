@@ -249,5 +249,19 @@ namespace Strefa.Wyprawa.Tests
             Assert.IsTrue(x.Relocate(MvpContent.BaseId));
             Assert.AreEqual(ExpeditionPhase.Preparing, x.Phase, "przeniesienie do bazy to nie powrót z raportem");
         }
-    }
+    
+        [Test]
+        public void Report_screen_body_has_no_repeated_headline_and_event_warns_about_injury()
+        {
+            var map = MvpContent.CreateMap();
+            var x = new Expedition(map, MvpContent.CreateContract(), _ => null, 1);
+            var screen = ReportScreen.Build(x.BuildReport(false, 5f, null, null));
+            Assert.IsFalse(screen.Text.Contains(screen.Title), screen.Text);
+            var fog = MvpContent.CreateEvents().Find(e => e.Id == "mgla_w_lesie");
+            var ev = EventScreen.Build(fog, _ => false, id => id == "wrist_compass" ? "Kompas" : id);
+            Assert.IsFalse(ev.Rows[0].Enabled);
+            Assert.IsFalse(ev.Rows[0].Text.Contains("Kompas"), "wymóg tylko w powodzie blokady, nie dwa razy");
+            StringAssert.Contains("ryzyko urazu", ev.Rows[1].Text);
+        }
+}
 }

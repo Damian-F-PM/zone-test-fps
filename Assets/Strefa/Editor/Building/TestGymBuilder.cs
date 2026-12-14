@@ -715,6 +715,12 @@ namespace Strefa.Editor.Building
             // Ognisko na środku, namiot za nim, wejście (dwa paliki) od strony gracza.
             var fire = GreyboxFactory.Box("Fire", root, new Vector3(0f, 0.15f, 0f), new Vector3(0.8f, 0.3f, 0.8f), fireMat);
             Spot(fire, Strefa.World.CampSpotKind.Fire, "Ognisko");
+            // Niewidoczny wyższy kolider (1 m): na niskie ognisko z bliska patrzy się ponad 45° w dół, a to włącza tryb kieszeni.
+            var fireReach = new GameObject("FireReach");
+            fireReach.transform.SetParent(fire.transform, false);
+            var reach = fireReach.AddComponent<BoxCollider>();
+            reach.center = new Vector3(0f, 0.35f / 0.3f, 0f);
+            reach.size = new Vector3(1f, 1f / 0.3f, 1f);
             var light = new GameObject("FireLight").AddComponent<Light>();
             light.transform.SetParent(fire.transform, false);
             light.transform.localPosition = new Vector3(0f, 0.8f, 0f);

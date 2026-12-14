@@ -78,6 +78,8 @@ namespace Strefa.Player
         public void RecenterInspect() => _inspect = default;
         /// <summary>Obrót ciała z kodu (np. postać obchodzi plecak na ziemi).</summary>
         public void SetBodyYaw(float yaw) => _state.BodyYaw = Mathf.Repeat(yaw + 180f, 360f) - 180f;
+        /// <summary>Wzrok na wprost (np. po przeniesieniu gracza): celowanie i freelook w poziomie, obrót ciała bez zmian.</summary>
+        public void LevelView() { _state.AimPitch = 0f; _state.FreePitch = 0f; }
 
         private void UpdateInspect(Vector2 delta)
         {

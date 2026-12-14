@@ -471,7 +471,7 @@ namespace Strefa.Wyprawa
         {
             if (spawn == null || _motor == null) return;
             _motor.Teleport(spawn.position);
-            if (_look != null) _look.SetBodyYaw(spawn.eulerAngles.y);
+            if (_look != null) { _look.SetBodyYaw(spawn.eulerAngles.y); _look.LevelView(); }
             _exitLatch = true;
         }
 

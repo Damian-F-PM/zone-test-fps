@@ -45,11 +45,16 @@ Batch: `-executeMethod Strefa.Wyprawa.ExpeditionSceneBuilder.BuildBatch -quit`; 
   pasy wyjścia na skraju („Skraj polany: mapa podróży”).
 Obszary 2500 m od siebie: dalej niż zasięg kamery gracza (1000 m) i lunety (1500 m). Logika układu bez edytora: `LocationLayout` (testy).
 
+## Testy
+EditMode: model, ekrany, układ lokacji. PlayMode `WyprawaPlaythroughTests` (scena musi być zbudowana, inaczej test pominięty): pełna wyprawa
+z raportem „wykonany”, zdarzenie w drodze, śmierć i „Jeszcze raz”; zrzuty z kamery do `Zrzuty/WyprawaGra`.
+
 ## Zasady
 Kary drobne i widoczne (czas, zmęczenie jako niewyspanie, draśnięcie, siniak); każde zdarzenie ma opcję bez warunku.
 Przedmioty dawane przez zdarzenia muszą mieć definicję w scenie albo wśród wczytanych assetów (albo w `ExtraItems` komponentu).
 
 ## Otwarte
-- Zrzut kuriera w edytorze pokazuje go stojącego (ragdoll pada dopiero w grze).
+- Zrzut kuriera w edytorze pokazuje go stojącego (ragdoll pada dopiero w grze, dwie klatki po starcie).
+- Napisy w świecie (TextMesh) z bliska duże i rozmyte; ekrany IMGUI nie rysują się w Unity `-batchmode` (zrzuty testów bez planszy, treść ekranów w logu).
 - Zapis ekwipunku przy noclegu (dziś nocleg bez ekwipunku); powrót do noclegu ustawia punkt mapy na pierwszy obóz.
 - Zegar gry płynie przy otwartej mapie; przeciwnicy nie są wstrzymywani.
