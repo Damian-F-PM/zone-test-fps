@@ -332,9 +332,9 @@ namespace Strefa.Tests
             var v = new List<Vector3>();
             for (int i = 0; i < uv.Count; i++) v.Add(new Vector3(i < 3 ? 0f : 5f, i % 3, 0.03f));
             var fit = LayerFit.Fit(stack, 0, v, uv, FlatNormal, tris, bodyPointAt: FlatPoint, hide: false);
-            stack.Raise(uv, LayerFit.RigidHeights(fit), tris);
+            stack.Raise(uv, LayerFit.RigidHeights(fit, stack, 0, uv), tris);
             stack.Build(1);
-            Assert.GreaterOrEqual(stack.SurfaceAt(1, Uv(6, 1)), 0.03f, "kurtka wypchnięta nad ładownicę");
+            Assert.AreEqual(0.020f, stack.SurfaceAt(1, Uv(6, 1)), 1e-5f, "poła leży na kamizelce, nie wybrzusza się nad schowaną ładownicą");
             LayerFit.Hide(stack, 0, uv, fit);
             Assert.IsTrue(fit.Hidden[0] && fit.Hidden[1] && fit.Hidden[2], "ładownica pod połą schowana w całości");
             Assert.IsFalse(fit.Hidden[3] || fit.Hidden[4] || fit.Hidden[5], "w rozpięciu widać");
@@ -355,7 +355,10 @@ namespace Strefa.Tests
             }
             var fit = LayerFit.Fit(stack, 0, v, uv, FlatNormal, tris, bodyPointAt: FlatPoint, hide: false);
             Assert.AreEqual(1, fit.Parts.Count);
-            stack.Raise(uv, LayerFit.RigidHeights(fit), tris);
+            var raise = LayerFit.RigidHeights(fit, stack, 0, uv);
+            Assert.IsTrue(float.IsNaN(raise[2 * 6]), "pod połą pas nie podnosi kurtki");
+            Assert.AreEqual(0.03f, raise[2 * 1], 1e-5f, "w rozpięciu tak");
+            stack.Raise(uv, raise, tris);
             stack.Build(1);
             LayerFit.Hide(stack, 0, uv, fit);
             Assert.IsTrue(fit.Hidden[2 * 6], "pod połą");

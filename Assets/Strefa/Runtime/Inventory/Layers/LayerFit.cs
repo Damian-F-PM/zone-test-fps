@@ -21,6 +21,8 @@ namespace Strefa.Inventory.Layers
             public float[] Heights;
             /// <summary>Sztywne kawałki (indeksy wierzchołków); null, gdy nie szukano.</summary>
             public List<List<int>> Parts;
+            /// <summary>Cała siatka jest jednym sztywnym kawałkiem (osobny obiekt: ładownica).</summary>
+            public bool WholeRigid;
             /// <summary>Położenia wejściowe (do rozmiaru kawałków przy ukrywaniu, gdy nic się nie przesunęło).</summary>
             public IReadOnlyList<Vector3> Source;
         }
@@ -40,6 +42,11 @@ namespace Strefa.Inventory.Layers
 
         /// <summary>Sztywny kawałek chowa się pod wyższą rzeczą, gdy co najmniej taka część jego wierzchołków leży pod jej wierzchem.</summary>
         public const float RigidCoveredShare = 0.8f;
+        /// <summary>
+        /// To samo dla osobnego obiektu (ładownica): już od połowy, bo ładownica w połowie pod połą przebija jej brzeg
+        /// (poła wygładzona po siatce leży niżej niż wierzch w UV), a schowana nie razi.
+        /// </summary>
+        public const float WholeRigidCoveredShare = 0.5f;
 
         /// <param name="layer">Miejsce rzeczy w stosie (−1 = ciało: tylko ukrywanie).</param>
         /// <param name="vertices">Położenia w pozie wiązania (układ siatki).</param>
@@ -67,9 +74,16 @@ namespace Strefa.Inventory.Layers
                 var all = new List<int>(n);
                 for (int i = 0; i < n; i++) all.Add(i);
                 parts = new List<List<int>> { all };
+                result.WholeRigid = true;
             }
             else parts = triangles != null && rigidMaxVertices > 0 ? RigidParts(vertices, triangles, rigidMaxVertices) : null;
             result.Parts = parts;
+            Vector3[] bodyNormal = null;
+            if (bodyNormalAt != null)
+            {
+                bodyNormal = new Vector3[n];
+                for (int i = 0; i < n; i++) bodyNormal[i] = bodyNormalAt(bodyUv[i]);
+            }
             float[] height = null;
             if (bodyPointAt != null && bodyNormalAt != null)
             {
@@ -77,7 +91,7 @@ namespace Strefa.Inventory.Layers
                 for (int i = 0; i < n; i++)
                 {
                     var p = bodyPointAt(bodyUv[i]);
-                    var nrm = p.HasValue ? bodyNormalAt(bodyUv[i]) : Vector3.zero;
+                    var nrm = p.HasValue ? bodyNormal[i] : Vector3.zero;
                     height[i] = nrm == Vector3.zero ? float.NaN : Vector3.Dot(vertices[i] - p.Value, nrm);
                 }
             }
@@ -89,13 +103,13 @@ namespace Strefa.Inventory.Layers
                 for (int i = 0; i < n; i++)
                 {
                     found[i] = stack.TryPushAt(layer, bodyUv[i], out push[i]);
-                    normal[i] = Mathf.Abs(push[i]) < 1e-5f ? Vector3.zero : bodyNormalAt(bodyUv[i]);
+                    normal[i] = Mathf.Abs(push[i]) < 1e-5f ? Vector3.zero : bodyNormal[i];
                 }
                 if (parts != null)
                     foreach (var part in parts)
                     {
                         var sum = Vector3.zero;
-                        foreach (int i in part) sum += bodyNormalAt(bodyUv[i]);
+                        foreach (int i in part) sum += bodyNormal[i];
                         float d = RigidPush(stack, part, push, found, height, bodyUv);
                         var nrm = sum.sqrMagnitude > 1e-12f ? sum.normalized : Vector3.zero;
                         foreach (int i in part) { push[i] = d; normal[i] = Mathf.Abs(d) < 1e-5f ? Vector3.zero : nrm; }
@@ -106,18 +120,21 @@ namespace Strefa.Inventory.Layers
                     if (normal[i] == Vector3.zero) { push[i] = 0f; continue; }
                     disp[i] = normal[i] * push[i];
                 }
-                if (triangles != null && smoothIterations > 0)
+                if (triangles != null)
                 {
                     var rigid = new bool[n];
                     if (parts != null) foreach (var part in parts) foreach (int i in part) rigid[i] = true;
-                    SmoothDisplacement(disp, vertices, triangles, rigid, smoothIterations);
+                    var node = new int[n];
+                    int nodes = Weld(vertices, node);
+                    if (smoothIterations > 0) SmoothDisplacement(disp, triangles, rigid, smoothIterations, node, nodes);
+                    Untangle(disp, vertices, triangles, rigid, node, nodes);
                 }
                 var moved = new Vector3[n];
                 for (int i = 0; i < n; i++)
                 {
                     moved[i] = vertices[i];
                     if (disp[i].sqrMagnitude < 1e-12f) { push[i] = 0f; continue; }
-                    var nrm = bodyNormalAt(bodyUv[i]);
+                    var nrm = bodyNormal[i];
                     push[i] = nrm == Vector3.zero ? disp[i].magnitude : Vector3.Dot(disp[i], nrm);
                     moved[i] += disp[i];
                     result.Moved++;
@@ -189,14 +206,14 @@ namespace Strefa.Inventory.Layers
                         if (hidden[i]) h++;
                         if (!surfaces || float.IsNaN(result.Heights[i])) continue;
                         known++;
-                        if (stack.UnderSurfaceAbove(layer, bodyUv[i], result.Heights[i])) covered++;
+                        if (Covered(stack, layer, bodyUv[i], result.Heights[i], false)) covered++;
                     }
-                    bool all = h * 2 > part.Count || (known > 0 && covered >= RigidCoveredShare * part.Count);
+                    bool all = h * 2 > part.Count || (known > 0 && covered >= (result.WholeRigid ? WholeRigidCoveredShare : RigidCoveredShare) * part.Count);
                     if (!all && surfaces && covered > 0 && Extent(result, part) > LongPart)
                     {
                         // Długi sztywny kawałek (pas): chowa się tam, gdzie leży pod połą, i widać go w rozpięciu.
                         foreach (int i in part)
-                            hidden[i] = !float.IsNaN(result.Heights[i]) && stack.UnderSurfaceAbove(layer, bodyUv[i], result.Heights[i], exact: true);
+                            hidden[i] = !float.IsNaN(result.Heights[i]) && Covered(stack, layer, bodyUv[i], result.Heights[i], true);
                         continue;
                     }
                     foreach (int i in part) hidden[i] = all;
@@ -249,66 +266,132 @@ namespace Strefa.Inventory.Layers
             return Mathf.Max(d.x, Mathf.Max(d.y, d.z));
         }
 
+        /// <summary>Ile razy najwyżej poprawiać odwrócone trójkąty (<see cref="Untangle"/>).</summary>
+        public const int UntangleIterations = 40;
+
         /// <summary>
-        /// Wygładzanie wektorów przesunięcia po krawędziach siatki (Laplace, λ = 0,5); wierzchołki w tym samym miejscu
-        /// (szew UV) są jednym węzłem, sztywne kawałki się nie zmieniają.
+        /// Trójkąt, który po przesunięciu odwrócił się względem eksportu (pacha, kołnierz: różne normalne ciała, duże
+        /// wypchnięcie), w grze znika przez odrzucanie tylnych ścian i wygląda jak dziura. Przesunięcie jego wierzchołków
+        /// maleje o połowę, aż żaden się nie odwraca (sztywne kawałki zostają, odwrócić się nie mogą).
         /// </summary>
-        private static void SmoothDisplacement(Vector3[] disp, IReadOnlyList<Vector3> vertices, IReadOnlyList<int> triangles, bool[] rigid, int iterations)
+        private static void Untangle(Vector3[] disp, IReadOnlyList<Vector3> vertices, IReadOnlyList<int> triangles, bool[] rigid, int[] node, int nodes)
         {
             int n = disp.Length;
-            var node = new int[n];
-            var byPosition = new Dictionary<(int, int, int), int>();
+            var shrinkNode = new bool[nodes];
+            for (int it = 0; it < UntangleIterations; it++)
+            {
+                bool any = false;
+                for (int t = 0; t + 2 < triangles.Count; t += 3)
+                {
+                    int a = triangles[t], b = triangles[t + 1], c = triangles[t + 2];
+                    var before = Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
+                    if (before.sqrMagnitude < 1e-14f) continue;
+                    var after = Vector3.Cross(vertices[b] + disp[b] - vertices[a] - disp[a], vertices[c] + disp[c] - vertices[a] - disp[a]);
+                    if (Vector3.Dot(before, after) > 0.1f * before.sqrMagnitude) continue;
+                    shrinkNode[node[a]] = shrinkNode[node[b]] = shrinkNode[node[c]] = true;
+                    any = true;
+                }
+                if (!any) return;
+                for (int i = 0; i < n; i++)
+                    if (shrinkNode[node[i]] && !rigid[i]) disp[i] *= 0.5f;
+                System.Array.Clear(shrinkNode, 0, nodes);
+            }
+        }
+
+        /// <summary>Wierzchołki w tym samym miejscu (szew UV, ostra krawędź) dostają wspólny węzeł; zwraca liczbę węzłów.</summary>
+        private static int Weld(IReadOnlyList<Vector3> vertices, int[] node)
+        {
+            var byPosition = new Dictionary<(int, int, int), int>(vertices.Count);
             int count = 0;
-            for (int i = 0; i < n; i++)
+            for (int i = 0; i < vertices.Count; i++)
             {
                 var v = vertices[i];
                 var key = (Mathf.RoundToInt(v.x * 1e4f), Mathf.RoundToInt(v.y * 1e4f), Mathf.RoundToInt(v.z * 1e4f));
                 if (!byPosition.TryGetValue(key, out int k)) byPosition[key] = k = count++;
                 node[i] = k;
             }
+            return count;
+        }
+
+        /// <summary>
+        /// Wygładzanie wektorów przesunięcia po krawędziach siatki (Laplace, λ = 0,5); wierzchołki w tym samym miejscu
+        /// są jednym węzłem, sztywne kawałki się nie zmieniają.
+        /// </summary>
+        private static void SmoothDisplacement(Vector3[] disp, IReadOnlyList<int> triangles, bool[] rigid, int iterations, int[] node, int count)
+        {
+            int n = disp.Length;
             var value = new Vector3[count];
             var members = new int[count];
             var locked = new bool[count];
             for (int i = 0; i < n; i++) { value[node[i]] += disp[i]; members[node[i]]++; locked[node[i]] |= rigid[i]; }
             for (int k = 0; k < count; k++) if (members[k] > 0) value[k] /= members[k];
-            var neighbours = new List<int>[count];
-            void Link(int a, int b)
-            {
-                if (a == b) return;
-                (neighbours[a] ??= new List<int>()).Add(b);
-                (neighbours[b] ??= new List<int>()).Add(a);
-            }
+            // Sąsiedzi w jednej tablicy (CSR): każda krawędź trójkąta w obie strony.
+            var degree = new int[count + 1];
             for (int t = 0; t + 2 < triangles.Count; t += 3)
             {
                 int a = node[triangles[t]], b = node[triangles[t + 1]], c = node[triangles[t + 2]];
-                Link(a, b); Link(b, c); Link(c, a);
+                degree[a] += 2; degree[b] += 2; degree[c] += 2;
+            }
+            var start = new int[count + 1];
+            for (int k = 0; k < count; k++) start[k + 1] = start[k] + degree[k];
+            var fill = (int[])start.Clone();
+            var adj = new int[start[count]];
+            for (int t = 0; t + 2 < triangles.Count; t += 3)
+            {
+                int a = node[triangles[t]], b = node[triangles[t + 1]], c = node[triangles[t + 2]];
+                adj[fill[a]++] = b; adj[fill[a]++] = c;
+                adj[fill[b]++] = a; adj[fill[b]++] = c;
+                adj[fill[c]++] = a; adj[fill[c]++] = b;
             }
             var next = new Vector3[count];
             for (int it = 0; it < iterations; it++)
             {
                 for (int k = 0; k < count; k++)
                 {
-                    var nb = neighbours[k];
-                    if (locked[k] || nb == null) { next[k] = value[k]; continue; }
-                    var sum = Vector3.zero;
-                    foreach (int j in nb) sum += value[j];
-                    next[k] = value[k] * 0.5f + sum * (0.5f / nb.Count);
+                    int s0 = start[k], s1 = start[k + 1];
+                    if (locked[k] || s1 == s0) { next[k] = value[k]; continue; }
+                    float sx = 0f, sy = 0f, sz = 0f;
+                    for (int e = s0; e < s1; e++) { var v = value[adj[e]]; sx += v.x; sy += v.y; sz += v.z; }
+                    float f = 0.5f / (s1 - s0);
+                    var self = value[k];
+                    next[k] = new Vector3(self.x * 0.5f + sx * f, self.y * 0.5f + sy * f, self.z * 0.5f + sz * f);
                 }
                 var swap = value; value = next; next = swap;
             }
             for (int i = 0; i < n; i++) if (!rigid[i]) disp[i] = value[node[i]];
         }
 
+        /// <summary>Punkt rzeczy leży pod wyższą rzeczą: ta jest nad tym miejscem skóry (mapa, A) albo jej wierzch jest wyżej.</summary>
+        private static bool Covered(LayerStack stack, int layer, Vector2 uv, float height, bool exact) =>
+            stack.PresentAbove(layer, uv) || stack.UnderSurfaceAbove(layer, uv, height, exact: exact);
+
         /// <summary>
-        /// Wysokości samych sztywnych kawałków (reszta NaN) do <see cref="LayerStack.Raise"/>: ładownice i pas podnoszą wierzch
-        /// dla następnych warstw, a miękka reszta rzeczy jest już w jej mapie wysokości. Null bez wysokości.
+        /// Wysokości sztywnych kawałków (reszta NaN) do <see cref="LayerStack.Raise"/>: ładownice i pas podnoszą wierzch
+        /// dla następnych warstw (miękka reszta rzeczy jest już w jej mapie wysokości). Bez kawałków, które i tak schowają się
+        /// pod wyższą rzeczą (jest nad nimi w mapie: ładownice pod połą rozpiętej kurtki), i bez wierzchołków długich kawałków
+        /// pod nią: poła leży na kamizelce, nie wybrzusza się nad schowanymi ładownicami. Null bez wysokości.
         /// </summary>
-        public static float[] RigidHeights(Result result)
+        public static float[] RigidHeights(Result result, LayerStack stack = null, int layer = -1, IReadOnlyList<Vector2> bodyUv = null)
         {
             if (result == null || result.Heights == null || result.Parts == null) return null;
             var h = new float[result.Heights.Length];
             for (int i = 0; i < h.Length; i++) h[i] = float.NaN;
-            foreach (var part in result.Parts) foreach (int i in part) h[i] = result.Heights[i];
+            bool check = stack != null && bodyUv != null && bodyUv.Count == h.Length;
+            foreach (var part in result.Parts)
+            {
+                if (check)
+                {
+                    int under = 0;
+                    foreach (int i in part) if (stack.PresentAbove(layer, bodyUv[i])) under++;
+                    if (under >= (result.WholeRigid ? WholeRigidCoveredShare : RigidCoveredShare) * part.Count) continue;
+                    if (under > 0 && Extent(result, part) > LongPart)
+                    {
+                        foreach (int i in part) if (!stack.PresentAbove(layer, bodyUv[i])) h[i] = result.Heights[i];
+                        continue;
+                    }
+                }
+                foreach (int i in part) h[i] = result.Heights[i];
+            }
             return h;
         }
 

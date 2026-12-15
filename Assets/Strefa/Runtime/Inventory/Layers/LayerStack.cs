@@ -38,6 +38,7 @@ namespace Strefa.Inventory.Layers
         private readonly float[][] _push;     // per warstwa: przesunięcie w tekselu, NaN = rzeczy tam nie ma
         private readonly float[] _envelope;   // wierzch wszystkiego z warstw już policzonych
         private float[] _below;               // wierzch pod ostatnio policzoną warstwą
+        private float[] _raised;              // bufor Raise (poza użyciem −∞)
         private int _built;
 
         public int Count => _layers.Count;
@@ -93,9 +94,23 @@ namespace Strefa.Inventory.Layers
         public void Raise(IReadOnlyList<Vector2> uv, IReadOnlyList<float> heights, IReadOnlyList<int> triangles)
         {
             if (uv == null || heights == null || uv.Count != heights.Count) return;
-            var raised = new float[_grid.Count];
-            for (int i = 0; i < raised.Length; i++) raised[i] = float.NegativeInfinity;
             int w = _grid.Width, h = _grid.Height;
+            // Prostokąt tekseli z podniesieniem (sam stok sięga dalej o najwyższe podniesienie / spadek).
+            int bx0 = w, by0 = h, bx1 = -1, by1 = -1;
+            float top = 0f;
+            for (int i = 0; i < uv.Count; i++)
+            {
+                if (float.IsNaN(heights[i])) continue;
+                _grid.Cell(uv[i], out int cx, out int cy);
+                bx0 = Mathf.Min(bx0, cx); bx1 = Mathf.Max(bx1, cx); by0 = Mathf.Min(by0, cy); by1 = Mathf.Max(by1, cy);
+                top = Mathf.Max(top, heights[i]);
+            }
+            if (bx1 < 0) return;
+            int reach = Mathf.Min(w, Mathf.CeilToInt(Mathf.Min(top, MaxRaise) / RaiseSlope) + 2);
+            bx0 = Mathf.Max(0, bx0 - reach); by0 = Mathf.Max(0, by0 - reach);
+            bx1 = Mathf.Min(w - 1, bx1 + reach); by1 = Mathf.Min(h - 1, by1 + reach);
+            if (_raised == null) { _raised = new float[_grid.Count]; for (int i = 0; i < _raised.Length; i++) _raised[i] = float.NegativeInfinity; }
+            var raised = _raised;
             for (int i = 0; i < uv.Count; i++)
                 if (!float.IsNaN(heights[i])) { int t = _grid.Index(uv[i]); raised[t] = Mathf.Max(raised[t], heights[i]); }
             if (triangles != null)
@@ -129,39 +144,41 @@ namespace Strefa.Inventory.Layers
             // Stok wokół podniesienia (odległość fazowana, dwa przebiegi): kurtka nad ładownicą opada łagodnie,
             // zamiast skakać o 10 cm na brzegu ładownicy (poszarpane poły).
             float diag = RaiseSlope * 1.41421356f;
-            for (int y = 0; y < h; y++)
-                for (int x = 0; x < w; x++)
+            for (int y = by0; y <= by1; y++)
+                for (int x = bx0; x <= bx1; x++)
                 {
                     int i = y * w + x;
                     float m = raised[i];
-                    if (x > 0) m = Mathf.Max(m, raised[i - 1] - RaiseSlope);
-                    if (y > 0)
+                    if (x > bx0) m = Mathf.Max(m, raised[i - 1] - RaiseSlope);
+                    if (y > by0)
                     {
                         m = Mathf.Max(m, raised[i - w] - RaiseSlope);
-                        if (x > 0) m = Mathf.Max(m, raised[i - w - 1] - diag);
-                        if (x < w - 1) m = Mathf.Max(m, raised[i - w + 1] - diag);
+                        if (x > bx0) m = Mathf.Max(m, raised[i - w - 1] - diag);
+                        if (x < bx1) m = Mathf.Max(m, raised[i - w + 1] - diag);
                     }
                     raised[i] = m;
                 }
-            for (int y = h - 1; y >= 0; y--)
-                for (int x = w - 1; x >= 0; x--)
+            for (int y = by1; y >= by0; y--)
+                for (int x = bx1; x >= bx0; x--)
                 {
                     int i = y * w + x;
                     float m = raised[i];
-                    if (x < w - 1) m = Mathf.Max(m, raised[i + 1] - RaiseSlope);
-                    if (y < h - 1)
+                    if (x < bx1) m = Mathf.Max(m, raised[i + 1] - RaiseSlope);
+                    if (y < by1)
                     {
                         m = Mathf.Max(m, raised[i + w] - RaiseSlope);
-                        if (x < w - 1) m = Mathf.Max(m, raised[i + w + 1] - diag);
-                        if (x > 0) m = Mathf.Max(m, raised[i + w - 1] - diag);
+                        if (x < bx1) m = Mathf.Max(m, raised[i + w + 1] - diag);
+                        if (x > bx0) m = Mathf.Max(m, raised[i + w - 1] - diag);
                     }
                     raised[i] = m;
                     if (m > _envelope[i]) _envelope[i] = Mathf.Min(m, MaxRaise);
                 }
+            for (int y = by0; y <= by1; y++)
+                for (int x = bx0; x <= bx1; x++) raised[y * w + x] = float.NegativeInfinity;
         }
 
-        /// <summary>Spadek wierzcha wokół podniesienia z <see cref="Raise"/> na teksel (m; 512²: teksel ≈ 4 mm, ok. 37°).</summary>
-        public const float RaiseSlope = 0.003f;
+        /// <summary>Spadek wierzcha wokół podniesienia z <see cref="Raise"/> na teksel (m; 512²: teksel ≈ 4 mm, ok. 50°).</summary>
+        public const float RaiseSlope = 0.005f;
 
         /// <summary>Wierzch z prawdziwej geometrii najwyżej tyle nad skórą (m): ochrona przed złym UV ciała.</summary>
         public const float MaxRaise = 0.2f;
@@ -271,6 +288,20 @@ namespace Strefa.Inventory.Layers
             {
                 float s = SurfaceAt(k, uv, exact);
                 if (!float.IsNaN(s) && s >= height - tolerance) return true;
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Któraś rzecz wyżej niż <paramref name="layer"/> leży nad tym punktem skóry (A w jej mapie, dokładnie ten teksel);
+        /// nie zależy od policzonego wypychania, więc działa przed <see cref="Build"/> wyższych warstw.
+        /// </summary>
+        public bool PresentAbove(int layer, Vector2 uv)
+        {
+            for (int k = Mathf.Max(0, layer + 1); k < _layers.Count; k++)
+            {
+                var f = _layers[k];
+                if (f != null && f.HasHeights && f.Present[f.Heights.Index(uv)]) return true;
             }
             return false;
         }

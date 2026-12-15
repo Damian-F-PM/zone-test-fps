@@ -85,7 +85,7 @@ namespace Strefa.Inventory
                     var r = target.Move(_layers, k, body, SourceMesh(body), atlas);
                     if (r == null) continue;
                     fitted.Add((k, target, r));
-                    _layers.Raise(target.BodyUv, LayerFit.RigidHeights(r), target.AllTriangles);
+                    _layers.Raise(target.BodyUv, LayerFit.RigidHeights(r, _layers, k, target.BodyUv), target.AllTriangles);
                 }
             }
             foreach (var (k, target, r) in fitted)
