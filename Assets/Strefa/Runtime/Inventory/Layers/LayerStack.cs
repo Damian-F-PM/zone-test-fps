@@ -410,6 +410,21 @@ namespace Strefa.Inventory.Layers
             return false;
         }
 
+        /// <summary>
+        /// Nakładanie: szpej warstwy <paramref name="layer"/> leży tu pod ubraniem wyżej, które się nie rusza (poła
+        /// rozpiętej kurtki); ubranie jest w kształcie z eksportu, więc wszystko, co z szpeju wystaje przez nie, chowa się.
+        /// </summary>
+        public bool UnderFixedAbove(int layer, Vector2 uv)
+        {
+            if (Mode != LayerFitMode.Overlap || layer < 0 || layer >= _conform.Length || !_conform[layer]) return false;
+            for (int k = layer + 1; k < _layers.Count; k++)
+            {
+                var f = _layers[k];
+                if (!_conform[k] && f != null && f.HasHeights && f.Present[f.Heights.Index(uv)]) return true;
+            }
+            return false;
+        }
+
         /// <summary>Zapas przy <see cref="UnderSurfaceAbove"/> (m): wygładzone wypchnięcie bywa o tyle niższe od ładownicy.</summary>
         public const float CoverTolerance = 0.015f;
 

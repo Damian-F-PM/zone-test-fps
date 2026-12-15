@@ -204,7 +204,7 @@ namespace Strefa.Inventory.Layers
             bool masks = stack.AnyMaskAbove(layer);
             bool surfaces = result.Heights != null && result.Parts != null && layer + 1 < stack.Built;
             result.Hidden = null; result.HiddenCount = 0;
-            if (!masks && !surfaces) return;
+            if (!masks && !surfaces && !(stack.Mode == LayerFitMode.Overlap && layer + 1 < stack.Count)) return;
             var hidden = new bool[n];
             if (masks) for (int i = 0; i < n; i++) hidden[i] = stack.HiddenAt(layer, bodyUv[i]);
             if (result.Parts != null)
@@ -230,6 +230,8 @@ namespace Strefa.Inventory.Layers
                     bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count);
                     foreach (int i in part) hidden[i] = all;
                 }
+            // Nakładanie: szpej pod nieruchomą połą chowa się wierzchołkami (klamry i brzegi klapek przebijały poły).
+            for (int i = 0; i < n; i++) hidden[i] = hidden[i] || stack.UnderFixedAbove(layer, bodyUv[i]);
             for (int i = 0; i < n; i++) if (hidden[i]) result.HiddenCount++;
             if (result.HiddenCount > 0) result.Hidden = hidden;
         }

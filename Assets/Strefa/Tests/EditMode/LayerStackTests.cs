@@ -427,6 +427,12 @@ namespace Strefa.Tests
             var loose = new LayerStack(new[] { Field(15, 0), Field(80, 0) }, N, 0, mode: LayerFitMode.Overlap, conform: new[] { false, true });
             Assert.AreEqual(0.015f - (0.080f - LayerStack.GearOwnMax), loose.PushAt(1, Uv(3, 3)), 1e-6f);
             Assert.AreEqual(0f, stack.PushAt(3, Uv(3, 3)), 1e-6f);
+            // Pod połą (kurtka na x ≥ 4) szpej chowa się wierzchołkami, w rozpięciu zostaje.
+            var coat = new LayerStack(new[] { Field(15, 0), Field(40, 30), Field(12, 0, (x, y) => x >= 4) }, N, 0,
+                mode: LayerFitMode.Overlap, conform: new[] { false, true, false });
+            Assert.IsTrue(coat.UnderFixedAbove(1, Uv(5, 3)));
+            Assert.IsFalse(coat.UnderFixedAbove(1, Uv(1, 3)));
+            Assert.IsFalse(coat.UnderFixedAbove(0, Uv(5, 3)), "koszula nie jest szpejem");
         }
 
         [Test]

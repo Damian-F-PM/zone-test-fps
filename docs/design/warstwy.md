@@ -27,7 +27,9 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   schodzi o tyle, o ile pod nim ubyło od eksportu (E − G, nie niżej niż do kontaktu), a wychodzi tylko do kontaktu
   (`LayerStack.Offset`); klamry i taśmy na panelu idą razem z panelem (sam kontakt wciskał je w panele).
   G szpeju liczy się nie niżej niż R − 2 cm (`GearOwnMax`: klamry poza podkładem miały G = 0 i wisiały), a wierzchołki
-  bez wartości w mapie idą za sąsiadami po siatce (`LayerFit.SmoothDisplacement`, wypełnienie). Rozpięta kurtka nad szpejem
+  bez wartości w mapie idą za sąsiadami po siatce (`LayerFit.SmoothDisplacement`, wypełnienie).
+  Szpej pod nieruchomym ubraniem wyżej (poła rozpiętej kurtki) chowa się wierzchołkami tam, gdzie poła leży w mapie
+  (`LayerStack.UnderFixedAbove`): nic nie przebija pół, w rozpięciu widać ładownice, przecięte brzegiem poły. Rozpięta kurtka nad szpejem
   nie rośnie, tylko się rozwiera (niżej). Wypychanie i spłaszczanie zostają w lustrze do porównania.
 
 ![Nakładanie: LBV pod rozwartą kurtką, LBV na kurtce, LBV na koszuli](img/warstwy_nakladanie.jpg)
@@ -94,7 +96,8 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 `WardrobeMenu.OrderEntries`, `MirrorView.OpenOrder`, `LayerMapImport`.
 
 ## Otwarte kwestie
-- Brzegi klapek ładownic przy połach rozwartej kurtki lekko przebijają poły (ładownica chowa się dopiero od 50% pod połą).
+- Ładownice przy brzegu poły są przecięte trójkątami (schodkowy brzeg za połą).
+- Klamry przy naramiennikach LBV na samej koszuli częściowo w panelu; na kurtce taśma przecina klamrę.
 - Pas LBV na samej koszuli odstaje od bioder (najbardziej z tyłu). Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
 - Na barkach rozpiętej kurtki zostają drobne wgniecenia i wąskie szczeliny przy kołnierzu.
 - Spłaszczanie pod rozpiętą kurtką: brzegi paneli LBV i dolne taśmy z klamerkami przebijają poły (sztywne kawałki
