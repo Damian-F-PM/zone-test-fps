@@ -39,6 +39,8 @@ namespace Strefa.Inventory.Layers
         public const int DefaultSmoothRadius = 3;
         /// <summary>Luz między spodem rzeczy a tym, co pod nią, przy wypychaniu (m).</summary>
         public const float Clearance = 0.002f;
+        /// <summary>Największa własna grubość szpeju bez ładownic (panel + taśma + klamra) przy nakładaniu (m).</summary>
+        public const float GearOwnMax = 0.02f;
 
         private readonly List<LayerField> _layers;
         private readonly UvGrid _grid;
@@ -162,9 +164,12 @@ namespace Strefa.Inventory.Layers
             {
                 int i = f.Heights.Index(_grid.Center(t));
                 if (!f.Present[i]) { push[t] = float.NaN; continue; }
-                // Nakładanie: szpej leży bezpośrednio na tym, co pod nim (sam kontakt, w obie strony).
-                float d = Mode == LayerFitMode.Overlap ? Contact(_envelope[t], f.Top[i], f.Thickness) : Offset(_envelope[t], f.Top[i], f.Under[i], f.Thickness);
-                push[t] = Mathf.Clamp(d, -MaxInward, MaxOutward);
+                // Szpej (także przy nakładaniu) schodzi o tyle, o ile pod nim ubyło od eksportu (E − G), a klamra na panelu
+                // idzie razem z panelem; sam kontakt (R − 3 mm) wciskał klamry i taśmy w panele.
+                // Przy nakładaniu G szpeju nie niżej niż R − GearOwnMax: klamry poza siatką podkładu mają w eksporcie G = 0
+                // i zostawały w powietrzu przed koszulą, gdy reszta LBV schodziła.
+                float under = Mode == LayerFitMode.Overlap ? Mathf.Max(f.Under[i], f.Top[i] - GearOwnMax) : f.Under[i];
+                push[t] = Mathf.Clamp(Offset(_envelope[t], f.Top[i], under, f.Thickness), -MaxInward, MaxOutward);
                 top[t] = f.Top[i];
             }
             if (_smoothRadius > 0) Smooth(push, _grid, _smoothRadius);

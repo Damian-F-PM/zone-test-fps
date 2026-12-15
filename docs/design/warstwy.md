@@ -24,10 +24,13 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 - **Nakładanie** (domyślne, Damian 15.12: „ubrania robią overlapping i przykrywają się nawzajem… nie zwiększać rozmiar,
   taśmy od szpeju bezpośrednio na ubraniach”; `LayerFitMode.Overlap`): ubrania i okrycia zostają w kształcie z eksportu,
   tylko maska chowa to, co pod nimi. Dopasowuje się sam szpej (pancerz, oporządzenie, plecak: `LayerVariants.Conforms`):
-  spód leży na wierzchu tego, co pod nim, z luzem 2 mm, w obie strony (`LayerStack.Contact`). Rozpięta kurtka nad szpejem
+  schodzi o tyle, o ile pod nim ubyło od eksportu (E − G, nie niżej niż do kontaktu), a wychodzi tylko do kontaktu
+  (`LayerStack.Offset`); klamry i taśmy na panelu idą razem z panelem (sam kontakt wciskał je w panele).
+  G szpeju liczy się nie niżej niż R − 2 cm (`GearOwnMax`: klamry poza podkładem miały G = 0 i wisiały), a wierzchołki
+  bez wartości w mapie idą za sąsiadami po siatce (`LayerFit.SmoothDisplacement`, wypełnienie). Rozpięta kurtka nad szpejem
   nie rośnie, tylko się rozwiera (niżej). Wypychanie i spłaszczanie zostają w lustrze do porównania.
 
-![Nakładanie: LBV pod rozwartą kurtką, LBV na kurtce, LBV na koszuli, koszula pod kurtką](img/warstwy_nakladanie.jpg)
+![Nakładanie: LBV pod rozwartą kurtką, LBV na kurtce, LBV na koszuli](img/warstwy_nakladanie.jpg)
 
 - **Wypychanie** (do porównania; `LayerStack`): przy każdym przebraniu, w siatce UV ciała 512², warstwa po warstwie od ciała
   (`Build`). E = wierzch tego, co już leży pod rzeczą (po ich przesunięciu). Rzecz przesuwa się wzdłuż normalnej ciała
@@ -91,7 +94,8 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 `WardrobeMenu.OrderEntries`, `MirrorView.OpenOrder`, `LayerMapImport`.
 
 ## Otwarte kwestie
-- Rozwarta kurtka odsłania tylko przednie ładownice LBV-88; boczne i dolne nadal pod połami (szerzej = zmiana w generatorze). Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
+- Brzegi klapek ładownic przy połach rozwartej kurtki lekko przebijają poły (ładownica chowa się dopiero od 50% pod połą).
+- Pas LBV na samej koszuli odstaje od bioder (najbardziej z tyłu). Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
 - Na barkach rozpiętej kurtki zostają drobne wgniecenia i wąskie szczeliny przy kołnierzu.
 - Spłaszczanie pod rozpiętą kurtką: brzegi paneli LBV i dolne taśmy z klamerkami przebijają poły (sztywne kawałki
   nie spłaszczają się); w porównaniu z Unity wypychanie wygląda lepiej i zostaje domyślne.

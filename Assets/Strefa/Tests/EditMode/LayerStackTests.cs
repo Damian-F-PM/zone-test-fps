@@ -413,13 +413,19 @@ namespace Strefa.Tests
         public void Overlap_ClothesKeepExportShape_GearSitsOnClothes()
         {
             // Koszula 15 mm, kurtka z eksportu na 10 mm (nad samą skórą), LBV z eksportu na 40 mm nad 30 mm podkładu,
-            // rozpięta kurtka na wierzchu. Ubrania nie rosną ani nie maleją; LBV schodzi na wierzch kurtki/koszuli.
+            // rozpięta kurtka na wierzchu. Ubrania nie rosną ani nie maleją; LBV schodzi o tyle, o ile pod nim ubyło.
             var stack = new LayerStack(new[] { Field(15, 0), Field(10, 0), Field(40, 30), Field(12, 0) }, N, 0,
                 mode: LayerFitMode.Overlap, conform: new[] { false, false, true, false });
             Assert.IsFalse(stack.Pushes(0)); Assert.IsFalse(stack.Pushes(1)); Assert.IsFalse(stack.Pushes(3), "okrycie nad szpejem nie rośnie");
             Assert.IsTrue(stack.Pushes(2));
             Assert.AreEqual(0f, stack.PushAt(1, Uv(3, 3)), 1e-6f);
-            Assert.AreEqual(0.015f - (0.040f - 0.003f) + C, stack.PushAt(2, Uv(3, 3)), 1e-6f, "spód LBV na wierzchu koszuli (15 mm) + luz");
+            Assert.AreEqual(0.015f - 0.030f, stack.PushAt(2, Uv(3, 3)), 1e-6f, "LBV schodzi o tyle, o ile pod nim ubyło (E − G)");
+            // Klamra na panelu (wierzch 45 mm, G 30 mm) schodzi tyle samo co panel, nie do kontaktu z koszulą (15 − 30 mm).
+            var buckle = new LayerStack(new[] { Field(15, 0), Field(45, 30) }, N, 0, mode: LayerFitMode.Overlap, conform: new[] { false, true });
+            Assert.AreEqual(0.015f - 0.030f, buckle.PushAt(1, Uv(3, 3)), 1e-6f);
+            // Klamra z G = 0 (poza podkładem w eksporcie), wierzch 80 mm: schodzi jak na podkładzie R − 20 mm, nie wisi.
+            var loose = new LayerStack(new[] { Field(15, 0), Field(80, 0) }, N, 0, mode: LayerFitMode.Overlap, conform: new[] { false, true });
+            Assert.AreEqual(0.015f - (0.080f - LayerStack.GearOwnMax), loose.PushAt(1, Uv(3, 3)), 1e-6f);
             Assert.AreEqual(0f, stack.PushAt(3, Uv(3, 3)), 1e-6f);
         }
 
