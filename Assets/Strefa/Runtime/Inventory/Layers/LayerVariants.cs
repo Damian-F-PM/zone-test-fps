@@ -25,6 +25,12 @@ namespace Strefa.Inventory
             return false;
         }
 
+        /// <summary>
+        /// Przy nakładaniu dopasowuje się tylko szpej (pancerz, oporządzenie, plecak): leży na tym, co pod nim. Ubrania
+        /// i okrycia zostają w kształcie z eksportu.
+        /// </summary>
+        public static bool Conforms(float rank, bool alwaysLast) => alwaysLast || (rank >= GearRankMin && rank < GearRankMax);
+
         /// <summary>Mapy warstw w danym stanie: wariantu „rozwarcie”, gdy włączony, inaczej zwykłe (wysokość, maska ciała).</summary>
         public static (Texture2D Height, Texture2D Mask) Maps(WearableLayerData data, bool open) =>
             data == null ? (null, null)

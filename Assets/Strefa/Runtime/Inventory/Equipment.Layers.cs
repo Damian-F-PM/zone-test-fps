@@ -19,13 +19,16 @@ namespace Strefa.Inventory
         private Mesh _atlasSource;
         private static readonly Dictionary<(Texture2D, Texture2D), LayerField> FieldCache = new Dictionary<(Texture2D, Texture2D), LayerField>();
 
-        /// <summary>Wypychanie wyższych warstw (domyślnie) albo spłaszczanie niższych (do porównania, przełącznik w lustrze).</summary>
-        public LayerFitMode LayerMode { get; private set; } = LayerFitMode.Push;
+        /// <summary>
+        /// Nakładanie (domyślnie: ubrania nie rosną, tylko się przykrywają, szpej leży na ubraniach), wypychanie wyższych
+        /// albo spłaszczanie niższych (do porównania, przełącznik w lustrze).
+        /// </summary>
+        public LayerFitMode LayerMode { get; private set; } = LayerFitMode.Overlap;
 
-        /// <summary>Przełącza wypychanie ↔ spłaszczanie i dopasowuje warstwy od nowa.</summary>
+        /// <summary>Następny sposób dopasowania (nakładanie → wypychanie → spłaszczanie) i dopasowanie od nowa.</summary>
         public void ToggleLayerMode()
         {
-            LayerMode = LayerMode == LayerFitMode.Push ? LayerFitMode.Flatten : LayerFitMode.Push;
+            LayerMode = LayerMode == LayerFitMode.Overlap ? LayerFitMode.Push : LayerMode == LayerFitMode.Push ? LayerFitMode.Flatten : LayerFitMode.Overlap;
             _layersDirty = true;
             OnChanged();
         }
@@ -67,12 +70,14 @@ namespace Strefa.Inventory
             var fields = new List<LayerField>(layered.Count);
             var open = new bool[layered.Count];
             var ranksBelow = new List<float>(layered.Count);
+            var conform = new bool[layered.Count];
             bool any = false;
             for (int k = 0; k < layered.Count; k++)
             {
                 var def = WornSet.WearableOf(layered[k]);
                 // Rozpięte okrycie nad pancerzem/oporządzeniem rozwiera poły (wariant „rozwarcie”: kształt, mapy, UV ciała).
                 open[k] = LayerVariants.UseOpen(def != null ? def.LayerData : null, ranksBelow);
+                conform[k] = LayerVariants.Conforms(WornSet.RankOf(def), WornSet.AlwaysLast(def));
                 ranksBelow.Add(WornSet.RankOf(def));
                 var field = FieldOf(def, open[k]);
                 fields.Add(field);
@@ -88,7 +93,7 @@ namespace Strefa.Inventory
             }
             // Po kolei od ciała: wypchnięcie rzeczy, potem jej sztywne kawałki (ładownice, pas) podnoszą wierzch dla następnych.
             // Ukrywanie dopiero, gdy cały stos jest policzony (ładownica chowa się pod połą kurtki założonej później).
-            _layers = new LayerStack(fields, deferred: true, mode: LayerMode);
+            _layers = new LayerStack(fields, deferred: true, mode: LayerMode, conform: conform);
             var body = BodyRenderer();
             var atlas = Atlas(body);
             var report = new System.Text.StringBuilder();

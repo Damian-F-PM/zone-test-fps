@@ -410,6 +410,20 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Overlap_ClothesKeepExportShape_GearSitsOnClothes()
+        {
+            // Koszula 15 mm, kurtka z eksportu na 10 mm (nad samą skórą), LBV z eksportu na 40 mm nad 30 mm podkładu,
+            // rozpięta kurtka na wierzchu. Ubrania nie rosną ani nie maleją; LBV schodzi na wierzch kurtki/koszuli.
+            var stack = new LayerStack(new[] { Field(15, 0), Field(10, 0), Field(40, 30), Field(12, 0) }, N, 0,
+                mode: LayerFitMode.Overlap, conform: new[] { false, false, true, false });
+            Assert.IsFalse(stack.Pushes(0)); Assert.IsFalse(stack.Pushes(1)); Assert.IsFalse(stack.Pushes(3), "okrycie nad szpejem nie rośnie");
+            Assert.IsTrue(stack.Pushes(2));
+            Assert.AreEqual(0f, stack.PushAt(1, Uv(3, 3)), 1e-6f);
+            Assert.AreEqual(0.015f - (0.040f - 0.003f) + C, stack.PushAt(2, Uv(3, 3)), 1e-6f, "spód LBV na wierzchu koszuli (15 mm) + luz");
+            Assert.AreEqual(0f, stack.PushAt(3, Uv(3, 3)), 1e-6f);
+        }
+
+        [Test]
         public void Atlas_PointAt_InterpolatesBodyPositions()
         {
             var uv = new List<Vector2> { new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f) };

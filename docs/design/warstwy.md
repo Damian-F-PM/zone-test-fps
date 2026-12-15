@@ -21,7 +21,15 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 - **Kieszenie po przestawieniu**: dla przestawionych par liczy się kolejność (kamizelka pod zapiętą kurtką ma zakryte
   ładownice). Okrycie wierzchnie (rozpięta kurtka, płaszcz) dalej tylko zasłania (szukanie 3× wolniej). Pary nieruszone
   liczą się jak dotąd z warstw pokrycia (`WornSet.IsCovered`).
-- **Wypychanie** (`LayerStack`): przy każdym przebraniu, w siatce UV ciała 512², warstwa po warstwie od ciała
+- **Nakładanie** (domyślne, Damian 15.12: „ubrania robią overlapping i przykrywają się nawzajem… nie zwiększać rozmiar,
+  taśmy od szpeju bezpośrednio na ubraniach”; `LayerFitMode.Overlap`): ubrania i okrycia zostają w kształcie z eksportu,
+  tylko maska chowa to, co pod nimi. Dopasowuje się sam szpej (pancerz, oporządzenie, plecak: `LayerVariants.Conforms`):
+  spód leży na wierzchu tego, co pod nim, z luzem 2 mm, w obie strony (`LayerStack.Contact`). Rozpięta kurtka nad szpejem
+  nie rośnie, tylko się rozwiera (niżej). Wypychanie i spłaszczanie zostają w lustrze do porównania.
+
+![Nakładanie: LBV pod rozwartą kurtką, LBV na kurtce, LBV na koszuli, koszula pod kurtką](img/warstwy_nakladanie.jpg)
+
+- **Wypychanie** (do porównania; `LayerStack`): przy każdym przebraniu, w siatce UV ciała 512², warstwa po warstwie od ciała
   (`Build`). E = wierzch tego, co już leży pod rzeczą (po ich przesunięciu). Rzecz przesuwa się wzdłuż normalnej ciała
   (`LayerStack.Offset`): na zewnątrz dokładnie tyle, żeby jej spód (R − 3 mm) nie wszedł w to, co pod nią (+ 2 mm luzu);
   gdy ma miejsce, schodzi o E − G (pod spodem mniej niż przy eksporcie: kamizelka z eksportu na kurtce schodzi na samą
@@ -49,7 +57,7 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   ciała z mniejszą liczbą trójkątów; powłoki z kodu budują się na oryginale). Zrobione na CPU przy przebraniu, nie
   w shaderze: działa z każdym materiałem (także z przyszłym shaderem pikselującym).
 - **Spłaszczanie** (do porównania, prośba Damiana 15.12; `LayerFitMode.Flatten`, lustro → „Kolejność warstw” → ostatni
-  wpis „Dopasowanie: …”, F3 dopisuje „(spłaszczanie)”): od wierzchu do ciała, rzecz na wierzchu zostaje jak w eksporcie,
+  wpis „Dopasowanie: …” przełącza nakładanie → wypychanie → spłaszczanie, F3 dopisuje tryb): od wierzchu do ciała, rzecz na wierzchu zostaje jak w eksporcie,
   nic nie wychodzi na zewnątrz: rzecz schodzi tam, gdzie pod nią jest mniej niż przy eksporcie, a każda niższa tak,
   żeby jej wierzch był pod spodem rzeczy wyżej (R − grubość − 2 mm), nie niżej niż do skóry.
   Sztywne kawałki się nie spłaszczają (idą za zaczepem); ładownica pod połą chowa się już od ćwierci, kawałek siatki od

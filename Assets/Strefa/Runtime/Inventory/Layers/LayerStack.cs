@@ -20,11 +20,12 @@ namespace Strefa.Inventory.Layers
     /// Czysty C# (bez Unity poza typami wektorów): testy EditMode.
     /// </summary>
     /// <summary>
-    /// Sposób dopasowania warstw: wypychanie wyższych nad niższe (decyzja 15.12) albo spłaszczanie niższych pod wyższe
-    /// (wersja do porównania, prośba Damiana 15.12): rzecz na wierzchu zostaje w kształcie z eksportu, miękkie rzeczy pod nią
-    /// są dociskane pod jej spód.
+    /// Sposób dopasowania warstw. Nakładanie (domyślne, Damian 15.12 po oględzinach): ubrania zostają w kształcie z eksportu
+    /// i tylko się przykrywają (maska chowa to, co pod spodem), nie rosną; dopasowuje się sam szpej (warstwy z
+    /// <c>conform</c>: taśmy i panele leżą na tym, co pod nimi). Wypychanie: każda rzecz wyższa nad niższe. Spłaszczanie:
+    /// rzecz na wierzchu w kształcie z eksportu, miękkie pod nią dociskane pod jej spód.
     /// </summary>
-    public enum LayerFitMode { Push, Flatten }
+    public enum LayerFitMode { Push, Flatten, Overlap }
 
     public sealed class LayerStack
     {
@@ -47,6 +48,7 @@ namespace Strefa.Inventory.Layers
         private float[] _below;               // wierzch pod ostatnio policzoną warstwą
         private float[] _raised;              // bufor Raise (poza użyciem −∞)
         private int _built;
+        private readonly bool[] _conform;     // nakładanie: które warstwy dopasowują się do tego, co pod nimi (szpej)
 
         public int Count => _layers.Count;
         public UvGrid Grid => _grid;
@@ -59,7 +61,7 @@ namespace Strefa.Inventory.Layers
         /// <see cref="Raise"/> podnosi wierzch prawdziwą geometrią dopasowanej rzeczy (ładownice wyżej niż jej mapa).</param>
         /// <param name="mode">Spłaszczanie: przesunięcia liczone od razu od wierzchu w dół (<see cref="Build"/> tylko je odsłania).</param>
         public LayerStack(IList<LayerField> layers, int resolution = DefaultResolution, int smoothRadius = DefaultSmoothRadius, bool deferred = false,
-            LayerFitMode mode = LayerFitMode.Push)
+            LayerFitMode mode = LayerFitMode.Push, IList<bool> conform = null)
         {
             _layers = new List<LayerField>(layers);
             _grid = new UvGrid(resolution, resolution);
@@ -67,6 +69,8 @@ namespace Strefa.Inventory.Layers
             _push = new float[_layers.Count][];
             _envelope = new float[_grid.Count];
             Mode = mode;
+            _conform = new bool[_layers.Count];
+            for (int k = 0; k < _conform.Length; k++) _conform[k] = conform == null || (k < conform.Count && conform[k]);
             if (mode == LayerFitMode.Flatten) Flatten();
             if (!deferred)
                 for (int k = 0; k < _layers.Count; k++) Build(k);
@@ -142,13 +146,25 @@ namespace Strefa.Inventory.Layers
                     if (!float.IsNaN(flat[t])) _envelope[t] = Mathf.Max(_envelope[t], f.Top[f.Heights.Index(_grid.Center(t))] + flat[t]);
                 return;
             }
+            if (Mode == LayerFitMode.Overlap && !_conform[k])
+            {
+                // Ubranie przy nakładaniu: bez przesunięcia (Pushes = false), wierzch jak w eksporcie.
+                for (int t = 0; t < _grid.Count; t++)
+                {
+                    int i = f.Heights.Index(_grid.Center(t));
+                    if (f.Present[i]) _envelope[t] = Mathf.Max(_envelope[t], f.Top[i]);
+                }
+                return;
+            }
             var push = _push[k] = new float[_grid.Count];
             var top = new float[_grid.Count];
             for (int t = 0; t < _grid.Count; t++)
             {
                 int i = f.Heights.Index(_grid.Center(t));
                 if (!f.Present[i]) { push[t] = float.NaN; continue; }
-                push[t] = Mathf.Clamp(Offset(_envelope[t], f.Top[i], f.Under[i], f.Thickness), -MaxInward, MaxOutward);
+                // Nakładanie: szpej leży bezpośrednio na tym, co pod nim (sam kontakt, w obie strony).
+                float d = Mode == LayerFitMode.Overlap ? Contact(_envelope[t], f.Top[i], f.Thickness) : Offset(_envelope[t], f.Top[i], f.Under[i], f.Thickness);
+                push[t] = Mathf.Clamp(d, -MaxInward, MaxOutward);
                 top[t] = f.Top[i];
             }
             if (_smoothRadius > 0) Smooth(push, _grid, _smoothRadius);
@@ -263,6 +279,9 @@ namespace Strefa.Inventory.Layers
         /// <summary>Wierzch z prawdziwej geometrii najwyżej tyle nad skórą (m): ochrona przed złym UV ciała.</summary>
         public const float MaxRaise = 0.2f;
 
+        /// <summary>Przesunięcie, przy którym spód rzeczy (R − grubość) leży na wierzchu tego, co pod nią, z luzem (m).</summary>
+        public static float Contact(float envelope, float top, float thickness) => envelope - (top - thickness) + Clearance;
+
         /// <summary>
         /// Przesunięcie rzeczy w jednym punkcie (m). <paramref name="envelope"/>: wierzch tego, co pod nią; <paramref name="top"/>:
         /// jej wysokość nad skórą (R); <paramref name="under"/>: co było pod nią przy eksporcie (G).
@@ -272,7 +291,7 @@ namespace Strefa.Inventory.Layers
         /// </summary>
         public static float Offset(float envelope, float top, float under, float thickness)
         {
-            float contact = envelope - (top - thickness) + Clearance;
+            float contact = Contact(envelope, top, thickness);
             if (contact > 0f) return contact;
             return Mathf.Max(contact, Mathf.Min(0f, envelope - under));
         }

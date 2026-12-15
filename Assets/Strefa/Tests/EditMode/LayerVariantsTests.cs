@@ -33,6 +33,17 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void OverlapConformsOnlyGear()
+        {
+            Assert.IsFalse(LayerVariants.Conforms(1.5f, false), "koszula");
+            Assert.IsFalse(LayerVariants.Conforms(3f, false), "kurtka");
+            Assert.IsTrue(LayerVariants.Conforms(4f, false), "pancerz");
+            Assert.IsTrue(LayerVariants.Conforms(4.5f, false), "oporządzenie");
+            Assert.IsFalse(LayerVariants.Conforms(5f, false), "okrycie");
+            Assert.IsTrue(LayerVariants.Conforms(1.5f, true), "plecak");
+        }
+
+        [Test]
         public void NoVariantNoOpening()
         {
             var data = new WearableLayerData { HeightMap = _map };

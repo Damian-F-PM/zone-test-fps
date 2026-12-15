@@ -172,7 +172,7 @@ namespace Strefa.Debugging
             _variants = new List<WardrobeMenu.Variant>();
             var entries = new List<RadialEntry>();
             foreach (var (_, label) in order) entries.Add(new RadialEntry(label, RadialIcon.Clothing));
-            entries.Add(new RadialEntry(WardrobeMenu.LayerModeLabel(equipment.LayerMode == Strefa.Inventory.Layers.LayerFitMode.Flatten), RadialIcon.Clothing));
+            entries.Add(new RadialEntry(WardrobeMenu.LayerModeLabel(equipment.LayerMode), RadialIcon.Clothing));
             _confirmed = false;
             Configure(_radial);
             _message = $"Od ciała: {WardrobeMenu.OrderText(equipment.Worn.Layered)}";
