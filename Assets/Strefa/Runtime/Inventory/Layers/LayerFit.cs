@@ -47,6 +47,12 @@ namespace Strefa.Inventory.Layers
         /// (poła wygładzona po siatce leży niżej niż wierzch w UV), a schowana nie razi.
         /// </summary>
         public const float WholeRigidCoveredShare = 0.5f;
+        /// <summary>
+        /// Przy spłaszczaniu poła nie wychodzi nad sztywny kawałek (zostaje w kształcie z eksportu), więc ładownica chowa się
+        /// już od ćwierci pod połą (kawałek siatki, np. panel, od połowy); widoczne mają być w szerzej rozchylonych połach
+        /// (blendshape rozwarcia z generatora).
+        /// </summary>
+        public const float FlattenCoveredShare = 0.25f;
 
         /// <param name="layer">Miejsce rzeczy w stosie (−1 = ciało: tylko ukrywanie).</param>
         /// <param name="vertices">Położenia w pozie wiązania (układ siatki).</param>
@@ -194,7 +200,7 @@ namespace Strefa.Inventory.Layers
             bool masks = stack.AnyMaskAbove(layer);
             bool surfaces = result.Heights != null && result.Parts != null && layer + 1 < stack.Built;
             result.Hidden = null; result.HiddenCount = 0;
-            if (!masks && !surfaces && result.Heights == null) return;
+            if (!masks && !surfaces) return;
             var hidden = new bool[n];
             if (masks) for (int i = 0; i < n; i++) hidden[i] = stack.HiddenAt(layer, bodyUv[i]);
             if (result.Parts != null)
@@ -215,16 +221,11 @@ namespace Strefa.Inventory.Layers
                             hidden[i] = hidden[i] || (!float.IsNaN(result.Heights[i]) && Covered(stack, layer, bodyUv[i], result.Heights[i], true));
                         continue;
                     }
-                    bool all = h * 2 > part.Count || (known > 0 && covered >= (result.WholeRigid ? WholeRigidCoveredShare : RigidCoveredShare) * part.Count);
+                    bool flat = stack.Mode == LayerFitMode.Flatten;
+                    float share = result.WholeRigid ? (flat ? FlattenCoveredShare : WholeRigidCoveredShare) : (flat ? WholeRigidCoveredShare : RigidCoveredShare);
+                    bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count);
                     foreach (int i in part) hidden[i] = all;
                 }
-            if (result.Heights != null)
-            {
-                bool[] rigid = null;
-                if (result.Parts != null) { rigid = new bool[n]; foreach (var part in result.Parts) foreach (int i in part) rigid[i] = true; }
-                for (int i = 0; i < n; i++)
-                    if (!hidden[i] && (rigid == null || !rigid[i]) && stack.PokesThrough(layer, bodyUv[i], result.Heights[i])) hidden[i] = true;
-            }
             for (int i = 0; i < n; i++) if (hidden[i]) result.HiddenCount++;
             if (result.HiddenCount > 0) result.Hidden = hidden;
         }

@@ -498,7 +498,8 @@ namespace Strefa.Inventory
         {
             if (!debugLines) return;
             DebugOverlay.SetLine("Założone", _worn.Items.Count == 0 ? "—" : Names(_worn.Items));
-            DebugOverlay.SetLine("Warstwy", _worn.Items.Count == 0 ? "—" : Names(_worn.Layered) + (LayerReport.Length > 0 ? $"  [{LayerReport}]" : ""));
+            DebugOverlay.SetLine("Warstwy", _worn.Items.Count == 0 ? "—" : Names(_worn.Layered)
+                + (LayerMode == Strefa.Inventory.Layers.LayerFitMode.Flatten ? " (spłaszczanie)" : "") + (LayerReport.Length > 0 ? $"  [{LayerReport}]" : ""));
             var onForearm = new List<ItemInstance>();
             foreach (var (_, item) in Forearm.Worn()) onForearm.Add(item);
             DebugOverlay.SetLine("Przedramię", onForearm.Count == 0 ? "—" : Names(onForearm));

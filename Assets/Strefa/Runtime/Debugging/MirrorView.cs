@@ -172,14 +172,15 @@ namespace Strefa.Debugging
             _variants = new List<WardrobeMenu.Variant>();
             var entries = new List<RadialEntry>();
             foreach (var (_, label) in order) entries.Add(new RadialEntry(label, RadialIcon.Clothing));
+            entries.Add(new RadialEntry(WardrobeMenu.LayerModeLabel(equipment.LayerMode == Strefa.Inventory.Layers.LayerFitMode.Flatten), RadialIcon.Clothing));
             _confirmed = false;
             Configure(_radial);
             _message = $"Od ciała: {WardrobeMenu.OrderText(equipment.Worn.Layered)}";
             _radial.Open(input, _look, "Lustro: kolejność warstw (wybór = o warstwę bliżej ciała)", entries, i =>
             {
                 _confirmed = true;
-                var item = order[i].Item;
-                if (equipment.CycleLayerInward(item)) _texts.Clear();
+                if (i >= order.Count) equipment.ToggleLayerMode();
+                else if (equipment.CycleLayerInward(order[i].Item)) _texts.Clear();
                 _message = $"Od ciała: {WardrobeMenu.OrderText(equipment.Worn.Layered)}";
                 OpenOrder();
             });

@@ -45,10 +45,15 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   albo jej wierzch jest wyżej, `LayerStack.UnderSurfaceAbove`, zapas 1,5 cm): osobny obiekt (ładownica) od 50%
   wierzchołków, kawałek siatki od 80%. Tak znikają ładownice pod połą rozpiętej kurtki, gdzie kurtka nie dotyka ciała
   i nie ma maski. Długi sztywny kawałek (ponad 30 cm, pas, także osobny obiekt) chowa się wierzchołkami: pod połą znika,
-  w rozpięciu widać. Wierzchołek niższej rzeczy, który wychodzi ponad prawdziwy wierzch wyższej (`LayerStack.RecordFitted`,
-  `PokesThrough`: koszula u nasady kołnierza kurtki), też znika. Ukrywanie liczy się po wypchnięciu całego stosu. Ciało chowa się pod maskami wszystkich rzeczy (kopia siatki
+  w rozpięciu widać. Ukrywanie liczy się po wypchnięciu całego stosu. Ciało chowa się pod maskami wszystkich rzeczy (kopia siatki
   ciała z mniejszą liczbą trójkątów; powłoki z kodu budują się na oryginale). Zrobione na CPU przy przebraniu, nie
   w shaderze: działa z każdym materiałem (także z przyszłym shaderem pikselującym).
+- **Spłaszczanie** (do porównania, prośba Damiana 15.12; `LayerFitMode.Flatten`, lustro → „Kolejność warstw” → ostatni
+  wpis „Dopasowanie: …”, F3 dopisuje „(spłaszczanie)”): od wierzchu do ciała, rzecz na wierzchu zostaje jak w eksporcie,
+  każda niższa schodzi tak, żeby jej wierzch był pod spodem rzeczy wyżej (R − grubość − 2 mm), nie niżej niż do skóry.
+  Sztywne kawałki się nie spłaszczają (idą za zaczepem); ładownica pod połą chowa się już od ćwierci, kawałek siatki od
+  połowy. Widoczne ładownice pod rozpiętą kurtką mają dać szerzej rozchylone poły: blendshape rozwarcia z generatora,
+  jeszcze niezrobiony (gra ustawi go, gdy pod okryciem jest oporządzenie albo kamizelka, i podmieni mapy warstw).
 - **Przebieralnia warstw** w TestGym (na lewo od zbrojowni, `TestSceneKit.BuildLayerRoom`): szafa z rzeczami z generatora
   (koszula, kurtka, kurtka rozpięta, LBV-88; kategoria „Warstwy (generator)” jest też w zwykłych szafach) i lustro.
   Zadanie: gdzie nosisz LBV (na wierzchu: pod ręką; pod rozpiętą kurtką: zasłonięte; pod zapiętą: zakryte).
@@ -71,6 +76,8 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 - Pod rozpiętą kurtką widać z LBV tylko panele, taśmy i pas w rozpięciu; ładownice częściowo pod połą chowają się
   w całości. Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
 - Na barkach rozpiętej kurtki zostają drobne wgniecenia i wąskie szczeliny przy kołnierzu.
+- Koszula przebija kurtkę u nasady kołnierza (obie kurtki). Próba chowania wierzchołków nad prawdziwym wierzchem wyższej
+  rzeczy robiła dziury przy LBV na wierzchu (UV ciała pach łapało cudze taśmy), więc wycofana.
 - Pacha: G z generatora bywa tam za duże (promień przez przerwę pod ramieniem), kurtka schodzi do kontaktu z koszulą
   i pod pachą zostaje mała dziura (widać ją też bez LBV).
 - Ładownice barkowe LBV na wierzchu sterczą przed barkiem ze szparą od boku: tak są w eksporcie z generatora.

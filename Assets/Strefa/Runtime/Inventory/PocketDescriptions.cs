@@ -120,6 +120,9 @@ namespace Strefa.Inventory
             return result;
         }
 
+        /// <summary>Wpis przełącznika sposobu dopasowania warstw w lustrze (ostatni w kategorii „Kolejność warstw”).</summary>
+        public static string LayerModeLabel(bool flatten) => flatten ? "Dopasowanie: spłaszczanie (zmień na wypychanie)" : "Dopasowanie: wypychanie (zmień na spłaszczanie)";
+
         /// <summary>Kolejność jednym napisem, od ciała: „koszula → kurtka → LBV → plecak”.</summary>
         public static string OrderText(IReadOnlyList<ItemInstance> layered)
         {

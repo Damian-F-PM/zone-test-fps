@@ -388,22 +388,21 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void Hide_LowerVertexPokingThroughFittedHigherItem_IsHidden()
+        public void Flatten_TopStaysAsExported_LowerPressedUnderItsUnderside()
         {
-            // Koszula u nasady kołnierza wychodzi ponad prawdziwy wierzch kurtki: jej wierzchołek znika, reszta zostaje.
-            var stack = new LayerStack(new[] { Field(5, 0), Field(20, 0) }, N, 0, deferred: true);
-            stack.Build(0); stack.Build(1);
-            var jacketUv = new List<Vector2> { Uv(1, 1), Uv(6, 1), Uv(1, 6), Uv(6, 6) };
-            stack.RecordFitted(1, jacketUv, new[] { 0.02f, 0.02f, 0.02f, 0.02f }, new[] { 0, 1, 2, 1, 3, 2 });
-            Assert.IsTrue(stack.PokesThrough(0, Uv(3, 3), 0.025f));
-            Assert.IsFalse(stack.PokesThrough(0, Uv(3, 3), 0.005f));
-            Assert.IsFalse(stack.PokesThrough(1, Uv(3, 3), 0.05f), "najwyższa warstwa nic nie przebija");
-            var shirtUv = new List<Vector2> { Uv(3, 3), Uv(4, 3), Uv(3, 4) };
-            var v = new List<Vector3> { new Vector3(0f, 0f, 0.005f), new Vector3(1f, 0f, 0.005f), new Vector3(0f, 1f, 0.03f) };
-            var fit = LayerFit.Fit(stack, 0, v, shirtUv, FlatNormal, null, bodyPointAt: FlatPoint, hide: false);
-            LayerFit.Hide(stack, 0, shirtUv, fit);
-            Assert.IsNotNull(fit.Hidden);
-            Assert.IsFalse(fit.Hidden[0]); Assert.IsTrue(fit.Hidden[2]);
+            // Koszula 15 mm, kurtka z eksportu na 10 mm (spód 7 mm): kurtka zostaje, koszula schodzi pod spód kurtki z luzem.
+            var stack = new LayerStack(new[] { Field(15, 0), Field(10, 0) }, N, 0, mode: LayerFitMode.Flatten);
+            Assert.AreEqual(0f, stack.PushAt(1, Uv(3, 3)), 1e-6f, "wierzch jak w eksporcie");
+            Assert.AreEqual(0.010f - 0.003f - C - 0.015f, stack.PushAt(0, Uv(3, 3)), 1e-6f);
+            // Luźna kurtka nad cienką koszulą: nic się nie dzieje.
+            var loose = new LayerStack(new[] { Field(5, 0), Field(30, 0) }, N, 0, mode: LayerFitMode.Flatten);
+            Assert.AreEqual(0f, loose.PushAt(0, Uv(3, 3)), 1e-6f);
+            // Nie pod skórę: grubość koszuli zostaje.
+            var tight = new LayerStack(new[] { Field(15, 0), Field(4, 0) }, N, 0, mode: LayerFitMode.Flatten);
+            Assert.AreEqual(0.003f - 0.015f, tight.PushAt(0, Uv(3, 3)), 1e-6f);
+            // Tylko tam, gdzie wyższa rzecz leży.
+            var half = new LayerStack(new[] { Field(15, 0), Field(10, 0, (x, y) => x >= 4) }, N, 0, mode: LayerFitMode.Flatten);
+            Assert.AreEqual(0f, half.PushAt(0, Uv(1, 3)), 1e-6f);
         }
 
         [Test]

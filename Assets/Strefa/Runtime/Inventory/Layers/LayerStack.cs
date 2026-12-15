@@ -19,6 +19,13 @@ namespace Strefa.Inventory.Layers
     /// </list>
     /// Czysty C# (bez Unity poza typami wektorów): testy EditMode.
     /// </summary>
+    /// <summary>
+    /// Sposób dopasowania warstw: wypychanie wyższych nad niższe (decyzja 15.12) albo spłaszczanie niższych pod wyższe
+    /// (wersja do porównania, prośba Damiana 15.12): rzecz na wierzchu zostaje w kształcie z eksportu, miękkie rzeczy pod nią
+    /// są dociskane pod jej spód.
+    /// </summary>
+    public enum LayerFitMode { Push, Flatten }
+
     public sealed class LayerStack
     {
         /// <summary>Rozdzielczość siatki wypychania (jak mapy z generatora).</summary>
@@ -39,7 +46,6 @@ namespace Strefa.Inventory.Layers
         private readonly float[] _envelope;   // wierzch wszystkiego z warstw już policzonych
         private float[] _below;               // wierzch pod ostatnio policzoną warstwą
         private float[] _raised;              // bufor Raise (poza użyciem −∞)
-        private float[][] _fitted;            // per warstwa: prawdziwy wierzch po dopasowaniu (−∞ = brak)
         private int _built;
 
         public int Count => _layers.Count;
@@ -51,15 +57,50 @@ namespace Strefa.Inventory.Layers
         /// <param name="smoothRadius">Promień wygładzania przesunięcia w tekselach (0 = bez).</param>
         /// <param name="deferred">true: wypychanie liczy się warstwa po warstwie (<see cref="Build"/>), a między nimi
         /// <see cref="Raise"/> podnosi wierzch prawdziwą geometrią dopasowanej rzeczy (ładownice wyżej niż jej mapa).</param>
-        public LayerStack(IList<LayerField> layers, int resolution = DefaultResolution, int smoothRadius = DefaultSmoothRadius, bool deferred = false)
+        /// <param name="mode">Spłaszczanie: przesunięcia liczone od razu od wierzchu w dół (<see cref="Build"/> tylko je odsłania).</param>
+        public LayerStack(IList<LayerField> layers, int resolution = DefaultResolution, int smoothRadius = DefaultSmoothRadius, bool deferred = false,
+            LayerFitMode mode = LayerFitMode.Push)
         {
             _layers = new List<LayerField>(layers);
             _grid = new UvGrid(resolution, resolution);
             _smoothRadius = smoothRadius;
             _push = new float[_layers.Count][];
             _envelope = new float[_grid.Count];
+            Mode = mode;
+            if (mode == LayerFitMode.Flatten) Flatten();
             if (!deferred)
                 for (int k = 0; k < _layers.Count; k++) Build(k);
+        }
+
+        public LayerFitMode Mode { get; }
+
+        /// <summary>
+        /// Spłaszczanie, od wierzchu do ciała: sufit S = najniższy spód rzeczy wyżej (R − grubość − luz, po ich spłaszczeniu).
+        /// Rzecz schodzi o tyle, żeby jej wierzch był pod sufitem, ale nie niżej niż do skóry; najwyższa zostaje jak w eksporcie.
+        /// </summary>
+        private void Flatten()
+        {
+            var ceiling = new float[_grid.Count];
+            for (int t = 0; t < ceiling.Length; t++) ceiling[t] = float.PositiveInfinity;
+            var top = new float[_grid.Count];
+            for (int k = _layers.Count - 1; k >= 0; k--)
+            {
+                var f = _layers[k];
+                if (f == null || !f.HasHeights) continue;
+                var push = _push[k] = new float[_grid.Count];
+                for (int t = 0; t < _grid.Count; t++)
+                {
+                    int i = f.Heights.Index(_grid.Center(t));
+                    if (!f.Present[i]) { push[t] = float.NaN; continue; }
+                    float r = f.Top[i];
+                    top[t] = r;
+                    float d = float.IsPositiveInfinity(ceiling[t]) ? 0f : Mathf.Min(0f, ceiling[t] - r);
+                    push[t] = Mathf.Max(d, Mathf.Max(f.Thickness - r, -MaxInward));
+                }
+                if (_smoothRadius > 0) Smooth(push, _grid, _smoothRadius);
+                for (int t = 0; t < _grid.Count; t++)
+                    if (!float.IsNaN(push[t])) ceiling[t] = Mathf.Min(ceiling[t], top[t] + push[t] - f.Thickness - Clearance);
+            }
         }
 
         /// <summary>Liczy wypychanie warstwy <paramref name="k"/> nad wierzchem poprzednich; warstwy po kolei od ciała.</summary>
@@ -70,6 +111,13 @@ namespace Strefa.Inventory.Layers
             _below = (float[])_envelope.Clone();
             var f = _layers[k];
             if (f == null || !f.HasHeights) return;
+            if (Mode == LayerFitMode.Flatten)
+            {
+                var flat = _push[k];
+                for (int t = 0; t < _grid.Count; t++)
+                    if (!float.IsNaN(flat[t])) _envelope[t] = Mathf.Max(_envelope[t], f.Top[f.Heights.Index(_grid.Center(t))] + flat[t]);
+                return;
+            }
             var push = _push[k] = new float[_grid.Count];
             var top = new float[_grid.Count];
             for (int t = 0; t < _grid.Count; t++)
@@ -94,7 +142,7 @@ namespace Strefa.Inventory.Layers
         /// </summary>
         public void Raise(IReadOnlyList<Vector2> uv, IReadOnlyList<float> heights, IReadOnlyList<int> triangles)
         {
-            if (uv == null || heights == null || uv.Count != heights.Count) return;
+            if (uv == null || heights == null || uv.Count != heights.Count || Mode == LayerFitMode.Flatten) return;
             int w = _grid.Width, h = _grid.Height;
             // Prostokąt tekseli z podniesieniem (sam stok sięga dalej o najwyższe podniesienie / spadek).
             int bx0 = w, by0 = h, bx1 = -1, by1 = -1;
@@ -183,70 +231,6 @@ namespace Strefa.Inventory.Layers
                         target[i] = Mathf.Max(target[i], ha * wa + hb * wb + hc * wc);
                     }
             }
-        }
-
-        /// <summary>
-        /// Zapamiętuje prawdziwy wierzch dopasowanej rzeczy <paramref name="layer"/> (wysokości wierzchołków po przesunięciu,
-        /// trójkąty w UV ciała, poszerzone o 2 teksele) do <see cref="PokesThrough"/>.
-        /// </summary>
-        public void RecordFitted(int layer, IReadOnlyList<Vector2> uv, IReadOnlyList<float> heights, IReadOnlyList<int> triangles)
-        {
-            if (layer < 0 || layer >= _layers.Count || uv == null || heights == null || uv.Count != heights.Count) return;
-            if (_fitted == null) _fitted = new float[_layers.Count][];
-            int w = _grid.Width, h = _grid.Height;
-            int bx0 = w, by0 = h, bx1 = -1, by1 = -1;
-            for (int i = 0; i < uv.Count; i++)
-            {
-                if (float.IsNaN(heights[i])) continue;
-                _grid.Cell(uv[i], out int cx, out int cy);
-                bx0 = Mathf.Min(bx0, cx); bx1 = Mathf.Max(bx1, cx); by0 = Mathf.Min(by0, cy); by1 = Mathf.Max(by1, cy);
-            }
-            if (bx1 < 0) return;
-            if (_raised == null) { _raised = new float[_grid.Count]; for (int i = 0; i < _raised.Length; i++) _raised[i] = float.NegativeInfinity; }
-            var raw = _raised;
-            RasterMax(raw, uv, heights, triangles);
-            var f = _fitted[layer];
-            if (f == null) { f = _fitted[layer] = new float[_grid.Count]; for (int i = 0; i < f.Length; i++) f[i] = float.NegativeInfinity; }
-            int x0 = Mathf.Max(0, bx0 - 2), x1 = Mathf.Min(w - 1, bx1 + 2), y0 = Mathf.Max(0, by0 - 2), y1 = Mathf.Min(h - 1, by1 + 2);
-            for (int y = y0; y <= y1; y++)
-                for (int x = x0; x <= x1; x++)
-                {
-                    float v = raw[y * w + x];
-                    if (float.IsNegativeInfinity(v)) continue;
-                    for (int dy = -2; dy <= 2; dy++)
-                    {
-                        int yy = y + dy;
-                        if (yy < 0 || yy >= h) continue;
-                        for (int dx = -2; dx <= 2; dx++)
-                        {
-                            int xx = x + dx;
-                            if (xx < 0 || xx >= w) continue;
-                            int i = yy * w + xx;
-                            if (v > f[i]) f[i] = v;
-                        }
-                    }
-                }
-            for (int y = y0; y <= y1; y++)
-                for (int x = x0; x <= x1; x++) raw[y * w + x] = float.NegativeInfinity;
-        }
-
-        /// <summary>Margines przy <see cref="PokesThrough"/> (m): tyle pod wierzchem wyższej rzeczy punkt już się z nim gryzie.</summary>
-        public const float PokeMargin = 0.003f;
-
-        /// <summary>
-        /// Punkt niższej rzeczy na wysokości <paramref name="height"/> wychodzi ponad prawdziwy wierzch którejś wyższej
-        /// (<see cref="RecordFitted"/>) nad tym samym miejscem skóry: przebija ją (koszula u nasady kołnierza kurtki).
-        /// </summary>
-        public bool PokesThrough(int layer, Vector2 uv, float height)
-        {
-            if (_fitted == null || float.IsNaN(height)) return false;
-            int t = _grid.Index(uv);
-            for (int k = Mathf.Max(0, layer + 1); k < _fitted.Length; k++)
-            {
-                var f = _fitted[k];
-                if (f != null && f[t] > float.NegativeInfinity && height > f[t] - PokeMargin) return true;
-            }
-            return false;
         }
 
         /// <summary>Spadek wierzcha wokół podniesienia z <see cref="Raise"/> na teksel (m; 512²: teksel ≈ 4 mm, ok. 50°).</summary>

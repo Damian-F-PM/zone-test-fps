@@ -19,6 +19,17 @@ namespace Strefa.Inventory
         private Mesh _atlasSource;
         private static readonly Dictionary<(Texture2D, Texture2D), LayerField> FieldCache = new Dictionary<(Texture2D, Texture2D), LayerField>();
 
+        /// <summary>Wypychanie wyższych warstw (domyślnie) albo spłaszczanie niższych (do porównania, przełącznik w lustrze).</summary>
+        public LayerFitMode LayerMode { get; private set; } = LayerFitMode.Push;
+
+        /// <summary>Przełącza wypychanie ↔ spłaszczanie i dopasowuje warstwy od nowa.</summary>
+        public void ToggleLayerMode()
+        {
+            LayerMode = LayerMode == LayerFitMode.Push ? LayerFitMode.Flatten : LayerFitMode.Push;
+            _layersDirty = true;
+            OnChanged();
+        }
+
         /// <summary>Stos warstw z ostatniego przebrania (null, gdy żadna rzecz nie ma danych warstw).</summary>
         public LayerStack Layers => _layers;
         /// <summary>Krótki opis ostatniego dopasowania (F3, testy): ile wierzchołków przesuniętych i ukrytych per rzecz.</summary>
@@ -71,7 +82,7 @@ namespace Strefa.Inventory
             }
             // Po kolei od ciała: wypchnięcie rzeczy, potem jej sztywne kawałki (ładownice, pas) podnoszą wierzch dla następnych.
             // Ukrywanie dopiero, gdy cały stos jest policzony (ładownica chowa się pod połą kurtki założonej później).
-            _layers = new LayerStack(fields, deferred: true);
+            _layers = new LayerStack(fields, deferred: true, mode: LayerMode);
             var body = BodyRenderer();
             var atlas = Atlas(body);
             var report = new System.Text.StringBuilder();
@@ -86,7 +97,6 @@ namespace Strefa.Inventory
                     if (r == null) continue;
                     fitted.Add((k, target, r));
                     _layers.Raise(target.BodyUv, LayerFit.RigidHeights(r, _layers, k, target.BodyUv), target.AllTriangles);
-                    if (r.Heights != null) _layers.RecordFitted(k, target.BodyUv, r.Heights, target.AllTriangles);
                 }
             }
             foreach (var (k, target, r) in fitted)
