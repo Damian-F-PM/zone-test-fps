@@ -48,6 +48,13 @@ MonoBehaviour:
     HeightMap: {fileID: 0}
     BodyMask: {fileID: 0}
     BodyUvChannel: 2
+    Open:
+      Shape: rozwarcie
+      ReplacesShapes:
+      - rozpieta
+      HeightMap: {fileID: 0}
+      BodyMask: {fileID: 0}
+      BodyUvChannel: 3
   IntegratedPockets: []
   Category: "G\u0142owa"
   Drapes: []
