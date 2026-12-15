@@ -132,10 +132,13 @@ namespace Strefa.Inventory
             public readonly Dictionary<Pocket, Transform> Anchors = new Dictionary<Pocket, Transform>();
             /// <summary>Skórowane siatki z danymi warstw (generator): wypychane i maskowane przy każdym przebraniu.</summary>
             public readonly List<LayerTarget> Fits = new List<LayerTarget>();
+            /// <summary>Klucze korekcyjne rąk (długie okrycia): ustawiane co klatkę z kierunku ramienia.</summary>
+            public readonly List<CorrectiveBinding> Correctives = new List<CorrectiveBinding>();
 
             public void Destroy()
             {
                 Fits.Clear();
+                Correctives.Clear();
                 foreach (var p in Parts)
                 {
                     if (p == null) continue;
@@ -181,6 +184,7 @@ namespace Strefa.Inventory
             var body = BodyRenderer();
             var surfaces = AttachSkinned(def, body, color);
             foreach (var smr in surfaces) visual.Parts.Add(smr.gameObject);
+            BindCorrectives(def, surfaces, visual.Correctives);
             if (def.LayerData != null && def.LayerData.IsSet)
                 foreach (var smr in surfaces)
                 {

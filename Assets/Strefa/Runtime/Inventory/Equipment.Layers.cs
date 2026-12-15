@@ -272,7 +272,9 @@ namespace Strefa.Inventory
             {
                 if (_shapeNames.Length == 0 || Renderer == null) return Vertices;
                 var weights = new float[_shapeNames.Length];
-                for (int s = 0; s < weights.Length; s++) weights[s] = Renderer.GetBlendShapeWeight(s) * 0.01f;
+                // Klucze korekcyjne rąk zmieniają się co klatkę: dopasowanie warstw liczy bez nich.
+                for (int s = 0; s < weights.Length; s++)
+                    weights[s] = ArmCorrectives.IsCorrective(_shapeNames[s]) ? 0f : Renderer.GetBlendShapeWeight(s) * 0.01f;
                 return LayerVariants.Posed(Vertices, _shapeDeltas, weights);
             }
 

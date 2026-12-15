@@ -75,6 +75,11 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   zostają pod połami (zawias poły ok. 15 cm od środka w generatorze).
 
 ![Rozpięta kurtka na LBV-88: zwykła i rozwarta (przód, skos)](img/warstwy_rozwarcie.jpg)
+- **Klucze korekcyjne rąk** (decyzja Damiana 15.12, „blendshape korekcyjny w grze”; generator PR 43): długie okrycia
+  (szynel `gen_greatcoat`) mają klucze `korekta_reka_<L|P>_<bok|przod|gora>` i w opisie sekcję `korekty`.
+  `Equipment.UpdateCorrectives` (LateUpdate) liczy kierunek UpperArm → LowerArm w układzie postaci, przelicza na układ
+  kończyny [na zewnątrz, przód, góra] (`ArmCorrectives.ToLimb`) i wagi Sheparda (`ArmCorrectives.Weights`, kąt^−2;
+  punkty bez klucza, poza A i ręka w dół, tylko w sumie). Dopasowanie warstw liczy bez tych kluczy.
 - **Przebieralnia warstw** w TestGym (na lewo od zbrojowni, `TestSceneKit.BuildLayerRoom`): szafa z rzeczami z generatora
   (koszula, kurtka, kurtka rozpięta, LBV-88; kategoria „Warstwy (generator)” jest też w zwykłych szafach) i lustro.
   Zadanie: gdzie nosisz LBV (na wierzchu: pod ręką; pod rozpiętą kurtką: zasłonięte; pod zapiętą: zakryte).
@@ -91,7 +96,7 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   `.ubranie.json`; definicje `gen_shirt`, `gen_jacket`, `gen_lbv88`, `gen_jacket_open` (`ItemCatalogBuilder.GeneratorLayers`).
 
 ## Kluczowe klasy
-`LayerOrder`, `LayerVariants`, `WornSet` (`Layered`, `MoveLayer`, `CycleInward`, `RankOf`, `AlwaysLast`), `LayerField`, `LayerStack`,
+`LayerOrder`, `LayerVariants`, `ArmCorrectives`, `Equipment.Correctives.cs`, `WornSet` (`Layered`, `MoveLayer`, `CycleInward`, `RankOf`, `AlwaysLast`), `LayerField`, `LayerStack`,
 `BodyNormalAtlas` (normalne ciała w UV, 256²), `LayerFit`, `Equipment.Layers.cs` (`RefitLayers`, `LayerTarget`),
 `WardrobeMenu.OrderEntries`, `MirrorView.OpenOrder`, `LayerMapImport`.
 
