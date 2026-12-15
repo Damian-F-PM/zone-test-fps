@@ -11,7 +11,8 @@ Uruchom:
    obrót najkrótszą drogą (A-poza → T-poza) i rozciągnięcie do końca odcinka manekina; tułów, szyja i głowa bez zmian.
    Poza wypalona w siatkę.
 4. Wagi MPFB przemianowane na nazwy HumanBodyBones, plus kości skrętu (przedramię, ramię), max 4 kości na wierzchołek.
-   Pacha i bark: udział ramienia w wagach dobrany optymalizacją na 36 pozach ramienia (shoulder_weights.py).
+   Pacha i bark: udział ramienia i kości rękawu (<Strona>SleeveRoot) dobrany optymalizacją na 36 pozach ramienia
+   (shoulder_weights.py).
 5. Głowa i szyja jako osobny obiekt BaseBody_Head (gra ukrywa go przed kamerą FPP).
 """
 import bpy, bmesh, sys, os, math
@@ -159,7 +160,7 @@ for v in me.vertices:
     weights.append(w)
 # Pacha i bark: wagi MPFB dają pod pachą przejście ramię/tułów zbyt ostre (odwrócone trójkąty, rozciąganie do 2,7×
 # przy ręce w przód). Udział ramienia przy barku dobiera optymalizacja na siatce póz ramienia.
-weights = optimize_shoulder_weights(me, weights)
+weights = optimize_shoulder_weights(me, weights, sleeve=False)  # skóra bez wag kości rękawu: z nimi pacha wyszła gorzej
 for i, w in enumerate(weights):
     top = sorted(w.items(), key=lambda kv: -kv[1])[:4]
     s = sum(x for _, x in top)
@@ -178,7 +179,7 @@ for o in list(bpy.data.objects):
     if o is not human:
         bpy.data.objects.remove(o, do_unlink=True)
 
-# --- Nowy szkielet = manekin (nazwy HumanBodyBones, T-poza) + kości skrętu.
+# --- Nowy szkielet = manekin (nazwy HumanBodyBones, T-poza) + kości skrętu i rękawu.
 adata = bpy.data.armatures.new('Armature')
 arm = bpy.data.objects.new('Armature', adata)
 bpy.context.scene.collection.objects.link(arm)

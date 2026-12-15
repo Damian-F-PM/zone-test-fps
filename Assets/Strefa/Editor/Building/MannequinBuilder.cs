@@ -7,7 +7,7 @@ namespace Strefa.Editor.Building
 {
     /// <summary>
     /// Manekin z klocków na pełnym szkielecie Unity Humanoid: 4 kręgi, szyja, głowa, obojczyki, ręce, nogi
-    /// i palce po 3 człony (52 kości) plus kości skrętu ramion (<see cref="ArmTwist"/>, poza Humanoid). T-poza, przód = +Z.
+    /// i palce po 3 człony (52 kości) plus kości skrętu ramion (<see cref="ArmTwist"/>) i rękawu (<see cref="SleeveRoots"/>), poza Humanoid. T-poza, przód = +Z.
     /// Nazwy kości = nazwy HumanBodyBones.
     /// Dowolny inny model humanoidalny można podmienić, bo kod korzysta tylko z mapowania Humanoid.
     /// </summary>
@@ -60,7 +60,35 @@ namespace Strefa.Editor.Building
                 var t = new GameObject(twist.Name).transform;
                 t.SetParent(shape, false);
             }
+
+            // Kości rękawu (SleeveRoots, kontrakt z generatorem ubrań): dzieci stawu obojczyka (nie kształtu, żeby skala
+            // obojczyka ich nie ścinała), w stawie ramienia, w T-pozie bez obrotu, jak staw ramienia.
+            foreach (var sleeve in SleeveRoots.Bones)
+            {
+                var s = new GameObject(sleeve.Name).transform;
+                s.SetParent(created[sleeve.Shoulder], false);
+                s.localPosition = created[sleeve.UpperArm].localPosition;
+            }
             return root;
+        }
+
+        /// <summary>Komponent kości rękawu skonfigurowany na kościach szkieletu <paramref name="root"/> (wywołać w T-pozie).</summary>
+        public static SleeveRoots AddSleeveRoots(GameObject root)
+        {
+            int n = SleeveRoots.Bones.Count;
+            var sleeves = new Transform[n];
+            var upper = new Transform[n];
+            var lower = new Transform[n];
+            for (int i = 0; i < n; i++)
+            {
+                var def = SleeveRoots.Bones[i];
+                sleeves[i] = FindDeep(root.transform, def.Name);
+                upper[i] = FindBone(root, def.UpperArm);
+                lower[i] = FindBone(root, def.LowerArm);
+            }
+            var component = root.AddComponent<SleeveRoots>();
+            component.Configure(sleeves, upper, lower);
+            return component;
         }
 
         /// <summary>Komponent skrętu ramion skonfigurowany na kościach szkieletu <paramref name="root"/>.</summary>

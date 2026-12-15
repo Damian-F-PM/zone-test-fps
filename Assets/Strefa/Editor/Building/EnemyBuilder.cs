@@ -97,6 +97,7 @@ namespace Strefa.Editor.Building
             var bodyModel = BodyMeshBinder.LoadBaseBody();
             var enemy = MannequinBuilder.Build(name, bodyMaterial, boxes: bodyModel == null);
             if (bodyModel != null) BodyMeshBinder.Attach(enemy, bodyModel, bodyMaterial, saveAssets: true);
+            MannequinBuilder.AddSleeveRoots(enemy); // w T-pozie; okrycia z rękawami mają wagi na kościach rękawu
             var animator = enemy.AddComponent<Animator>();
             animator.avatar = avatar != null ? avatar : MannequinBuilder.BuildAvatar(enemy);
             animator.applyRootMotion = false;

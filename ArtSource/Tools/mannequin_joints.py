@@ -59,3 +59,13 @@ for side in ('Left', 'Right'):
         TAIL[twist] = TAIL[bone]
         J[twist] = J[bone]
         TWIST[twist] = (bone, near_end)
+# Kości rękawu (nie Humanoid, kontrakt z generatorem ubrań): dziecko obojczyka, głowa w stawie ramienia, orientacja jak
+# ramię, długość połowy ramienia. W grze SleeveRoots obraca je o połowę wychylenia ramienia względem obojczyka.
+SLEEVE = {}
+for side in ('Left', 'Right'):
+    name = side + 'SleeveRoot'
+    PARENT[name] = side + 'Shoulder'
+    J[name] = J[side + 'UpperArm']
+    J[name + 'Tip'] = (J[side + 'UpperArm'] + J[side + 'LowerArm']) / 2
+    TAIL[name] = name + 'Tip'
+    SLEEVE[name] = side + 'UpperArm'

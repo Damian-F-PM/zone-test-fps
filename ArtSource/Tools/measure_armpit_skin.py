@@ -44,6 +44,13 @@ def ustaw(poza):
         R = obrot_miedzy(t-h, POZY[poza][s]); T = np.eye(4); T[:3,:3] = R; T[:3,3] = h-R@h
         pb.matrix = Matrix(T.tolist()) @ pb.matrix
         bpy.context.view_layer.update()
+        # Kość rękawu (jeśli jest): połowa wychylenia ramienia wokół stawu, jak SleeveRoots w grze.
+        sl = ARM.pose.bones.get(k.replace("UpperArm", "SleeveRoot"))
+        if sl is not None:
+            u = (t-h)/np.linalg.norm(t-h); d = POZY[poza][s]/np.linalg.norm(POZY[poza][s])
+            Rh = obrot_miedzy(u, u+d); T2 = np.eye(4); T2[:3,:3] = Rh; T2[:3,3] = h-Rh@h
+            sl.matrix = Matrix(T2.tolist()) @ sl.matrix
+            bpy.context.view_layer.update()
 
 def wsp(o):
     dg = bpy.context.evaluated_depsgraph_get(); oe = o.evaluated_get(dg); me = oe.to_mesh()
