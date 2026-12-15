@@ -119,9 +119,9 @@ namespace Strefa.Inventory
         {
             var data = def != null ? def.LayerData : null;
             if (data == null || !data.IsSet) return null;
-            var key = open ? (data.Open.HeightMap, data.Open.BodyMask) : (data.HeightMap, data.BodyMask);
+            var key = LayerVariants.Maps(data, open);
             if (!FieldCache.TryGetValue(key, out var field))
-                FieldCache[key] = field = LayerField.FromTextures(data.HeightMap, data.BodyMask);
+                FieldCache[key] = field = LayerField.FromTextures(key.Height, key.Mask);
             return field;
         }
 

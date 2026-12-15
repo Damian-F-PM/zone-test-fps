@@ -41,6 +41,22 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void OpenStateUsesVariantMaps()
+        {
+            var open = new Texture2D(1, 1);
+            try
+            {
+                var data = new WearableLayerData { HeightMap = _map, BodyMask = _map, Open = new WearableLayerVariant { HeightMap = open, BodyMask = open } };
+                Assert.AreSame(open, LayerVariants.Maps(data, true).Height);
+                Assert.AreSame(open, LayerVariants.Maps(data, true).Mask);
+                Assert.AreSame(_map, LayerVariants.Maps(data, false).Height);
+                data.Open = new WearableLayerVariant();
+                Assert.AreSame(_map, LayerVariants.Maps(data, true).Height, "bez wariantu zwykłe mapy");
+            }
+            finally { Object.DestroyImmediate(open); }
+        }
+
+        [Test]
         public void FitOnPosedShapeWritesDifferenceToMesh()
         {
             var v = new[] { Vector3.zero, Vector3.right };

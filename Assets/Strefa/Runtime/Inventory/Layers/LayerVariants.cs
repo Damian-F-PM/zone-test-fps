@@ -25,6 +25,11 @@ namespace Strefa.Inventory
             return false;
         }
 
+        /// <summary>Mapy warstw w danym stanie: wariantu „rozwarcie”, gdy włączony, inaczej zwykłe (wysokość, maska ciała).</summary>
+        public static (Texture2D Height, Texture2D Mask) Maps(WearableLayerData data, bool open) =>
+            data == null ? (null, null)
+            : open && data.Open != null && data.Open.IsSet ? (data.Open.HeightMap, data.Open.BodyMask) : (data.HeightMap, data.BodyMask);
+
         /// <summary>Położenia, które pokaże GPU: siatka plus klucze kształtu z wagami 0..1.</summary>
         public static Vector3[] Posed(Vector3[] vertices, IReadOnlyList<Vector3[]> deltas, IReadOnlyList<float> weights)
         {

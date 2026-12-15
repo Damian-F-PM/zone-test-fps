@@ -104,6 +104,19 @@ namespace Strefa.Tests
                 Assert.IsTrue(d.LayerData.HeightMap.isReadable, $"{id}: mapa czytelna (LayerMapImport)");
                 Assert.AreEqual(2, d.LayerData.BodyUvChannel);
             }
+            // Kurtka rozpięta ma wariant „rozwarcie”: mapy, kanał UV z opisu i klucz kształtu w prefabie (BodyMeshBinder go przenosi).
+            var open = _c.Get<WearableDefinition>("gen_jacket_open");
+            Assert.IsTrue(open.LayerData.Open.IsSet, "mapy .rozwarcie.*");
+            Assert.AreNotSame(open.LayerData.HeightMap, open.LayerData.Open.HeightMap);
+            Assert.AreEqual(3, open.LayerData.Open.BodyUvChannel);
+            Assert.IsNotNull(open.Model, "prefab kurtki rozpiętej");
+            var smrs = open.Model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            Assert.IsTrue(smrs.Any(r => r.sharedMesh != null && r.sharedMesh.GetBlendShapeIndex("rozwarcie") >= 0), "klucz kształtu rozwarcie w prefabie");
+            var uv3 = new System.Collections.Generic.List<Vector2>();
+            var main = smrs.First(r => r.sharedMesh != null && r.sharedMesh.GetBlendShapeIndex("rozwarcie") >= 0).sharedMesh;
+            main.GetUVs(3, uv3);
+            Assert.AreEqual(main.vertexCount, uv3.Count, "kanał UVCiala_rozwarcie");
+            Assert.IsFalse(_c.Get<WearableDefinition>("gen_jacket").LayerData.Open.IsSet, "zapinana kurtka bez wariantu");
             var w = new WornSet();
             var wardrobe = _c.Items.OfType<WearableDefinition>().ToList();
             Assert.IsFalse(WardrobeMenu.Categories(wardrobe, w.Layered).Contains(WardrobeMenu.OrderCategory));
