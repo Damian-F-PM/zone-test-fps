@@ -139,6 +139,7 @@ MonoBehaviour:
       HeightMap: {fileID: 0}
       BodyMask: {fileID: 0}
       BodyUvChannel: 3
+  Correctives: []
   FixedPockets: []
   MountSlots: []
   references:

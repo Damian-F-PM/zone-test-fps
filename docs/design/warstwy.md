@@ -21,7 +21,20 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 - **Kieszenie po przestawieniu**: dla przestawionych par liczy się kolejność (kamizelka pod zapiętą kurtką ma zakryte
   ładownice). Okrycie wierzchnie (rozpięta kurtka, płaszcz) dalej tylko zasłania (szukanie 3× wolniej). Pary nieruszone
   liczą się jak dotąd z warstw pokrycia (`WornSet.IsCovered`).
-- **Wypychanie** (`LayerStack`): przy każdym przebraniu, w siatce UV ciała 512², warstwa po warstwie od ciała
+- **Nakładanie** (domyślne, Damian 15.12: „ubrania robią overlapping i przykrywają się nawzajem… nie zwiększać rozmiar,
+  taśmy od szpeju bezpośrednio na ubraniach”; `LayerFitMode.Overlap`): ubrania i okrycia zostają w kształcie z eksportu,
+  tylko maska chowa to, co pod nimi. Dopasowuje się sam szpej (pancerz, oporządzenie, plecak: `LayerVariants.Conforms`):
+  schodzi o tyle, o ile pod nim ubyło od eksportu (E − G, nie niżej niż do kontaktu), a wychodzi tylko do kontaktu
+  (`LayerStack.Offset`); klamry i taśmy na panelu idą razem z panelem (sam kontakt wciskał je w panele).
+  G szpeju liczy się nie niżej niż R − 2 cm (`GearOwnMax`: klamry poza podkładem miały G = 0 i wisiały), a wierzchołki
+  bez wartości w mapie idą za sąsiadami po siatce (`LayerFit.SmoothDisplacement`, wypełnienie).
+  Szpej pod nieruchomym ubraniem wyżej (poła rozpiętej kurtki) chowa się wierzchołkami tam, gdzie poła leży w mapie
+  (`LayerStack.UnderFixedAbove`): nic nie przebija pół, w rozpięciu widać ładownice, przecięte brzegiem poły. Rozpięta kurtka nad szpejem
+  nie rośnie, tylko się rozwiera (niżej). Wypychanie i spłaszczanie zostają w lustrze do porównania.
+
+![Nakładanie: LBV pod rozwartą kurtką, LBV na kurtce, LBV na koszuli](img/warstwy_nakladanie.jpg)
+
+- **Wypychanie** (do porównania; `LayerStack`): przy każdym przebraniu, w siatce UV ciała 512², warstwa po warstwie od ciała
   (`Build`). E = wierzch tego, co już leży pod rzeczą (po ich przesunięciu). Rzecz przesuwa się wzdłuż normalnej ciała
   (`LayerStack.Offset`): na zewnątrz dokładnie tyle, żeby jej spód (R − 3 mm) nie wszedł w to, co pod nią (+ 2 mm luzu);
   gdy ma miejsce, schodzi o E − G (pod spodem mniej niż przy eksporcie: kamizelka z eksportu na kurtce schodzi na samą
@@ -49,7 +62,7 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   ciała z mniejszą liczbą trójkątów; powłoki z kodu budują się na oryginale). Zrobione na CPU przy przebraniu, nie
   w shaderze: działa z każdym materiałem (także z przyszłym shaderem pikselującym).
 - **Spłaszczanie** (do porównania, prośba Damiana 15.12; `LayerFitMode.Flatten`, lustro → „Kolejność warstw” → ostatni
-  wpis „Dopasowanie: …”, F3 dopisuje „(spłaszczanie)”): od wierzchu do ciała, rzecz na wierzchu zostaje jak w eksporcie,
+  wpis „Dopasowanie: …” przełącza nakładanie → wypychanie → spłaszczanie, F3 dopisuje tryb): od wierzchu do ciała, rzecz na wierzchu zostaje jak w eksporcie,
   nic nie wychodzi na zewnątrz: rzecz schodzi tam, gdzie pod nią jest mniej niż przy eksporcie, a każda niższa tak,
   żeby jej wierzch był pod spodem rzeczy wyżej (R − grubość − 2 mm), nie niżej niż do skóry.
   Sztywne kawałki się nie spłaszczają (idą za zaczepem); ładownica pod połą chowa się już od ćwierci, kawałek siatki od
@@ -62,6 +75,11 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   zostają pod połami (zawias poły ok. 15 cm od środka w generatorze).
 
 ![Rozpięta kurtka na LBV-88: zwykła i rozwarta (przód, skos)](img/warstwy_rozwarcie.jpg)
+- **Klucze korekcyjne rąk** (decyzja Damiana 15.12, „blendshape korekcyjny w grze”; generator PR 43): długie okrycia
+  (szynel `gen_greatcoat`) mają klucze `korekta_reka_<L|P>_<bok|przod|gora>` i w opisie sekcję `korekty`.
+  `Equipment.UpdateCorrectives` (LateUpdate) liczy kierunek UpperArm → LowerArm w układzie postaci, przelicza na układ
+  kończyny [na zewnątrz, przód, góra] (`ArmCorrectives.ToLimb`) i wagi Sheparda (`ArmCorrectives.Weights`, kąt^−2;
+  punkty bez klucza, poza A i ręka w dół, tylko w sumie). Dopasowanie warstw liczy bez tych kluczy.
 - **Przebieralnia warstw** w TestGym (na lewo od zbrojowni, `TestSceneKit.BuildLayerRoom`): szafa z rzeczami z generatora
   (koszula, kurtka, kurtka rozpięta, LBV-88; kategoria „Warstwy (generator)” jest też w zwykłych szafach) i lustro.
   Zadanie: gdzie nosisz LBV (na wierzchu: pod ręką; pod rozpiętą kurtką: zasłonięte; pod zapiętą: zakryte).
@@ -78,12 +96,14 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   `.ubranie.json`; definicje `gen_shirt`, `gen_jacket`, `gen_lbv88`, `gen_jacket_open` (`ItemCatalogBuilder.GeneratorLayers`).
 
 ## Kluczowe klasy
-`LayerOrder`, `LayerVariants`, `WornSet` (`Layered`, `MoveLayer`, `CycleInward`, `RankOf`, `AlwaysLast`), `LayerField`, `LayerStack`,
+`LayerOrder`, `LayerVariants`, `ArmCorrectives`, `Equipment.Correctives.cs`, `WornSet` (`Layered`, `MoveLayer`, `CycleInward`, `RankOf`, `AlwaysLast`), `LayerField`, `LayerStack`,
 `BodyNormalAtlas` (normalne ciała w UV, 256²), `LayerFit`, `Equipment.Layers.cs` (`RefitLayers`, `LayerTarget`),
 `WardrobeMenu.OrderEntries`, `MirrorView.OpenOrder`, `LayerMapImport`.
 
 ## Otwarte kwestie
-- Rozwarta kurtka odsłania tylko przednie ładownice LBV-88; boczne i dolne nadal pod połami (szerzej = zmiana w generatorze). Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
+- Ładownice przy brzegu poły są przecięte trójkątami (schodkowy brzeg za połą).
+- Klamry przy naramiennikach LBV na samej koszuli częściowo w panelu; na kurtce taśma przecina klamrę.
+- Pas LBV na samej koszuli odstaje od bioder (najbardziej z tyłu). Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
 - Na barkach rozpiętej kurtki zostają drobne wgniecenia i wąskie szczeliny przy kołnierzu.
 - Spłaszczanie pod rozpiętą kurtką: brzegi paneli LBV i dolne taśmy z klamerkami przebijają poły (sztywne kawałki
   nie spłaszczają się); w porównaniu z Unity wypychanie wygląda lepiej i zostaje domyślne.

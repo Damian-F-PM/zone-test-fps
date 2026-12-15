@@ -662,6 +662,9 @@ namespace Strefa.Body
                 Quaternion rGoalRot = Quaternion.identity;
                 bool rightHasTask = rGrip < 1f && weapon.RightHandGoal != null && weapon.RightHandGoal.TryGetRightHandGoal(out rGoalPos, out rGoalRot);
                 if (rightHasTask) { rFreePos = rGoalPos; rFreeRot = rGoalRot; }
+                // Wolna ręka bez zadania: łokieć z boku i z tyłu (ramię nie skręca się do przodu).
+                else if (rGrip < 1f && rightElbowHint != null && rightElbowHint.parent != null && RightElbowHintWeight <= 0f)
+                    rHint = Vector3.Lerp(rightElbowHint.parent.TransformPoint(posture.FreeRightElbow), rHint, rGrip);
                 // Nadgarstek tam, gdzie wnętrze dłoni obejmuje walec chwytu (knykieć wskazującego w punkcie chwytu).
                 Quaternion rHandGrip = HandGripMath.DiagonalPistolGrip(rig.RightGrip.rotation, rig.transform.up, RightGripDiagonal);
                 // Obrót wokół środka chwytu w dłoni (palec środkowy), nie knykcia wskazującego: dół dłoni nie ucieka przed chwyt.
@@ -688,6 +691,9 @@ namespace Strefa.Body
                     restRot = goalRot;
                 }
                 Vector3 lHint = leftElbowHint != null ? leftElbowHint.position : leftLowerArm.position + body * Vector3.down;
+                // Wolna ręka bez zadania: łokieć z boku i z tyłu (biegun chwytu skręcał wolne ramię o ok. 100°).
+                if (!leftHasTask && lw < 1f && leftElbowHint != null && leftElbowHint.parent != null)
+                    lHint = Vector3.Lerp(leftElbowHint.parent.TransformPoint(posture.FreeLeftElbow), lHint, lw);
                 if (LeftElbowHintWeight > 0f) lHint = Vector3.Lerp(lHint, LeftElbowHintOverride, LeftElbowHintWeight);
                 // Wypoczęta dłoń sięga dalej po łożu, ale tylko na tyle, na ile pozwala długość ręki.
                 float leftArm = Vector3.Distance(leftUpperArm.position, leftLowerArm.position) + Vector3.Distance(leftLowerArm.position, leftHand.position);

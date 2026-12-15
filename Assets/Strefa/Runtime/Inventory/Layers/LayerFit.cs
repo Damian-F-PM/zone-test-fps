@@ -132,7 +132,11 @@ namespace Strefa.Inventory.Layers
                     if (parts != null) foreach (var part in parts) foreach (int i in part) rigid[i] = true;
                     var node = new int[n];
                     int nodes = Weld(vertices, node);
-                    if (smoothIterations > 0) SmoothDisplacement(disp, triangles, rigid, smoothIterations, node, nodes);
+                    // Wierzchołki bez wartości w mapie (dziura w mapie, klamra poza obrysem) idą za sąsiadami po siatce,
+                    // zamiast zostać na wysokości z eksportu (wisiały przed koszulą, gdy reszta LBV zeszła).
+                    var unknown = new bool[n];
+                    for (int i = 0; i < n; i++) unknown[i] = !found[i] && !rigid[i];
+                    SmoothDisplacement(disp, triangles, rigid, smoothIterations, node, nodes, unknown);
                     Untangle(disp, vertices, triangles, rigid, node, nodes);
                 }
                 var moved = new Vector3[n];
@@ -188,6 +192,9 @@ namespace Strefa.Inventory.Layers
             return values[values.Count / 2];
         }
 
+        /// <summary>Kawałek krótszy niż to (m) to klamra albo okucie: pod połą chowa się przy <see cref="SmallPartCoveredShare"/>.</summary>
+        public const float SmallPart = 0.06f, SmallPartCoveredShare = 0.25f;
+
         /// <summary>
         /// Maska warstw dla wyniku <see cref="Fit"/>: wierzchołek ukryty pod maską ciała wyższej rzeczy; sztywny kawałek
         /// w całości, gdy ukryta jest większość jego wierzchołków albo (z wysokościami) gdy prawie cały leży pod wierzchem
@@ -200,15 +207,21 @@ namespace Strefa.Inventory.Layers
             bool masks = stack.AnyMaskAbove(layer);
             bool surfaces = result.Heights != null && result.Parts != null && layer + 1 < stack.Built;
             result.Hidden = null; result.HiddenCount = 0;
-            if (!masks && !surfaces) return;
+            if (!masks && !surfaces && !(stack.Mode == LayerFitMode.Overlap && layer + 1 < stack.Count)) return;
             var hidden = new bool[n];
             if (masks) for (int i = 0; i < n; i++) hidden[i] = stack.HiddenAt(layer, bodyUv[i]);
+            // Nakładanie: pod nieruchomą połą (miękkie wierzchołki od razu, sztywne kawałki w całości niżej).
+            var underFixed = new bool[n];
+            for (int i = 0; i < n; i++) underFixed[i] = stack.UnderFixedAbove(layer, bodyUv[i]);
+            var inPart = new bool[n];
             if (result.Parts != null)
                 foreach (var part in result.Parts)
                 {
-                    int h = 0, covered = 0, known = 0;
+                    int h = 0, covered = 0, known = 0, fixedCover = 0;
                     foreach (int i in part)
                     {
+                        inPart[i] = true;
+                        if (underFixed[i]) fixedCover++;
                         if (hidden[i]) h++;
                         if (!surfaces || float.IsNaN(result.Heights[i])) continue;
                         known++;
@@ -218,14 +231,19 @@ namespace Strefa.Inventory.Layers
                     {
                         // Długi sztywny kawałek (pas): chowa się tam, gdzie leży pod połą, i widać go w rozpięciu.
                         foreach (int i in part)
-                            hidden[i] = hidden[i] || (!float.IsNaN(result.Heights[i]) && Covered(stack, layer, bodyUv[i], result.Heights[i], true));
+                            hidden[i] = hidden[i] || underFixed[i] || (!float.IsNaN(result.Heights[i]) && Covered(stack, layer, bodyUv[i], result.Heights[i], true));
                         continue;
                     }
                     bool flat = stack.Mode == LayerFitMode.Flatten;
                     float share = result.WholeRigid ? (flat ? FlattenCoveredShare : WholeRigidCoveredShare) : (flat ? WholeRigidCoveredShare : RigidCoveredShare);
-                    bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count);
+                    // Mały kawałek (klamra) pod nieruchomą połą chowa się już przy ćwierci pod nią (inaczej przebijał połę).
+                    float fixedShare = fixedCover > 0 && Extent(result, part) < SmallPart ? SmallPartCoveredShare : share;
+                    bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count) || fixedCover >= fixedShare * part.Count;
                     foreach (int i in part) hidden[i] = all;
                 }
+            // Nakładanie: miękki szpej (panele, taśmy, klamry na nich) pod nieruchomą połą chowa się wierzchołkami; sztywne
+            // ładownice tylko w całości (cięte po wierzchołkach traciły klapki w rozpięciu).
+            for (int i = 0; i < n; i++) if (!inPart[i]) hidden[i] = hidden[i] || underFixed[i];
             for (int i = 0; i < n; i++) if (hidden[i]) result.HiddenCount++;
             if (result.HiddenCount > 0) result.Hidden = hidden;
         }
@@ -325,13 +343,19 @@ namespace Strefa.Inventory.Layers
         /// Wygładzanie wektorów przesunięcia po krawędziach siatki (Laplace, λ = 0,5); wierzchołki w tym samym miejscu
         /// są jednym węzłem, sztywne kawałki się nie zmieniają.
         /// </summary>
-        private static void SmoothDisplacement(Vector3[] disp, IReadOnlyList<int> triangles, bool[] rigid, int iterations, int[] node, int count)
+        private static void SmoothDisplacement(Vector3[] disp, IReadOnlyList<int> triangles, bool[] rigid, int iterations, int[] node, int count,
+            bool[] unknown = null)
         {
             int n = disp.Length;
             var value = new Vector3[count];
             var members = new int[count];
             var locked = new bool[count];
-            for (int i = 0; i < n; i++) { value[node[i]] += disp[i]; members[node[i]]++; locked[node[i]] |= rigid[i]; }
+            var known = new bool[count];
+            for (int i = 0; i < n; i++)
+            {
+                if (unknown != null && unknown[i]) continue;
+                value[node[i]] += disp[i]; members[node[i]]++; locked[node[i]] |= rigid[i]; known[node[i]] = true;
+            }
             for (int k = 0; k < count; k++) if (members[k] > 0) value[k] /= members[k];
             // Sąsiedzi w jednej tablicy (CSR): każda krawędź trójkąta w obie strony.
             var degree = new int[count + 1];
@@ -352,6 +376,26 @@ namespace Strefa.Inventory.Layers
                 adj[fill[c]++] = a; adj[fill[c]++] = b;
             }
             var next = new Vector3[count];
+            // Wypełnienie: węzły bez wartości dostają średnią znanych sąsiadów, front po froncie (do skutku).
+            if (unknown != null)
+            {
+                var front = new List<int>();
+                for (bool grew = true; grew;)
+                {
+                    grew = false;
+                    front.Clear();
+                    for (int k = 0; k < count; k++)
+                    {
+                        if (known[k]) continue;
+                        var sum = Vector3.zero; int c = 0;
+                        for (int e = start[k]; e < start[k + 1]; e++) if (known[adj[e]]) { sum += value[adj[e]]; c++; }
+                        if (c == 0) continue;
+                        next[k] = sum / c;
+                        front.Add(k);
+                    }
+                    foreach (int k in front) { value[k] = next[k]; known[k] = true; grew = true; }
+                }
+            }
             for (int it = 0; it < iterations; it++)
             {
                 for (int k = 0; k < count; k++)

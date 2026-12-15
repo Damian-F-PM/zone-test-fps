@@ -22,6 +22,10 @@ namespace Strefa.Body
         public float Blade = 30f;
         [Tooltip("Prawy łokieć przy boku z kolbą w ramieniu: punkt bieguna łokcia względem górnej klatki (m; x w prawo, y w górę, z do przodu).")]
         public Vector3 TuckedRightElbow = new Vector3(0.28f, -0.60f, -0.05f);
+        [Tooltip("Wolna, opuszczona ręka (bez chwytu i zadania): punkt bieguna łokcia względem górnej klatki (m), z boku i z tyłu. " +
+                 "Biegun chwytu (25 cm przed klatką) skręcał wolne lewe ramię o ok. 100° i rękaw okrycia razem z nim.")]
+        public Vector3 FreeLeftElbow = new Vector3(-0.35f, -0.35f, -0.30f);
+        public Vector3 FreeRightElbow = new Vector3(0.35f, -0.35f, -0.30f);
         [Tooltip("Patrząc w dół tułów prostuje się: skręt postawy skośnej maleje od tego kąta w dół (stopnie)…")]
         public float StraightenStartPitch = 30f;
         [Tooltip("…do zera przy tym kącie (stopnie). W celowaniu przez przyrządy skręt zostaje.")]

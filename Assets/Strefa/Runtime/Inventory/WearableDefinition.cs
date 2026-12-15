@@ -26,6 +26,8 @@ namespace Strefa.Inventory
         [Tooltip("Dane warstw z generatora ubrań (mapa wysokości i maska ciała w UV ciała): rzecz wypycha się nad to, co pod nią, " +
                  "i chowa niższe warstwy tam, gdzie leży na nich.")]
         public WearableLayerData LayerData = new WearableLayerData();
+        [Tooltip("Blendshape'y korekcyjne rąk (długie okrycia z generatora, sekcja korekty): wagi co klatkę z kierunku ramienia.")]
+        public List<CorrectiveSet> Correctives = new List<CorrectiveSet>();
 
         /// <summary>Kieszenie, które element ma od razu (wszyte lub komory). Sloty montażowe osobno.</summary>
         public abstract IEnumerable<PocketSpec> BuiltInPockets();

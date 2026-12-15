@@ -789,7 +789,7 @@ namespace Strefa.Editor.Inventory
         /// <summary>Kategoria w lustrze rzeczy z generatora ubrań (warstwy dynamiczne: wypychanie i maska warstw).</summary>
         public const string GeneratorCategory = "Warstwy (generator)";
         /// <summary>Rzeczy z generatora ubrań w przebieralni warstw (Id, model w Art/Characters/Wearables).</summary>
-        public static readonly string[] GeneratorLayerIds = { "gen_shirt", "gen_jacket", "gen_lbv88", "gen_jacket_open" };
+        public static readonly string[] GeneratorLayerIds = { "gen_shirt", "gen_jacket", "gen_lbv88", "gen_jacket_open", "gen_greatcoat" };
 
         /// <summary>
         /// Rzeczy z generatora ubrań (repo generator-ubran, eksport z mapą wysokości i maską ciała): koszula, kurtka, LBV-88,
@@ -820,10 +820,13 @@ namespace Strefa.Editor.Inventory
                         BodyUvChannel = VariantUvChannel($"{folder}{model}.ubranie.json", "rozwarcie", 3),
                     },
                 };
+                d.Correctives = Correctives($"{folder}{model}.ubranie.json");
                 return d;
             }
             Gen("gen_shirt", "Koszula (generator)", "Gen_Koszula", 0.4f, "Clothing.Shirt", new Color(0.58f, 0.55f, 0.44f), WearLayer.Clothing, 1f, torso);
             Gen("gen_jacket", "Kurtka (generator)", "Gen_Kurtka", 1.2f, "Clothing.Jacket", new Color(0.30f, 0.34f, 0.24f), WearLayer.Outer, 2f, torso);
+            // Szynel: długie okrycie z kluczami korekcyjnymi rąk (generator 0.7.x, korekty), okrycie wierzchnie.
+            Gen("gen_greatcoat", "Szynel (generator)", "Gen_Szynel", 2.5f, "Clothing.Overcoat", new Color(0.33f, 0.31f, 0.27f), WearLayer.Overcoat, 3f, torso);
             var lbv = Gen("gen_lbv88", "LBV-88 (generator)", "Gen_LBV88", 0.8f, "Gear.ChestRig", new Color(0.40f, 0.37f, 0.27f), WearLayer.Gear, 0.3f,
                 BodyZone.Chest, BodyZone.Abdomen, BodyZone.Back);
             lbv.IntegratedPockets = new List<PocketSpec>
@@ -840,6 +843,30 @@ namespace Strefa.Editor.Inventory
                 new DrapeRegion(BodyZone.Abdomen, -1f, -0.07f), new DrapeRegion(BodyZone.Abdomen, 0.07f, 1f),
                 new DrapeRegion(BodyZone.Back), new DrapeRegion(BodyZone.LeftArm), new DrapeRegion(BodyZone.RightArm),
             };
+        }
+
+        [System.Serializable] private class OpisJson { public KorektyJson korekty; }
+        [System.Serializable] private class KorektyJson { public float wykladnik = 2f; public List<RekaJson> rece; }
+        [System.Serializable] private class RekaJson { public string kosc; public List<PunktJson> punkty; }
+        [System.Serializable] private class PunktJson { public string ksztalt; public float[] kierunek; }
+
+        /// <summary>Klucze korekcyjne rąk z opisu generatora (sekcja korekty); pusta lista, gdy brak.</summary>
+        private static List<CorrectiveSet> Correctives(string jsonPath)
+        {
+            var result = new List<CorrectiveSet>();
+            if (!System.IO.File.Exists(jsonPath)) return result;
+            var opis = JsonUtility.FromJson<OpisJson>(System.IO.File.ReadAllText(jsonPath));
+            if (opis?.korekty?.rece == null) return result;
+            foreach (var r in opis.korekty.rece)
+            {
+                if (r?.punkty == null || !System.Enum.TryParse<HumanBodyBones>(r.kosc, out var bone)) continue;
+                var set = new CorrectiveSet { Bone = bone, Exponent = opis.korekty.wykladnik };
+                foreach (var p in r.punkty)
+                    if (p?.kierunek != null && p.kierunek.Length == 3)
+                        set.Points.Add(new CorrectivePoint { Shape = p.ksztalt ?? "", Direction = new Vector3(p.kierunek[0], p.kierunek[1], p.kierunek[2]) });
+                if (set.Points.Count > 0) result.Add(set);
+            }
+            return result;
         }
 
         /// <summary>Kanał UV ciała wariantu z opisu generatora (maska_ciala.warianty.&lt;nazwa&gt;.kanal); domyślny, gdy brak.</summary>

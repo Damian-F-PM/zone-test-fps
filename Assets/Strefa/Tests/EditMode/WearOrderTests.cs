@@ -117,6 +117,13 @@ namespace Strefa.Tests
             main.GetUVs(3, uv3);
             Assert.AreEqual(main.vertexCount, uv3.Count, "kanał UVCiala_rozwarcie");
             Assert.IsFalse(_c.Get<WearableDefinition>("gen_jacket").LayerData.Open.IsSet, "zapinana kurtka bez wariantu");
+            // Szynel: klucze korekcyjne rąk z opisu (obie ręce, 5 punktów) i w prefabie.
+            var coat = _c.Get<WearableDefinition>("gen_greatcoat");
+            Assert.AreEqual(2, coat.Correctives.Count, "korekty: dwie ręce");
+            Assert.AreEqual(5, coat.Correctives[0].Points.Count);
+            Assert.AreEqual(HumanBodyBones.LeftUpperArm, coat.Correctives[0].Bone);
+            Assert.IsTrue(coat.Model.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Any(r => r.sharedMesh != null && r.sharedMesh.GetBlendShapeIndex("korekta_reka_L_gora") >= 0), "klucz korekcyjny w prefabie");
             var w = new WornSet();
             var wardrobe = _c.Items.OfType<WearableDefinition>().ToList();
             Assert.IsFalse(WardrobeMenu.Categories(wardrobe, w.Layered).Contains(WardrobeMenu.OrderCategory));
