@@ -207,12 +207,18 @@ namespace Strefa.Inventory.Layers
             if (!masks && !surfaces && !(stack.Mode == LayerFitMode.Overlap && layer + 1 < stack.Count)) return;
             var hidden = new bool[n];
             if (masks) for (int i = 0; i < n; i++) hidden[i] = stack.HiddenAt(layer, bodyUv[i]);
+            // Nakładanie: pod nieruchomą połą (miękkie wierzchołki od razu, sztywne kawałki w całości niżej).
+            var underFixed = new bool[n];
+            for (int i = 0; i < n; i++) underFixed[i] = stack.UnderFixedAbove(layer, bodyUv[i]);
+            var inPart = new bool[n];
             if (result.Parts != null)
                 foreach (var part in result.Parts)
                 {
-                    int h = 0, covered = 0, known = 0;
+                    int h = 0, covered = 0, known = 0, fixedCover = 0;
                     foreach (int i in part)
                     {
+                        inPart[i] = true;
+                        if (underFixed[i]) fixedCover++;
                         if (hidden[i]) h++;
                         if (!surfaces || float.IsNaN(result.Heights[i])) continue;
                         known++;
@@ -222,16 +228,17 @@ namespace Strefa.Inventory.Layers
                     {
                         // Długi sztywny kawałek (pas): chowa się tam, gdzie leży pod połą, i widać go w rozpięciu.
                         foreach (int i in part)
-                            hidden[i] = hidden[i] || (!float.IsNaN(result.Heights[i]) && Covered(stack, layer, bodyUv[i], result.Heights[i], true));
+                            hidden[i] = hidden[i] || underFixed[i] || (!float.IsNaN(result.Heights[i]) && Covered(stack, layer, bodyUv[i], result.Heights[i], true));
                         continue;
                     }
                     bool flat = stack.Mode == LayerFitMode.Flatten;
                     float share = result.WholeRigid ? (flat ? FlattenCoveredShare : WholeRigidCoveredShare) : (flat ? WholeRigidCoveredShare : RigidCoveredShare);
-                    bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count);
+                    bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count) || fixedCover >= share * part.Count;
                     foreach (int i in part) hidden[i] = all;
                 }
-            // Nakładanie: szpej pod nieruchomą połą chowa się wierzchołkami (klamry i brzegi klapek przebijały poły).
-            for (int i = 0; i < n; i++) hidden[i] = hidden[i] || stack.UnderFixedAbove(layer, bodyUv[i]);
+            // Nakładanie: miękki szpej (panele, taśmy, klamry na nich) pod nieruchomą połą chowa się wierzchołkami; sztywne
+            // ładownice tylko w całości (cięte po wierzchołkach traciły klapki w rozpięciu).
+            for (int i = 0; i < n; i++) if (!inPart[i]) hidden[i] = hidden[i] || underFixed[i];
             for (int i = 0; i < n; i++) if (hidden[i]) result.HiddenCount++;
             if (result.HiddenCount > 0) result.Hidden = hidden;
         }
