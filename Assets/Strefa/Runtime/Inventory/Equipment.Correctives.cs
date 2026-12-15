@@ -41,8 +41,10 @@ namespace Strefa.Inventory
                         idx[i] = string.IsNullOrEmpty(shape) ? -1 : mesh.GetBlendShapeIndex(shape);
                         any |= idx[i] >= 0;
                     }
-                    if (any)
-                        into.Add(new CorrectiveBinding { Renderer = smr, Set = set, Shapes = idx, Weights = new float[idx.Length], Upper = upper, Lower = lower });
+                    if (!any) continue;
+                    // Wagi po IK rąk (FirstPersonBodySolver, kolejność 100): osobny komponent z późniejszą kolejnością.
+                    if (!TryGetComponent<EquipmentCorrectives>(out _)) gameObject.AddComponent<EquipmentCorrectives>();
+                    into.Add(new CorrectiveBinding { Renderer = smr, Set = set, Shapes = idx, Weights = new float[idx.Length], Upper = upper, Lower = lower });
                 }
             }
         }
@@ -56,8 +58,6 @@ namespace Strefa.Inventory
             _ => bone,
         };
 
-        /// <summary>Po animacji i IK (LateUpdate): wagi kluczy korekcyjnych z bieżącego kierunku ramion.</summary>
-        private void LateUpdate() => UpdateCorrectives();
 
         /// <summary>Ustawia wagi kluczy korekcyjnych na wszystkich założonych rzeczach (też z testów i edytora).</summary>
         public void UpdateCorrectives()
