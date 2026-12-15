@@ -45,7 +45,8 @@ namespace Strefa.Editor.Building
             importer.globalScale = 1f;
             importer.importCameras = false;
             importer.importLights = false;
-            importer.importBlendShapes = false;
+            // Ubrania z generatora mają klucze kształtu (zapięta, rozwarcie, podwinięte rękawy): gra je przełącza.
+            importer.importBlendShapes = assetPath.StartsWith(Folder + "Wearables/");
             importer.importAnimation = false;
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
             importer.animationType = ModelImporterAnimationType.Generic;

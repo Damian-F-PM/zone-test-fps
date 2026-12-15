@@ -53,13 +53,23 @@
   },
   "zakryte_px": 22796,
   "pokryte_px": 106808,
-  "czas_s": 2.88,
+  "czas_s": 4.03,
   "uv_ubrania": {
    "warstwa_uv": "UVCiala",
    "kanal": 2,
    "odl_max_cm": 9.3,
    "odl_mediana_cm": 4.7,
    "znaczenie": "UV BaseBody najbliższego punktu ciała: piksel ubrania ukryty, gdy maska ciała ubrania z wyższą warstwą ma tam 1 (szpej zasłania kurtkę zamiast przez nią przebijać)"
+  },
+  "warianty": {
+   "rozwarcie": {
+    "ksztalt": "rozwarcie",
+    "warstwa_uv": "UVCiala_rozwarcie",
+    "kanal": 3,
+    "maska": "Gen_KurtkaRozpieta.rozwarcie.maska.png",
+    "wysokosc": "Gen_KurtkaRozpieta.rozwarcie.wysokosc.png",
+    "znaczenie": "stan z kluczem „rozwarcie” = 1: gra podmienia kanał UV ciała i obie mapy"
+   }
   },
   "wysokosc": {
    "plik": "Gen_KurtkaRozpieta.wysokosc.png",
@@ -895,6 +905,13 @@
    "wartosc_bazy": 100.0,
    "wartosc_ksztaltu": 0.0,
    "opis": "kurtka rozpięta (poły rozchylone) / zapięta"
+  },
+  {
+   "blendshape": "rozwarcie",
+   "parametr": "korpus.rozwarcie",
+   "wartosc_bazy": 0.0,
+   "wartosc_ksztaltu": 100.0,
+   "opis": "poły rozwarte szeroko (na oporządzeniu); zastępuje „rozpieta”, nie sumować"
   },
   {
    "blendshape": "rekawy_podwiniete",

@@ -186,8 +186,35 @@ namespace Strefa.Editor.Building
             var newBindposes = new Matrix4x4[bones.Length];
             for (int i = 0; i < bones.Length; i++) newBindposes[i] = bones[i].worldToLocalMatrix * root.transform.localToWorldMatrix;
             mesh.bindposes = newBindposes;
+            CopyBlendShapes(src, mesh, toModel, weights, best);
             mesh.RecalculateBounds();
             return mesh;
+        }
+
+        /// <summary>
+        /// Klucze kształtu (ubrania z generatora: zapieta, rozwarcie, podwinięte rękawy) do nowej siatki; delty to wektory,
+        /// więc obracają się tymi samymi macierzami co wierzchołki (bindpose kości o największej wadze, potem orientacja).
+        /// </summary>
+        private static void CopyBlendShapes(Mesh src, Mesh mesh, Matrix4x4[] toModel, BoneWeight[] weights, Matrix4x4 best)
+        {
+            int n = src.vertexCount;
+            var dv = new Vector3[n]; var dn = new Vector3[n]; var dt = new Vector3[n];
+            for (int s = 0; s < src.blendShapeCount; s++)
+            {
+                string name = src.GetBlendShapeName(s);
+                for (int f = 0; f < src.GetBlendShapeFrameCount(s); f++)
+                {
+                    src.GetBlendShapeFrameVertices(s, f, dv, dn, dt);
+                    for (int v = 0; v < n; v++)
+                    {
+                        var m = best * toModel[weights[v].boneIndex0];
+                        dv[v] = m.MultiplyVector(dv[v]);
+                        dn[v] = m.MultiplyVector(dn[v]);
+                        dt[v] = m.MultiplyVector(dt[v]);
+                    }
+                    mesh.AddBlendShapeFrame(name, src.GetBlendShapeFrameWeight(s, f), dv, dn, dt);
+                }
+            }
         }
 
         /// <summary>Środki odcinków kości manekina w układzie korzenia (T-poza).</summary>

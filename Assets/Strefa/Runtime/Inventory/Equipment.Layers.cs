@@ -65,10 +65,16 @@ namespace Strefa.Inventory
             _layersDirty = false;
             var layered = _worn.Layered;
             var fields = new List<LayerField>(layered.Count);
+            var open = new bool[layered.Count];
+            var ranksBelow = new List<float>(layered.Count);
             bool any = false;
-            foreach (var item in layered)
+            for (int k = 0; k < layered.Count; k++)
             {
-                var field = FieldOf(WornSet.WearableOf(item));
+                var def = WornSet.WearableOf(layered[k]);
+                // Rozpięte okrycie nad pancerzem/oporządzeniem rozwiera poły (wariant „rozwarcie”: kształt, mapy, UV ciała).
+                open[k] = LayerVariants.UseOpen(def != null ? def.LayerData : null, ranksBelow);
+                ranksBelow.Add(WornSet.RankOf(def));
+                var field = FieldOf(def, open[k]);
                 fields.Add(field);
                 any |= field != null;
             }
@@ -93,6 +99,7 @@ namespace Strefa.Inventory
                 if (!_visuals.TryGetValue(layered[k], out var visual)) continue;
                 foreach (var target in visual.Fits)
                 {
+                    target.SetOpen(open[k]);
                     var r = target.Move(_layers, k, body, SourceMesh(body), atlas);
                     if (r == null) continue;
                     fitted.Add((k, target, r));
@@ -108,13 +115,13 @@ namespace Strefa.Inventory
             LayerReport = report.ToString();
         }
 
-        private static LayerField FieldOf(WearableDefinition def)
+        private static LayerField FieldOf(WearableDefinition def, bool open)
         {
             var data = def != null ? def.LayerData : null;
             if (data == null || !data.IsSet) return null;
-            var key = (data.HeightMap, data.BodyMask);
+            var key = LayerVariants.Maps(data, open);
             if (!FieldCache.TryGetValue(key, out var field))
-                FieldCache[key] = field = LayerField.FromTextures(data.HeightMap, data.BodyMask);
+                FieldCache[key] = field = LayerField.FromTextures(key.Height, key.Mask);
             return field;
         }
 
@@ -167,23 +174,31 @@ namespace Strefa.Inventory
 
         /// <summary>
         /// Skórowana siatka rzeczy (kopia na postaci) z zapamiętanym stanem z eksportu: położenia, trójkąty podsiatek,
-        /// UV ciała. Każde dopasowanie liczy od tego stanu, więc przestawianie kolejności się nie kumuluje.
+        /// UV ciała, klucze kształtu. Każde dopasowanie liczy od tego stanu, więc przestawianie kolejności się nie kumuluje.
         /// </summary>
         private sealed class LayerTarget
         {
             public SkinnedMeshRenderer Renderer;
             public Vector3[] Vertices;
             public int[][] Triangles;
-            public List<Vector2> BodyUv;
             public int[] AllTriangles;
+            /// <summary>UV ciała w bieżącym stanie (zwykłe albo wariantu „rozwarcie”).</summary>
+            public List<Vector2> BodyUv => _open && _openUv != null ? _openUv : _baseUv;
+            private List<Vector2> _baseUv, _openUv;
+            private bool _open;
+            // Klucze kształtu (blendshape'y): delty pełnej wagi i wagi z eksportu (0..100, jak w Unity).
+            private string[] _shapeNames;
+            private Vector3[][] _shapeDeltas;
+            private float[] _baseWeights;
+            private WearableLayerVariant _variant;
 
-            public static LayerTarget Capture(SkinnedMeshRenderer smr, int channel)
+            public static LayerTarget Capture(SkinnedMeshRenderer smr, WearableLayerData data)
             {
                 var mesh = smr != null ? smr.sharedMesh : null;
                 if (mesh == null || !mesh.isReadable) return null;
-                var uv = new List<Vector2>();
-                if (channel >= 0 && channel < 8) mesh.GetUVs(channel, uv);
-                if (uv.Count != mesh.vertexCount)
+                int channel = data.BodyUvChannel;
+                var uv = BodyUvOf(mesh, channel);
+                if (uv == null)
                 {
                     Debug.LogWarning($"[Strefa] {smr.name}: brak kanału UV ciała {channel} (UVCiala z generatora): bez wypychania i maski warstw.");
                     return null;
@@ -192,11 +207,68 @@ namespace Strefa.Inventory
                 for (int s = 0; s < tris.Length; s++) tris[s] = mesh.GetTriangles(s);
                 var all = new List<int>();
                 foreach (var t in tris) all.AddRange(t);
+                int shapes = mesh.blendShapeCount;
+                var names = new string[shapes];
+                var deltas = new Vector3[shapes][];
+                var weights = new float[shapes];
+                for (int s = 0; s < shapes; s++)
+                {
+                    names[s] = mesh.GetBlendShapeName(s);
+                    int frame = mesh.GetBlendShapeFrameCount(s) - 1;
+                    deltas[s] = new Vector3[mesh.vertexCount];
+                    if (frame >= 0)
+                    {
+                        mesh.GetBlendShapeFrameVertices(s, frame, deltas[s], null, null);
+                        // Delta na wagę 100 (klatka może mieć inną wagę; jedna klatka = liniowo).
+                        float fw = mesh.GetBlendShapeFrameWeight(s, frame);
+                        if (fw > 0f && !Mathf.Approximately(fw, 100f))
+                            for (int i = 0; i < deltas[s].Length; i++) deltas[s][i] *= 100f / fw;
+                    }
+                    weights[s] = smr.GetBlendShapeWeight(s);
+                }
+                var variant = data.Open != null && data.Open.IsSet ? data.Open : null;
                 return new LayerTarget
                 {
-                    Renderer = smr, Vertices = mesh.vertices, Triangles = tris, BodyUv = uv, AllTriangles = all.ToArray(),
+                    Renderer = smr, Vertices = mesh.vertices, Triangles = tris, _baseUv = uv, AllTriangles = all.ToArray(),
+                    _openUv = variant != null ? BodyUvOf(mesh, variant.BodyUvChannel) : null, _variant = variant,
+                    _shapeNames = names, _shapeDeltas = deltas, _baseWeights = weights,
                     WholeRigid = (mesh.name.Contains("__") || smr.name.Contains("__")) && mesh.vertexCount <= LayerFit.DefaultRigidMaxVertices,
                 };
+            }
+
+            private static List<Vector2> BodyUvOf(Mesh mesh, int channel)
+            {
+                var uv = new List<Vector2>();
+                if (channel >= 0 && channel < 8) mesh.GetUVs(channel, uv);
+                return uv.Count == mesh.vertexCount ? uv : null;
+            }
+
+            /// <summary>
+            /// Wariant „rozwarcie” włączony (klucz kształtu na 1, zastępowane na 0, UV ciała wariantu) albo stan z eksportu.
+            /// </summary>
+            public void SetOpen(bool open)
+            {
+                _open = open && _variant != null;
+                if (Renderer == null) return;
+                for (int s = 0; s < _shapeNames.Length; s++)
+                {
+                    float w = _baseWeights[s];
+                    if (_open)
+                    {
+                        if (_shapeNames[s] == _variant.Shape) w = 100f;
+                        else if (_variant.ReplacesShapes != null && System.Array.IndexOf(_variant.ReplacesShapes, _shapeNames[s]) >= 0) w = 0f;
+                    }
+                    if (s < Renderer.sharedMesh.blendShapeCount) Renderer.SetBlendShapeWeight(s, w);
+                }
+            }
+
+            /// <summary>Położenia, które pokaże GPU przy bieżących wagach kluczy kształtu.</summary>
+            private Vector3[] Posed()
+            {
+                if (_shapeNames.Length == 0 || Renderer == null) return Vertices;
+                var weights = new float[_shapeNames.Length];
+                for (int s = 0; s < weights.Length; s++) weights[s] = Renderer.GetBlendShapeWeight(s) * 0.01f;
+                return LayerVariants.Posed(Vertices, _shapeDeltas, weights);
             }
 
             /// <summary>Osobny obiekt <c>rzecz__część</c> z generatora (ładownica z klapką, pas, doszywka): sztywny w całości.</summary>
@@ -216,9 +288,11 @@ namespace Strefa.Inventory
                     if (atlas.HasPoints)
                         pointAt = uv => { var p = atlas.PointAt(uv); return p.HasValue ? m.MultiplyPoint3x4(p.Value) : (Vector3?)null; };
                 }
-                var fit = LayerFit.Fit(stack, layer, Vertices, BodyUv, normalAt, AllTriangles, bodyPointAt: pointAt, hide: false, wholeRigid: WholeRigid);
+                // Dopasowanie na kształcie, który widać (z kluczami kształtu); do siatki idzie różnica, GPU doda klucze z powrotem.
+                var posed = Posed();
+                var fit = LayerFit.Fit(stack, layer, posed, BodyUv, normalAt, AllTriangles, bodyPointAt: pointAt, hide: false, wholeRigid: WholeRigid);
                 var mesh = Renderer.sharedMesh;
-                mesh.vertices = fit.Vertices ?? Vertices;
+                mesh.vertices = ReferenceEquals(posed, Vertices) ? fit.Vertices ?? Vertices : LayerVariants.Unposed(Vertices, posed, fit.Vertices);
                 mesh.RecalculateBounds();
                 return fit;
             }
@@ -236,6 +310,7 @@ namespace Strefa.Inventory
             public void Restore()
             {
                 if (Renderer == null || Renderer.sharedMesh == null) return;
+                SetOpen(false);
                 var mesh = Renderer.sharedMesh;
                 mesh.vertices = Vertices;
                 for (int s = 0; s < Triangles.Length && s < mesh.subMeshCount; s++) mesh.SetTriangles(Triangles[s], s);
