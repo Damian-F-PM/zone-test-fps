@@ -401,6 +401,7 @@ namespace Strefa.Editor.Building
             var catalog = Strefa.Editor.Inventory.ItemCatalogBuilder.Generate();
             var player = K.CreatePlayer(GetOrCreateCarbineDefinition(), catalog);
             K.BuildArmory(catalog, ArmoryOrigin, K.ArmoryParts.All);
+            K.BuildLayerRoom(catalog, L.LayerRoomOrigin);
             GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
             BuildDarkRoom();
             BuildHealRoom(catalog);

@@ -127,6 +127,11 @@ MonoBehaviour:
     Front: 0.12
     Side: 0.03
     Top: 0
+  LayerRank: 0
+  LayerData:
+    HeightMap: {fileID: 0}
+    BodyMask: {fileID: 0}
+    BodyUvChannel: 2
   FixedPockets: []
   MountSlots: []
   references:

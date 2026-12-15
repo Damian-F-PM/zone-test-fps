@@ -140,7 +140,7 @@ namespace Strefa.Debugging
         private void OpenCategories()
         {
             _category = null;
-            _categories = WardrobeMenu.Categories(_mirror.Wardrobe != null ? _mirror.Wardrobe.Clothing : null);
+            _categories = WardrobeMenu.Categories(_mirror.Wardrobe != null ? _mirror.Wardrobe.Clothing : null, equipment.Worn.Layered);
             var entries = new List<RadialEntry>();
             foreach (var c in _categories) entries.Add(new RadialEntry(c, RadialIcon.Clothing));
             _confirmed = false;
@@ -150,6 +150,7 @@ namespace Strefa.Debugging
 
         private void OpenVariants(string category)
         {
+            if (category == WardrobeMenu.OrderCategory) { OpenOrder(); return; }
             _category = category;
             _variants = WardrobeMenu.Variants(category, _mirror.Wardrobe != null ? _mirror.Wardrobe.Clothing : null, equipment.Items);
             var entries = new List<RadialEntry>();
@@ -159,6 +160,30 @@ namespace Strefa.Debugging
             Configure(_radial);
             int keep = _variants.FindIndex(v => v.IsWorn && v.Wear != null);
             _radial.Open(input, _look, $"Lustro: {category}", entries, i => { _confirmed = true; Apply(_variants[i]); OpenVariants(category); }, 0f, Mathf.Max(0, keep));
+            if (!_radial.IsOpen) OpenCategories();
+        }
+
+        /// <summary>Kolejność ubierania: wybór elementu przesuwa go o warstwę bliżej ciała (ze spodu na wierzch); plecak zawsze ostatni.</summary>
+        private void OpenOrder()
+        {
+            _category = WardrobeMenu.OrderCategory;
+            var order = WardrobeMenu.OrderEntries(equipment.Worn.Layered);
+            if (order.Count < 2) { OpenCategories(); return; }
+            _variants = new List<WardrobeMenu.Variant>();
+            var entries = new List<RadialEntry>();
+            foreach (var (_, label) in order) entries.Add(new RadialEntry(label, RadialIcon.Clothing));
+            entries.Add(new RadialEntry(WardrobeMenu.LayerModeLabel(equipment.LayerMode == Strefa.Inventory.Layers.LayerFitMode.Flatten), RadialIcon.Clothing));
+            _confirmed = false;
+            Configure(_radial);
+            _message = $"Od ciała: {WardrobeMenu.OrderText(equipment.Worn.Layered)}";
+            _radial.Open(input, _look, "Lustro: kolejność warstw (wybór = o warstwę bliżej ciała)", entries, i =>
+            {
+                _confirmed = true;
+                if (i >= order.Count) equipment.ToggleLayerMode();
+                else if (equipment.CycleLayerInward(order[i].Item)) _texts.Clear();
+                _message = $"Od ciała: {WardrobeMenu.OrderText(equipment.Worn.Layered)}";
+                OpenOrder();
+            });
             if (!_radial.IsOpen) OpenCategories();
         }
 

@@ -83,14 +83,52 @@ namespace Strefa.Inventory
             public string Label => TakeOff != null ? $"Zdejmij: {TakeOff.Definition.DisplayName}" : $"{(IsWorn ? "● " : "")}{Wear.DisplayName}";
         }
 
-        /// <summary>Kategorie w kolejności pierwszego wystąpienia w szafie.</summary>
-        public static List<string> Categories(IEnumerable<WearableDefinition> wardrobe)
+        /// <summary>Kategoria przestawiania kolejności ubierania (warstwy dynamiczne): na końcu menu, gdy jest co przestawiać.</summary>
+        public const string OrderCategory = "Kolejność warstw";
+
+        /// <summary>Kategorie w kolejności pierwszego wystąpienia w szafie; z założonymi (layered) na końcu „Kolejność warstw”, gdy da się coś przestawić.</summary>
+        public static List<string> Categories(IEnumerable<WearableDefinition> wardrobe, IReadOnlyList<ItemInstance> layered = null)
         {
             var result = new List<string>();
-            if (wardrobe == null) return result;
-            foreach (var d in wardrobe)
-                if (d is ClothingDefinition c && !string.IsNullOrEmpty(c.Category) && !result.Contains(c.Category)) result.Add(c.Category);
+            if (wardrobe != null)
+                foreach (var d in wardrobe)
+                    if (d is ClothingDefinition c && !string.IsNullOrEmpty(c.Category) && !result.Contains(c.Category)) result.Add(c.Category);
+            if (OrderEntries(layered).Count >= 2) result.Add(OrderCategory);
             return result;
+        }
+
+        /// <summary>
+        /// Wpisy przestawiania: założone od ciała na zewnątrz (bez plecaka, który zawsze jest ostatni). Wybór wpisu = element
+        /// o jedno miejsce bliżej ciała, ze spodu wraca na wierzch (<see cref="WornSet.CycleInward"/>).
+        /// </summary>
+        public static List<(ItemInstance Item, string Label)> OrderEntries(IReadOnlyList<ItemInstance> layered)
+        {
+            var result = new List<(ItemInstance, string)>();
+            if (layered == null) return result;
+            int n = 0;
+            foreach (var item in layered)
+            {
+                if (WornSet.AlwaysLast(WornSet.WearableOf(item))) continue;
+                n++;
+                result.Add((item, $"{n}. {item.Definition.DisplayName} ↓"));
+            }
+            if (result.Count > 0)
+            {
+                var (first, _) = result[0];
+                result[0] = (first, $"1. {first.Definition.DisplayName} ↑ na wierzch");
+            }
+            return result;
+        }
+
+        /// <summary>Wpis przełącznika sposobu dopasowania warstw w lustrze (ostatni w kategorii „Kolejność warstw”).</summary>
+        public static string LayerModeLabel(bool flatten) => flatten ? "Dopasowanie: spłaszczanie (zmień na wypychanie)" : "Dopasowanie: wypychanie (zmień na spłaszczanie)";
+
+        /// <summary>Kolejność jednym napisem, od ciała: „koszula → kurtka → LBV → plecak”.</summary>
+        public static string OrderText(IReadOnlyList<ItemInstance> layered)
+        {
+            var names = new List<string>();
+            if (layered != null) foreach (var i in layered) names.Add(i.Definition.DisplayName);
+            return string.Join(" → ", names);
         }
 
         /// <summary>Warianty kategorii: ubrania z szafy (założone oznaczone, nie do wybrania) i zdjęcie założonych z tej kategorii.</summary>

@@ -367,6 +367,47 @@ namespace Strefa.Editor.Building
         public const float StationSignHeight = 2.3f;
 
         /// <summary>Stanowisko zbrojowni: bryła z komponentem <see cref="ArmoryStation"/> i napisem nad frontem.</summary>
+        /// <summary>
+        /// Przebieralnia warstw (warstwy dynamiczne, PR „Dopasuj ubrania do warstw”): szafa z rzeczami z generatora ubrań
+        /// (koszula, kurtka, kurtka rozpięta, LBV-88) i lustro. Zadanie: ubierz się warstwami i zdecyduj, gdzie nosić LBV:
+        /// na wierzchu (ładownice pod ręką), pod rozpiętą kurtką (zasłonięte: szukanie 3× wolniej) czy pod zapiętą (zakryte).
+        /// W lustrze „Kolejność warstw” przestawia rzeczy; wyższe wypychają się nad niższe, niższe chowają się pod wyższymi.
+        /// Front (−Z lokalnie) w stronę startu, jak zbrojownia.
+        /// </summary>
+        public static void BuildLayerRoom(ItemCatalog catalog, Vector3 origin)
+        {
+            var root = new GameObject("LayerRoom").transform;
+            root.position = origin;
+            root.rotation = Quaternion.Euler(0f, 180f, 0f);
+            var wood = MaterialLibrary.GetOrCreate("Greybox_ArmoryWood", new Color(0.42f, 0.30f, 0.20f));
+            Label(root, "PRZEBIERALNIA WARSTW: załóż koszulę, kurtkę i LBV-88 (szafa, lustro). Gdzie nosisz LBV?\n" +
+                "Na wierzchu: ładownice pod ręką. Pod rozpiętą kurtką: zasłonięte (3× wolniej). Pod zapiętą: zakryte.\n" +
+                "Lustro → „Kolejność warstw”: przestaw. Sprawdź: nic nie przebija, kurtka leży na ładownicach.",
+                new Vector3(0.85f, 2.9f, 0f), 0.08f);
+            var wardrobe = Station(root, "Szafa (generator)", ArmoryStationKind.Wardrobe, new Vector3(0f, 1.0f, 0f), new Vector3(1.2f, 2.0f, 0.6f), wood,
+                "Szafa: rzeczy z generatora ubrań");
+            foreach (var id in Strefa.Editor.Inventory.ItemCatalogBuilder.GeneratorLayerIds)
+            {
+                var d = catalog.Get<ClothingDefinition>(id);
+                if (d != null) wardrobe.Clothing.Add(d);
+            }
+            var mirrorStation = Station(root, "Lustro", ArmoryStationKind.Mirror, new Vector3(1.7f, 1.05f, 0f), new Vector3(0.8f, 1.8f, 0.06f), wood,
+                "Lustro: kolejność warstw");
+            var glassMat = MaterialLibrary.GetOrCreate("Greybox_MirrorGlass", new Color(0.62f, 0.70f, 0.74f));
+            var glass = GreyboxFactory.Box("LayerRoom_MirrorGlass", root, new Vector3(1.7f, 1.05f, -0.035f), new Vector3(0.7f, 1.6f, 0.01f), glassMat);
+            Object.DestroyImmediate(glass.GetComponent<Collider>());
+            var surface = new GameObject("LayerRoom_MirrorSurface").transform;
+            surface.SetParent(root, false);
+            surface.localPosition = new Vector3(1.7f, 1.05f, -0.04f);
+            surface.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var mirror = mirrorStation.gameObject.AddComponent<ArmoryMirror>();
+            mirror.Surface = surface;
+            mirror.Wardrobe = wardrobe;
+            mirror.Tags = catalog.Tags;
+            foreach (var item in catalog.Items)
+                if (!(item is WearableDefinition) && !(item is PouchDefinition)) mirror.Catalog.Add(item);
+        }
+
         public static ArmoryStation Station(Transform root, string label, ArmoryStationKind kind, Vector3 center, Vector3 size, Material material, string sign)
         {
             var go = GreyboxFactory.Box($"Armory_{kind}", root, center, size, material);

@@ -20,6 +20,12 @@ namespace Strefa.Inventory
         public List<PocketSpec> AttachPoints = new List<PocketSpec>();
         [Tooltip("Obrys na ciele: o ile element wystaje poza sylwetkę (m). Liczy się przy przeciskaniu i czołganiu (GearEnvelope).")]
         public GearBulk Bulk;
+        [Tooltip("Miejsce w kolejności ubierania (mniejsze = bliżej ciała; 0 = z warstw pokrycia: ubranie 1,5, wierzchnie 3, " +
+                 "pancerz 4, oporządzenie 4,5, okrycie 5). Plecak zawsze ostatni. Gracz może przestawić kolejność w lustrze.")]
+        public float LayerRank;
+        [Tooltip("Dane warstw z generatora ubrań (mapa wysokości i maska ciała w UV ciała): rzecz wypycha się nad to, co pod nią, " +
+                 "i chowa niższe warstwy tam, gdzie leży na nich.")]
+        public WearableLayerData LayerData = new WearableLayerData();
 
         /// <summary>Kieszenie, które element ma od razu (wszyte lub komory). Sloty montażowe osobno.</summary>
         public abstract IEnumerable<PocketSpec> BuiltInPockets();

@@ -111,6 +111,9 @@ namespace Strefa.Editor.Building
         // Ciemna piwnica (latarka na opaskach): wejście od -Z, stół z opaskami przed wejściem, w środku dwie ścianki i tarcze.
         public static readonly Vector3 DarkRoomOrigin = new Vector3(-18f, 0f, 34f);
 
+        /// <summary>Przebieralnia warstw (szafa z rzeczami z generatora i lustro): na lewo od zbrojowni, front do startu; x ≈ −16..−13.</summary>
+        public static readonly Vector3 LayerRoomOrigin = new Vector3(-14f, 0f, -4f);
+
         /// <summary>Stół rusznikarza: obok zbrojowni, przed korytarzami (zadanie: krótka broń do korytarzy).</summary>
         public static readonly Vector3 GunsmithOrigin = new Vector3(9.5f, 0f, -4.5f);
         public const float DarkRoomWidth = 8f;

@@ -1,0 +1,1024 @@
+{
+ "format": "generator-ubran/opis",
+ "wersja": 1,
+ "nazwa": "Gen_Kurtka",
+ "typ": "kurtka",
+ "uklad_t_pozy": "FBX w T-pozie, układ świata Blendera po imporcie FBX (Z w górę, przód postaci +Y, lewa postaci −X, metry), jak wierzchołki siatek w FBX",
+ "warstwa": 2,
+ "odsuniecie_cm": 2.0,
+ "maska_ciala": {
+  "plik": "Gen_Kurtka.maska.png",
+  "rozdzielczosc": 512,
+  "siatka": "BaseBody",
+  "uv": "UVMap",
+  "znaczenie": "1 (biały) = ciało zakryte ubraniem we wszystkich pozach kontrolnych: nie rysować",
+  "pozy": [
+   "A",
+   "krok30",
+   "krok40",
+   "krok45",
+   "rozkrok",
+   "przysiad",
+   "rece_w_gore",
+   "rece_przod",
+   "skret",
+   "T"
+  ],
+  "margines_cm": 3.0,
+  "kat_stozka": 60.0,
+  "zakryte_wierzcholki": 2032,
+  "wierzcholki": 9102,
+  "zakryte_sciany": 1863,
+  "sciany": 9076,
+  "kosci": {
+   "Hips": 0.346,
+   "Spine": 0.854,
+   "Chest": 0.998,
+   "UpperChest": 0.879,
+   "Neck": 0.156,
+   "Head": 0.517,
+   "LeftShoulder": 0.454,
+   "LeftUpperArm": 0.925,
+   "LeftLowerArm": 0.964,
+   "LeftHand": 0.001,
+   "LeftLowerArmTwist": 0.265,
+   "LeftUpperArmTwist": 0.736,
+   "RightShoulder": 0.502,
+   "RightUpperArm": 0.921,
+   "RightLowerArm": 0.967,
+   "RightHand": 0.001,
+   "RightLowerArmTwist": 0.27,
+   "RightUpperArmTwist": 0.765,
+   "LeftUpperLeg": 0.053,
+   "RightUpperLeg": 0.051
+  },
+  "zakryte_px": 41770,
+  "pokryte_px": 106808,
+  "czas_s": 3.04,
+  "uv_ubrania": {
+   "warstwa_uv": "UVCiala",
+   "kanal": 2,
+   "odl_max_cm": 9.6,
+   "odl_mediana_cm": 4.7,
+   "znaczenie": "UV BaseBody najbliższego punktu ciała: piksel ubrania ukryty, gdy maska ciała ubrania z wyższą warstwą ma tam 1 (szpej zasłania kurtkę zamiast przez nią przebijać)"
+  },
+  "wysokosc": {
+   "plik": "Gen_Kurtka.wysokosc.png",
+   "rozdzielczosc": 512,
+   "siatka": "BaseBody",
+   "uv": "UVMap",
+   "skala_mm": 1.0,
+   "kanaly": {
+    "R": "wysokość rzeczy nad skórą (z grubością)",
+    "G": "wysokość rzeczy pod spodem przy eksporcie (0 = skóra)",
+    "A": "255 = rzecz leży nad tym miejscem ciała"
+   },
+   "znaczenie": "gra po przebraniu przesuwa wierzchołek rzeczy wzdłuż normalnej ciała o max(R rzeczy założonych pod nią, w UVCiala) − G tej rzeczy (wypychanie wyższych warstw)",
+   "wierzcholki_ciala": 9102,
+   "pod_rzecza": 2801,
+   "wys_med_cm": 5.2,
+   "podklad_med_cm": 2.4
+  }
+ },
+ "gniazda": [
+  {
+   "nazwa": "korpus_pas_przod",
+   "obiekt": "Gniazdo_korpus_pas_przod",
+   "typ": "pas",
+   "element": "korpus",
+   "opis": "pas: środek przodu, wysokość talii",
+   "kosc": "Spine",
+   "poza": "T",
+   "pozycja": [
+    0.0,
+    1.22,
+    0.21168
+   ],
+   "przod": [
+    -0.04514,
+    -0.04411,
+    0.99801
+   ],
+   "gora": [
+    -0.0,
+    0.99902,
+    0.04416
+   ],
+   "obrot": [
+    0.022079,
+    -0.022572,
+    -0.000499,
+    0.999501
+   ]
+  },
+  {
+   "nazwa": "korpus_pas_bok_L",
+   "obiekt": "Gniazdo_korpus_pas_bok_L",
+   "typ": "pas",
+   "element": "korpus",
+   "opis": "pas: lewy bok",
+   "kosc": "Chest",
+   "poza": "T",
+   "pozycja": [
+    -0.25865,
+    1.21541,
+    0.04346
+   ],
+   "przod": [
+    -0.99744,
+    0.0031,
+    -0.07148
+   ],
+   "gora": [
+    0.00514,
+    0.99959,
+    -0.0283
+   ],
+   "obrot": [
+    -0.011521,
+    -0.731851,
+    0.008606,
+    0.681313
+   ]
+  },
+  {
+   "nazwa": "korpus_pas_bok_P",
+   "obiekt": "Gniazdo_korpus_pas_bok_P",
+   "typ": "pas",
+   "element": "korpus",
+   "opis": "pas: prawy bok",
+   "kosc": "Chest",
+   "poza": "T",
+   "pozycja": [
+    0.25867,
+    1.21541,
+    0.04346
+   ],
+   "przod": [
+    0.99742,
+    0.00715,
+    0.07148
+   ],
+   "gora": [
+    -0.00514,
+    0.99959,
+    -0.0283
+   ],
+   "obrot": [
+    -0.012107,
+    0.68126,
+    -0.00776,
+    0.7319
+   ]
+  },
+  {
+   "nazwa": "korpus_pas_tyl",
+   "obiekt": "Gniazdo_korpus_pas_tyl",
+   "typ": "pas",
+   "element": "korpus",
+   "opis": "pas: środek tyłu",
+   "kosc": "Chest",
+   "poza": "T",
+   "pozycja": [
+    -0.0,
+    1.22,
+    -0.12475
+   ],
+   "przod": [
+    0.04496,
+    -0.1002,
+    -0.99395
+   ],
+   "gora": [
+    0.0,
+    0.99496,
+    -0.10031
+   ],
+   "obrot": [
+    -0.001129,
+    0.998486,
+    -0.050204,
+    0.022457
+   ]
+  },
+  {
+   "nazwa": "korpus_molle_piers_L",
+   "obiekt": "Gniazdo_korpus_molle_piers_L",
+   "typ": "molle",
+   "element": "korpus",
+   "opis": "pole MOLLE na lewej piersi",
+   "kosc": "UpperChest",
+   "poza": "T",
+   "pozycja": [
+    -0.14913,
+    1.31687,
+    0.188
+   ],
+   "przod": [
+    -0.53225,
+    -0.04782,
+    0.84524
+   ],
+   "gora": [
+    -0.10292,
+    0.99465,
+    -0.00853
+   ],
+   "obrot": [
+    0.010239,
+    -0.277989,
+    0.05068,
+    0.959192
+   ]
+  },
+  {
+   "nazwa": "korpus_molle_piers_P",
+   "obiekt": "Gniazdo_korpus_molle_piers_P",
+   "typ": "molle",
+   "element": "korpus",
+   "opis": "pole MOLLE na prawej piersi",
+   "kosc": "UpperChest",
+   "poza": "T",
+   "pozycja": [
+    0.14919,
+    1.31688,
+    0.18801
+   ],
+   "przod": [
+    0.53249,
+    -0.04152,
+    0.84541
+   ],
+   "gora": [
+    0.09957,
+    0.99493,
+    -0.01385
+   ],
+   "obrot": [
+    0.007211,
+    0.277922,
+    -0.049807,
+    0.959284
+   ]
+  },
+  {
+   "nazwa": "korpus_molle_plecy",
+   "obiekt": "Gniazdo_korpus_molle_plecy",
+   "typ": "molle",
+   "element": "korpus",
+   "opis": "pole MOLLE na plecach",
+   "kosc": "UpperChest",
+   "poza": "T",
+   "pozycja": [
+    -0.0,
+    1.3407,
+    -0.13715
+   ],
+   "przod": [
+    0.04517,
+    0.09334,
+    -0.99461
+   ],
+   "gora": [
+    -0.0,
+    0.99563,
+    0.09343
+   ],
+   "obrot": [
+    0.001057,
+    0.998651,
+    0.046756,
+    0.022568
+   ]
+  },
+  {
+   "nazwa": "korpus_ladownica_bok_L",
+   "obiekt": "Gniazdo_korpus_ladownica_bok_L",
+   "typ": "ladownica",
+   "element": "korpus",
+   "opis": "ładownica na lewym boku",
+   "kosc": "Chest",
+   "poza": "T",
+   "pozycja": [
+    -0.28856,
+    1.2435,
+    -0.01414
+   ],
+   "przod": [
+    -0.95696,
+    -0.06706,
+    -0.28236
+   ],
+   "gora": [
+    -0.05045,
+    0.99656,
+    -0.0657
+   ],
+   "obrot": [
+    0.000568,
+    -0.800738,
+    0.041451,
+    0.597578
+   ]
+  },
+  {
+   "nazwa": "korpus_ladownica_bok_P",
+   "obiekt": "Gniazdo_korpus_ladownica_bok_P",
+   "typ": "ladownica",
+   "element": "korpus",
+   "opis": "ładownica na prawym boku",
+   "kosc": "Chest",
+   "poza": "T",
+   "pozycja": [
+    0.28839,
+    1.24287,
+    -0.01414
+   ],
+   "przod": [
+    0.95713,
+    -0.06432,
+    -0.28241
+   ],
+   "gora": [
+    0.04783,
+    0.99674,
+    -0.06493
+   ],
+   "obrot": [
+    -0.000254,
+    0.800754,
+    -0.040354,
+    0.597632
+   ]
+  },
+  {
+   "nazwa": "korpus_naszywka_bark_L",
+   "obiekt": "Gniazdo_korpus_naszywka_bark_L",
+   "typ": "naszywka",
+   "element": "korpus",
+   "opis": "naszywka z przodu lewego barku",
+   "kosc": "LeftUpperArmTwist",
+   "poza": "T",
+   "pozycja": [
+    -0.2026,
+    1.51401,
+    0.12196
+   ],
+   "przod": [
+    -0.10027,
+    0.70369,
+    0.7034
+   ],
+   "gora": [
+    0.74187,
+    0.52397,
+    -0.41843
+   ],
+   "obrot": [
+    -0.330015,
+    -0.198475,
+    -0.35931,
+    0.850055
+   ]
+  },
+  {
+   "nazwa": "korpus_naszywka_bark_P",
+   "obiekt": "Gniazdo_korpus_naszywka_bark_P",
+   "typ": "naszywka",
+   "element": "korpus",
+   "opis": "naszywka z przodu prawego barku",
+   "kosc": "RightUpperArmTwist",
+   "poza": "T",
+   "pozycja": [
+    0.20212,
+    1.51374,
+    0.12187
+   ],
+   "przod": [
+    0.13711,
+    0.67758,
+    0.72255
+   ],
+   "gora": [
+    -0.73604,
+    0.55785,
+    -0.38346
+   ],
+   "obrot": [
+    -0.309231,
+    0.207603,
+    0.35419,
+    0.857803
+   ]
+  },
+  {
+   "nazwa": "rekaw_L_naszywka_ramie",
+   "obiekt": "Gniazdo_rekaw_L_naszywka_ramie",
+   "typ": "naszywka",
+   "element": "rekaw_L",
+   "opis": "naszywka na ramieniu (rzep)",
+   "kosc": "LeftUpperArm",
+   "poza": "T",
+   "pozycja": [
+    -0.33408,
+    1.59087,
+    0.0054
+   ],
+   "przod": [
+    0.00459,
+    0.99516,
+    0.09811
+   ],
+   "gora": [
+    0.99886,
+    0.0001,
+    -0.04774
+   ],
+   "obrot": [
+    -0.487161,
+    -0.462187,
+    -0.512468,
+    0.535196
+   ]
+  },
+  {
+   "nazwa": "rekaw_P_naszywka_ramie",
+   "obiekt": "Gniazdo_rekaw_P_naszywka_ramie",
+   "typ": "naszywka",
+   "element": "rekaw_P",
+   "opis": "naszywka na ramieniu (rzep)",
+   "kosc": "RightUpperArm",
+   "poza": "T",
+   "pozycja": [
+    0.33408,
+    1.59087,
+    0.0054
+   ],
+   "przod": [
+    0.00478,
+    0.99518,
+    -0.09791
+   ],
+   "gora": [
+    -0.99886,
+    0.0001,
+    -0.04774
+   ],
+   "obrot": [
+    -0.535096,
+    0.512473,
+    0.462191,
+    0.48726
+   ]
+  }
+ ],
+ "doszywki": [
+  {
+   "id": "k1",
+   "typ": "wpuszczana",
+   "kategoria": "kieszen",
+   "odpruwalna": false,
+   "obiekt": null,
+   "gospodarz": "korpus",
+   "miejsce": null,
+   "t": 72.0,
+   "kat": 38.0,
+   "szer_cm": 15.0,
+   "wys_cm": 16.0,
+   "slad": null
+  },
+  {
+   "id": "k1_lustro",
+   "typ": "wpuszczana",
+   "kategoria": "kieszen",
+   "odpruwalna": false,
+   "obiekt": null,
+   "gospodarz": "korpus",
+   "miejsce": null,
+   "t": 72.0,
+   "kat": -38.0,
+   "szer_cm": 15.0,
+   "wys_cm": 16.0,
+   "slad": null
+  }
+ ],
+ "miejsca": [
+  {
+   "nazwa": "piers_L",
+   "rodzaj": "piers",
+   "strona": "L",
+   "element": "korpus",
+   "t": 40.0,
+   "kat": 19.688,
+   "maks_szer_cm": 14.0,
+   "maks_wys_cm": 12.0,
+   "kosc": "UpperChest",
+   "rzutnia_poza_A": {
+    "punkt": [
+     0.09544,
+     -0.20648,
+     1.34795
+    ],
+    "normalna": [
+     0.21413,
+     -0.97636,
+     -0.02962
+    ],
+    "styczna_gora": [
+     0.11916,
+     -0.00399,
+     0.99287
+    ],
+    "styczna_obwod": [
+     0.97635,
+     0.213,
+     0.037
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     -0.09761,
+     0.20648,
+     1.34562
+    ],
+    "normalna": [
+     -0.21625,
+     0.97599,
+     -0.02608
+    ],
+    "styczna_gora": [
+     -0.10181,
+     0.00396,
+     0.9948
+    ],
+    "styczna_obwod": [
+     -0.97591,
+     -0.21139,
+     0.05406
+    ]
+   }
+  },
+  {
+   "nazwa": "piers_P",
+   "rodzaj": "piers",
+   "strona": "P",
+   "element": "korpus",
+   "t": 40.0,
+   "kat": -19.688,
+   "maks_szer_cm": 14.0,
+   "maks_wys_cm": 12.0,
+   "kosc": "UpperChest",
+   "rzutnia_poza_A": {
+    "punkt": [
+     -0.09544,
+     -0.20648,
+     1.34795
+    ],
+    "normalna": [
+     -0.21413,
+     -0.97636,
+     -0.02962
+    ],
+    "styczna_gora": [
+     -0.11916,
+     -0.00399,
+     0.99287
+    ],
+    "styczna_obwod": [
+     0.97635,
+     -0.213,
+     -0.037
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     0.09762,
+     0.20648,
+     1.34561
+    ],
+    "normalna": [
+     0.21625,
+     0.97599,
+     -0.02607
+    ],
+    "styczna_gora": [
+     0.10174,
+     0.00396,
+     0.9948
+    ],
+    "styczna_obwod": [
+     -0.9759,
+     0.21138,
+     -0.05412
+    ]
+   }
+  },
+  {
+   "nazwa": "plecy",
+   "rodzaj": "plecy",
+   "strona": null,
+   "element": "korpus",
+   "t": 36.875,
+   "kat": 180.0,
+   "maks_szer_cm": 32.0,
+   "maks_wys_cm": 34.0,
+   "kosc": "UpperChest",
+   "rzutnia_poza_A": {
+    "punkt": [
+     0.0,
+     0.13545,
+     1.38776
+    ],
+    "normalna": [
+     -0.0,
+     0.99617,
+     -0.0874
+    ],
+    "styczna_gora": [
+     0.0,
+     0.0874,
+     0.99617
+    ],
+    "styczna_obwod": [
+     -1.0,
+     0.0,
+     0.0
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     -0.0,
+     -0.13545,
+     1.38776
+    ],
+    "normalna": [
+     0.0,
+     -0.99617,
+     -0.0874
+    ],
+    "styczna_gora": [
+     -0.0,
+     -0.0874,
+     0.99617
+    ],
+    "styczna_obwod": [
+     1.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "nazwa": "lokiec_L",
+   "rodzaj": "lokiec",
+   "strona": "L",
+   "element": "rekaw_L",
+   "t": 32.258,
+   "kat": -174.375,
+   "maks_szer_cm": 16.0,
+   "maks_wys_cm": 22.0,
+   "kosc": "LeftLowerArm",
+   "rzutnia_poza_A": {
+    "punkt": [
+     0.35146,
+     0.06983,
+     1.26903
+    ],
+    "normalna": [
+     -0.061,
+     0.99495,
+     -0.07973
+    ],
+    "styczna_gora": [
+     -0.65083,
+     0.02092,
+     0.75894
+    ],
+    "styczna_obwod": [
+     -0.76236,
+     -0.098,
+     -0.63969
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     -0.46,
+     -0.06983,
+     1.4982
+    ],
+    "normalna": [
+     -0.02187,
+     -0.99495,
+     -0.09798
+    ],
+    "styczna_gora": [
+     0.99972,
+     -0.02092,
+     -0.01073
+    ],
+    "styczna_obwod": [
+     -0.0,
+     0.098,
+     -0.99519
+    ]
+   }
+  },
+  {
+   "nazwa": "ramie_L",
+   "rodzaj": "ramie",
+   "strona": "L",
+   "element": "rekaw_L",
+   "t": 8.871,
+   "kat": 92.812,
+   "maks_szer_cm": 10.0,
+   "maks_wys_cm": 12.0,
+   "kosc": "LeftUpperArm",
+   "rzutnia_poza_A": {
+    "punkt": [
+     0.3262,
+     0.00026,
+     1.4426
+    ],
+    "normalna": [
+     0.76646,
+     0.04877,
+     0.64044
+    ],
+    "styczna_gora": [
+     -0.64224,
+     0.04592,
+     0.76512
+    ],
+    "styczna_obwod": [
+     -0.0111,
+     0.99797,
+     -0.06272
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     -0.3108,
+     -0.00026,
+     1.59042
+    ],
+    "normalna": [
+     -0.00207,
+     -0.04877,
+     0.99881
+    ],
+    "styczna_gora": [
+     0.99895,
+     -0.04592,
+     -0.00017
+    ],
+    "styczna_obwod": [
+     -0.04091,
+     -0.99797,
+     -0.04882
+    ]
+   }
+  },
+  {
+   "nazwa": "lokiec_P",
+   "rodzaj": "lokiec",
+   "strona": "P",
+   "element": "rekaw_P",
+   "t": 32.258,
+   "kat": 174.375,
+   "maks_szer_cm": 16.0,
+   "maks_wys_cm": 22.0,
+   "kosc": "RightLowerArm",
+   "rzutnia_poza_A": {
+    "punkt": [
+     -0.35146,
+     0.06983,
+     1.26903
+    ],
+    "normalna": [
+     0.06091,
+     0.99495,
+     -0.07984
+    ],
+    "styczna_gora": [
+     0.651,
+     0.02103,
+     0.75878
+    ],
+    "styczna_obwod": [
+     -0.76236,
+     0.098,
+     0.63969
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     0.46,
+     -0.06983,
+     1.4982
+    ],
+    "normalna": [
+     0.022,
+     -0.99495,
+     -0.09798
+    ],
+    "styczna_gora": [
+     -0.99972,
+     -0.02103,
+     -0.01096
+    ],
+    "styczna_obwod": [
+     -0.0,
+     -0.098,
+     0.99519
+    ]
+   }
+  },
+  {
+   "nazwa": "ramie_P",
+   "rodzaj": "ramie",
+   "strona": "P",
+   "element": "rekaw_P",
+   "t": 8.871,
+   "kat": -92.812,
+   "maks_szer_cm": 10.0,
+   "maks_wys_cm": 12.0,
+   "kosc": "RightUpperArm",
+   "rzutnia_poza_A": {
+    "punkt": [
+     -0.3262,
+     0.00026,
+     1.4426
+    ],
+    "normalna": [
+     -0.76646,
+     0.04877,
+     0.64044
+    ],
+    "styczna_gora": [
+     0.64224,
+     0.04592,
+     0.76512
+    ],
+    "styczna_obwod": [
+     -0.0111,
+     -0.99797,
+     0.06272
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     0.3108,
+     -0.00026,
+     1.59042
+    ],
+    "normalna": [
+     0.00207,
+     -0.04877,
+     0.99881
+    ],
+    "styczna_gora": [
+     -0.99895,
+     -0.04592,
+     -0.00017
+    ],
+    "styczna_obwod": [
+     -0.04091,
+     0.99797,
+     0.04882
+    ]
+   }
+  }
+ ],
+ "przelaczniki": [
+  {
+   "blendshape": "rekawy_podwiniete",
+   "parametr": "rekaw.podwiniecie",
+   "wartosc_bazy": 0.0,
+   "wartosc_ksztaltu": 16.0,
+   "opis": "rękawy podwinięte o 16 cm / opuszczone"
+  },
+  {
+   "blendshape": "stojka_wylozona",
+   "parametr": "stojka.wylozenie",
+   "wartosc_bazy": 0.0,
+   "wartosc_ksztaltu": 1.0,
+   "opis": "stójka wyłożona (zawinięta na korpus) / postawiona"
+  }
+ ],
+ "material": null,
+ "obuwie": null,
+ "polaczenia": null,
+ "molle": [],
+ "pas": [],
+ "ladownice": [],
+ "siatki_szycia": [],
+ "plecak": [],
+ "kamizelka": null,
+ "panele": [
+  {
+   "id": 0,
+   "nazwa": "przod_L",
+   "element": "korpus",
+   "uv_prostokat": [
+    0.003,
+    0.003,
+    0.23221,
+    0.50609
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 1,
+   "nazwa": "tyl",
+   "element": "korpus",
+   "uv_prostokat": [
+    0.47457,
+    0.003,
+    0.82536,
+    0.50018
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 2,
+   "nazwa": "przod_P",
+   "element": "korpus",
+   "uv_prostokat": [
+    0.23821,
+    0.003,
+    0.46857,
+    0.50491
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 12,
+   "nazwa": "rekaw",
+   "element": "rekaw_L",
+   "uv_prostokat": [
+    0.36288,
+    0.51209,
+    0.70183,
+    0.91186
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 13,
+   "nazwa": "rekaw",
+   "element": "rekaw_P",
+   "uv_prostokat": [
+    0.003,
+    0.51209,
+    0.35688,
+    0.91188
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 14,
+   "nazwa": "stojka",
+   "element": "szyja",
+   "uv_prostokat": [
+    0.003,
+    0.91788,
+    0.35278,
+    0.997
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 15,
+   "nazwa": "calosc",
+   "element": "kieszen_k1",
+   "uv_prostokat": [
+    0.35878,
+    0.91788,
+    0.44973,
+    0.94288
+   ],
+   "wyspy": 1,
+   "doszywka": true
+  },
+  {
+   "id": 16,
+   "nazwa": "calosc",
+   "element": "kieszen_k1_lustro",
+   "uv_prostokat": [
+    0.45573,
+    0.91788,
+    0.54669,
+    0.94282
+   ],
+   "wyspy": 1,
+   "doszywka": true
+  }
+ ],
+ "panele_grafu": null
+}

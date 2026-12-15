@@ -10,7 +10,7 @@ namespace Strefa.Inventory
     /// Ekwipunek gracza: zakładanie i zdejmowanie elementów (reguły w <see cref="WornSet"/>), klocki greybox
     /// na kościach Humanoid i punkty kieszeni (miejsce ikon i cel dłoni w kolejnych etapach). Linie na F3.
     /// </summary>
-    public sealed class Equipment : MonoBehaviour
+    public sealed partial class Equipment : MonoBehaviour
     {
         [SerializeField] private Animator animator;
         [SerializeField] private LoadoutDefinition startingLoadout;
@@ -65,10 +65,11 @@ namespace Strefa.Inventory
 
         private void OnDestroy()
         {
+            RestoreBody();
             foreach (var v in _visuals.Values) v.Destroy();
             _visuals.Clear();
             if (!debugLines) return;
-            foreach (var key in new[] { "Założone", "Przedramię", "Masa niesiona", "Kieszenie", "Izolacja" }) DebugOverlay.RemoveLine(key);
+            foreach (var key in new[] { "Założone", "Warstwy", "Przedramię", "Masa niesiona", "Kieszenie", "Izolacja" }) DebugOverlay.RemoveLine(key);
         }
 
         public bool CanWear(ItemInstance item, out List<ItemInstance> conflicts)
@@ -81,6 +82,7 @@ namespace Strefa.Inventory
         {
             if (!_worn.TryWear(item)) return false;
             _visuals[item] = BuildVisual(item);
+            _layersDirty = true;
             OnChanged();
             return true;
         }
@@ -89,6 +91,7 @@ namespace Strefa.Inventory
         {
             if (!_worn.Remove(item)) return false;
             if (_visuals.TryGetValue(item, out var v)) { v.Destroy(); _visuals.Remove(item); }
+            _layersDirty = true;
             OnChanged();
             return true;
         }
@@ -116,6 +119,7 @@ namespace Strefa.Inventory
         private void OnChanged()
         {
             if (_suppressChanged) return;
+            if (_layersDirty) RefitLayers();
             RefreshDebug();
             Changed?.Invoke();
         }
@@ -126,9 +130,12 @@ namespace Strefa.Inventory
         {
             public readonly List<GameObject> Parts = new List<GameObject>();
             public readonly Dictionary<Pocket, Transform> Anchors = new Dictionary<Pocket, Transform>();
+            /// <summary>Skórowane siatki z danymi warstw (generator): wypychane i maskowane przy każdym przebraniu.</summary>
+            public readonly List<LayerTarget> Fits = new List<LayerTarget>();
 
             public void Destroy()
             {
+                Fits.Clear();
                 foreach (var p in Parts)
                 {
                     if (p == null) continue;
@@ -174,6 +181,12 @@ namespace Strefa.Inventory
             var body = BodyRenderer();
             var surfaces = AttachSkinned(def, body, color);
             foreach (var smr in surfaces) visual.Parts.Add(smr.gameObject);
+            if (def.LayerData != null && def.LayerData.IsSet)
+                foreach (var smr in surfaces)
+                {
+                    var target = LayerTarget.Capture(smr, def.LayerData.BodyUvChannel);
+                    if (target != null) visual.Fits.Add(target);
+                }
             bool skinned = surfaces.Count > 0;
 
             // Bryły placeholdera (nakrycia głowy i twarzy, okrycia wierzchnie) zamiast powłoki z kształtu ciała.
@@ -255,6 +268,7 @@ namespace Strefa.Inventory
             if (item == null || !_visuals.ContainsKey(item)) return;
             if (_visuals.TryGetValue(item, out var v)) v.Destroy();
             _visuals[item] = BuildVisual(item);
+            _layersDirty = true;
             OnChanged();
         }
 
@@ -409,7 +423,7 @@ namespace Strefa.Inventory
         {
             var humans = new List<HumanBodyBones?>();
             foreach (var b in body.bones) humans.Add(HumanOf(b));
-            var mesh = ClothingShell.Build(body.sharedMesh, humans, zones, ClothingShell.Offset(layer), $"{def.Id}_{layer}");
+            var mesh = ClothingShell.Build(SourceMesh(body), humans, zones, ClothingShell.Offset(layer), $"{def.Id}_{layer}");
             if (mesh == null) return null;
             var go = new GameObject($"{def.Id}_{layer}{ShellSuffix}");
             go.transform.SetParent(body.transform.parent, false);
@@ -484,6 +498,8 @@ namespace Strefa.Inventory
         {
             if (!debugLines) return;
             DebugOverlay.SetLine("Założone", _worn.Items.Count == 0 ? "—" : Names(_worn.Items));
+            DebugOverlay.SetLine("Warstwy", _worn.Items.Count == 0 ? "—" : Names(_worn.Layered)
+                + (LayerMode == Strefa.Inventory.Layers.LayerFitMode.Flatten ? " (spłaszczanie)" : "") + (LayerReport.Length > 0 ? $"  [{LayerReport}]" : ""));
             var onForearm = new List<ItemInstance>();
             foreach (var (_, item) in Forearm.Worn()) onForearm.Add(item);
             DebugOverlay.SetLine("Przedramię", onForearm.Count == 0 ? "—" : Names(onForearm));

@@ -71,6 +71,11 @@ MonoBehaviour:
     Front: 0
     Side: 0
     Top: 0
+  LayerRank: 0
+  LayerData:
+    HeightMap: {fileID: 0}
+    BodyMask: {fileID: 0}
+    BodyUvChannel: 2
   IntegratedPockets: []
   Category: Okrycie
   Drapes:

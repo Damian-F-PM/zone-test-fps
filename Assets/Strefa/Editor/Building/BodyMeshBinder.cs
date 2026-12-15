@@ -163,9 +163,14 @@ namespace Strefa.Editor.Building
             mesh.indexFormat = src.indexFormat;
             mesh.vertices = pos;
             mesh.normals = nrm;
+            // Wszystkie kanały UV: ubrania z generatora mają w kanale 2 UV ciała (UVCiala) do wypychania i maski warstw.
             var uv = new List<Vector2>();
-            src.GetUVs(0, uv);
-            if (uv.Count == pos.Length) mesh.SetUVs(0, uv);
+            for (int channel = 0; channel < 8; channel++)
+            {
+                uv.Clear();
+                src.GetUVs(channel, uv);
+                if (uv.Count == pos.Length) mesh.SetUVs(channel, uv);
+            }
             bool mirrored = best.determinant < 0f;
             mesh.subMeshCount = src.subMeshCount;
             for (int s = 0; s < src.subMeshCount; s++)

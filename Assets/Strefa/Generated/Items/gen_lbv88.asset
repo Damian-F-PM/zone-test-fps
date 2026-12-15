@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94e47f6187e09e940bc3e916a68793af, type: 3}
+  m_Name: gen_lbv88
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.ClothingDefinition
+  Id: gen_lbv88
+  DisplayName: LBV-88 (generator)
+  ShortName: 
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Gear.ChestRig
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.8
+  Components: []
+  Coverage:
+  - Zone: 3
+    Layer: 4
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 0.3
+  - Zone: 4
+    Layer: 4
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 0.3
+  - Zone: 5
+    Layer: 4
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 0.3
+  GreyboxColor: {r: 0.4, g: 0.37, b: 0.27, a: 1}
+  Model: {fileID: 2166470961893708322, guid: e6643f6639365c34f86c02a95be02984, type: 3}
+  MolleGrids: []
+  AttachPoints: []
+  Bulk:
+    Back: 0
+    Front: 0
+    Side: 0
+    Top: 0
+  LayerRank: 0
+  LayerData:
+    HeightMap: {fileID: 2800000, guid: 066748128eac4e8db86236d3bfdb7d78, type: 3}
+    BodyMask: {fileID: 2800000, guid: 7a8756cdcc1741c0a501402725a806c9, type: 3}
+    BodyUvChannel: 2
+  IntegratedPockets:
+  - Id: pouch_left
+    DisplayName: "\u0141adownica lewa"
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 4
+    LocalOffset: {x: -0.12, y: 0.05, z: 0.16}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
+    AttachNoise: 0
+    AttachDropChance: 0
+    Entries: []
+  - Id: pouch_right
+    DisplayName: "\u0141adownica prawa"
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 4
+    LocalOffset: {x: 0.12, y: 0.05, z: 0.16}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
+    AttachNoise: 0
+    AttachDropChance: 0
+    Entries: []
+  Category: Warstwy (generator)
+  Drapes: []
+  Parts: []
+  references:
+    version: 2
+    RefIds: []
