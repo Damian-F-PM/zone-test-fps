@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94e47f6187e09e940bc3e916a68793af, type: 3}
+  m_Name: gen_jacket_open
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.ClothingDefinition
+  Id: gen_jacket_open
+  DisplayName: "Kurtka rozpi\u0119ta (generator)"
+  ShortName: 
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Clothing.Overcoat
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 1.2
+  Components: []
+  Coverage:
+  - Zone: 3
+    Layer: 6
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 2
+  - Zone: 4
+    Layer: 6
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 2
+  - Zone: 5
+    Layer: 6
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 2
+  - Zone: 7
+    Layer: 6
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 2
+  - Zone: 8
+    Layer: 6
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 2
+  GreyboxColor: {r: 0.34, g: 0.32, b: 0.24, a: 1}
+  Model: {fileID: 2799596668042186995, guid: e27fab0ba46917a48ac391a3806104e1, type: 3}
+  MolleGrids: []
+  AttachPoints: []
+  Bulk:
+    Back: 0
+    Front: 0
+    Side: 0
+    Top: 0
+  LayerRank: 0
+  LayerData:
+    HeightMap: {fileID: 2800000, guid: f0a0e43149a94c19a11965a9f0cfac67, type: 3}
+    BodyMask: {fileID: 2800000, guid: dc9a6f38c8cf42a790366f5be1ecfb03, type: 3}
+    BodyUvChannel: 2
+  IntegratedPockets: []
+  Category: Warstwy (generator)
+  Drapes:
+  - Zone: 3
+    MinX: -1
+    MaxX: -0.07
+  - Zone: 3
+    MinX: 0.07
+    MaxX: 1
+  - Zone: 4
+    MinX: -1
+    MaxX: -0.07
+  - Zone: 4
+    MinX: 0.07
+    MaxX: 1
+  - Zone: 5
+    MinX: -1
+    MaxX: 1
+  - Zone: 7
+    MinX: -1
+    MaxX: 1
+  - Zone: 8
+    MinX: -1
+    MaxX: 1
+  Parts: []
+  references:
+    version: 2
+    RefIds: []
