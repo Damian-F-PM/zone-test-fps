@@ -11,6 +11,7 @@ Uruchom:
    obrót najkrótszą drogą (A-poza → T-poza) i rozciągnięcie do końca odcinka manekina; tułów, szyja i głowa bez zmian.
    Poza wypalona w siatkę.
 4. Wagi MPFB przemianowane na nazwy HumanBodyBones, plus kości skrętu (przedramię, ramię), max 4 kości na wierzchołek.
+   Pacha i bark: udział ramienia w wagach dobrany optymalizacją na 36 pozach ramienia (shoulder_weights.py).
 5. Głowa i szyja jako osobny obiekt BaseBody_Head (gra ukrywa go przed kamerą FPP).
 """
 import bpy, bmesh, sys, os, math
@@ -18,6 +19,7 @@ from mathutils import Vector, Matrix, Quaternion
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mannequin_joints import J, PARENT, TAIL, TWIST
+from shoulder_weights import optimize_shoulder_weights
 
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 src, out_dir = args[0], args[1]
@@ -154,9 +156,14 @@ for v in me.vertices:
         if share > 0:
             w[twist] = w[bone] * share
             w[bone] *= 1.0 - share
+    weights.append(w)
+# Pacha i bark: wagi MPFB dają pod pachą przejście ramię/tułów zbyt ostre (odwrócone trójkąty, rozciąganie do 2,7×
+# przy ręce w przód). Udział ramienia przy barku dobiera optymalizacja na siatce póz ramienia.
+weights = optimize_shoulder_weights(me, weights)
+for i, w in enumerate(weights):
     top = sorted(w.items(), key=lambda kv: -kv[1])[:4]
     s = sum(x for _, x in top)
-    weights.append({n: x / s for n, x in top if x / s > 0.005} if s > 0 else {'Head': 1.0})
+    weights[i] = {n: x / s for n, x in top if x / s > 0.005} if s > 0 else {'Head': 1.0}
 for g in list(human.vertex_groups):
     human.vertex_groups.remove(g)
 groups = {}
