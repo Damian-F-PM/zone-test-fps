@@ -304,6 +304,7 @@ namespace Strefa.Editor.Inventory
             // Hełm zatrzymuje pistolet, karabin go przebija.
             c.Get<ClothingDefinition>("helmet").Coverage[0].Properties.Set(c.BallisticProtection, SoftProtection);
             Overcoats(c);
+            GeneratorLayers(c);
 
             // Oporządzenie
             var rig = Item<GearDefinition>(c, "chest_rig", "Chest rig (3 ładownice)", 4, 2, 0.9f, "Gear.ChestRig");
@@ -779,6 +780,54 @@ namespace Strefa.Editor.Inventory
             open.Drapes = new List<DrapeRegion>
             {
                 // Rozpięta: zasłania boki klatki i brzucha (|x| ≥ 7 cm), tył i ramiona; środek z przodu odkryty.
+                new DrapeRegion(BodyZone.Chest, -1f, -0.07f), new DrapeRegion(BodyZone.Chest, 0.07f, 1f),
+                new DrapeRegion(BodyZone.Abdomen, -1f, -0.07f), new DrapeRegion(BodyZone.Abdomen, 0.07f, 1f),
+                new DrapeRegion(BodyZone.Back), new DrapeRegion(BodyZone.LeftArm), new DrapeRegion(BodyZone.RightArm),
+            };
+        }
+
+        /// <summary>Kategoria w lustrze rzeczy z generatora ubrań (warstwy dynamiczne: wypychanie i maska warstw).</summary>
+        public const string GeneratorCategory = "Warstwy (generator)";
+        /// <summary>Rzeczy z generatora ubrań w przebieralni warstw (Id, model w Art/Characters/Wearables).</summary>
+        public static readonly string[] GeneratorLayerIds = { "gen_shirt", "gen_jacket", "gen_lbv88", "gen_jacket_open" };
+
+        /// <summary>
+        /// Rzeczy z generatora ubrań (repo generator-ubran, eksport z mapą wysokości i maską ciała): koszula, kurtka, LBV-88,
+        /// kurtka rozpięta. Na postaci każda wypycha się nad to, co pod nią, i chowa niższe warstwy pod sobą (Equipment.RefitLayers).
+        /// LBV-88 jest tu ubraniem (lustro zakłada tylko ubrania), z dwiema małymi ładownicami.
+        /// </summary>
+        private static void GeneratorLayers(ItemCatalog c)
+        {
+            var torso = new[] { BodyZone.Chest, BodyZone.Abdomen, BodyZone.Back, BodyZone.LeftArm, BodyZone.RightArm };
+            ClothingDefinition Gen(string id, string name, string model, float mass, string tag, Color color, WearLayer layer, float insulation, params BodyZone[] zones)
+            {
+                var d = Item<ClothingDefinition>(c, id, name, 2, 2, mass, tag);
+                d.Category = GeneratorCategory;
+                d.GreyboxColor = color;
+                d.Model = WearableModel(model);
+                d.Coverage = zones.Select(z => Zone(c, z, layer, insulation)).ToList();
+                d.LayerData = new WearableLayerData
+                {
+                    HeightMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Strefa.Editor.Building.WearableModelBinder.SourceFolder}{model}.wysokosc.png"),
+                    BodyMask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Strefa.Editor.Building.WearableModelBinder.SourceFolder}{model}.maska.png"),
+                    BodyUvChannel = 2,
+                };
+                return d;
+            }
+            Gen("gen_shirt", "Koszula (generator)", "Gen_Koszula", 0.4f, "Clothing.Shirt", new Color(0.58f, 0.55f, 0.44f), WearLayer.Clothing, 1f, torso);
+            Gen("gen_jacket", "Kurtka (generator)", "Gen_Kurtka", 1.2f, "Clothing.Jacket", new Color(0.30f, 0.34f, 0.24f), WearLayer.Outer, 2f, torso);
+            var lbv = Gen("gen_lbv88", "LBV-88 (generator)", "Gen_LBV88", 0.8f, "Gear.ChestRig", new Color(0.40f, 0.37f, 0.27f), WearLayer.Gear, 0.3f,
+                BodyZone.Chest, BodyZone.Abdomen, BodyZone.Back);
+            lbv.IntegratedPockets = new List<PocketSpec>
+            {
+                new PocketSpec("pouch_left", "Ładownica lewa", 2, 1).At(BodyZone.Abdomen, -0.12f, 0.05f, 0.16f),
+                new PocketSpec("pouch_right", "Ładownica prawa", 2, 1).At(BodyZone.Abdomen, 0.12f, 0.05f, 0.16f),
+            };
+            // Rozpięta: okrycie wierzchnie (domyślnie na oporządzeniu, zasłania boki), jak jacket_open, ale z modelu.
+            var open = Gen("gen_jacket_open", "Kurtka rozpięta (generator)", "Gen_KurtkaRozpieta", 1.2f, "Clothing.Overcoat", new Color(0.34f, 0.32f, 0.24f),
+                WearLayer.Overcoat, 2f, torso);
+            open.Drapes = new List<DrapeRegion>
+            {
                 new DrapeRegion(BodyZone.Chest, -1f, -0.07f), new DrapeRegion(BodyZone.Chest, 0.07f, 1f),
                 new DrapeRegion(BodyZone.Abdomen, -1f, -0.07f), new DrapeRegion(BodyZone.Abdomen, 0.07f, 1f),
                 new DrapeRegion(BodyZone.Back), new DrapeRegion(BodyZone.LeftArm), new DrapeRegion(BodyZone.RightArm),

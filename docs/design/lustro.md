@@ -16,6 +16,8 @@ Stan: pierwsza wersja (etap 4). Obok szafy w zbrojowni stoi lustro: F na lustrze
 ## Testy
 `MirrorTests`: rozmiar słownie, dziedziczenie nazw tagów, opis kieszeni zwykłej, z filtrem („tylko leki i opatrunki”) i karabińczyka, zależność opisu od danych, limit i pomijanie ubrań, kategorie i warianty menu, układ etykiet (strony, kolejność, brak nakładania, mieszczenie na ekranie). Test gracza w trybie batch: wejście E z lustra i z szafy, kamera, 11 etykiet, zmiana bojówek na ogrodniczki i z powrotem (ten sam egzemplarz, wytrychy dalej w kieszeni), Esc wstecz i wyjście; zrzut kamery lustra (z pierścieniem). Nakładka IMGUI (etykiety, strzałki) nie renderuje się w batch – sprawdzona tylko pozycja punktów na zrzucie.
 
+- Kategoria „Kolejność warstw” (na końcu, gdy założone są co najmniej dwie rzeczy poza plecakiem): wybór przesuwa rzecz o warstwę bliżej ciała, ze spodu na wierzch; napis na dole pokazuje kolejność od ciała. Szczegóły: [warstwy.md](warstwy.md).
+
 ## Otwarte kwestie
 - Przy wielu ładownicach etykiet jest dużo (11 przy plate carrierze), kolumny bywają ciasne; brak grupowania ani przełączania „tylko ubranie / tylko oporządzenie”.
 - Opis „co się mieści” wymienia pierwsze 4 rodzaje z katalogu, nie najbardziej typowe; kolejność zależy od katalogu.

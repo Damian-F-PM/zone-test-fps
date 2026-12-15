@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Strefa.Inventory.Layers;
 using UnityEngine;
 
 namespace Strefa.Inventory
@@ -10,6 +11,8 @@ namespace Strefa.Inventory
     public sealed class WornSet
     {
         private readonly List<ItemInstance> _worn = new List<ItemInstance>();
+        private readonly Dictionary<ItemInstance, float> _order = new Dictionary<ItemInstance, float>();
+        private readonly HashSet<ItemInstance> _reordered = new HashSet<ItemInstance>();
 
         public IReadOnlyList<ItemInstance> Items => _worn;
 
@@ -35,11 +38,92 @@ namespace Strefa.Inventory
         public bool TryWear(ItemInstance item)
         {
             if (!CanWear(item)) return false;
+            _order[item] = KeyForNew(WearableOf(item));
             _worn.Add(item);
             return true;
         }
 
-        public bool Remove(ItemInstance item) => _worn.Remove(item);
+        public bool Remove(ItemInstance item)
+        {
+            if (!_worn.Remove(item)) return false;
+            _order.Remove(item);
+            _reordered.Remove(item);
+            return true;
+        }
+
+        // --- Kolejność ubierania (warstwy dynamiczne) ---
+
+        /// <summary>
+        /// Domyślne miejsce elementu w kolejności ubierania (mniejsze = bliżej ciała), jak rangi generatora ubrań
+        /// (rdzen/kolejnosc.py): bielizna 0,5, ubranie 1,5, wierzchnie 3, pancerz 4, oporządzenie 4,5, okrycie wierzchnie 5.
+        /// <see cref="WearableDefinition.LayerRank"/> &gt; 0 nadpisuje; inaczej najwyższa warstwa z pokrycia (ogrodniczki: wierzchnie).
+        /// </summary>
+        public static float RankOf(WearableDefinition def)
+        {
+            if (def == null) return 0f;
+            if (def.LayerRank > 0f) return def.LayerRank;
+            float rank = 0f;
+            foreach (var c in def.Coverage) if (c != null) rank = Mathf.Max(rank, RankOf(c.Layer));
+            return rank > 0f ? rank : RankOf(WearLayer.Clothing);
+        }
+
+        public static float RankOf(WearLayer layer) => layer switch
+        {
+            WearLayer.Underwear => 0.5f,
+            WearLayer.Clothing => 1.5f,
+            WearLayer.Outer => 3f,
+            WearLayer.Armor => 4f,
+            WearLayer.Gear => 4.5f,
+            WearLayer.Back => 4.6f,    // pas biodrowy i podobne (plecak i tak zawsze ostatni)
+            WearLayer.Overcoat => 5f,
+            _ => 3f,
+        };
+
+        /// <summary>Plecak jest zawsze na ostatniej warstwie (Damian 15.12), niezależnie od przestawiania.</summary>
+        public static bool AlwaysLast(WearableDefinition def) => def is BackpackDefinition;
+
+        /// <summary>Założone elementy od ciała na zewnątrz: kolejność ubierania, plecak na końcu.</summary>
+        public List<ItemInstance> Layered => LayerOrder.Sort(_worn, KeyOf, IsLast);
+
+        /// <summary>Miejsce elementu w <see cref="Layered"/> (0 = najbliżej ciała); −1, gdy niezałożony.</summary>
+        public int LayerIndexOf(ItemInstance item) => _worn.Contains(item) ? Layered.IndexOf(item) : -1;
+
+        /// <summary>Gracz przestawił ten element (albo inny przestawił się przez niego) w kolejności ubierania.</summary>
+        public bool IsReordered(ItemInstance item) => _reordered.Contains(item);
+
+        /// <summary>
+        /// Przesuwa element o <paramref name="step"/> miejsc w kolejności (−1 = bliżej ciała, np. kamizelka pod kurtkę;
+        /// +1 = na zewnątrz). Plecak nie zmienia miejsca i nic nie wchodzi za niego. False, gdy nic się nie zmieniło.
+        /// </summary>
+        public bool MoveLayer(ItemInstance item, int step)
+        {
+            if (!_worn.Contains(item)) return false;
+            var movable = LayerOrder.Move(Layered, item, step, IsLast, out int from, out int to);
+            if (movable == null) return false;
+            // Elementy, które zamieniły się miejscami, liczą zakrywanie kieszeni po kolejności, nie po warstwach.
+            for (int i = Mathf.Min(from, to); i <= Mathf.Max(from, to); i++) _reordered.Add(movable[i]);
+            for (int i = 0; i < movable.Count; i++) _order[movable[i]] = i + 1f;
+            return true;
+        }
+
+        /// <summary>Jedno miejsce bliżej ciała; z samego spodu wraca na wierzch (pod plecak). Do jednego przycisku w lustrze.</summary>
+        public bool CycleInward(ItemInstance item)
+        {
+            if (MoveLayer(item, -1)) return true;
+            return MoveLayer(item, _worn.Count);
+        }
+
+        private static bool IsLast(ItemInstance item) => AlwaysLast(WearableOf(item));
+
+        private float KeyOf(ItemInstance item) => _order.TryGetValue(item, out float k) ? k : RankOf(WearableOf(item));
+
+        /// <summary>Klucz nowego elementu: za ostatnim założonym o randze nie wyższej, przed resztą (koszula pod kurtkę).</summary>
+        private float KeyForNew(WearableDefinition def)
+        {
+            var worn = new List<(float, float, bool)>();
+            foreach (var w in _worn) worn.Add((KeyOf(w), RankOf(WearableOf(w)), IsLast(w)));
+            return LayerOrder.KeyForNew(worn, RankOf(def));
+        }
 
         public ItemInstance WornOn(BodyZone zone, WearLayer layer)
         {
@@ -94,11 +178,28 @@ namespace Strefa.Inventory
             }
         }
 
-        /// <summary>Kieszeń w strefie jest zakryta, gdy inny założony element zajmuje tę strefę na wyższej warstwie niż właściciel.</summary>
+        /// <summary>
+        /// Kieszeń w strefie jest zakryta, gdy inny założony element zajmuje tę strefę na wyższej warstwie niż właściciel.
+        /// Po przestawieniu w kolejności ubierania (<see cref="MoveLayer"/>) liczy się kolejność: kamizelka wsunięta pod
+        /// zapiętą kurtkę ma zakryte ładownice (okrycie wierzchnie, np. rozpięta kurtka, dalej tylko zasłania).
+        /// </summary>
         public bool IsCovered(ItemInstance owner, BodyZone zone)
         {
             var def = WearableOf(owner);
             if (def == null) return false;
+            if (_reordered.Count > 0)
+            {
+                var layered = Layered;
+                int own = layered.IndexOf(owner);
+                foreach (var other in _worn)
+                {
+                    if (other == owner) continue;
+                    if (!_reordered.Contains(owner) && !_reordered.Contains(other)) continue; // te pary liczy reguła warstw niżej
+                    if (layered.IndexOf(other) <= own) continue;
+                    foreach (var c in WearableOf(other).Coverage)
+                        if (c.Zone == zone && c.Layer != WearLayer.Back && c.Layer != WearLayer.Overcoat) return true;
+                }
+            }
             int ownerLayer = -1;
             foreach (var c in def.Coverage)
                 if (c.Zone == zone) ownerLayer = Mathf.Max(ownerLayer, (int)c.Layer);
@@ -106,7 +207,7 @@ namespace Strefa.Inventory
                 foreach (var c in def.Coverage) ownerLayer = Mathf.Max(ownerLayer, (int)c.Layer);
             foreach (var other in _worn)
             {
-                if (other == owner) continue;
+                if (other == owner || _reordered.Contains(owner) || _reordered.Contains(other)) continue;
                 foreach (var c in WearableOf(other).Coverage)
                     if (c.Zone == zone && (int)c.Layer > ownerLayer && c.Layer != WearLayer.Back && c.Layer != WearLayer.Overcoat) return true;
             }
