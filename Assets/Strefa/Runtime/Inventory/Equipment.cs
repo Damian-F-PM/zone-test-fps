@@ -184,7 +184,7 @@ namespace Strefa.Inventory
             if (def.LayerData != null && def.LayerData.IsSet)
                 foreach (var smr in surfaces)
                 {
-                    var target = LayerTarget.Capture(smr, def.LayerData.BodyUvChannel);
+                    var target = LayerTarget.Capture(smr, def.LayerData);
                     if (target != null) visual.Fits.Add(target);
                 }
             bool skinned = surfaces.Count > 0;

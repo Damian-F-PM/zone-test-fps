@@ -806,11 +806,19 @@ namespace Strefa.Editor.Inventory
                 d.GreyboxColor = color;
                 d.Model = WearableModel(model);
                 d.Coverage = zones.Select(z => Zone(c, z, layer, insulation)).ToList();
+                string folder = Strefa.Editor.Building.WearableModelBinder.SourceFolder;
                 d.LayerData = new WearableLayerData
                 {
-                    HeightMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Strefa.Editor.Building.WearableModelBinder.SourceFolder}{model}.wysokosc.png"),
-                    BodyMask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Strefa.Editor.Building.WearableModelBinder.SourceFolder}{model}.maska.png"),
+                    HeightMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.wysokosc.png"),
+                    BodyMask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.maska.png"),
                     BodyUvChannel = 2,
+                    // Rozwarcie nad oporządzeniem (generator 0.7.1: maska_ciala.warianty.rozwarcie), gdy rzecz je eksportuje.
+                    Open = new WearableLayerVariant
+                    {
+                        HeightMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.rozwarcie.wysokosc.png"),
+                        BodyMask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.rozwarcie.maska.png"),
+                        BodyUvChannel = VariantUvChannel($"{folder}{model}.ubranie.json", "rozwarcie", 3),
+                    },
                 };
                 return d;
             }
@@ -832,6 +840,15 @@ namespace Strefa.Editor.Inventory
                 new DrapeRegion(BodyZone.Abdomen, -1f, -0.07f), new DrapeRegion(BodyZone.Abdomen, 0.07f, 1f),
                 new DrapeRegion(BodyZone.Back), new DrapeRegion(BodyZone.LeftArm), new DrapeRegion(BodyZone.RightArm),
             };
+        }
+
+        /// <summary>Kanał UV ciała wariantu z opisu generatora (maska_ciala.warianty.&lt;nazwa&gt;.kanal); domyślny, gdy brak.</summary>
+        private static int VariantUvChannel(string jsonPath, string variant, int fallback)
+        {
+            if (!System.IO.File.Exists(jsonPath)) return fallback;
+            var m = System.Text.RegularExpressions.Regex.Match(System.IO.File.ReadAllText(jsonPath),
+                "\"" + variant + "\"\\s*:\\s*\\{[^}]*?\"kanal\"\\s*:\\s*(\\d+)");
+            return m.Success ? int.Parse(m.Groups[1].Value) : fallback;
         }
 
         private static SimpleItemDefinition WristItem(ItemCatalog c, string id, string name, string shortName, float mass, WristDeviceKind kind, string tag)

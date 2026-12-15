@@ -17,6 +17,30 @@ namespace Strefa.Inventory
         public Texture2D BodyMask;
         [Tooltip("Kanał UV siatki z UV ciała (generator: UVCiala = kanał 2, po UVMap i Wzor).")]
         public int BodyUvChannel = 2;
+        [Tooltip("Rozwarcie rozpiętego okrycia nad oporządzeniem (generator: maska_ciala.warianty.rozwarcie). Włącza się samo, " +
+                 "gdy pod rzeczą jest pancerz albo oporządzenie: poły szerzej, widać ładownice.")]
+        public WearableLayerVariant Open = new WearableLayerVariant();
+
+        public bool IsSet => HeightMap != null || BodyMask != null;
+    }
+
+    /// <summary>
+    /// Wariant kształtu rzeczy z generatora (np. „rozwarcie”): klucz kształtu (blendshape) ustawiony na 1, inne klucze,
+    /// które zastępuje, na 0, i własne mapy warstw z kanałem UV ciała tego stanu (<c>UVCiala_rozwarcie</c>).
+    /// </summary>
+    [Serializable]
+    public sealed class WearableLayerVariant
+    {
+        [Tooltip("Klucz kształtu (blendshape) w FBX, ustawiany na 1 (generator: rozwarcie).")]
+        public string Shape = "rozwarcie";
+        [Tooltip("Klucze, które wariant zastępuje: na 0, gdy wariant włączony (generator: rozpieta; nie sumować).")]
+        public string[] ReplacesShapes = { "rozpieta" };
+        [Tooltip("<nazwa>.rozwarcie.wysokosc.png z generatora.")]
+        public Texture2D HeightMap;
+        [Tooltip("<nazwa>.rozwarcie.maska.png z generatora.")]
+        public Texture2D BodyMask;
+        [Tooltip("Kanał UV ciała w stanie wariantu (generator: UVCiala_rozwarcie, numer w maska_ciala.warianty.rozwarcie.kanal).")]
+        public int BodyUvChannel = 3;
 
         public bool IsSet => HeightMap != null || BodyMask != null;
     }

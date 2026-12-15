@@ -53,8 +53,15 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   nic nie wychodzi na zewnątrz: rzecz schodzi tam, gdzie pod nią jest mniej niż przy eksporcie, a każda niższa tak,
   żeby jej wierzch był pod spodem rzeczy wyżej (R − grubość − 2 mm), nie niżej niż do skóry.
   Sztywne kawałki się nie spłaszczają (idą za zaczepem); ładownica pod połą chowa się już od ćwierci, kawałek siatki od
-  połowy. Widoczne ładownice pod rozpiętą kurtką mają dać szerzej rozchylone poły: blendshape rozwarcia z generatora,
-  jeszcze niezrobiony (gra ustawi go, gdy pod okryciem jest oporządzenie albo kamizelka, i podmieni mapy warstw).
+  połowy.
+- **Rozwarcie nad szpejem** (prośba Damiana 15.12): rozpięte okrycie z wariantem „rozwarcie” z generatora (0.7.1,
+  `maska_ciala.warianty.rozwarcie`) rozchyla poły, gdy pod nim jest pancerz albo oporządzenie (ranga 4 ≤ r < 5,
+  `LayerVariants.UseOpen`): klucz kształtu `rozwarcie` = 1, `rozpieta` = 0, mapy `.rozwarcie.*` i kanał UV
+  `UVCiala_rozwarcie` zamiast zwykłych. Dopasowanie liczy się na kształcie z kluczami, do siatki idzie różnica
+  (`LayerVariants.Posed`/`Unposed`), GPU dodaje klucze z powrotem. Na LBV-88 widać przednie ładownice; boczne i dolne
+  zostają pod połami (zawias poły ok. 15 cm od środka w generatorze).
+
+![Rozpięta kurtka na LBV-88: zwykła i rozwarta (przód, skos)](img/warstwy_rozwarcie.jpg)
 - **Przebieralnia warstw** w TestGym (na lewo od zbrojowni, `TestSceneKit.BuildLayerRoom`): szafa z rzeczami z generatora
   (koszula, kurtka, kurtka rozpięta, LBV-88; kategoria „Warstwy (generator)” jest też w zwykłych szafach) i lustro.
   Zadanie: gdzie nosisz LBV (na wierzchu: pod ręką; pod rozpiętą kurtką: zasłonięte; pod zapiętą: zakryte).
@@ -63,19 +70,20 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 ## Dane
 - `WearableDefinition.LayerData` (`WearableLayerData`): `HeightMap` (`<nazwa>.wysokosc.png`: R wysokość rzeczy nad skórą,
   G co było pod nią przy eksporcie, A gdzie leży; 1 mm na poziom), `BodyMask` (`<nazwa>.maska.png`), `BodyUvChannel` (2 =
-  `UVCiala`). Importer `LayerMapImport`: Read/Write, liniowo, bez kompresji i mipmap.
+  `UVCiala`), `Open` (`WearableLayerVariant`: klucz kształtu, klucze zastępowane, mapy i kanał UV wariantu; kanał z opisu
+  `.ubranie.json`). Importer `LayerMapImport`: Read/Write, liniowo, bez kompresji i mipmap. FBX w `Characters/Wearables`
+  importują klucze kształtu (`CharacterModelImport`).
 - `BodyMeshBinder` przenosi wszystkie kanały UV (wcześniej tylko 0), więc `UVCiala` dociera do prefabu.
-- Rzeczy z generatora (wersja z PR 30 generatora, eksport 15.12): `Art/Characters/Wearables/Gen_*.fbx` z mapami i opisem
+- Rzeczy z generatora (wersja z PR 30 generatora, eksport 15.12; kurtka rozpięta z PR 32, z rozwarciem): `Art/Characters/Wearables/Gen_*.fbx` z mapami i opisem
   `.ubranie.json`; definicje `gen_shirt`, `gen_jacket`, `gen_lbv88`, `gen_jacket_open` (`ItemCatalogBuilder.GeneratorLayers`).
 
 ## Kluczowe klasy
-`LayerOrder`, `WornSet` (`Layered`, `MoveLayer`, `CycleInward`, `RankOf`, `AlwaysLast`), `LayerField`, `LayerStack`,
+`LayerOrder`, `LayerVariants`, `WornSet` (`Layered`, `MoveLayer`, `CycleInward`, `RankOf`, `AlwaysLast`), `LayerField`, `LayerStack`,
 `BodyNormalAtlas` (normalne ciała w UV, 256²), `LayerFit`, `Equipment.Layers.cs` (`RefitLayers`, `LayerTarget`),
 `WardrobeMenu.OrderEntries`, `MirrorView.OpenOrder`, `LayerMapImport`.
 
 ## Otwarte kwestie
-- Pod rozpiętą kurtką widać z LBV tylko panele, taśmy i pas w rozpięciu; ładownice częściowo pod połą chowają się
-  w całości. Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
+- Rozwarta kurtka odsłania tylko przednie ładownice LBV-88; boczne i dolne nadal pod połami (szerzej = zmiana w generatorze). Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
 - Na barkach rozpiętej kurtki zostają drobne wgniecenia i wąskie szczeliny przy kołnierzu.
 - Spłaszczanie pod rozpiętą kurtką: brzegi paneli LBV i dolne taśmy z klamerkami przebijają poły (sztywne kawałki
   nie spłaszczają się); w porównaniu z Unity wypychanie wygląda lepiej i zostaje domyślne.
