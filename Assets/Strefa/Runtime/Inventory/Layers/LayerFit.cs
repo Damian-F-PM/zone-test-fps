@@ -192,6 +192,9 @@ namespace Strefa.Inventory.Layers
             return values[values.Count / 2];
         }
 
+        /// <summary>Kawałek krótszy niż to (m) to klamra albo okucie: pod połą chowa się przy <see cref="SmallPartCoveredShare"/>.</summary>
+        public const float SmallPart = 0.06f, SmallPartCoveredShare = 0.25f;
+
         /// <summary>
         /// Maska warstw dla wyniku <see cref="Fit"/>: wierzchołek ukryty pod maską ciała wyższej rzeczy; sztywny kawałek
         /// w całości, gdy ukryta jest większość jego wierzchołków albo (z wysokościami) gdy prawie cały leży pod wierzchem
@@ -233,7 +236,9 @@ namespace Strefa.Inventory.Layers
                     }
                     bool flat = stack.Mode == LayerFitMode.Flatten;
                     float share = result.WholeRigid ? (flat ? FlattenCoveredShare : WholeRigidCoveredShare) : (flat ? WholeRigidCoveredShare : RigidCoveredShare);
-                    bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count) || fixedCover >= share * part.Count;
+                    // Mały kawałek (klamra) pod nieruchomą połą chowa się już przy ćwierci pod nią (inaczej przebijał połę).
+                    float fixedShare = fixedCover > 0 && Extent(result, part) < SmallPart ? SmallPartCoveredShare : share;
+                    bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count) || fixedCover >= fixedShare * part.Count;
                     foreach (int i in part) hidden[i] = all;
                 }
             // Nakładanie: miękki szpej (panele, taśmy, klamry na nich) pod nieruchomą połą chowa się wierzchołkami; sztywne
