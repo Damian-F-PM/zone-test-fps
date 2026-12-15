@@ -7,8 +7,8 @@ generator-ubran, `docs/moduly/warstwy.md`, sekcje „Wypychanie w grze” i „M
 
 ![Przed i po: LBV-88 pod rozpiętą kurtką, LBV-88 na samej koszuli, zestaw jak przy eksporcie](img/warstwy_przed_po.jpg)
 
-Render z Blendera na siatkach z generatora, przesunięcia i maski policzone tym samym kodem C# (`LayerStack`, `LayerFit`)
-poza Unity. W grze tego jeszcze nikt nie oglądał (patrz otwarte kwestie).
+Render z Blendera na siatkach z generatora (wierzchołki rozcięte na szwach UV jak w Unity, ładownice jako osobne
+obiekty), przesunięcia i maski policzone tym samym kodem C# (`LayerStack`, `LayerFit`) poza Unity.
 
 ## Stan
 - **Kolejność ubierania** (`WornSet.Layered`, `LayerOrder`): każda założona rzecz ma klucz; nowa wchodzi za ostatnią
@@ -20,19 +20,29 @@ poza Unity. W grze tego jeszcze nikt nie oglądał (patrz otwarte kwestie).
 - **Kieszenie po przestawieniu**: dla przestawionych par liczy się kolejność (kamizelka pod zapiętą kurtką ma zakryte
   ładownice). Okrycie wierzchnie (rozpięta kurtka, płaszcz) dalej tylko zasłania (szukanie 3× wolniej). Pary nieruszone
   liczą się jak dotąd z warstw pokrycia (`WornSet.IsCovered`).
-- **Wypychanie** (`LayerStack`): przy każdym przebraniu, w siatce UV ciała 512², od ciała na zewnątrz. E = wierzch tego, co
-  już leży pod rzeczą (po ich przesunięciu). Rzecz przesuwa się wzdłuż normalnej ciała (`LayerStack.Offset`):
-  na zewnątrz dokładnie tyle, żeby jej spód (R − 3 mm) nie wszedł w to, co pod nią (+ 2 mm luzu); gdy ma miejsce,
-  schodzi o E − G (pod spodem mniej niż przy eksporcie: kamizelka z eksportu na kurtce schodzi na samą koszulę), ale nie
-  niżej niż do kontaktu. Przesunięcie wygładzone (średnia w promieniu 3 tekseli), przycięte do −6…+12 cm.
-- **Kawałki sztywne** (`LayerFit.RigidParts`): spójne kawałki siatki do 1500 wierzchołków (ładownice, kieszenie, klamry,
-  osobne obiekty doszywek) przesuwają się w całości (mediana, średnia normalna) i chowają w całości; inaczej ładownica
-  daleko od ciała gniotła się i strzępiła na brzegu maski. Wierzchołki rozcięte na szwach UV łączy wspólne położenie.
+- **Wypychanie** (`LayerStack`): przy każdym przebraniu, w siatce UV ciała 512², warstwa po warstwie od ciała
+  (`Build`). E = wierzch tego, co już leży pod rzeczą (po ich przesunięciu). Rzecz przesuwa się wzdłuż normalnej ciała
+  (`LayerStack.Offset`): na zewnątrz dokładnie tyle, żeby jej spód (R − 3 mm) nie wszedł w to, co pod nią (+ 2 mm luzu);
+  gdy ma miejsce, schodzi o E − G (pod spodem mniej niż przy eksporcie: kamizelka z eksportu na kurtce schodzi na samą
+  koszulę), ale nie niżej niż do kontaktu. Przesunięcie wygładzone w UV (średnia w promieniu 3 tekseli), przycięte
+  do −6…+12 cm, a potem jeszcze po siatce rzeczy (8 przebiegów Laplace'a, szwy zszyte po położeniu): na granicy wysp UV
+  ciała (pacha, bok) poła się nie strzępi.
+- **Prawdziwa wysokość** (`BodyNormalAtlas` z położeniami ciała): wysokość wierzchołka nad skórą = odległość od punktu
+  skóry pod jego UV ciała wzdłuż normalnej. Po wypchnięciu rzeczy jej sztywne kawałki podnoszą E (`LayerStack.Raise`:
+  trójkąty w UV ciała, stok 3 mm na teksel dookoła). R z generatora to najbliższa powierzchnia nad skórą, ładownice
+  odstają o kilka cm więcej; bez tego rozpięta kurtka szła tylko nad panel LBV, a ładownice przebijały poły.
+- **Kawałki sztywne** (`LayerFit`): osobny obiekt `rzecz__część` z generatora (ładownica z klapką, pas, doszywka, do 1500
+  wierzchołków) jest sztywny w całości, w reszcie siatki spójne kawałki do 1500 wierzchołków. Kawałek idzie za
+  przesunięciem w zaczepie (wierzchołek najbliżej ciała), nie niżej niż na to, co pod spodem; gdzie mapy rzeczy nie ma
+  (ładownica barkowa nad dziurą mapy), kładzie się na tym, co pod spodem. Wierzchołki bez mapy nie głosują.
 - **Maska warstw i ciała**: wierzchołek rzeczy jest ukryty, gdy maska ciała (`.maska.png`) którejś rzeczy wyżej zakrywa
-  jego punkt UV ciała; ściana z ukrytym wierzchołkiem znika (jak modyfikator Mask w podglądzie generatora). Ciało chowa
-  się tak samo pod wszystkimi rzeczami (kopia siatki ciała z mniejszą liczbą trójkątów; powłoki z kodu budują się na
-  oryginale). Zrobione na CPU przy przebraniu, nie w shaderze: wynik jak próbkowanie w shaderze wierzchołków z progiem 0,5,
-  a działa z każdym materiałem (także z przyszłym shaderem pikselującym) i nie zależy od materiału ubrań.
+  jego punkt UV ciała; ściana z ukrytym wierzchołkiem znika (jak modyfikator Mask w podglądzie generatora). Sztywny kawałek
+  chowa się w całości, gdy ukryta jest większość jego wierzchołków albo gdy co najmniej 80% leży pod wierzchem wyższej
+  rzeczy (`LayerStack.UnderSurfaceAbove`, zapas 1,5 cm): ładownice pod połą rozpiętej kurtki, gdzie kurtka nie dotyka
+  ciała i nie ma maski. Długi sztywny kawałek (ponad 30 cm, pas) chowa się wierzchołkami: pod połą znika, w rozpięciu
+  widać. Ukrywanie liczy się po wypchnięciu całego stosu. Ciało chowa się pod maskami wszystkich rzeczy (kopia siatki
+  ciała z mniejszą liczbą trójkątów; powłoki z kodu budują się na oryginale). Zrobione na CPU przy przebraniu, nie
+  w shaderze: działa z każdym materiałem (także z przyszłym shaderem pikselującym).
 - **Przebieralnia warstw** w TestGym (na lewo od zbrojowni, `TestSceneKit.BuildLayerRoom`): szafa z rzeczami z generatora
   (koszula, kurtka, kurtka rozpięta, LBV-88; kategoria „Warstwy (generator)” jest też w zwykłych szafach) i lustro.
   Zadanie: gdzie nosisz LBV (na wierzchu: pod ręką; pod rozpiętą kurtką: zasłonięte; pod zapiętą: zakryte).
@@ -52,10 +62,8 @@ poza Unity. W grze tego jeszcze nikt nie oglądał (patrz otwarte kwestie).
 `WardrobeMenu.OrderEntries`, `MirrorView.OpenOrder`, `LayerMapImport`.
 
 ## Otwarte kwestie
-- Nie skompilowane ani nieoglądane w Unity w chwili PR (chmura bez Unity); testy modelu przeszły poza Unity (dotnet z zaślepkami).
-- R z generatora to najbliższa powierzchnia nad skórą, więc ładownice daleko od ciała nie podnoszą E: kurtka na LBV
-  wychodzi nad panel kamizelki, a ładownice chowa maska (na bokach rozpiętej kurtki); pas LBV i ładownice naramienne
-  zostają na wierzchu rozpiętej kurtki.
+- Rozpięta kurtka na LBV z ładownicami barkowymi wybrzusza się na barkach o kilka cm (tyle odstają ładownice).
+- LBV na samej koszuli: pas zostaje na wysokości z eksportu (mapa mówi, że pod nim nic nie było), panele schodzą o ok. 4 cm.
 - Pacha: G z generatora bywa tam za duże (promień przez przerwę pod ramieniem), kurtka schodzi do kontaktu z koszulą.
 - LBV-88 jest tu ubraniem (lustro zakłada tylko ubrania), z dwiema małymi ładownicami zamiast pełnego oporządzenia.
 - Przebranie liczy wszystko od nowa (ok. 0,1 s na zestaw poza Unity); przy wielu postaciach (przeciwnicy) warto liczyć raz na zestaw.

@@ -31,6 +31,25 @@ namespace Strefa.Tests
 
         private static Vector2 Uv(int x, int y) => new Vector2((x + 0.5f) / N, (y + 0.5f) / N);
 
+        /// <summary>Mapa N×N z R i G zależnymi od teksela (mm); null = rzeczy tam nie ma.</summary>
+        private static LayerField FieldAt(System.Func<int, int, (int top, int under)?> at)
+        {
+            var h = new byte[N * N * 4];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    var v = at(x, y);
+                    if (!v.HasValue) continue;
+                    int i = (y * N + x) * 4;
+                    h[i] = (byte)v.Value.top; h[i + 1] = (byte)v.Value.under; h[i + 3] = 255;
+                }
+            return LayerField.FromPixels(N, N, h);
+        }
+
+        /// <summary>Płaskie ciało w testach: punkt skóry pod UV leży w (u, v, 0), normalna +Z, więc wysokość = z.</summary>
+        private static Vector3? FlatPoint(Vector2 uv) => new Vector3(uv.x, uv.y, 0f);
+        private static Vector3 FlatNormal(Vector2 uv) => Vector3.forward;
+
         // --- Kolejność ubierania ---
 
         [Test]
@@ -223,6 +242,160 @@ namespace Strefa.Tests
             Assert.AreEqual(1f, atlas.NormalAt(new Vector2(0.25f, 0.25f)).sqrMagnitude, 1e-3f, "jednostkowa (albo zero)");
             Assert.Greater(atlas.NormalAt(new Vector2(0.55f, 0.25f)).x, 0.4f, "tuż za brzegiem: najbliższy teksel");
             Assert.AreEqual(Vector3.zero, atlas.NormalAt(new Vector2(0.95f, 0.95f)), "daleko od ciała: brak");
+        }
+
+        // --- Prawdziwa geometria: sztywne kawałki, podniesienie wierzchu, chowanie pod połą ---
+
+        [Test]
+        public void Build_GoesLayerByLayer_FromBody()
+        {
+            var stack = new LayerStack(new[] { Field(5, 0), Field(20, 0) }, N, 0, deferred: true);
+            Assert.AreEqual(0, stack.Built);
+            Assert.Throws<System.InvalidOperationException>(() => stack.Build(1));
+            stack.Build(0);
+            Assert.AreEqual(1, stack.Built);
+            Assert.AreEqual(0.005f, stack.EnvelopeAt(Uv(3, 3)), 1e-6f);
+        }
+
+        [Test]
+        public void Raise_LiftsEnvelopeWithSlope_AndNextLayerGoesOverIt()
+        {
+            var stack = new LayerStack(new[] { Field(5, 0), Field(20, 0) }, N, 0, deferred: true);
+            stack.Build(0);
+            // Ładownica 10 cm nad skórą nad tekselem (2, 2).
+            var uv = new List<Vector2> { Uv(2, 2), Uv(3, 2), Uv(2, 3) };
+            stack.Raise(uv, new[] { 0.10f, 0.10f, 0.10f }, new[] { 0, 1, 2 });
+            Assert.AreEqual(0.10f, stack.EnvelopeAt(Uv(2, 2)), 1e-5f);
+            float far = stack.EnvelopeAt(Uv(7, 2));
+            Assert.Less(far, 0.10f, "dalej niżej (stok)");
+            Assert.Greater(far, 0.10f - 6 * LayerStack.RaiseSlope, "ale bez skoku do koszuli");
+            stack.Build(1);
+            Assert.AreEqual(0.10f - (0.020f - 0.003f) + C, stack.PushAt(1, Uv(2, 2)), 1e-5f, "kurtka nad ładownicą, nie nad mapą");
+        }
+
+        [Test]
+        public void Fit_RigidPart_FollowsPushAtItsAnchor_NotTheMedian()
+        {
+            // Lewa połowa: rzecz z eksportu na 3 cm podkładu, tu bez niego → schodzi o 2,5 cm; prawa: bez zmian.
+            var vest = FieldAt((x, y) => (30, x < 4 ? 30 : 0));
+            var stack = new LayerStack(new[] { vest }, N, 0, deferred: true);
+            stack.Build(0);
+            Assert.AreEqual(-0.025f, stack.PushAt(0, Uv(1, 1)), 1e-6f);
+            Assert.AreEqual(0f, stack.PushAt(0, Uv(5, 1)), 1e-6f);
+            // Ładownica: zaczep (najbliżej ciała) nad lewą połową, reszta nad prawą.
+            var uv = new List<Vector2> { Uv(1, 1), Uv(5, 1), Uv(5, 2), Uv(5, 3) };
+            var v = new List<Vector3>();
+            for (int i = 0; i < uv.Count; i++) v.Add(new Vector3(uv[i].x, uv[i].y, i == 0 ? 0.03f : 0.08f));
+            var fit = LayerFit.Fit(stack, 0, v, uv, FlatNormal, new[] { 0, 1, 2, 0, 2, 3 }, bodyPointAt: FlatPoint, hide: false);
+            for (int i = 0; i < 4; i++) Assert.AreEqual(v[i].z - 0.025f, fit.Vertices[i].z, 1e-5f, "cała ładownica za zaczepem");
+            Assert.AreEqual(0.005f, fit.Heights[0], 1e-5f);
+        }
+
+        [Test]
+        public void Fit_WholeRigid_SeparateObjectMovesAsOne()
+        {
+            var vest = FieldAt((x, y) => (30, x < 4 ? 30 : 0));
+            var stack = new LayerStack(new[] { vest }, N, 0);
+            // Ładownica i klapka: dwa osobne trójkąty (klapka nie dotyka ładownicy), jeden obiekt rzecz__ładownica.
+            var uv = new List<Vector2> { Uv(1, 1), Uv(2, 1), Uv(1, 2), Uv(5, 5), Uv(6, 5), Uv(5, 6) };
+            var v = new List<Vector3>();
+            foreach (var u in uv) v.Add(new Vector3(u.x * 10f, u.y * 10f, 0.05f));
+            var split = LayerFit.Fit(stack, 0, v, uv, FlatNormal, new[] { 0, 1, 2, 3, 4, 5 });
+            Assert.Greater(Mathf.Abs(split.Vertices[0].z - split.Vertices[3].z), 1e-4f, "bez tego klapka odjeżdża od ładownicy");
+            var whole = LayerFit.Fit(stack, 0, v, uv, FlatNormal, new[] { 0, 1, 2, 3, 4, 5 }, wholeRigid: true);
+            Assert.AreEqual(1, whole.Parts.Count);
+            var w = whole.Vertices ?? v.ToArray();
+            Assert.AreEqual(w[0].z, w[3].z, 1e-6f);
+        }
+
+        [Test]
+        public void Fit_RigidPartOutsideItsMap_LiesOnWhatIsUnderneath()
+        {
+            // Ładownica barkowa trafia tam, gdzie mapy kamizelki nie ma: kładzie się na koszuli, nie zostaje 5 cm w górze.
+            var stack = new LayerStack(new[] { Field(5, 0), Field(10, 0, (x, y) => x < 2) }, N, 0, deferred: true);
+            stack.Build(0); stack.Build(1);
+            var uv = new List<Vector2> { Uv(6, 1), Uv(7, 1), Uv(6, 2) };
+            var v = new List<Vector3> { new Vector3(0f, 0f, 0.05f), new Vector3(1f, 0f, 0.06f), new Vector3(0f, 1f, 0.07f) };
+            var fit = LayerFit.Fit(stack, 1, v, uv, FlatNormal, new[] { 0, 1, 2 }, bodyPointAt: FlatPoint, hide: false);
+            Assert.AreEqual(0.005f + C, fit.Heights[0], 1e-5f);
+            Assert.AreEqual(0.005f + C + 0.02f, fit.Heights[2], 1e-5f, "sztywno: reszta o tyle samo");
+        }
+
+        [Test]
+        public void Hide_PouchUnderOpenJacketFlap_HiddenWhole_EvenWithoutMask()
+        {
+            // Pod spodem kamizelka z ładownicami, na wierzchu rozpięta kurtka tylko po prawej (x ≥ 5), bez maski ciała.
+            var stack = new LayerStack(new[] { Field(10, 0), Field(20, 0, (x, y) => x >= 5) }, N, 0, deferred: true);
+            stack.Build(0);
+            int[] tris = { 0, 1, 2, 3, 4, 5 };
+            var uv = new List<Vector2> { Uv(6, 1), Uv(7, 1), Uv(6, 2), Uv(0, 5), Uv(1, 5), Uv(0, 6) };
+            var v = new List<Vector3>();
+            for (int i = 0; i < uv.Count; i++) v.Add(new Vector3(i < 3 ? 0f : 5f, i % 3, 0.03f));
+            var fit = LayerFit.Fit(stack, 0, v, uv, FlatNormal, tris, bodyPointAt: FlatPoint, hide: false);
+            stack.Raise(uv, LayerFit.RigidHeights(fit), tris);
+            stack.Build(1);
+            Assert.GreaterOrEqual(stack.SurfaceAt(1, Uv(6, 1)), 0.03f, "kurtka wypchnięta nad ładownicę");
+            LayerFit.Hide(stack, 0, uv, fit);
+            Assert.IsTrue(fit.Hidden[0] && fit.Hidden[1] && fit.Hidden[2], "ładownica pod połą schowana w całości");
+            Assert.IsFalse(fit.Hidden[3] || fit.Hidden[4] || fit.Hidden[5], "w rozpięciu widać");
+        }
+
+        [Test]
+        public void Hide_LongRigidPart_HidesOnlyWhereCovered()
+        {
+            // Pas (dłuższy niż LongPart) przechodzi pod połą po prawej i jest widoczny w rozpięciu po lewej.
+            var stack = new LayerStack(new[] { Field(10, 0), Field(20, 0, (x, y) => x >= 5) }, N, 0, deferred: true);
+            stack.Build(0);
+            var uv = new List<Vector2>(); var v = new List<Vector3>(); var tris = new List<int>();
+            for (int x = 0; x < N; x++)
+            {
+                uv.Add(Uv(x, 1)); uv.Add(Uv(x, 2));
+                v.Add(new Vector3(x * 0.1f, 0f, 0.03f)); v.Add(new Vector3(x * 0.1f, 0.04f, 0.03f));
+                if (x > 0) { int a = 2 * x - 2; tris.AddRange(new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3 }); }
+            }
+            var fit = LayerFit.Fit(stack, 0, v, uv, FlatNormal, tris, bodyPointAt: FlatPoint, hide: false);
+            Assert.AreEqual(1, fit.Parts.Count);
+            stack.Raise(uv, LayerFit.RigidHeights(fit), tris);
+            stack.Build(1);
+            LayerFit.Hide(stack, 0, uv, fit);
+            Assert.IsTrue(fit.Hidden[2 * 6], "pod połą");
+            Assert.IsFalse(fit.Hidden[2 * 1], "w rozpięciu");
+        }
+
+        [Test]
+        public void Fit_SmoothsPushAlongTheMesh()
+        {
+            // Pasek wierzchołków przez granicę: lewa połowa schodzi o 2,5 cm, prawa stoi (jak dwie wyspy UV ciała).
+            var vest = FieldAt((x, y) => (30, x < 4 ? 30 : 0));
+            var stack = new LayerStack(new[] { vest }, N, 0);
+            var uv = new List<Vector2>(); var v = new List<Vector3>(); var tris = new List<int>();
+            for (int x = 0; x < N; x++)
+            {
+                uv.Add(Uv(x, 1)); uv.Add(Uv(x, 2));
+                v.Add(new Vector3(x, 0f, 0f)); v.Add(new Vector3(x, 1f, 0f));
+                if (x > 0) { int a = 2 * x - 2; tris.AddRange(new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3 }); }
+            }
+            var step = LayerFit.Fit(stack, 0, v, uv, FlatNormal, tris, rigidMaxVertices: 0, smoothIterations: 0);
+            Assert.AreEqual(0f, step.Vertices[2 * 4].z, 1e-6f);
+            var smooth = LayerFit.Fit(stack, 0, v, uv, FlatNormal, tris, rigidMaxVertices: 0);
+            float z = smooth.Vertices[2 * 4].z;
+            Assert.Less(z, -0.001f, "przy granicy łagodnie, nie schodek");
+            Assert.Greater(z, -0.024f);
+        }
+
+        [Test]
+        public void Atlas_PointAt_InterpolatesBodyPositions()
+        {
+            var uv = new List<Vector2> { new Vector2(0f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f) };
+            var n = new List<Vector3> { Vector3.forward, Vector3.forward, Vector3.forward, Vector3.forward };
+            var p = new List<Vector3> { new Vector3(0f, 0f, 0f), new Vector3(1f, 0f, 0f), new Vector3(1f, 1f, 0f), new Vector3(0f, 1f, 0f) };
+            var atlas = new BodyNormalAtlas(uv, n, new[] { 0, 1, 2, 0, 2, 3 }, 16, p);
+            Assert.IsTrue(atlas.HasPoints);
+            var q = atlas.PointAt(new Vector2(0.25f, 0.25f));
+            Assert.IsTrue(q.HasValue);
+            Assert.AreEqual(0.5f, q.Value.x, 0.07f); Assert.AreEqual(0.5f, q.Value.y, 0.07f);
+            Assert.IsNull(atlas.PointAt(new Vector2(0.95f, 0.95f)));
+            Assert.IsNull(new BodyNormalAtlas(uv, n, new[] { 0, 1, 2 }, 16).PointAt(new Vector2(0.4f, 0.1f)), "bez położeń");
         }
     }
 }

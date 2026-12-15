@@ -34,38 +34,137 @@ namespace Strefa.Inventory.Layers
 
         private readonly List<LayerField> _layers;
         private readonly UvGrid _grid;
+        private readonly int _smoothRadius;
         private readonly float[][] _push;     // per warstwa: przesunięcie w tekselu, NaN = rzeczy tam nie ma
-        private readonly float[] _envelope;   // wierzch wszystkiego po ostatniej warstwie
+        private readonly float[] _envelope;   // wierzch wszystkiego z warstw już policzonych
+        private float[] _below;               // wierzch pod ostatnio policzoną warstwą
+        private int _built;
 
         public int Count => _layers.Count;
         public UvGrid Grid => _grid;
+        /// <summary>Ile warstw (od ciała) ma już policzone wypychanie.</summary>
+        public int Built => _built;
 
         /// <param name="layers">Od ciała na zewnątrz; null na pozycji = rzecz bez danych (nie wypycha, nie maskuje).</param>
         /// <param name="smoothRadius">Promień wygładzania przesunięcia w tekselach (0 = bez).</param>
-        public LayerStack(IList<LayerField> layers, int resolution = DefaultResolution, int smoothRadius = DefaultSmoothRadius)
+        /// <param name="deferred">true: wypychanie liczy się warstwa po warstwie (<see cref="Build"/>), a między nimi
+        /// <see cref="Raise"/> podnosi wierzch prawdziwą geometrią dopasowanej rzeczy (ładownice wyżej niż jej mapa).</param>
+        public LayerStack(IList<LayerField> layers, int resolution = DefaultResolution, int smoothRadius = DefaultSmoothRadius, bool deferred = false)
         {
             _layers = new List<LayerField>(layers);
             _grid = new UvGrid(resolution, resolution);
+            _smoothRadius = smoothRadius;
             _push = new float[_layers.Count][];
             _envelope = new float[_grid.Count];
-            var top = new float[_grid.Count];
-            for (int k = 0; k < _layers.Count; k++)
-            {
-                var f = _layers[k];
-                if (f == null || !f.HasHeights) continue;
-                var push = _push[k] = new float[_grid.Count];
-                for (int t = 0; t < _grid.Count; t++)
-                {
-                    int i = f.Heights.Index(_grid.Center(t));
-                    if (!f.Present[i]) { push[t] = float.NaN; continue; }
-                    push[t] = Mathf.Clamp(Offset(_envelope[t], f.Top[i], f.Under[i], f.Thickness), -MaxInward, MaxOutward);
-                    top[t] = f.Top[i];
-                }
-                if (smoothRadius > 0) Smooth(push, _grid, smoothRadius);
-                for (int t = 0; t < _grid.Count; t++)
-                    if (!float.IsNaN(push[t])) _envelope[t] = Mathf.Max(_envelope[t], top[t] + push[t]);
-            }
+            if (!deferred)
+                for (int k = 0; k < _layers.Count; k++) Build(k);
         }
+
+        /// <summary>Liczy wypychanie warstwy <paramref name="k"/> nad wierzchem poprzednich; warstwy po kolei od ciała.</summary>
+        public void Build(int k)
+        {
+            if (k != _built) throw new System.InvalidOperationException($"Warstwa {k} przed {_built}: wypychanie liczy się po kolei od ciała.");
+            _built++;
+            _below = (float[])_envelope.Clone();
+            var f = _layers[k];
+            if (f == null || !f.HasHeights) return;
+            var push = _push[k] = new float[_grid.Count];
+            var top = new float[_grid.Count];
+            for (int t = 0; t < _grid.Count; t++)
+            {
+                int i = f.Heights.Index(_grid.Center(t));
+                if (!f.Present[i]) { push[t] = float.NaN; continue; }
+                push[t] = Mathf.Clamp(Offset(_envelope[t], f.Top[i], f.Under[i], f.Thickness), -MaxInward, MaxOutward);
+                top[t] = f.Top[i];
+            }
+            if (_smoothRadius > 0) Smooth(push, _grid, _smoothRadius);
+            for (int t = 0; t < _grid.Count; t++)
+                if (!float.IsNaN(push[t])) _envelope[t] = Mathf.Max(_envelope[t], top[t] + push[t]);
+        }
+
+        /// <summary>Największy zasięg trójkąta w UV ciała przy <see cref="Raise"/>: dłuższe (szwy, zawinięcia) się pomija.</summary>
+        public const float RaiseMaxUvSpan = 0.05f;
+
+        /// <summary>
+        /// Podnosi wierzch do prawdziwych wysokości nad skórą (m) dopasowanej siatki: trójkąty wypełnione w UV ciała
+        /// z interpolacją wysokości, plus teksel każdego wierzchołka, ze stokiem dookoła (<see cref="RaiseSlope"/>). Następne warstwy
+        /// wypychają się nad to (rozpięta kurtka nad ładownicami, nie tylko nad panelem z mapy).
+        /// </summary>
+        public void Raise(IReadOnlyList<Vector2> uv, IReadOnlyList<float> heights, IReadOnlyList<int> triangles)
+        {
+            if (uv == null || heights == null || uv.Count != heights.Count) return;
+            var raised = new float[_grid.Count];
+            for (int i = 0; i < raised.Length; i++) raised[i] = float.NegativeInfinity;
+            int w = _grid.Width, h = _grid.Height;
+            for (int i = 0; i < uv.Count; i++)
+                if (!float.IsNaN(heights[i])) { int t = _grid.Index(uv[i]); raised[t] = Mathf.Max(raised[t], heights[i]); }
+            if (triangles != null)
+                for (int t = 0; t + 2 < triangles.Count; t += 3)
+                {
+                    int a = triangles[t], b = triangles[t + 1], c = triangles[t + 2];
+                    if (a >= uv.Count || b >= uv.Count || c >= uv.Count) continue;
+                    float ha = heights[a], hb = heights[b], hc = heights[c];
+                    if (float.IsNaN(ha) || float.IsNaN(hb) || float.IsNaN(hc)) continue;
+                    Vector2 ua = uv[a], ub = uv[b], uc = uv[c];
+                    float minX = Mathf.Min(ua.x, Mathf.Min(ub.x, uc.x)), maxX = Mathf.Max(ua.x, Mathf.Max(ub.x, uc.x));
+                    float minY = Mathf.Min(ua.y, Mathf.Min(ub.y, uc.y)), maxY = Mathf.Max(ua.y, Mathf.Max(ub.y, uc.y));
+                    if (maxX - minX > RaiseMaxUvSpan || maxY - minY > RaiseMaxUvSpan) continue;
+                    Vector2 pa = new Vector2(ua.x * w, ua.y * h), pb = new Vector2(ub.x * w, ub.y * h), pc = new Vector2(uc.x * w, uc.y * h);
+                    float area = (pb.x - pa.x) * (pc.y - pa.y) - (pc.x - pa.x) * (pb.y - pa.y);
+                    if (Mathf.Abs(area) < 1e-9f) continue;
+                    int x0 = Mathf.Max(0, Mathf.FloorToInt(minX * w)), x1 = Mathf.Min(w - 1, Mathf.CeilToInt(maxX * w));
+                    int y0 = Mathf.Max(0, Mathf.FloorToInt(minY * h)), y1 = Mathf.Min(h - 1, Mathf.CeilToInt(maxY * h));
+                    for (int y = y0; y <= y1; y++)
+                        for (int x = x0; x <= x1; x++)
+                        {
+                            var p = new Vector2(x + 0.5f, y + 0.5f);
+                            float wa = ((pb.x - p.x) * (pc.y - p.y) - (pc.x - p.x) * (pb.y - p.y)) / area;
+                            float wb = ((pc.x - p.x) * (pa.y - p.y) - (pa.x - p.x) * (pc.y - p.y)) / area;
+                            float wc = 1f - wa - wb;
+                            if (wa < -1e-4f || wb < -1e-4f || wc < -1e-4f) continue;
+                            int i = y * w + x;
+                            raised[i] = Mathf.Max(raised[i], ha * wa + hb * wb + hc * wc);
+                        }
+                }
+            // Stok wokół podniesienia (odległość fazowana, dwa przebiegi): kurtka nad ładownicą opada łagodnie,
+            // zamiast skakać o 10 cm na brzegu ładownicy (poszarpane poły).
+            float diag = RaiseSlope * 1.41421356f;
+            for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
+                {
+                    int i = y * w + x;
+                    float m = raised[i];
+                    if (x > 0) m = Mathf.Max(m, raised[i - 1] - RaiseSlope);
+                    if (y > 0)
+                    {
+                        m = Mathf.Max(m, raised[i - w] - RaiseSlope);
+                        if (x > 0) m = Mathf.Max(m, raised[i - w - 1] - diag);
+                        if (x < w - 1) m = Mathf.Max(m, raised[i - w + 1] - diag);
+                    }
+                    raised[i] = m;
+                }
+            for (int y = h - 1; y >= 0; y--)
+                for (int x = w - 1; x >= 0; x--)
+                {
+                    int i = y * w + x;
+                    float m = raised[i];
+                    if (x < w - 1) m = Mathf.Max(m, raised[i + 1] - RaiseSlope);
+                    if (y < h - 1)
+                    {
+                        m = Mathf.Max(m, raised[i + w] - RaiseSlope);
+                        if (x < w - 1) m = Mathf.Max(m, raised[i + w + 1] - diag);
+                        if (x > 0) m = Mathf.Max(m, raised[i + w - 1] - diag);
+                    }
+                    raised[i] = m;
+                    if (m > _envelope[i]) _envelope[i] = Mathf.Min(m, MaxRaise);
+                }
+        }
+
+        /// <summary>Spadek wierzcha wokół podniesienia z <see cref="Raise"/> na teksel (m; 512²: teksel ≈ 4 mm, ok. 37°).</summary>
+        public const float RaiseSlope = 0.003f;
+
+        /// <summary>Wierzch z prawdziwej geometrii najwyżej tyle nad skórą (m): ochrona przed złym UV ciała.</summary>
+        public const float MaxRaise = 0.2f;
 
         /// <summary>
         /// Przesunięcie rzeczy w jednym punkcie (m). <paramref name="envelope"/>: wierzch tego, co pod nią; <paramref name="top"/>:
@@ -117,6 +216,12 @@ namespace Strefa.Inventory.Layers
                 }
         }
 
+        /// <summary>
+        /// Wierzch tego, co leży pod ostatnio policzoną warstwą (<see cref="Build"/>), nad punktem UV ciała (m), razem z tym,
+        /// co podniosło <see cref="Raise"/> przed nią.
+        /// </summary>
+        public float BelowAt(Vector2 uv) => _below != null ? _below[_grid.Index(uv)] : 0f;
+
         /// <summary>Wierzch wszystkiego, co założone, nad punktem UV ciała (m; 0 = goła skóra).</summary>
         public float EnvelopeAt(Vector2 uv) => _envelope[_grid.Index(uv)];
 
@@ -126,11 +231,52 @@ namespace Strefa.Inventory.Layers
         /// </summary>
         public float PushAt(int layer, Vector2 uv)
         {
-            if (layer < 0 || layer >= _push.Length || _push[layer] == null) return 0f;
-            var push = _push[layer];
-            int t = _grid.Find(uv, SearchRadius, i => !float.IsNaN(push[i]));
-            return t >= 0 ? push[t] : 0f;
+            return TryPushAt(layer, uv, out float push) ? push : 0f;
         }
+
+        /// <summary>Jak <see cref="PushAt"/>, ale mówi, czy rzecz leży w pobliżu tego punktu (bez tego wierzchołek nie ma zdania).</summary>
+        public bool TryPushAt(int layer, Vector2 uv, out float push)
+        {
+            push = 0f;
+            if (layer < 0 || layer >= _push.Length || _push[layer] == null) return false;
+            var grid = _push[layer];
+            int t = _grid.Find(uv, SearchRadius, i => !float.IsNaN(grid[i]));
+            if (t < 0) return false;
+            push = grid[t];
+            return true;
+        }
+
+        /// <summary>
+        /// Wierzch rzeczy <paramref name="layer"/> nad punktem UV ciała po wypchnięciu (R + przesunięcie, m); NaN, gdy
+        /// jej tam nie ma albo nie jest jeszcze policzona.
+        /// </summary>
+        public float SurfaceAt(int layer, Vector2 uv, bool exact = false)
+        {
+            if (layer < 0 || layer >= _push.Length || _push[layer] == null) return float.NaN;
+            var grid = _push[layer];
+            int t = _grid.Find(uv, exact ? 0 : SearchRadius, i => !float.IsNaN(grid[i]));
+            if (t < 0) return float.NaN;
+            var f = _layers[layer];
+            return f.Top[f.Heights.Index(_grid.Center(t))] + grid[t];
+        }
+
+        /// <summary>
+        /// Punkt na wysokości <paramref name="height"/> nad skórą (m) leży pod wierzchem którejś rzeczy wyżej niż
+        /// <paramref name="layer"/> (z zapasem <paramref name="tolerance"/>): ładownica pod połą rozpiętej kurtki.
+        /// </summary>
+        /// <param name="exact">Tylko teksel tego punktu (bez szukania w pobliżu): brzeg poły nie zasłania tego, co obok.</param>
+        public bool UnderSurfaceAbove(int layer, Vector2 uv, float height, float tolerance = CoverTolerance, bool exact = false)
+        {
+            for (int k = Mathf.Max(0, layer + 1); k < _built; k++)
+            {
+                float s = SurfaceAt(k, uv, exact);
+                if (!float.IsNaN(s) && s >= height - tolerance) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Zapas przy <see cref="UnderSurfaceAbove"/> (m): wygładzone wypchnięcie bywa o tyle niższe od ładownicy.</summary>
+        public const float CoverTolerance = 0.015f;
 
         /// <summary>Czy rzecz ma czym się wypchnąć (mapę wysokości).</summary>
         public bool Pushes(int layer) => layer >= 0 && layer < _push.Length && _push[layer] != null;

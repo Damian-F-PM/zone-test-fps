@@ -69,18 +69,29 @@ namespace Strefa.Inventory
                 foreach (var v in _visuals.Values) foreach (var t in v.Fits) t.Restore();
                 return;
             }
-            _layers = new LayerStack(fields);
+            // Po kolei od ciała: wypchnięcie rzeczy, potem jej sztywne kawałki (ładownice, pas) podnoszą wierzch dla następnych.
+            // Ukrywanie dopiero, gdy cały stos jest policzony (ładownica chowa się pod połą kurtki założonej później).
+            _layers = new LayerStack(fields, deferred: true);
             var body = BodyRenderer();
             var atlas = Atlas(body);
             var report = new System.Text.StringBuilder();
+            var fitted = new List<(int layer, LayerTarget target, LayerFit.Result fit)>();
             for (int k = 0; k < layered.Count; k++)
             {
+                _layers.Build(k);
                 if (!_visuals.TryGetValue(layered[k], out var visual)) continue;
                 foreach (var target in visual.Fits)
                 {
-                    var r = target.Apply(_layers, k, body, SourceMesh(body), atlas);
-                    if (r != null) report.Append($"{layered[k].Definition.DisplayName}: {r.Moved} przes. ({r.MinPush * 100f:0.0}…{r.MaxPush * 100f:0.0} cm), {r.HiddenCount} ukr.; ");
+                    var r = target.Move(_layers, k, body, SourceMesh(body), atlas);
+                    if (r == null) continue;
+                    fitted.Add((k, target, r));
+                    _layers.Raise(target.BodyUv, LayerFit.RigidHeights(r), target.AllTriangles);
                 }
+            }
+            foreach (var (k, target, r) in fitted)
+            {
+                target.Hide(_layers, k, r);
+                report.Append($"{layered[k].Definition.DisplayName}: {r.Moved} przes. ({r.MinPush * 100f:0.0}…{r.MaxPush * 100f:0.0} cm), {r.HiddenCount} ukr.; ");
             }
             MaskBody(body, report);
             LayerReport = report.ToString();
@@ -110,7 +121,7 @@ namespace Strefa.Inventory
                 if (Application.isPlaying) Object.Destroy(temp); else Object.DestroyImmediate(temp);
             }
             _atlasSource = mesh;
-            _atlas = new BodyNormalAtlas(mesh.uv, normals, mesh.triangles);
+            _atlas = new BodyNormalAtlas(mesh.uv, normals, mesh.triangles, positions: mesh.vertices);
             return _atlas;
         }
 
@@ -170,26 +181,45 @@ namespace Strefa.Inventory
                 for (int s = 0; s < tris.Length; s++) tris[s] = mesh.GetTriangles(s);
                 var all = new List<int>();
                 foreach (var t in tris) all.AddRange(t);
-                return new LayerTarget { Renderer = smr, Vertices = mesh.vertices, Triangles = tris, BodyUv = uv, AllTriangles = all.ToArray() };
+                return new LayerTarget
+                {
+                    Renderer = smr, Vertices = mesh.vertices, Triangles = tris, BodyUv = uv, AllTriangles = all.ToArray(),
+                    WholeRigid = (mesh.name.Contains("__") || smr.name.Contains("__")) && mesh.vertexCount <= LayerFit.DefaultRigidMaxVertices,
+                };
             }
 
-            public LayerFit.Result Apply(LayerStack stack, int layer, SkinnedMeshRenderer body, Mesh bodyMesh, BodyNormalAtlas atlas)
+            /// <summary>Osobny obiekt <c>rzecz__część</c> z generatora (ładownica z klapką, pas, doszywka): sztywny w całości.</summary>
+            public bool WholeRigid;
+
+            /// <summary>Wypchnięcie (bez ukrywania): nowe położenia wierzchołków, wysokości do podniesienia wierzchu.</summary>
+            public LayerFit.Result Move(LayerStack stack, int layer, SkinnedMeshRenderer body, Mesh bodyMesh, BodyNormalAtlas atlas)
             {
                 if (Renderer == null || Renderer.sharedMesh == null) return null;
                 var toMesh = BodyToMesh(body, bodyMesh);
                 System.Func<Vector2, Vector3> normalAt = null;
+                System.Func<Vector2, Vector3?> pointAt = null;
                 if (atlas != null && toMesh.HasValue)
                 {
                     var m = toMesh.Value;
                     normalAt = uv => { var n = atlas.NormalAt(uv); return n == Vector3.zero ? n : m.MultiplyVector(n).normalized; };
+                    if (atlas.HasPoints)
+                        pointAt = uv => { var p = atlas.PointAt(uv); return p.HasValue ? m.MultiplyPoint3x4(p.Value) : (Vector3?)null; };
                 }
-                var fit = LayerFit.Fit(stack, layer, Vertices, BodyUv, normalAt, AllTriangles);
+                var fit = LayerFit.Fit(stack, layer, Vertices, BodyUv, normalAt, AllTriangles, bodyPointAt: pointAt, hide: false, wholeRigid: WholeRigid);
                 var mesh = Renderer.sharedMesh;
                 mesh.vertices = fit.Vertices ?? Vertices;
-                for (int s = 0; s < Triangles.Length && s < mesh.subMeshCount; s++)
-                    mesh.SetTriangles(LayerFit.VisibleTriangles(Triangles[s], fit.Hidden), s);
                 mesh.RecalculateBounds();
                 return fit;
+            }
+
+            /// <summary>Maska warstw na policzonym stosie: trójkąty z ukrytym wierzchołkiem znikają.</summary>
+            public void Hide(LayerStack stack, int layer, LayerFit.Result fit)
+            {
+                if (Renderer == null || Renderer.sharedMesh == null) return;
+                LayerFit.Hide(stack, layer, BodyUv, fit);
+                var mesh = Renderer.sharedMesh;
+                for (int s = 0; s < Triangles.Length && s < mesh.subMeshCount; s++)
+                    mesh.SetTriangles(LayerFit.VisibleTriangles(Triangles[s], fit.Hidden), s);
             }
 
             public void Restore()
