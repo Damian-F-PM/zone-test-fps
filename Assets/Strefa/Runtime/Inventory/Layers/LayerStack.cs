@@ -39,6 +39,7 @@ namespace Strefa.Inventory.Layers
         private readonly float[] _envelope;   // wierzch wszystkiego z warstw już policzonych
         private float[] _below;               // wierzch pod ostatnio policzoną warstwą
         private float[] _raised;              // bufor Raise (poza użyciem −∞)
+        private float[][] _fitted;            // per warstwa: prawdziwy wierzch po dopasowaniu (−∞ = brak)
         private int _built;
 
         public int Count => _layers.Count;
@@ -111,36 +112,7 @@ namespace Strefa.Inventory.Layers
             bx1 = Mathf.Min(w - 1, bx1 + reach); by1 = Mathf.Min(h - 1, by1 + reach);
             if (_raised == null) { _raised = new float[_grid.Count]; for (int i = 0; i < _raised.Length; i++) _raised[i] = float.NegativeInfinity; }
             var raised = _raised;
-            for (int i = 0; i < uv.Count; i++)
-                if (!float.IsNaN(heights[i])) { int t = _grid.Index(uv[i]); raised[t] = Mathf.Max(raised[t], heights[i]); }
-            if (triangles != null)
-                for (int t = 0; t + 2 < triangles.Count; t += 3)
-                {
-                    int a = triangles[t], b = triangles[t + 1], c = triangles[t + 2];
-                    if (a >= uv.Count || b >= uv.Count || c >= uv.Count) continue;
-                    float ha = heights[a], hb = heights[b], hc = heights[c];
-                    if (float.IsNaN(ha) || float.IsNaN(hb) || float.IsNaN(hc)) continue;
-                    Vector2 ua = uv[a], ub = uv[b], uc = uv[c];
-                    float minX = Mathf.Min(ua.x, Mathf.Min(ub.x, uc.x)), maxX = Mathf.Max(ua.x, Mathf.Max(ub.x, uc.x));
-                    float minY = Mathf.Min(ua.y, Mathf.Min(ub.y, uc.y)), maxY = Mathf.Max(ua.y, Mathf.Max(ub.y, uc.y));
-                    if (maxX - minX > RaiseMaxUvSpan || maxY - minY > RaiseMaxUvSpan) continue;
-                    Vector2 pa = new Vector2(ua.x * w, ua.y * h), pb = new Vector2(ub.x * w, ub.y * h), pc = new Vector2(uc.x * w, uc.y * h);
-                    float area = (pb.x - pa.x) * (pc.y - pa.y) - (pc.x - pa.x) * (pb.y - pa.y);
-                    if (Mathf.Abs(area) < 1e-9f) continue;
-                    int x0 = Mathf.Max(0, Mathf.FloorToInt(minX * w)), x1 = Mathf.Min(w - 1, Mathf.CeilToInt(maxX * w));
-                    int y0 = Mathf.Max(0, Mathf.FloorToInt(minY * h)), y1 = Mathf.Min(h - 1, Mathf.CeilToInt(maxY * h));
-                    for (int y = y0; y <= y1; y++)
-                        for (int x = x0; x <= x1; x++)
-                        {
-                            var p = new Vector2(x + 0.5f, y + 0.5f);
-                            float wa = ((pb.x - p.x) * (pc.y - p.y) - (pc.x - p.x) * (pb.y - p.y)) / area;
-                            float wb = ((pc.x - p.x) * (pa.y - p.y) - (pa.x - p.x) * (pc.y - p.y)) / area;
-                            float wc = 1f - wa - wb;
-                            if (wa < -1e-4f || wb < -1e-4f || wc < -1e-4f) continue;
-                            int i = y * w + x;
-                            raised[i] = Mathf.Max(raised[i], ha * wa + hb * wb + hc * wc);
-                        }
-                }
+            RasterMax(raised, uv, heights, triangles);
             // Stok wokół podniesienia (odległość fazowana, dwa przebiegi): kurtka nad ładownicą opada łagodnie,
             // zamiast skakać o 10 cm na brzegu ładownicy (poszarpane poły).
             float diag = RaiseSlope * 1.41421356f;
@@ -175,6 +147,106 @@ namespace Strefa.Inventory.Layers
                 }
             for (int y = by0; y <= by1; y++)
                 for (int x = bx0; x <= bx1; x++) raised[y * w + x] = float.NegativeInfinity;
+        }
+
+        /// <summary>Wysokości wierzchołków (NaN = pomiń) w siatce UV: max z teksela wierzchołka i z wnętrza trójkątów.</summary>
+        private void RasterMax(float[] target, IReadOnlyList<Vector2> uv, IReadOnlyList<float> heights, IReadOnlyList<int> triangles)
+        {
+            int w = _grid.Width, h = _grid.Height;
+            for (int i = 0; i < uv.Count; i++)
+                if (!float.IsNaN(heights[i])) { int t = _grid.Index(uv[i]); target[t] = Mathf.Max(target[t], heights[i]); }
+            if (triangles == null) return;
+            for (int t = 0; t + 2 < triangles.Count; t += 3)
+            {
+                int a = triangles[t], b = triangles[t + 1], c = triangles[t + 2];
+                if (a >= uv.Count || b >= uv.Count || c >= uv.Count) continue;
+                float ha = heights[a], hb = heights[b], hc = heights[c];
+                if (float.IsNaN(ha) || float.IsNaN(hb) || float.IsNaN(hc)) continue;
+                Vector2 ua = uv[a], ub = uv[b], uc = uv[c];
+                float minX = Mathf.Min(ua.x, Mathf.Min(ub.x, uc.x)), maxX = Mathf.Max(ua.x, Mathf.Max(ub.x, uc.x));
+                float minY = Mathf.Min(ua.y, Mathf.Min(ub.y, uc.y)), maxY = Mathf.Max(ua.y, Mathf.Max(ub.y, uc.y));
+                if (maxX - minX > RaiseMaxUvSpan || maxY - minY > RaiseMaxUvSpan) continue;
+                Vector2 pa = new Vector2(ua.x * w, ua.y * h), pb = new Vector2(ub.x * w, ub.y * h), pc = new Vector2(uc.x * w, uc.y * h);
+                float area = (pb.x - pa.x) * (pc.y - pa.y) - (pc.x - pa.x) * (pb.y - pa.y);
+                if (Mathf.Abs(area) < 1e-9f) continue;
+                int x0 = Mathf.Max(0, Mathf.FloorToInt(minX * w)), x1 = Mathf.Min(w - 1, Mathf.CeilToInt(maxX * w));
+                int y0 = Mathf.Max(0, Mathf.FloorToInt(minY * h)), y1 = Mathf.Min(h - 1, Mathf.CeilToInt(maxY * h));
+                for (int y = y0; y <= y1; y++)
+                    for (int x = x0; x <= x1; x++)
+                    {
+                        var p = new Vector2(x + 0.5f, y + 0.5f);
+                        float wa = ((pb.x - p.x) * (pc.y - p.y) - (pc.x - p.x) * (pb.y - p.y)) / area;
+                        float wb = ((pc.x - p.x) * (pa.y - p.y) - (pa.x - p.x) * (pc.y - p.y)) / area;
+                        float wc = 1f - wa - wb;
+                        if (wa < -1e-4f || wb < -1e-4f || wc < -1e-4f) continue;
+                        int i = y * w + x;
+                        target[i] = Mathf.Max(target[i], ha * wa + hb * wb + hc * wc);
+                    }
+            }
+        }
+
+        /// <summary>
+        /// Zapamiętuje prawdziwy wierzch dopasowanej rzeczy <paramref name="layer"/> (wysokości wierzchołków po przesunięciu,
+        /// trójkąty w UV ciała, poszerzone o 2 teksele) do <see cref="PokesThrough"/>.
+        /// </summary>
+        public void RecordFitted(int layer, IReadOnlyList<Vector2> uv, IReadOnlyList<float> heights, IReadOnlyList<int> triangles)
+        {
+            if (layer < 0 || layer >= _layers.Count || uv == null || heights == null || uv.Count != heights.Count) return;
+            if (_fitted == null) _fitted = new float[_layers.Count][];
+            int w = _grid.Width, h = _grid.Height;
+            int bx0 = w, by0 = h, bx1 = -1, by1 = -1;
+            for (int i = 0; i < uv.Count; i++)
+            {
+                if (float.IsNaN(heights[i])) continue;
+                _grid.Cell(uv[i], out int cx, out int cy);
+                bx0 = Mathf.Min(bx0, cx); bx1 = Mathf.Max(bx1, cx); by0 = Mathf.Min(by0, cy); by1 = Mathf.Max(by1, cy);
+            }
+            if (bx1 < 0) return;
+            if (_raised == null) { _raised = new float[_grid.Count]; for (int i = 0; i < _raised.Length; i++) _raised[i] = float.NegativeInfinity; }
+            var raw = _raised;
+            RasterMax(raw, uv, heights, triangles);
+            var f = _fitted[layer];
+            if (f == null) { f = _fitted[layer] = new float[_grid.Count]; for (int i = 0; i < f.Length; i++) f[i] = float.NegativeInfinity; }
+            int x0 = Mathf.Max(0, bx0 - 2), x1 = Mathf.Min(w - 1, bx1 + 2), y0 = Mathf.Max(0, by0 - 2), y1 = Mathf.Min(h - 1, by1 + 2);
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    float v = raw[y * w + x];
+                    if (float.IsNegativeInfinity(v)) continue;
+                    for (int dy = -2; dy <= 2; dy++)
+                    {
+                        int yy = y + dy;
+                        if (yy < 0 || yy >= h) continue;
+                        for (int dx = -2; dx <= 2; dx++)
+                        {
+                            int xx = x + dx;
+                            if (xx < 0 || xx >= w) continue;
+                            int i = yy * w + xx;
+                            if (v > f[i]) f[i] = v;
+                        }
+                    }
+                }
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++) raw[y * w + x] = float.NegativeInfinity;
+        }
+
+        /// <summary>Margines przy <see cref="PokesThrough"/> (m): tyle pod wierzchem wyższej rzeczy punkt już się z nim gryzie.</summary>
+        public const float PokeMargin = 0.003f;
+
+        /// <summary>
+        /// Punkt niższej rzeczy na wysokości <paramref name="height"/> wychodzi ponad prawdziwy wierzch którejś wyższej
+        /// (<see cref="RecordFitted"/>) nad tym samym miejscem skóry: przebija ją (koszula u nasady kołnierza kurtki).
+        /// </summary>
+        public bool PokesThrough(int layer, Vector2 uv, float height)
+        {
+            if (_fitted == null || float.IsNaN(height)) return false;
+            int t = _grid.Index(uv);
+            for (int k = Mathf.Max(0, layer + 1); k < _fitted.Length; k++)
+            {
+                var f = _fitted[k];
+                if (f != null && f[t] > float.NegativeInfinity && height > f[t] - PokeMargin) return true;
+            }
+            return false;
         }
 
         /// <summary>Spadek wierzcha wokół podniesienia z <see cref="Raise"/> na teksel (m; 512²: teksel ≈ 4 mm, ok. 50°).</summary>

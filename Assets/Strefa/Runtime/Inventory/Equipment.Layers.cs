@@ -86,6 +86,7 @@ namespace Strefa.Inventory
                     if (r == null) continue;
                     fitted.Add((k, target, r));
                     _layers.Raise(target.BodyUv, LayerFit.RigidHeights(r, _layers, k, target.BodyUv), target.AllTriangles);
+                    if (r.Heights != null) _layers.RecordFitted(k, target.BodyUv, r.Heights, target.AllTriangles);
                 }
             }
             foreach (var (k, target, r) in fitted)

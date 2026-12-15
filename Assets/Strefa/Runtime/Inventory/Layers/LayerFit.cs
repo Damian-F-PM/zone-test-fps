@@ -194,7 +194,7 @@ namespace Strefa.Inventory.Layers
             bool masks = stack.AnyMaskAbove(layer);
             bool surfaces = result.Heights != null && result.Parts != null && layer + 1 < stack.Built;
             result.Hidden = null; result.HiddenCount = 0;
-            if (!masks && !surfaces) return;
+            if (!masks && !surfaces && result.Heights == null) return;
             var hidden = new bool[n];
             if (masks) for (int i = 0; i < n; i++) hidden[i] = stack.HiddenAt(layer, bodyUv[i]);
             if (result.Parts != null)
@@ -208,16 +208,23 @@ namespace Strefa.Inventory.Layers
                         known++;
                         if (Covered(stack, layer, bodyUv[i], result.Heights[i], false)) covered++;
                     }
-                    bool all = h * 2 > part.Count || (known > 0 && covered >= (result.WholeRigid ? WholeRigidCoveredShare : RigidCoveredShare) * part.Count);
-                    if (!all && surfaces && covered > 0 && Extent(result, part) > LongPart)
+                    if (surfaces && covered > 0 && Extent(result, part) > LongPart)
                     {
                         // Długi sztywny kawałek (pas): chowa się tam, gdzie leży pod połą, i widać go w rozpięciu.
                         foreach (int i in part)
-                            hidden[i] = !float.IsNaN(result.Heights[i]) && Covered(stack, layer, bodyUv[i], result.Heights[i], true);
+                            hidden[i] = hidden[i] || (!float.IsNaN(result.Heights[i]) && Covered(stack, layer, bodyUv[i], result.Heights[i], true));
                         continue;
                     }
+                    bool all = h * 2 > part.Count || (known > 0 && covered >= (result.WholeRigid ? WholeRigidCoveredShare : RigidCoveredShare) * part.Count);
                     foreach (int i in part) hidden[i] = all;
                 }
+            if (result.Heights != null)
+            {
+                bool[] rigid = null;
+                if (result.Parts != null) { rigid = new bool[n]; foreach (var part in result.Parts) foreach (int i in part) rigid[i] = true; }
+                for (int i = 0; i < n; i++)
+                    if (!hidden[i] && (rigid == null || !rigid[i]) && stack.PokesThrough(layer, bodyUv[i], result.Heights[i])) hidden[i] = true;
+            }
             for (int i = 0; i < n; i++) if (hidden[i]) result.HiddenCount++;
             if (result.HiddenCount > 0) result.Hidden = hidden;
         }
@@ -383,12 +390,12 @@ namespace Strefa.Inventory.Layers
                 {
                     int under = 0;
                     foreach (int i in part) if (stack.PresentAbove(layer, bodyUv[i])) under++;
-                    if (under >= (result.WholeRigid ? WholeRigidCoveredShare : RigidCoveredShare) * part.Count) continue;
                     if (under > 0 && Extent(result, part) > LongPart)
                     {
                         foreach (int i in part) if (!stack.PresentAbove(layer, bodyUv[i])) h[i] = result.Heights[i];
                         continue;
                     }
+                    if (under >= (result.WholeRigid ? WholeRigidCoveredShare : RigidCoveredShare) * part.Count) continue;
                 }
                 foreach (int i in part) h[i] = result.Heights[i];
             }

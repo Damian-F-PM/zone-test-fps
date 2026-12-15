@@ -353,7 +353,8 @@ namespace Strefa.Tests
                 v.Add(new Vector3(x * 0.1f, 0f, 0.03f)); v.Add(new Vector3(x * 0.1f, 0.04f, 0.03f));
                 if (x > 0) { int a = 2 * x - 2; tris.AddRange(new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3 }); }
             }
-            var fit = LayerFit.Fit(stack, 0, v, uv, FlatNormal, tris, bodyPointAt: FlatPoint, hide: false);
+            // Osobny obiekt rzecz__pas: sztywny w całości, a mimo to chowa się wierzchołkami (pas jest długi).
+            var fit = LayerFit.Fit(stack, 0, v, uv, FlatNormal, tris, bodyPointAt: FlatPoint, hide: false, wholeRigid: true);
             Assert.AreEqual(1, fit.Parts.Count);
             var raise = LayerFit.RigidHeights(fit, stack, 0, uv);
             Assert.IsTrue(float.IsNaN(raise[2 * 6]), "pod połą pas nie podnosi kurtki");
@@ -384,6 +385,25 @@ namespace Strefa.Tests
             float z = smooth.Vertices[2 * 4].z;
             Assert.Less(z, -0.001f, "przy granicy łagodnie, nie schodek");
             Assert.Greater(z, -0.024f);
+        }
+
+        [Test]
+        public void Hide_LowerVertexPokingThroughFittedHigherItem_IsHidden()
+        {
+            // Koszula u nasady kołnierza wychodzi ponad prawdziwy wierzch kurtki: jej wierzchołek znika, reszta zostaje.
+            var stack = new LayerStack(new[] { Field(5, 0), Field(20, 0) }, N, 0, deferred: true);
+            stack.Build(0); stack.Build(1);
+            var jacketUv = new List<Vector2> { Uv(1, 1), Uv(6, 1), Uv(1, 6), Uv(6, 6) };
+            stack.RecordFitted(1, jacketUv, new[] { 0.02f, 0.02f, 0.02f, 0.02f }, new[] { 0, 1, 2, 1, 3, 2 });
+            Assert.IsTrue(stack.PokesThrough(0, Uv(3, 3), 0.025f));
+            Assert.IsFalse(stack.PokesThrough(0, Uv(3, 3), 0.005f));
+            Assert.IsFalse(stack.PokesThrough(1, Uv(3, 3), 0.05f), "najwyższa warstwa nic nie przebija");
+            var shirtUv = new List<Vector2> { Uv(3, 3), Uv(4, 3), Uv(3, 4) };
+            var v = new List<Vector3> { new Vector3(0f, 0f, 0.005f), new Vector3(1f, 0f, 0.005f), new Vector3(0f, 1f, 0.03f) };
+            var fit = LayerFit.Fit(stack, 0, v, shirtUv, FlatNormal, null, bodyPointAt: FlatPoint, hide: false);
+            LayerFit.Hide(stack, 0, shirtUv, fit);
+            Assert.IsNotNull(fit.Hidden);
+            Assert.IsFalse(fit.Hidden[0]); Assert.IsTrue(fit.Hidden[2]);
         }
 
         [Test]

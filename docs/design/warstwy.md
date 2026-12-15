@@ -44,7 +44,9 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   chowa się w całości, gdy ukryta jest większość jego wierzchołków albo gdy leży pod wyższą rzeczą (jest nad nim w mapie
   albo jej wierzch jest wyżej, `LayerStack.UnderSurfaceAbove`, zapas 1,5 cm): osobny obiekt (ładownica) od 50%
   wierzchołków, kawałek siatki od 80%. Tak znikają ładownice pod połą rozpiętej kurtki, gdzie kurtka nie dotyka ciała
-  i nie ma maski. Długi sztywny kawałek (ponad 30 cm, pas) chowa się wierzchołkami: pod połą znika, w rozpięciu widać. Ukrywanie liczy się po wypchnięciu całego stosu. Ciało chowa się pod maskami wszystkich rzeczy (kopia siatki
+  i nie ma maski. Długi sztywny kawałek (ponad 30 cm, pas, także osobny obiekt) chowa się wierzchołkami: pod połą znika,
+  w rozpięciu widać. Wierzchołek niższej rzeczy, który wychodzi ponad prawdziwy wierzch wyższej (`LayerStack.RecordFitted`,
+  `PokesThrough`: koszula u nasady kołnierza kurtki), też znika. Ukrywanie liczy się po wypchnięciu całego stosu. Ciało chowa się pod maskami wszystkich rzeczy (kopia siatki
   ciała z mniejszą liczbą trójkątów; powłoki z kodu budują się na oryginale). Zrobione na CPU przy przebraniu, nie
   w shaderze: działa z każdym materiałem (także z przyszłym shaderem pikselującym).
 - **Przebieralnia warstw** w TestGym (na lewo od zbrojowni, `TestSceneKit.BuildLayerRoom`): szafa z rzeczami z generatora
@@ -66,7 +68,9 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 `WardrobeMenu.OrderEntries`, `MirrorView.OpenOrder`, `LayerMapImport`.
 
 ## Otwarte kwestie
-- Pod rozpiętą kurtką widać z LBV tylko panele i taśmy w rozpięciu; ładownice częściowo pod połą chowają się w całości.
+- Pod rozpiętą kurtką widać z LBV tylko panele, taśmy i pas w rozpięciu; ładownice częściowo pod połą chowają się
+  w całości. Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
+- Na barkach rozpiętej kurtki zostają drobne wgniecenia i wąskie szczeliny przy kołnierzu.
 - Pacha: G z generatora bywa tam za duże (promień przez przerwę pod ramieniem), kurtka schodzi do kontaktu z koszulą
   i pod pachą zostaje mała dziura (widać ją też bez LBV).
 - Ładownice barkowe LBV na wierzchu sterczą przed barkiem ze szparą od boku: tak są w eksporcie z generatora.
