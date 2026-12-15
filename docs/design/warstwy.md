@@ -50,7 +50,8 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   w shaderze: działa z każdym materiałem (także z przyszłym shaderem pikselującym).
 - **Spłaszczanie** (do porównania, prośba Damiana 15.12; `LayerFitMode.Flatten`, lustro → „Kolejność warstw” → ostatni
   wpis „Dopasowanie: …”, F3 dopisuje „(spłaszczanie)”): od wierzchu do ciała, rzecz na wierzchu zostaje jak w eksporcie,
-  każda niższa schodzi tak, żeby jej wierzch był pod spodem rzeczy wyżej (R − grubość − 2 mm), nie niżej niż do skóry.
+  nic nie wychodzi na zewnątrz: rzecz schodzi tam, gdzie pod nią jest mniej niż przy eksporcie, a każda niższa tak,
+  żeby jej wierzch był pod spodem rzeczy wyżej (R − grubość − 2 mm), nie niżej niż do skóry.
   Sztywne kawałki się nie spłaszczają (idą za zaczepem); ładownica pod połą chowa się już od ćwierci, kawałek siatki od
   połowy. Widoczne ładownice pod rozpiętą kurtką mają dać szerzej rozchylone poły: blendshape rozwarcia z generatora,
   jeszcze niezrobiony (gra ustawi go, gdy pod okryciem jest oporządzenie albo kamizelka, i podmieni mapy warstw).
@@ -76,6 +77,8 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 - Pod rozpiętą kurtką widać z LBV tylko panele, taśmy i pas w rozpięciu; ładownice częściowo pod połą chowają się
   w całości. Brzegi paneli przy połach są schodkowe (maska ciała kurtki tnie trójkątami).
 - Na barkach rozpiętej kurtki zostają drobne wgniecenia i wąskie szczeliny przy kołnierzu.
+- Spłaszczanie pod rozpiętą kurtką: brzegi paneli LBV i dolne taśmy z klamerkami przebijają poły (sztywne kawałki
+  nie spłaszczają się); w porównaniu z Unity wypychanie wygląda lepiej i zostaje domyślne.
 - Koszula przebija kurtkę u nasady kołnierza (obie kurtki). Próba chowania wierzchołków nad prawdziwym wierzchem wyższej
   rzeczy robiła dziury przy LBV na wierzchu (UV ciała pach łapało cudze taśmy), więc wycofana.
 - Pacha: G z generatora bywa tam za duże (promień przez przerwę pod ramieniem), kurtka schodzi do kontaktu z koszulą

@@ -403,6 +403,10 @@ namespace Strefa.Tests
             // Tylko tam, gdzie wyższa rzecz leży.
             var half = new LayerStack(new[] { Field(15, 0), Field(10, 0, (x, y) => x >= 4) }, N, 0, mode: LayerFitMode.Flatten);
             Assert.AreEqual(0f, half.PushAt(0, Uv(1, 3)), 1e-6f);
+            // Wierzch z eksportu na grubszym podkładzie schodzi na to, co jest (bez wychodzenia na zewnątrz).
+            var vest = new LayerStack(new[] { Field(5, 0), Field(40, 30) }, N, 0, mode: LayerFitMode.Flatten);
+            Assert.AreEqual(Mathf.Max(0.005f - 0.030f, 0.005f - (0.040f - 0.003f) + C), vest.PushAt(1, Uv(3, 3)), 1e-6f);
+            Assert.Less(vest.PushAt(1, Uv(3, 3)), 0f);
         }
 
         [Test]

@@ -75,26 +75,50 @@ namespace Strefa.Inventory.Layers
         public LayerFitMode Mode { get; }
 
         /// <summary>
-        /// Spłaszczanie, od wierzchu do ciała: sufit S = najniższy spód rzeczy wyżej (R − grubość − luz, po ich spłaszczeniu).
-        /// Rzecz schodzi o tyle, żeby jej wierzch był pod sufitem, ale nie niżej niż do skóry; najwyższa zostaje jak w eksporcie.
+        /// Spłaszczanie: nic nie wychodzi na zewnątrz. Najpierw (od ciała) rzecz schodzi tam, gdzie pod nią jest mniej niż przy
+        /// eksporcie; potem (od wierzchu) sufit S = najniższy spód rzeczy wyżej (R − grubość − luz, po ich spłaszczeniu) i rzecz
+        /// schodzi o tyle, żeby jej wierzch był pod sufitem, ale nie niżej niż do skóry.
         /// </summary>
         private void Flatten()
         {
+            // 1. Od ciała: tylko schodzenie tam, gdzie pod spodem jest mniej niż przy eksporcie (jak przy wypychaniu,
+            //    bez wychodzenia na zewnątrz): LBV z eksportu na kurtce, założone na samą koszulę, schodzi na koszulę.
+            var inward = new float[_layers.Count][];
+            var env = new float[_grid.Count];
+            var top = new float[_grid.Count];
+            for (int k = 0; k < _layers.Count; k++)
+            {
+                var f = _layers[k];
+                if (f == null || !f.HasHeights) continue;
+                var p = inward[k] = new float[_grid.Count];
+                for (int t = 0; t < _grid.Count; t++)
+                {
+                    int i = f.Heights.Index(_grid.Center(t));
+                    if (!f.Present[i]) { p[t] = float.NaN; continue; }
+                    top[t] = f.Top[i];
+                    p[t] = Mathf.Clamp(Offset(env[t], f.Top[i], f.Under[i], f.Thickness), -MaxInward, 0f);
+                }
+                if (_smoothRadius > 0) Smooth(p, _grid, _smoothRadius);
+                for (int t = 0; t < _grid.Count; t++)
+                    if (!float.IsNaN(p[t])) env[t] = Mathf.Max(env[t], top[t] + p[t]);
+            }
+            // 2. Od wierzchu: sufit = najniższy spód rzeczy wyżej; niższa schodzi pod niego, nie niżej niż do skóry.
             var ceiling = new float[_grid.Count];
             for (int t = 0; t < ceiling.Length; t++) ceiling[t] = float.PositiveInfinity;
-            var top = new float[_grid.Count];
             for (int k = _layers.Count - 1; k >= 0; k--)
             {
                 var f = _layers[k];
                 if (f == null || !f.HasHeights) continue;
                 var push = _push[k] = new float[_grid.Count];
+                var p = inward[k];
                 for (int t = 0; t < _grid.Count; t++)
                 {
                     int i = f.Heights.Index(_grid.Center(t));
                     if (!f.Present[i]) { push[t] = float.NaN; continue; }
                     float r = f.Top[i];
                     top[t] = r;
-                    float d = float.IsPositiveInfinity(ceiling[t]) ? 0f : Mathf.Min(0f, ceiling[t] - r);
+                    float d = float.IsNaN(p[t]) ? 0f : p[t];
+                    if (!float.IsPositiveInfinity(ceiling[t])) d = Mathf.Min(d, ceiling[t] - r);
                     push[t] = Mathf.Max(d, Mathf.Max(f.Thickness - r, -MaxInward));
                 }
                 if (_smoothRadius > 0) Smooth(push, _grid, _smoothRadius);
