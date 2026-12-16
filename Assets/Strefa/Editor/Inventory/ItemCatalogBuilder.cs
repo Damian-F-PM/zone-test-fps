@@ -821,6 +821,7 @@ namespace Strefa.Editor.Inventory
                     },
                 };
                 d.Correctives = Correctives($"{folder}{model}.ubranie.json");
+                d.Wrinkles = ReadWrinkleMaps($"{folder}{model}.ubranie.json", folder, model, color);
                 return d;
             }
             Gen("gen_shirt", "Koszula (generator)", "Gen_Koszula", 0.4f, "Clothing.Shirt", new Color(0.58f, 0.55f, 0.44f), WearLayer.Clothing, 1f, torso);
@@ -867,6 +868,110 @@ namespace Strefa.Editor.Inventory
                 if (set.Points.Count > 0) result.Add(set);
             }
             return result;
+        }
+
+        [System.Serializable] private class NormalneOpisJson { public NormalneJson normalne; }
+        [System.Serializable] private class NormalneJson { public int wersja; public string uv; public string baza; public string maska; public List<ZmarszczkaJson> zmarszczki; }
+        [System.Serializable] private class ZmarszczkaJson { public string id; public string plik; public KanalyJson kanaly; public string rodzaj; public KosciJson kosci; public float kat_0; public float kat_1 = 90f; }
+        [System.Serializable] private class KanalyJson { public string L; public string P; }
+        [System.Serializable] private class KosciJson { public string[] L; public string[] P; }
+
+        /// <summary>Shader ubrań z mapami zmarszczek (Assets/Strefa/Runtime/Shaders/Ubranie.shader).</summary>
+        public const string ClothShader = "Strefa/Ubranie";
+        /// <summary>Materiały ubrań z normal mapami (jeden na rzecz, tekstury rzeczy; kolor i wagi z gry przez MaterialPropertyBlock).</summary>
+        public const string ClothMaterialFolder = Strefa.Editor.Building.MaterialLibrary.Folder + "/Ubrania";
+
+        /// <summary>
+        /// Mapy zmarszczek z opisu generatora (sekcja normalne: baza, maska, do 3 map pozy) i materiał Strefa/Ubranie z ich
+        /// teksturami. Puste dane (rzecz jak dotąd, greybox), gdy sekcji nie ma albo brak normal mapy bazowej.
+        /// </summary>
+        private static WrinkleMaps ReadWrinkleMaps(string jsonPath, string folder, string model, Color color)
+        {
+            var maps = new WrinkleMaps();
+            if (!System.IO.File.Exists(jsonPath)) return maps;
+            var n = JsonUtility.FromJson<NormalneOpisJson>(System.IO.File.ReadAllText(jsonPath))?.normalne;
+            // JsonUtility nie zostawia null w polu klasy: brak sekcji = pusty obiekt bez pliku bazy.
+            if (n == null || string.IsNullOrEmpty(n.baza)) return maps;
+            if (n.wersja > 1) Debug.LogWarning($"[Strefa] {model}: normalne w wersji {n.wersja}, gra zna 1; wczytuję pola wersji 1.");
+            maps.NormalMap = AssetDatabase.LoadAssetAtPath<Texture2D>(folder + n.baza);
+            if (maps.NormalMap == null) { Debug.LogWarning($"[Strefa] {model}: brak normal mapy {folder}{n.baza}, rzecz bez fałd."); return new WrinkleMaps(); }
+            if (!string.IsNullOrEmpty(n.maska)) maps.Mask = AssetDatabase.LoadAssetAtPath<Texture2D>(folder + n.maska);
+            maps.FabricMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}_Fabric.png");
+            if (n.zmarszczki != null)
+                foreach (var z in n.zmarszczki)
+                {
+                    if (z == null || string.IsNullOrEmpty(z.plik)) continue;
+                    if (maps.Entries.Count >= ClothWrinkles.Slots)
+                    {
+                        Debug.LogWarning($"[Strefa] {model}: shader ma {ClothWrinkles.Slots} sloty zmarszczek, pomijam {z.id}.");
+                        continue;
+                    }
+                    var map = AssetDatabase.LoadAssetAtPath<Texture2D>(folder + z.plik);
+                    if (map == null) { Debug.LogWarning($"[Strefa] {model}: brak mapy zmarszczek {folder}{z.plik}."); continue; }
+                    WrinkleKind kind;
+                    if (z.rodzaj == "zgiecie") kind = WrinkleKind.Bend;
+                    else if (z.rodzaj == "uniesienie") kind = WrinkleKind.Raise;
+                    else { Debug.LogWarning($"[Strefa] {model}: nieznany rodzaj zmarszczek {z.rodzaj} ({z.id})."); continue; }
+                    maps.Entries.Add(new WrinkleEntry
+                    {
+                        Id = z.id, Map = map, Kind = kind,
+                        ChannelLeft = ClothWrinkles.ChannelIndex(z.kanaly?.L), ChannelRight = ClothWrinkles.ChannelIndex(z.kanaly?.P),
+                        BonesLeft = HumanBones(z.kosci?.L), BonesRight = HumanBones(z.kosci?.P),
+                        Angle0 = z.kat_0, Angle1 = z.kat_1,
+                    });
+                }
+            if (maps.Entries.Count > 0 && maps.Mask == null)
+                Debug.LogWarning($"[Strefa] {model}: mapy zmarszczek bez maski stref ({n.maska}): zostaną same fałdy stałe.");
+            maps.Material = ClothMaterial(model, maps, color);
+            return maps;
+        }
+
+        /// <summary>Kości z nazw HumanBodyBones; nieznana nazwa = strona bez kości (waga 0).</summary>
+        private static HumanBodyBones[] HumanBones(string[] names)
+        {
+            if (names == null) return new HumanBodyBones[0];
+            var result = new HumanBodyBones[names.Length];
+            for (int i = 0; i < names.Length; i++)
+                if (!System.Enum.TryParse(names[i], out result[i])) return new HumanBodyBones[0];
+            return result;
+        }
+
+        /// <summary>
+        /// Materiał Strefa/Ubranie rzeczy (asset w <see cref="ClothMaterialFolder"/>, w pamięci przy budowie bez zapisu):
+        /// tekstury bazy, maski i map pozy (puste sloty = baza, wagi i tak 0), kolor greybox jako wartość domyślna.
+        /// Asset trzyma shader w buildzie (bez Shader.Find w grze).
+        /// </summary>
+        private static Material ClothMaterial(string model, WrinkleMaps maps, Color color)
+        {
+            var shader = Shader.Find(ClothShader);
+            if (shader == null) { Debug.LogWarning($"[Strefa] Brak shadera {ClothShader}: {model} bez fałd."); return null; }
+            Material material;
+            if (_saveAssets)
+            {
+                string path = $"{ClothMaterialFolder}/{model}_Ubranie.mat";
+                material = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (material == null)
+                {
+                    Directory.CreateDirectory(ClothMaterialFolder);
+                    material = new Material(shader) { name = $"{model}_Ubranie" };
+                    AssetDatabase.CreateAsset(material, path);
+                }
+            }
+            else material = new Material(shader) { name = $"{model}_Ubranie" };
+            material.shader = shader;
+            material.SetTexture("_BaseMap", maps.FabricMap);
+            material.SetColor("_BaseColor", color);
+            material.SetTexture("_NormalMap", maps.NormalMap);
+            material.SetFloat("_NormalStrength", 1f);
+            material.SetTexture("_WrinkleMask", maps.Mask);
+            for (int i = 0; i < ClothWrinkles.Slots; i++)
+            {
+                var map = i < maps.Entries.Count ? maps.Entries[i].Map : null;
+                material.SetTexture($"_WrinkleMap{i}", map != null ? map : maps.NormalMap);
+                material.SetVector($"_WrinkleWeights{i}", Vector4.zero);
+            }
+            if (_saveAssets) EditorUtility.SetDirty(material);
+            return material;
         }
 
         /// <summary>Kanał UV ciała wariantu z opisu generatora (maska_ciala.warianty.&lt;nazwa&gt;.kanal); domyślny, gdy brak.</summary>
