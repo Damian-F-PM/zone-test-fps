@@ -110,9 +110,11 @@ namespace Strefa.Tests
                 var shape = player.GetComponent<BodyShape>();
                 Assert.IsNotNull(shape);
                 var body = player.GetComponentsInChildren<SkinnedMeshRenderer>().OrderByDescending(r => r.sharedMesh.vertexCount).First();
-                // Kości skrętu (ArmTwist) siedzą pod kośćmi kształtu, więc rozciągają się razem z nimi.
+                // Kości skrętu (ArmTwist) siedzą pod kośćmi kształtu, więc rozciągają się razem z nimi; kości rękawu
+                // (SleeveRoots) są dziećmi stawu obojczyka i same ustawiają się w stawie ramienia.
                 Assert.IsTrue(body.bones.All(b => b.name.EndsWith(SkeletonLayout.ShapeSuffix)
-                                                  || (b.name.EndsWith(ArmTwist.Suffix) && b.parent.name.EndsWith(SkeletonLayout.ShapeSuffix))),
+                                                  || (b.name.EndsWith(ArmTwist.Suffix) && b.parent.name.EndsWith(SkeletonLayout.ShapeSuffix))
+                                                  || b.name.EndsWith(SleeveRoots.Suffix)),
                     "Ciało skórowane na kościach kształtu");
                 var hand = MannequinBuilder.FindBone(player, HumanBodyBones.RightHand);
                 var handShape = hand.Find("RightHand_Shape");
