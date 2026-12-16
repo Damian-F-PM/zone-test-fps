@@ -5,8 +5,11 @@ piecze normal mapy, gra miesza je w shaderze według kątów stawów (technika �
 obraz będzie pikselowany, więc oświetlenie jest proste.
 
 ## Stan
-- **Kod gotowy, danych jeszcze nie ma**: generator nie eksportuje jeszcze sekcji `normalne`; bez niej rzecz wygląda
-  jak dotąd (greybox, materiał z `Equipment.greyboxMaterial`). Shader i edytor **nie były kompilowane w Unity**
+- **Dane**: generator 0.8.0 (`docs/moduly/normalne.md` w generator-ubran) eksportuje sekcję `normalne`. Mapy mają
+  na razie przygotowane dla **koszuli** (`gen_shirt`: łokieć, ręka w górę) i **szynela** (`gen_greatcoat`: łokieć,
+  kolano, ręka w górę), pasują do istniejących FBX (UV zgodne co do bitu); trafią do repo osobnym commitem (PNG idą
+  przez Git LFS). Kurtka i kurtka rozpięta w repo są ze starszego generatora
+  (inny układ UV): mapy dostaną po ponownym eksporcie. Rzecz bez sekcji wygląda jak dotąd (greybox). Shader i edytor **nie były kompilowane w Unity**
   (napisane w chmurze); model wag przeszedł testy EditMode w dotnet z zaślepkami UnityEngine.
 - **Edytor** (`ItemCatalogBuilder.ReadWrinkleMaps`, rzeczy z generatora `gen_*`): czyta sekcję `normalne` z
   `<nazwa>.ubranie.json`, wczytuje tekstury z `Assets/Strefa/Art/Characters/Wearables/` i tworzy materiał
