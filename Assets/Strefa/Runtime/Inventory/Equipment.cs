@@ -134,11 +134,14 @@ namespace Strefa.Inventory
             public readonly List<LayerTarget> Fits = new List<LayerTarget>();
             /// <summary>Klucze korekcyjne rąk (długie okrycia): ustawiane co klatkę z kierunku ramienia.</summary>
             public readonly List<CorrectiveBinding> Correctives = new List<CorrectiveBinding>();
+            /// <summary>Mapy zmarszczek (generator, sekcja normalne): wagi shadera ustawiane co klatkę z kątów stawów.</summary>
+            public readonly List<WrinkleBinding> Wrinkles = new List<WrinkleBinding>();
 
             public void Destroy()
             {
                 Fits.Clear();
                 Correctives.Clear();
+                Wrinkles.Clear();
                 foreach (var p in Parts)
                 {
                     if (p == null) continue;
@@ -185,6 +188,7 @@ namespace Strefa.Inventory
             var surfaces = AttachSkinned(def, body, color);
             foreach (var smr in surfaces) visual.Parts.Add(smr.gameObject);
             BindCorrectives(def, surfaces, visual.Correctives);
+            BindWrinkles(def, surfaces, color, visual.Wrinkles);
             if (def.LayerData != null && def.LayerData.IsSet)
                 foreach (var smr in surfaces)
                 {
@@ -365,10 +369,12 @@ namespace Strefa.Inventory
                 smr.updateWhenOffscreen = true;
                 smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 int slots = GearModel.SlotCount(smr);
-                if (greyboxMaterial != null)
+                // Slot 0 (tkanina) rzeczy z normal mapami: materiał Strefa/Ubranie z teksturami rzeczy (Equipment.Wrinkles).
+                var fabric = FabricMaterial(def, source);
+                if (greyboxMaterial != null || fabric != null)
                 {
                     var mats = new Material[slots];
-                    for (int i = 0; i < slots; i++) mats[i] = greyboxMaterial;
+                    for (int i = 0; i < slots; i++) mats[i] = i == 0 && fabric != null ? fabric : greyboxMaterial != null ? greyboxMaterial : fabric;
                     smr.sharedMaterials = mats;
                 }
                 else smr.sharedMaterials = source.sharedMaterials;
