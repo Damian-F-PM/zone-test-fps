@@ -1044,5 +1044,93 @@
    "doszywka": true
   }
  ],
- "panele_grafu": null
+ "panele_grafu": null,
+ "normalne": {
+  "wersja": 1,
+  "uv": "UVMap",
+  "przestrzen": "styczna MikkTSpace, zielony +Y (OpenGL)",
+  "rozdzielczosc": 1024,
+  "sila": 1.8,
+  "baza": "Gen_Koszula_Normal.png",
+  "maska": "Gen_Koszula_Zmarszczki_maska.png",
+  "maska_kanaly": {
+   "R": "gora_L",
+   "G": "gora_P",
+   "B": "noga_L",
+   "A": "noga_P"
+  },
+  "zmarszczki": [
+   {
+    "id": "lokiec",
+    "plik": "Gen_Koszula_Zmarszczki_lokiec.png",
+    "kanaly": {
+     "L": "R",
+     "P": "G"
+    },
+    "rodzaj": "zgiecie",
+    "kosci": {
+     "L": [
+      "LeftUpperArm",
+      "LeftLowerArm",
+      "LeftHand"
+     ],
+     "P": [
+      "RightUpperArm",
+      "RightLowerArm",
+      "RightHand"
+     ]
+    },
+    "kat_0": 0.0,
+    "kat_1": 90.0
+   },
+   {
+    "id": "reka_w_gore",
+    "plik": "Gen_Koszula_Zmarszczki_reka_w_gore.png",
+    "kanaly": {
+     "L": "R",
+     "P": "G"
+    },
+    "rodzaj": "uniesienie",
+    "kosci": {
+     "L": [
+      "LeftUpperArm",
+      "LeftLowerArm"
+     ],
+     "P": [
+      "RightUpperArm",
+      "RightLowerArm"
+     ]
+    },
+    "kat_0": 40.0,
+    "kat_1": 150.0
+   }
+  ],
+  "waga": "smoothstep((kat - kat_0) / (kat_1 - kat_0)); zgiecie: kat miedzy kosc0->kosc1 i kosc1->kosc2, uniesienie: kat miedzy kosc0->kosc1 a kierunkiem w dol postaci",
+  "mieszanie": "xy = baza.xy + suma(m_i * (mapa_i.xy - baza.xy)), m_i = maska[kanaly.L]*w_L + maska[kanaly.P]*w_P, z = sqrt(1 - |xy|^2)",
+  "pomiar": {
+   "wierzcholki_geste": 4527,
+   "poziomy": 0,
+   "faldy_stale_s": 4.3,
+   "faldy_stale_mm": {
+    "p95": 4.78,
+    "max": 9.62
+   },
+   "lokiec": {
+    "s": 5.7,
+    "strefa_wierzcholki": 2063,
+    "p95_mm": 10.31,
+    "max_mm": 20.55,
+    "roznica_od_bazy_p99_st": 37.2
+   },
+   "reka_w_gore": {
+    "s": 3.2,
+    "strefa_wierzcholki": 715,
+    "p95_mm": 8.74,
+    "max_mm": 16.13,
+    "roznica_od_bazy_p99_st": 25.7
+   },
+   "pokrycie_uv": 0.491,
+   "czas_s": 17.3
+  }
+ }
 }
