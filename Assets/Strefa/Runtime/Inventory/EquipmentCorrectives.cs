@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace Strefa.Inventory
 {
-    /// <summary>Ustawia klucze korekcyjne rąk po IK (<see cref="Equipment.UpdateCorrectives"/>); dodawany przez Equipment.</summary>
+    /// <summary>
+    /// Po IK ustawia klucze korekcyjne rąk (<see cref="Equipment.UpdateCorrectives"/>) i wagi map zmarszczek
+    /// (<see cref="Equipment.UpdateWrinkles"/>); dodawany przez Equipment.
+    /// </summary>
     [DefaultExecutionOrder(200)]
     public sealed class EquipmentCorrectives : MonoBehaviour
     {
@@ -11,6 +14,7 @@ namespace Strefa.Inventory
         {
             if (_equipment == null && !TryGetComponent(out _equipment)) return;
             _equipment.UpdateCorrectives();
+            _equipment.UpdateWrinkles();
         }
     }
 }

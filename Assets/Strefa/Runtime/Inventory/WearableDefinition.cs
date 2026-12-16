@@ -28,6 +28,9 @@ namespace Strefa.Inventory
         public WearableLayerData LayerData = new WearableLayerData();
         [Tooltip("Blendshape'y korekcyjne rąk (długie okrycia z generatora, sekcja korekty): wagi co klatkę z kierunku ramienia.")]
         public List<CorrectiveSet> Correctives = new List<CorrectiveSet>();
+        [Tooltip("Fałdy w ruchu (generator, sekcja normalne): normal mapa, maska stref i mapy zmarszczek pozy; materiał slotu " +
+                 "tkaniny z shaderem Strefa/Ubranie, wagi co klatkę z kątów stawów (ClothWrinkles).")]
+        public WrinkleMaps Wrinkles = new WrinkleMaps();
 
         /// <summary>Kieszenie, które element ma od razu (wszyte lub komory). Sloty montażowe osobno.</summary>
         public abstract IEnumerable<PocketSpec> BuiltInPockets();

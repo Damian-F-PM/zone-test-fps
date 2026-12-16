@@ -80,6 +80,7 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
   `Equipment.UpdateCorrectives` (LateUpdate) liczy kierunek UpperArm → LowerArm w układzie postaci, przelicza na układ
   kończyny [na zewnątrz, przód, góra] (`ArmCorrectives.ToLimb`) i wagi Sheparda (`ArmCorrectives.Weights`, kąt^−2;
   punkty bez klucza, poza A i ręka w dół, tylko w sumie). Dopasowanie warstw liczy bez tych kluczy.
+- **Fałdy w ruchu** (mapy zmarszczek z generatora, shader `Strefa/Ubranie`): [faldy-ubran.md](faldy-ubran.md).
 - **Przebieralnia warstw** w TestGym (na lewo od zbrojowni, `TestSceneKit.BuildLayerRoom`): szafa z rzeczami z generatora
   (koszula, kurtka, kurtka rozpięta, LBV-88; kategoria „Warstwy (generator)” jest też w zwykłych szafach) i lustro.
   Zadanie: gdzie nosisz LBV (na wierzchu: pod ręką; pod rozpiętą kurtką: zasłonięte; pod zapiętą: zakryte).
