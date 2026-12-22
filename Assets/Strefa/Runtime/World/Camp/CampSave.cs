@@ -6,8 +6,8 @@ using UnityEngine;
 namespace Strefa.World
 {
     /// <summary>
-    /// Zapis gry z noclegu (pierwsza wersja): czas gry, krew, rany, leki, niewyspanie i miejsce przy obozie.
-    /// Ekwipunek jeszcze nie jest zapisywany. Czysty C# + JSON (<see cref="JsonUtility"/>); plik zapisuje komponent.
+    /// Zapis stanu z noclegu (pierwsza wersja): czas gry, krew, rany, leki, niewyspanie i punkt mapy z obozem.
+    /// Ekwipunek jeszcze nie jest zapisywany. Czysty C# + JSON (<see cref="JsonUtility"/>); dziś wyprawa trzyma go tylko w pamięci.
     /// </summary>
     [Serializable]
     public sealed class CampSave
@@ -32,13 +32,12 @@ namespace Strefa.World
         public float PainkillerRelief;
         public float PainkillerSeconds;
         public float SleepDebt;
-        public Vector3 Position;
-        public float Yaw;
+        public string NodeId;
         public List<SavedWound> Wounds = new List<SavedWound>();
 
-        public static CampSave Capture(VitalsModel model, GameClock clock, Vector3 position, float yaw)
+        public static CampSave Capture(VitalsModel model, GameClock clock, string nodeId)
         {
-            var save = new CampSave { Position = position, Yaw = yaw };
+            var save = new CampSave { NodeId = nodeId };
             if (clock != null) { save.Day = clock.Day; save.SecondOfDay = clock.SecondOfDay; }
             var wounds = model?.Get<WoundsStatus>();
             if (wounds != null)

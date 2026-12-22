@@ -1,6 +1,6 @@
 # Leczenie w terenie i oględziny: notatka techniczna
 
-Stan: pierwsza wersja. Leczenie ratujące życie przedmiotami z kieszeni (bandaż, gaza, opaska uciskowa, szyna, leki przeciwbólowe) i oględziny słowami zamiast paska życia. Bez zdejmowania opaski, zakażenia, zszywania i leczenia w obozie (kolejne etapy).
+Stan: niedokończone. Jest pierwsza wersja: leczenie ratujące życie przedmiotami z kieszeni (bandaż, gaza, opaska uciskowa, szyna, leki przeciwbólowe) i oględziny słowami zamiast paska życia. Opaskę zdejmuje się w obozie (ekran w wyprawie, [oboz.md](oboz.md)); bez zakażenia i zszywania.
 
 ## Zasada
 - **Gracz wybiera przedmiot, model wybiera ranę:** czynność trafia w najgorszą pasującą ranę (najsilniej krwawiącą, najbardziej bolesne złamanie). Gdy nic nie da (np. nic nie krwawi), przedmiot zostaje w kieszeni i pojawia się powód.

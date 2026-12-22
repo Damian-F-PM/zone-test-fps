@@ -452,7 +452,7 @@ namespace Strefa.Editor.Building
 
         // ───────────────────────────── Gracz i broń ─────────────────────────────
 
-        /// <summary>Gracz w (0,0,0) z bronią <paramref name="weapon"/>, zestawem startowym z katalogu, ranami i obozem (te same komponenty w każdej scenie).</summary>
+        /// <summary>Gracz w (0,0,0) z bronią <paramref name="weapon"/>, zestawem startowym z katalogu i ranami (te same komponenty w każdej scenie).</summary>
         public static GameObject CreatePlayer(WeaponDefinition weapon, ItemCatalog catalog)
         {
             var player = PlayerBuilder.Build(Mannequin, weapon,
@@ -466,8 +466,6 @@ namespace Strefa.Editor.Building
             player.transform.position = Vector3.zero;
             var wounds = player.GetComponent<PlayerWounds>();
             if (wounds != null) wounds.Catalog = Strefa.Editor.Wounds.WoundCatalogBuilder.Generate();
-            var camp = player.GetComponent<Strefa.World.CampInteraction>();
-            if (camp != null) camp.Settings = Strefa.Editor.Camp.CampSettingsBuilder.Generate();
             return player;
         }
 

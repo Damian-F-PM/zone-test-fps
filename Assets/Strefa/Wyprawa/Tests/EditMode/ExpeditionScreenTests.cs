@@ -210,7 +210,7 @@ namespace Strefa.Wyprawa.Tests
         {
             Assert.AreEqual(ExitResponse.NeedBriefing, ExpeditionRules.OnExit(ExpeditionPhase.Briefing));
             Assert.AreEqual(ExitResponse.OpenMap, ExpeditionRules.OnExit(ExpeditionPhase.Preparing));
-            Assert.AreEqual(ExitResponse.OpenMap, ExpeditionRules.OnExit(ExpeditionPhase.Camp));
+            Assert.AreEqual(ExitResponse.None, ExpeditionRules.OnExit(ExpeditionPhase.Camp));
             Assert.AreEqual(ExitResponse.OpenMap, ExpeditionRules.OnExit(ExpeditionPhase.Location));
             Assert.AreEqual(ExitResponse.None, ExpeditionRules.OnExit(ExpeditionPhase.Map));
             Assert.AreEqual(ExitResponse.None, ExpeditionRules.OnExit(ExpeditionPhase.Report));

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Strefa.World;
 using UnityEngine;
 
 namespace Strefa.Wyprawa
@@ -14,7 +15,7 @@ namespace Strefa.Wyprawa
 
     /// <summary>
     /// Dane sceny wyprawy dla komponentu, który ją prowadzi: treść (mapa, kontrakt, zdarzenia) i miejsca, w których gracz staje
-    /// po przejściu (baza, obóz, lokacje). Całą wyprawę mieści jedna scena: obszary leżą daleko od siebie, a przejście z mapy
+    /// po przejściu (baza, lokacje). Całą wyprawę mieści jedna scena: obszary leżą daleko od siebie, a przejście z mapy
     /// podróży przenosi gracza (bez ładowania scen, więc ekwipunek i stan ciała zostają). Wypełnia go generator sceny.
     /// </summary>
     public sealed class ExpeditionSite : MonoBehaviour
@@ -24,8 +25,8 @@ namespace Strefa.Wyprawa
         public List<TravelEventDefinition> Events = new List<TravelEventDefinition>();
         [Tooltip("Miejsce gracza w bazie (start wyprawy, powrót z mapy w bazie).")]
         public Transform BaseSpawn;
-        [Tooltip("Miejsce gracza w obozie (punkt mapy rodzaju Camp).")]
-        public Transform CampSpawn;
+        [Tooltip("Ustawienia obozu (noc, sen, czynności); obóz jest ekranem, nie ma miejsca w scenie.")]
+        public CampSettings Camp;
         public List<LocationAnchor> Locations = new List<LocationAnchor>();
 
         public TravelEventDefinition Event(string id)
@@ -41,7 +42,6 @@ namespace Strefa.Wyprawa
             switch (node.Kind)
             {
                 case TravelNodeKind.Base: return BaseSpawn;
-                case TravelNodeKind.Camp: return CampSpawn;
                 case TravelNodeKind.Location:
                     foreach (var l in Locations) if (l != null && l.NodeId == node.Id) return l.Spawn;
                     return null;

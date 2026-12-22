@@ -89,16 +89,13 @@ namespace Strefa.Editor.Building
         public const float SquareDepth = 18f;
         public const float SquareFenceHeight = 2.0f;
 
-        // Pole starcia (oddziały, etap 4): wojsko przeciw bandytom, x ≈ -57..-31, z ≈ 54..86 (obóz od x -23, tunel do z 48).
+        // Pole starcia (oddziały, etap 4): wojsko przeciw bandytom, x ≈ -57..-31, z ≈ 54..86 (tunel do z 48).
         // Układ w środku: Strefa.Editor.Enemies.SkirmishLayout (wspólny z symulacją scenariuszy).
         public static readonly Vector3 SkirmishOrigin = new Vector3(-44f, 0f, 54f);
 
         // Pustkowie (oddziały poza bańką, etap 6): za placem i polem starcia (+Z), podłoga z ≈ 90..290, x -60..60; graf i ruiny
         // w Strefa.Editor.Enemies.WastelandLayout. Węzły od z ≈ 107, więc na starcie gracza (0,0,0) wszystkie oddziały są poza bańką (80 m).
         public static readonly Vector3 WastelandOrigin = new Vector3(0f, 0f, 95f);
-
-        // Obóz testowy: ognisko w środku, namiot za nim (+Z), wejście i pola od strony -Z.
-        public static readonly Vector3 CampOrigin = new Vector3(-20f, 0f, 62f);
 
         // Tor przeszkód (ruch): pas 10 m wzdłuż +Z, na lewo za strzelnicą; pole przeniesienia przy starcie gracza.
         public static readonly Vector3 ObstacleCourseOrigin = new Vector3(-48f, 0f, -24f);

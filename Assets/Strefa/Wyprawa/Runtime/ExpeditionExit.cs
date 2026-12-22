@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Strefa.Wyprawa
 {
     /// <summary>
-    /// Wyjście na mapę podróży: brama bazy, skraj obozu, krawędź lokacji. Wejście w obszar (kolider jako trigger albo promień
+    /// Wyjście na mapę podróży: brama bazy, krawędź lokacji. Wejście w obszar (kolider jako trigger albo promień
     /// <see cref="Radius"/> od środka na płaszczyźnie) otwiera mapę.
     /// </summary>
     public sealed class ExpeditionExit : MonoBehaviour
