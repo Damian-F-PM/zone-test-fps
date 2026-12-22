@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Gen_Koszula_Ubranie
+  m_Shader: {fileID: 4800000, guid: 947fed68aa5b4142a0b521441920ac03, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 5701638867e7915429740a092fd10995, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WrinkleMap0:
+        m_Texture: {fileID: 2800000, guid: 946ce306b98230146a2cdf6f772a4a20, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WrinkleMap1:
+        m_Texture: {fileID: 2800000, guid: 688200f0992725049b7f7b5d25c4b689, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WrinkleMap2:
+        m_Texture: {fileID: 2800000, guid: 5701638867e7915429740a092fd10995, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WrinkleMask:
+        m_Texture: {fileID: 2800000, guid: ff04587352e5ca44bbda1dc5f6d04293, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cull: 2
+    - _NormalStrength: 1
+    m_Colors:
+    - _BaseColor: {r: 0.58, g: 0.55, b: 0.44, a: 1}
+    - _WrinkleWeights0: {r: 0, g: 0, b: 0, a: 0}
+    - _WrinkleWeights1: {r: 0, g: 0, b: 0, a: 0}
+    - _WrinkleWeights2: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

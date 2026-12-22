@@ -1,11 +1,11 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Strefa.Inventory;
 using Strefa.Player;
 using Strefa.Vitals;
+using Strefa.Weapons;
 using Strefa.World;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -14,7 +14,7 @@ namespace Strefa.Wyprawa
 {
     /// <summary>
     /// Prowadzi wyprawę w scenie (model <see cref="Expedition"/>): stół odprawy (F), obszary wyjścia (mapa podróży), podróż z zegarem,
-    /// niewyspaniem i zdarzeniami, przeniesienie gracza do obozu / lokacji, cel kontraktu, raport w bazie albo po śmierci.
+    /// niewyspaniem i zdarzeniami, ekran obozu (noc, sen z zapisem), przeniesienie gracza do lokacji, cel kontraktu, raport w bazie albo po śmierci.
     /// Dodaje się sam do obiektu z <see cref="ExpeditionSite"/> po załadowaniu sceny (generator sceny go nie zna).
     /// Ekrany rysuje wymienialny widok <see cref="IExpeditionView"/>; dane ekranów liczą modele z <c>ExpeditionScreens</c>.
     /// </summary>
@@ -52,6 +52,11 @@ namespace Strefa.Wyprawa
         private BriefingScreen _briefing;
         private TravelMapScreen _mapScreen;
         private EventScreen _eventScreen;
+        private CampScreen _campScreen;
+        private CampSettings _camp;
+        private string _campMessage;
+        /// <summary>Stan z ostatniego noclegu tej wyprawy (tylko w pamięci); śmierć do niego wraca.</summary>
+        private CampSave _save;
         private ReportScreen _reportScreen;
         private ExpeditionReport _report;
         private ExpeditionCommand _queued;
@@ -66,12 +71,11 @@ namespace Strefa.Wyprawa
 
         private bool _uiOn, _prevHandsBusy, _prevPocketsBusy, _prevLocked, _prevMouseCaptured;
 
-        private Func<bool> _deathHandler, _prevDeath;
+        private Func<bool> _deathHandler;
 
         private bool _clockStarted;
         private int _startDay;
         private float _startSecond;
-        private DateTime _startedUtc;
 
         /// <summary>Model bieżącej wyprawy (null przed startem albo bez treści w <see cref="ExpeditionSite"/>).</summary>
         public Expedition Expedition => _x;
@@ -115,11 +119,11 @@ namespace Strefa.Wyprawa
                 enabled = false;
                 return;
             }
+            _camp = _site.Camp != null ? _site.Camp : CampSettings.CreateDefault();
             FindPlayer();
             _x = new Expedition(_site.Map, _site.Contract, _site.Event, Environment.TickCount);
             _exits.Clear();
             _exits.AddRange(FindObjectsByType<ExpeditionExit>(FindObjectsSortMode.None));
-            _startedUtc = DateTime.UtcNow;
             TeleportTo(_site.BaseSpawn);
             Show("Baza organizacji. Kontrakt czeka na stole odprawy.", 5f);
         }
@@ -155,7 +159,7 @@ namespace Strefa.Wyprawa
 
         private void OnDestroy()
         {
-            if (_wounds != null && _deathHandler != null && _wounds.DeathHandler == _deathHandler) _wounds.DeathHandler = _prevDeath;
+            if (_wounds != null && _deathHandler != null && _wounds.DeathHandler == _deathHandler) _wounds.DeathHandler = null;
         }
 
         // ---------- Pętla ----------
@@ -170,6 +174,7 @@ namespace Strefa.Wyprawa
             {
                 SetInteractTarget(false);
                 _focus = null;
+                if (_screen == ExpeditionScreenKind.Camp) RefreshCamp();
                 var cmd = _queued;
                 _queued = ExpeditionCommand.None;
                 if (cmd.IsNone) cmd = _view.ReadKeys(_screen, _screen != ExpeditionScreenKind.Map || (_mapScreen != null && _mapScreen.CanGoBack));
@@ -272,6 +277,38 @@ namespace Strefa.Wyprawa
             SetScreen(ExpeditionScreenKind.Event);
         }
 
+        /// <summary>Ekran obozu na czarnym tle; <paramref name="message"/> to wynik ostatniej czynności.</summary>
+        private void ShowCamp(string message = "")
+        {
+            _campMessage = message;
+            _fade = 1f;
+            RefreshCamp();
+            SetScreen(ExpeditionScreenKind.Camp);
+        }
+
+        /// <summary>Zegar i rany płyną przy otwartym ekranie, więc model liczy się od nowa.</summary>
+        private void RefreshCamp() =>
+            _campScreen = CampScreen.Build(_camp, _x.Node?.Name, GameClock.Current, _wounds != null ? _wounds.Status : null, Weapon() != null, _campMessage);
+
+        private ModularWeapon Weapon() => _motor != null ? _motor.GetComponentInChildren<ModularWeapon>(true) : null;
+
+        private void DoCampActivity(int index)
+        {
+            var activity = _campScreen?.ActivityAt(index);
+            if (activity == null || _vitals == null) return;
+            _campMessage = CampNight.Apply(_camp, activity, _vitals.Model, GameClock.Current);
+            var status = _wounds != null ? _wounds.Status : null;
+            if (status != null && status.Dead) return; // obsłuży OnDeath
+            if (activity.Kind == CampActivityKind.ServiceWeapon) Weapon().Clean();
+            if (activity.Kind == CampActivityKind.Sleep)
+            {
+                _save = CampSave.Capture(_vitals.Model, GameClock.Current, _x.NodeId);
+                _x.Note($"Nocleg: {_x.Node?.Name}.");
+                _campMessage += " Stan zapisany.";
+            }
+            RefreshCamp();
+        }
+
         private void Handle(ExpeditionCommand cmd)
         {
             switch (_screen)
@@ -293,6 +330,7 @@ namespace Strefa.Wyprawa
                     }
                     else if (cmd.Kind == ExpeditionCommandKind.Back && _x.CloseMap())
                     {
+                        if (_x.Phase == ExpeditionPhase.Camp) { ShowCamp(); break; }
                         CloseScreen();
                         _exitLatch = true;
                     }
@@ -300,6 +338,10 @@ namespace Strefa.Wyprawa
                 case ExpeditionScreenKind.Event:
                     if (cmd.Kind == ExpeditionCommandKind.Choose && _eventScreen != null && _eventScreen.OptionForKey(cmd.Index) >= 0)
                         StartCoroutine(ChooseRoutine(cmd.Index));
+                    break;
+                case ExpeditionScreenKind.Camp:
+                    if (cmd.Kind == ExpeditionCommandKind.Choose) DoCampActivity(cmd.Index);
+                    else if (cmd.Kind == ExpeditionCommandKind.Back) OpenMap();
                     break;
                 case ExpeditionScreenKind.Report:
                     if (cmd.Kind == ExpeditionCommandKind.Restart) Restart();
@@ -320,6 +362,7 @@ namespace Strefa.Wyprawa
             _briefing = null;
             _mapScreen = null;
             _eventScreen = null;
+            _campScreen = null;
         }
 
         /// <summary>Ekran otwarty: kursor wolny, kieszenie i ręce zajęte, ruch i obrót wyłączone. Zamknięcie przywraca poprzedni stan.</summary>
@@ -367,7 +410,7 @@ namespace Strefa.Wyprawa
                 TeleportForArrival();
                 AfterArrival();
             }
-            yield return Fade(1f, 0f, FadeInSeconds);
+            if (_x.Phase != ExpeditionPhase.Camp) yield return Fade(1f, 0f, FadeInSeconds); // obóz zostaje na czarnym tle
             _transition = false;
         }
 
@@ -386,9 +429,10 @@ namespace Strefa.Wyprawa
                 AdvanceClock(outcome.Hours);
                 AddFatigue(outcome.Fatigue);
                 AfterArrival();
-                if (!string.IsNullOrEmpty(message)) Show(message, 8f);
+                if (_x.Phase == ExpeditionPhase.Camp) ShowCamp(message); // skutek zdarzenia widać na ekranie obozu
+                else if (!string.IsNullOrEmpty(message)) Show(message, 8f);
             }
-            yield return Fade(1f, 0f, FadeInSeconds);
+            if (_x.Phase != ExpeditionPhase.Camp) yield return Fade(1f, 0f, FadeInSeconds); // obóz zostaje na czarnym tle
             _transition = false;
         }
 
@@ -404,16 +448,16 @@ namespace Strefa.Wyprawa
             _fade = to;
         }
 
-        /// <summary>Po dotarciu: przeniesienie do sceny punktu (baza, obóz, lokacja); punkt po drodze zostaje na mapie.</summary>
+        /// <summary>Po dotarciu: przeniesienie do sceny punktu (baza, lokacja); punkt po drodze zostaje na mapie, a w obozie postać czeka w bazie pod ekranem.</summary>
         private void TeleportForArrival()
         {
             switch (_x.Phase)
             {
                 case ExpeditionPhase.Report:
                 case ExpeditionPhase.Preparing:
+                case ExpeditionPhase.Camp:
                     TeleportTo(_site.BaseSpawn);
                     break;
-                case ExpeditionPhase.Camp:
                 case ExpeditionPhase.Location:
                     var spawn = _site.SpawnFor(_x.Node);
                     if (spawn != null) TeleportTo(spawn);
@@ -427,6 +471,7 @@ namespace Strefa.Wyprawa
             switch (_x.Phase)
             {
                 case ExpeditionPhase.Map: ShowMap(); break;
+                case ExpeditionPhase.Camp: ShowCamp(); break;
                 case ExpeditionPhase.Report: FinishReport(); break;
                 default:
                     CloseScreen();
@@ -638,54 +683,40 @@ namespace Strefa.Wyprawa
             SetScreen(ExpeditionScreenKind.Report);
         }
 
-        /// <summary>Wpina się w <see cref="PlayerWounds.DeathHandler"/> przed poprzednią obsługą (obóz ustawia swoją w Start).</summary>
+        /// <summary>Wpina się w <see cref="PlayerWounds.DeathHandler"/>.</summary>
         private void HookDeath()
         {
             if (_wounds == null) return;
-            if (_deathHandler == null) _deathHandler = OnDeath;
-            if (_wounds.DeathHandler == _deathHandler) return;
-            _prevDeath = _wounds.DeathHandler;
+            _deathHandler ??= OnDeath;
             _wounds.DeathHandler = _deathHandler;
         }
 
-        /// <summary>
-        /// Śmierć: najpierw poprzednia obsługa (powrót do noclegu z tej wyprawy); gdy jej nie ma albo zawiedzie, wyprawa kończy się raportem.
-        /// Zawsze zwraca true, żeby <see cref="PlayerWounds"/> nie leczył wszystkiego pod raportem.
-        /// </summary>
+        /// <summary>Śmierć: powrót do noclegu z tej wyprawy, a bez niego koniec wyprawy raportem. True, żeby <see cref="PlayerWounds"/> nie leczył wszystkiego pod raportem.</summary>
         private bool OnDeath()
         {
-            if (_x == null) return _prevDeath != null && _prevDeath();
+            if (_x == null) return false;
             if (_x.Phase == ExpeditionPhase.Report) return true;
-            if (_prevDeath != null && PreviousHandlerAllowed() && _prevDeath())
-            {
-                StopAllCoroutines();
-                _transition = false;
-                _fade = 0f;
-                CloseScreen();
-                var camp = _x.Map.Nodes.FirstOrDefault(n => n != null && n.Kind == TravelNodeKind.Camp);
-                const string note = "Śmierć: powrót do ostatniego noclegu.";
-                if (camp == null || !_x.Relocate(camp.Id, note)) _x.Note(note);
-                _exitLatch = true;
-                return true;
-            }
             StopAllCoroutines();
             _transition = false;
             _fade = 0f;
+            if (LoadSave()) return true;
             _x.Die("wykrwawienie");
             FinishReport();
             return true;
         }
 
-        /// <summary>Obóz wczytuje nocleg tylko zapisany w tej wyprawie (plik z poprzedniej próby się nie liczy).</summary>
-        private bool PreviousHandlerAllowed()
+        /// <summary>Przywraca stan z ostatniego noclegu i otwiera obóz; false, gdy w tej wyprawie nie było noclegu.</summary>
+        private bool LoadSave()
         {
-            if (!(_prevDeath.Target is CampInteraction)) return true;
-            try
-            {
-                string path = CampInteraction.SavePath;
-                return File.Exists(path) && File.GetLastWriteTimeUtc(path) >= _startedUtc;
-            }
-            catch (Exception) { return false; }
+            if (_save == null || _vitals == null) return false;
+            const string note = "Śmierć: powrót do ostatniego noclegu.";
+            if (!_x.Relocate(_save.NodeId, note)) return false;
+            int missing = _save.Restore(_vitals.Model, GameClock.Current, id => _wounds.Catalog != null ? _wounds.Catalog.Get(id) : null);
+            if (missing > 0) Debug.LogWarning($"[Strefa] Nocleg: {missing} nieznanych ran pominięto.");
+            CloseScreen();
+            TeleportForArrival();
+            ShowCamp(note);
+            return true;
         }
 
         /// <summary>„Jeszcze raz”: wczytuje bieżącą scenę od nowa (nowa wyprawa).</summary>
@@ -725,6 +756,7 @@ namespace Strefa.Wyprawa
                 case ExpeditionScreenKind.Briefing: if (_briefing != null) cmd = _view.DrawBriefing(_briefing); break;
                 case ExpeditionScreenKind.Map: if (_mapScreen != null) cmd = _view.DrawMap(_mapScreen); break;
                 case ExpeditionScreenKind.Event: if (_eventScreen != null) cmd = _view.DrawEvent(_eventScreen); break;
+                case ExpeditionScreenKind.Camp: if (_campScreen != null) cmd = _view.DrawCamp(_campScreen); break;
                 case ExpeditionScreenKind.Report: if (_reportScreen != null) cmd = _view.DrawReport(_reportScreen); break;
             }
             if (!cmd.IsNone && !_transition) _queued = cmd;

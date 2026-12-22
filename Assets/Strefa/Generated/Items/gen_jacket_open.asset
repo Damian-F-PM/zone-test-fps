@@ -78,6 +78,12 @@ MonoBehaviour:
       BodyMask: {fileID: 2800000, guid: acd446307dda46aa97a189c80f6a73cf, type: 3}
       BodyUvChannel: 3
   Correctives: []
+  Wrinkles:
+    NormalMap: {fileID: 0}
+    Mask: {fileID: 0}
+    FabricMap: {fileID: 0}
+    Material: {fileID: 0}
+    Entries: []
   IntegratedPockets: []
   Category: Warstwy (generator)
   Drapes:

@@ -10,6 +10,7 @@ namespace Strefa.Wyprawa
         ExpeditionCommand DrawBriefing(BriefingScreen screen);
         ExpeditionCommand DrawMap(TravelMapScreen screen);
         ExpeditionCommand DrawEvent(EventScreen screen);
+        ExpeditionCommand DrawCamp(CampScreen screen);
         ExpeditionCommand DrawReport(ReportScreen screen);
         /// <summary>Linia stanu wyprawy w rogu ekranu.</summary>
         void DrawHud(string line);

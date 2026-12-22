@@ -104,6 +104,39 @@ MonoBehaviour:
       Direction: {x: 0, y: 1, z: -0}
     - Shape: korekta_reka_P_gora
       Direction: {x: 0.5, y: 0, z: 0.866}
+  Wrinkles:
+    NormalMap: {fileID: 2800000, guid: 9f82726a5326a2e49b93bec5389af67a, type: 3}
+    Mask: {fileID: 2800000, guid: 27a697e6fdae0aa4fb644380881d99ba, type: 3}
+    FabricMap: {fileID: 0}
+    Material: {fileID: 2100000, guid: b027415fec623dc43846888d35181d94, type: 2}
+    Entries:
+    - Id: lokiec
+      Map: {fileID: 2800000, guid: 5cb2d6f15a4dc014d8f4da320abb614e, type: 3}
+      Kind: 0
+      ChannelLeft: 0
+      ChannelRight: 1
+      BonesLeft: 0d0000000f00000011000000i
+      BonesRight: 0e0000001000000012000000i
+      Angle0: 0
+      Angle1: 90
+    - Id: kolano
+      Map: {fileID: 2800000, guid: 673c29eee55487f458968cbb2f39a84b, type: 3}
+      Kind: 0
+      ChannelLeft: 2
+      ChannelRight: 3
+      BonesLeft: 010000000300000005000000i
+      BonesRight: 020000000400000006000000i
+      Angle0: 0
+      Angle1: 90
+    - Id: reka_w_gore
+      Map: {fileID: 2800000, guid: 5237bfa2a70e4bd44b53ee38113c4f82, type: 3}
+      Kind: 1
+      ChannelLeft: 0
+      ChannelRight: 1
+      BonesLeft: 0d0000000f000000i
+      BonesRight: 0e00000010000000i
+      Angle0: 40
+      Angle1: 150
   IntegratedPockets: []
   Category: Warstwy (generator)
   Drapes: []

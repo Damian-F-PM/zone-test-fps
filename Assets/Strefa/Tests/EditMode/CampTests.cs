@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using Strefa.Editor.Camp;
 using Strefa.Editor.Wounds;
 using Strefa.Vitals;
 using Strefa.World;
@@ -15,7 +14,7 @@ namespace Strefa.Tests
         [SetUp]
         public void SetUp()
         {
-            _s = CampSettingsBuilder.Build();
+            _s = CampSettings.CreateDefault();
             _c = WoundCatalogBuilder.Build();
         }
 
@@ -44,9 +43,9 @@ namespace Strefa.Tests
         public void Sleep_RefusedByDay_RestsUntilDawn_AndAdvancesClock()
         {
             var m = Model(out _);
-            Assert.IsNotNull(CampNight.Refusal(_s, Act("sleep"), 14f, null, true, false));
+            Assert.IsNotNull(CampNight.Refusal(_s, Act("sleep"), 14f, null, true));
             var clock = new GameClock(22f, 1f);
-            Assert.IsNull(CampNight.Refusal(_s, Act("sleep"), clock.Hours, null, true, false));
+            Assert.IsNull(CampNight.Refusal(_s, Act("sleep"), clock.Hours, null, true));
             StringAssert.Contains("wypoczęty", CampNight.Apply(_s, Act("sleep"), m, clock));
             Assert.AreEqual(5, clock.Hour);
             Assert.AreEqual(1, clock.Day);
@@ -69,8 +68,8 @@ namespace Strefa.Tests
         [Test]
         public void Activity_RefusedWhenDawnTooClose()
         {
-            StringAssert.Contains("świtem", CampNight.Refusal(_s, Act("weapon"), 4f, null, true, false));
-            Assert.IsNotNull(CampNight.Refusal(_s, Act("weapon"), 22f, null, false, false), "Bez broni nie ma czego czyścić");
+            StringAssert.Contains("świtem", CampNight.Refusal(_s, Act("weapon"), 4f, null, true));
+            Assert.IsNotNull(CampNight.Refusal(_s, Act("weapon"), 22f, null, false), "Bez broni nie ma czego czyścić");
         }
 
         [Test]
@@ -78,13 +77,13 @@ namespace Strefa.Tests
         {
             var m = Model(out var w);
             var gunshot = w.Inflict(_c.Get("gunshot"), BodyPart.Torso);
-            Assert.IsNull(CampNight.Refusal(_s, Act("treat"), 22f, w, true, false));
+            Assert.IsNull(CampNight.Refusal(_s, Act("treat"), 22f, w, true));
             float pain = gunshot.Pain;
             CampNight.Apply(_s, Act("treat"), m, new GameClock(22f, 1f));
             Assert.AreEqual(0f, w.TotalBleed, 1e-6f);
             Assert.IsTrue(gunshot.Cleaned);
             Assert.Less(gunshot.Pain, pain);
-            Assert.IsNotNull(CampNight.Refusal(_s, Act("treat"), 23.5f, w, true, false), "Drugi raz nic nie da");
+            Assert.IsNotNull(CampNight.Refusal(_s, Act("treat"), 23.5f, w, true), "Drugi raz nic nie da");
         }
 
         [Test]
@@ -97,7 +96,7 @@ namespace Strefa.Tests
             CampNight.Apply(_s, Act("tourniquet_off"), m, new GameClock(22f, 1f));
             Assert.IsFalse(w.HasTourniquet(BodyPart.LeftLeg));
             Assert.AreEqual(0f, w.TotalBleed, 1e-6f, "Rana pod opaską porządnie opatrzona");
-            Assert.IsNotNull(CampNight.Refusal(_s, Act("tourniquet_off"), 23f, w, true, false));
+            Assert.IsNotNull(CampNight.Refusal(_s, Act("tourniquet_off"), 23f, w, true));
         }
 
         [Test]
@@ -133,7 +132,7 @@ namespace Strefa.Tests
             m.Get<SleepDebtStatus>().Value = 0.4f;
             var clock = new GameClock(5f, 1f);
             clock.AdvanceGame(24f * 3600f);
-            string json = CampSave.Capture(m, clock, new Vector3(1f, 2f, 3f), 90f).ToJson();
+            string json = CampSave.Capture(m, clock, "polana").ToJson();
 
             var m2 = Model(out var w2);
             var clock2 = new GameClock(12f, 1f);
@@ -147,7 +146,7 @@ namespace Strefa.Tests
             Assert.AreEqual(0.45f, w2.Wounds[0].EffectScale, 1e-4f);
             Assert.AreEqual(300f, w2.PainkillerSeconds, 1e-3f);
             Assert.AreEqual(0.4f, m2.Get<SleepDebtStatus>().Value, 1e-4f);
-            Assert.AreEqual(new Vector3(1f, 2f, 3f), save.Position);
+            Assert.AreEqual("polana", save.NodeId);
         }
     }
 }

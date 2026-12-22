@@ -11,6 +11,7 @@ namespace Strefa.Wyprawa
         Briefing,
         Map,
         Event,
+        Camp,
         Report,
     }
 
@@ -22,7 +23,7 @@ namespace Strefa.Wyprawa
         Accept,
         /// <summary>Zamknięcie ekranu / „Wróć” na mapie.</summary>
         Back,
-        /// <summary>Wybór wiersza (trasa na mapie, opcja zdarzenia): <see cref="ExpeditionCommand.Index"/>.</summary>
+        /// <summary>Wybór wiersza (trasa na mapie, opcja zdarzenia, czynność w obozie): <see cref="ExpeditionCommand.Index"/>.</summary>
         Choose,
         /// <summary>„Jeszcze raz” na raporcie.</summary>
         Restart,

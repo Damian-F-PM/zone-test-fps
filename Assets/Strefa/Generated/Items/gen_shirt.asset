@@ -78,6 +78,30 @@ MonoBehaviour:
       BodyMask: {fileID: 0}
       BodyUvChannel: 3
   Correctives: []
+  Wrinkles:
+    NormalMap: {fileID: 2800000, guid: 5701638867e7915429740a092fd10995, type: 3}
+    Mask: {fileID: 2800000, guid: ff04587352e5ca44bbda1dc5f6d04293, type: 3}
+    FabricMap: {fileID: 0}
+    Material: {fileID: 2100000, guid: 4f352506ec33fd546b093f87adf8a3fd, type: 2}
+    Entries:
+    - Id: lokiec
+      Map: {fileID: 2800000, guid: 946ce306b98230146a2cdf6f772a4a20, type: 3}
+      Kind: 0
+      ChannelLeft: 0
+      ChannelRight: 1
+      BonesLeft: 0d0000000f00000011000000i
+      BonesRight: 0e0000001000000012000000i
+      Angle0: 0
+      Angle1: 90
+    - Id: reka_w_gore
+      Map: {fileID: 2800000, guid: 688200f0992725049b7f7b5d25c4b689, type: 3}
+      Kind: 1
+      ChannelLeft: 0
+      ChannelRight: 1
+      BonesLeft: 0d0000000f000000i
+      BonesRight: 0e00000010000000i
+      Angle0: 40
+      Angle1: 150
   IntegratedPockets: []
   Category: Warstwy (generator)
   Drapes: []

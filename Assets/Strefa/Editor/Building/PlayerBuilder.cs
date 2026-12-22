@@ -167,8 +167,6 @@ namespace Strefa.Editor.Building
             inspection.Configure(input, wounds, motor);
             // Trafienia kulą: miejsce zależne od sprzętu, wstrząs, rana nieobejrzana do oględzin.
             player.AddComponent<PlayerHitReceiver>().Configure(wounds, equipment, inspection, catalog?.BallisticProtection);
-            // Obóz (namiot, ognisko, wejście: F); ustawienia przypina generator sceny.
-            player.AddComponent<Strefa.World.CampInteraction>().Configure(input, camGo.transform, pockets, vitals, wounds, motor, null);
             player.AddComponent<Strefa.World.FootstepNoise>().Configure(motor, vitals);
 
             // Ruch: obrys postaci ze sprzętem (przeciskanie, czołganie), plecak pchany przed sobą, przeskoki i wspinanie, upadki.

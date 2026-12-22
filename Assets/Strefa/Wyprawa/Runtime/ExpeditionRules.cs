@@ -66,7 +66,6 @@ namespace Strefa.Wyprawa
         {
             ExpeditionPhase.Briefing => ExitResponse.NeedBriefing,
             ExpeditionPhase.Preparing => ExitResponse.OpenMap,
-            ExpeditionPhase.Camp => ExitResponse.OpenMap,
             ExpeditionPhase.Location => ExitResponse.OpenMap,
             _ => ExitResponse.None,
         };
