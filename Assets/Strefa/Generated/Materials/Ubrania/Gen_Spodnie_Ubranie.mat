@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Gen_Spodnie_Ubranie
+  m_Shader: {fileID: 4800000, guid: 947fed68aa5b4142a0b521441920ac03, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 1f5afeb5591933c4897090d164d1554c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WrinkleMap0:
+        m_Texture: {fileID: 2800000, guid: 1336e6cb845e2fe48a91281a718a16e7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WrinkleMap1:
+        m_Texture: {fileID: 2800000, guid: 1f5afeb5591933c4897090d164d1554c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WrinkleMap2:
+        m_Texture: {fileID: 2800000, guid: 1f5afeb5591933c4897090d164d1554c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WrinkleMask:
+        m_Texture: {fileID: 2800000, guid: 316d590a463e8c2469a64bb9e2abd953, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cull: 2
+    - _NormalStrength: 1
+    m_Colors:
+    - _BaseColor: {r: 0.33, g: 0.36, b: 0.27, a: 1}
+    - _WrinkleWeights0: {r: 0, g: 0, b: 0, a: 0}
+    - _WrinkleWeights1: {r: 0, g: 0, b: 0, a: 0}
+    - _WrinkleWeights2: {r: 0, g: 0, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
