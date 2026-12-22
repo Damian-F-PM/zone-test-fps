@@ -36,7 +36,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Pierwsza pomoc (bandaż, opaska, szyna, leki, stymulant), gojenie ran i oględziny (I) | [leczenie.md](leczenie.md) | niedokończone: brak zabiegów w obozie i bazie |
 | Trafienie gracza: miejsce zależne od sprzętu (płyta), wstrząs, rana nieobejrzana do oględzin, strzelec testowy | [trafienie-gracza.md](trafienie-gracza.md) | pierwsza wersja (nieskompilowana) |
 | Obraz retro i efekty stanu na pikselach | (brak) | wycofany (PR #47 cofnięty w PR #50), wróci później |
-| Obóz (ognisko, namiot, wejście; czynności nocy, sen, zapis z noclegu) | [oboz.md](oboz.md) | pierwsza wersja |
+| Obóz (ekran czynności nocy, sen, powrót do noclegu) | [oboz.md](oboz.md) | placeholder jako ekran, wersja diegetyczna od nowa |
 | Rig postaci: szkielet, łańcuchy IK, wymiary postaci (preset, kości kształtu rozciągające ciało i ubrania), dłonie (rozstaw, kciuk, pozy jako assety, owijanie chwytu), nogi (krok proceduralny, IK stóp do ziemi) | [rig-postaci.md](rig-postaci.md) | etapy 1–3 |
 | Teren z fikcyjnej mapy topograficznej (QGIS → GeoJSON → Unity Terrain: poziomice, formy terenu, erozja, drogi, woda, las, bryły budynków) | [teren.md](teren.md) | pierwsza wersja |
 | Wyprawa (MVP całej gry): odprawa, mapa podróży ze zdarzeniami, obóz, lokacja, raport | [wyprawa.md](wyprawa.md) | rdzeń (model i treść) |

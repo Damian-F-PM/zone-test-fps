@@ -15,7 +15,7 @@ namespace Strefa.Wyprawa
         Map,
         /// <summary>Zdarzenie w drodze czeka na wybór.</summary>
         Event,
-        /// <summary>Scenka obozu.</summary>
+        /// <summary>Obóz: ekran czynności nocy (bez scenki).</summary>
         Camp,
         /// <summary>Lokacja FPP.</summary>
         Location,
@@ -107,7 +107,7 @@ namespace Strefa.Wyprawa
             SetPhase(ExpeditionPhase.Preparing);
         }
 
-        /// <summary>Wyjście bramą bazy albo z obozu / lokacji: otwiera mapę podróży w bieżącym punkcie.</summary>
+        /// <summary>Wyjście bramą bazy z lokacji albo „Wróć na mapę” w obozie: otwiera mapę podróży w bieżącym punkcie.</summary>
         public bool OpenMap()
         {
             if (Phase == ExpeditionPhase.Briefing || Phase == ExpeditionPhase.Event || Phase == ExpeditionPhase.Report) return false;

@@ -127,6 +127,32 @@ namespace Strefa.Wyprawa
             return cmd;
         }
 
+        public ExpeditionCommand DrawCamp(CampScreen s)
+        {
+            Begin(ExpeditionScreenKind.Camp);
+            var cmd = ExpeditionCommand.None;
+            var area = Centered(720f, 600f);
+            Fill(area, Panel);
+            GUILayout.BeginArea(Inset(area, 24f));
+            GUILayout.Label(s.Title, _title);
+            GUILayout.Label(s.Time, _text);
+            foreach (var line in s.Body) GUILayout.Label(line, _small);
+            GUILayout.Space(14f);
+            foreach (var row in s.Rows)
+            {
+                bool was = GUI.enabled;
+                GUI.enabled = row.Enabled;
+                if (GUILayout.Button(row.Text, _button, GUILayout.MinHeight(40f)) && row.Enabled) cmd = ExpeditionCommand.Choose(row.Index);
+                GUI.enabled = was;
+                if (!row.Enabled) GUILayout.Label("    " + row.Reason, _small);
+            }
+            GUILayout.FlexibleSpace();
+            GUILayout.Label(s.Message, _text);
+            if (GUILayout.Button("Wróć na mapę  (Esc)", _button, GUILayout.Height(40f))) cmd = new ExpeditionCommand(ExpeditionCommandKind.Back);
+            GUILayout.EndArea();
+            return cmd;
+        }
+
         public ExpeditionCommand DrawReport(ReportScreen s)
         {
             Begin(ExpeditionScreenKind.Report);
@@ -185,6 +211,7 @@ namespace Strefa.Wyprawa
                     if (esc) return new ExpeditionCommand(ExpeditionCommandKind.Back);
                     break;
                 case ExpeditionScreenKind.Map:
+                case ExpeditionScreenKind.Camp:
                     if (digit >= 0) return ExpeditionCommand.Choose(digit);
                     if (esc && canGoBack) return new ExpeditionCommand(ExpeditionCommandKind.Back);
                     break;
