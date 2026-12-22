@@ -1,6 +1,6 @@
 # Hideout: stacje i czyszczenie broni
 
-Stan: pierwsza wersja, nieskompilowana w Unity. Hideout to na razie ekran (placeholder), jak obóz; wersja diegetyczna podmieni widok. Stacje służą do testowania minigier. Pierwsza stacja: czyszczenie broni z rozbieraniem do poziomu field strip. Forma fabularna bazy jest otwarta.
+Stan: pierwsza wersja, testy w Unity zielone, wyczucie ruchów niesprawdzone w grze. Hideout to na razie ekran (placeholder), jak obóz; wersja diegetyczna podmieni widok. Stacje służą do testowania minigier. Pierwsza stacja: czyszczenie broni z rozbieraniem do poziomu field strip. Forma fabularna bazy jest otwarta.
 
 ## Jak działa
 - Stół w TestGym obok rusznikarza (x ≈ 14, z ≈ −4,5): F otwiera listę stacji. Niedostępny wiersz podaje powód (brak broni, brak instrukcji dla tej broni, broń niekompletna).
