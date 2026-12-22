@@ -52,6 +52,8 @@ namespace Strefa.World
         [Header("Leczenie w obozie")]
         [Tooltip("Mnożnik bólu ran po oczyszczeniu i porządnym opatrzeniu.")]
         [Range(0f, 1f)] public float TreatedPainScale = 0.7f;
+        [Tooltip("Siła skutków ciężkiej rany po leczeniu w obozie (do końca goi się w bazie).")]
+        [Range(0f, 1f)] public float TreatedEffectScale = 0.5f;
 
         public List<CampActivity> Activities = new List<CampActivity>();
 

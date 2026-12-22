@@ -161,14 +161,16 @@ namespace Strefa.Editor.Inventory
             var painkillers = Item<SimpleItemDefinition>(c, "painkillers", "Leki przeciwbólowe", 1, 1, 0.03f, "Consumable.Medical");
             painkillers.ShortName = "Leki";
             painkillers.Components.Add(Treatment("Połknij", new TreatmentSpec { Kind = TreatmentKind.Painkiller, Seconds = 2f, PainSlowdown = 0f, PainRelief = 0.7f, ReliefSeconds = 600f }));
+            var stimulant = Item<SimpleItemDefinition>(c, "stimulant", "Stymulant (autostrzykawka)", 1, 1, 0.03f, "Consumable.Medical");
+            stimulant.ShortName = "Stymulant";
+            stimulant.Components.Add(Treatment("Wstrzyknij", new TreatmentSpec { Kind = TreatmentKind.Stimulant, Seconds = 2f, PainSlowdown = 0f, StimulantSeconds = 180f }));
             var lighter = Item<SimpleItemDefinition>(c, "lighter", "Zapalniczka", 1, 1, 0.02f, "Survival.Fire");
-            // Leczenie w terenie: opaska (szybko, kończyna drętwieje), gaza (wolno, zatrzyma nawet krwotok), szyna.
+            // Pierwsza pomoc: bandaż, opaska, szyna, przeciwbólowe i stymulant. Gaza i odkażacz to materiały do leczenia w obozie (bez akcji w terenie).
             var tourniquet = Item<SimpleItemDefinition>(c, "tourniquet", "Opaska uciskowa (staza)", 1, 1, 0.08f, "Consumable.Medical");
             tourniquet.ShortName = "Staza";
             tourniquet.Components.Add(Treatment("Załóż opaskę", new TreatmentSpec { Kind = TreatmentKind.Tourniquet, Seconds = 4f, PainSlowdown = 0.3f, ConditionId = "tourniquet" }));
             var gauze = Item<SimpleItemDefinition>(c, "gauze", "Gaza hemostatyczna", 1, 1, 0.04f, "Consumable.Medical");
             gauze.ShortName = "Gaza";
-            gauze.Components.Add(Treatment("Upchnij gazę", new TreatmentSpec { Kind = TreatmentKind.Dressing, Seconds = 12f, StopsBleedUpTo = 0.2f, ResidualBleed = 0.3f }));
             var splint = Item<SimpleItemDefinition>(c, "splint", "Szyna (zwijana)", 1, 2, 0.12f, "Consumable.Medical");
             splint.ShortName = "Szyna";
             splint.Components.Add(Treatment("Usztywnij", new TreatmentSpec { Kind = TreatmentKind.Splint, Seconds = 15f, SplintEffectScale = 0.45f, SplintPainScale = 0.6f }));
@@ -442,11 +444,11 @@ namespace Strefa.Editor.Inventory
             c.Loadout = Make<LoadoutDefinition>("loadout_test");
             c.Loadout.Entries = new List<LoadoutDefinition.Entry>
             {
-                // Linia 1 (ubranie): dokumenty, przetrwanie, narzędzia, leki w IFAK. Linia 2 (oporządzenie): walka. Linia 3: plecak.
+                // Linia 1 (ubranie): dokumenty, przetrwanie, narzędzia, pierwsza pomoc w IFAK. Linia 2 (oporządzenie): walka. Linia 3: plecak.
                 // Kieszeń koszuli jest pod kamizelką (zakryta), więc linia 1 to kieszenie spodni.
                 Entry(shirt),
                 Entry(pants, c.Get<ItemDefinition>("lockpick_set"), c.Get<ItemDefinition>("documents"), c.Get<ItemDefinition>("gloves_work"), c.Get<ItemDefinition>("lighter"),
-                    c.Get<ItemDefinition>("crowbar_short"), c.Get<ItemDefinition>("bandage"), c.Get<ItemDefinition>("painkillers")),
+                    c.Get<ItemDefinition>("crowbar_short"), c.Get<ItemDefinition>("bandage"), c.Get<ItemDefinition>("painkillers"), c.Get<ItemDefinition>("tourniquet")),
                 Entry(carrier, mag, mag, mag, mag, mag, c.Get<ItemDefinition>("grenade_frag"), c.Get<ItemDefinition>("bandage")),
                 Entry(pack, Water(c), mag, mag, c.Get<ItemDefinition>("ammo_can"), c.Get<ItemDefinition>("ammo_556_loose"), Water(c), c.Get<ItemDefinition>("rope_15"), c.Get<ItemDefinition>("rope_30"),
                     c.Get<ItemDefinition>("organizer_medkit"), c.Get<ItemDefinition>("organizer_pouch")),

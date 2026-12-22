@@ -45,7 +45,7 @@ namespace Strefa.Editor.Building
         public static readonly string[] AllSupplies =
         {
             "lockpick_set", "crowbar_short", "rope_15", "rope_30", "gloves_work",
-            "bandage", "gauze", "tourniquet", "painkillers", "antiseptic",
+            "bandage", "tourniquet", "splint", "painkillers", "stimulant", "gauze", "antiseptic",
             "documents", "passport", "map_local", "notes",
             "lighter", "matches", "knife_folding", "water_bottle", "food_can",
             "thermos", "mug", "hatchet", "sleeping_pad", "sleeping_bag",

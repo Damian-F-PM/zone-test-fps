@@ -24,6 +24,7 @@ namespace Strefa.World
             public float EffectScale = 1f;
             public float PainScale = 1f;
             public bool Cleaned;
+            public float Healing;
         }
 
         public int Day;
@@ -51,7 +52,7 @@ namespace Strefa.World
                     save.Wounds.Add(new SavedWound
                     {
                         Id = w.Definition.Id, Part = w.Part, Age = w.Age, Bandaged = w.Bandaged, ResidualBleed = w.ResidualBleed,
-                        Splinted = w.Splinted, EffectScale = w.EffectScale, PainScale = w.PainScale, Cleaned = w.Cleaned,
+                        Splinted = w.Splinted, EffectScale = w.EffectScale, PainScale = w.PainScale, Cleaned = w.Cleaned, Healing = w.Healing,
                     });
                 }
             }
@@ -78,7 +79,7 @@ namespace Strefa.World
                     wounds.Add(new Wound(def, s.Part)
                     {
                         Age = s.Age, Bandaged = s.Bandaged, ResidualBleed = s.ResidualBleed, Splinted = s.Splinted,
-                        EffectScale = s.EffectScale, PainScale = s.PainScale, Cleaned = s.Cleaned,
+                        EffectScale = s.EffectScale, PainScale = s.PainScale, Cleaned = s.Cleaned, Healing = s.Healing,
                     });
                 }
             }

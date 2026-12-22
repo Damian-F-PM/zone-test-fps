@@ -1,30 +1,37 @@
-# Leczenie w terenie i oględziny: notatka techniczna
+# Pierwsza pomoc, leczenie i oględziny: notatka techniczna
 
-Stan: niedokończone. Jest pierwsza wersja: leczenie ratujące życie przedmiotami z kieszeni (bandaż, gaza, opaska uciskowa, szyna, leki przeciwbólowe) i oględziny słowami zamiast paska życia. Opaskę zdejmuje się w obozie (ekran w wyprawie, [oboz.md](oboz.md)); bez zakażenia i zszywania.
+Stan: niedokończone. Podział (Damian, 2026-12-22): **pierwsza pomoc** w terenie ratuje i pozwala dojść, ale rana zostaje; **leczenie** w obozie i bazie usuwa ranę. Pierwsza pomoc i gojenie są w kodzie, zabiegi z minigrami (wyjęcie kuli, szycie) i zakażenie jeszcze nie.
 
 ## Zasada
-- **Gracz wybiera przedmiot, model wybiera ranę:** czynność trafia w najgorszą pasującą ranę (najsilniej krwawiącą, najbardziej bolesne złamanie). Gdy nic nie da (np. nic nie krwawi), przedmiot zostaje w kieszeni i pojawia się powód.
-- **Czas:** każda czynność trwa (opaska 4 s, bandaż 6 s, gaza 12 s, szyna 15 s, leki 2 s), ból wydłuża ją do ok. 1,6 raza. Ręce są wtedy zajęte (sekwencja dłoni z kieszeni jak przy piciu).
-- **Decyzja przy krwotoku z kończyny:** opaska szybko i pewnie zatrzymuje całe krwawienie kończyny, ale noga zwalnia i hałasuje, ręka drży (opaska jest „raną” z efektami, zdjęcie dopiero w obozie). Gaza hemostatyczna zatrzyma nawet krwotok i zostawia kończynę sprawną, ale trwa trzy razy dłużej. Zwykły bandaż na krwotoku przesiąka (krwawienie spada do 60%); przesiąknięty opatrunek można jeszcze upchnąć gazą. Na tułów i głowę opaski nie ma: zostaje gaza.
-- **Szyna:** złamanie albo skręcenie dalej działa, ale słabiej (efekty do 45% siły, ból 60%).
-- **Leki przeciwbólowe:** ok. 70% mniej bólu przez 10 minut (wygasają w ostatniej minucie), więc mniej drżenia i niższe tętno. Ceną jest informacja: w oględzinach ból znika z opisu („nie czujesz bólu (leki)”).
+- **Jedno obrażenie, jeden oczywisty przedmiot:** krwotok z kończyny = opaska uciskowa, każde inne krwawienie = bandaż, złamanie i skręcenie = szyna. Do tego leki przeciwbólowe i stymulant. Gaza i odkażacz to materiały do leczenia w obozie, bez akcji w terenie. Nowy środek dochodzi dopiero z nowym typem obrażeń.
+- **Gracz wybiera przedmiot, model wybiera ranę:** czynność trafia w najgorszą pasującą ranę. Gdy nic nie da, przedmiot zostaje w kieszeni i pojawia się powód.
+- **Czas:** opaska 4 s, bandaż 6 s, szyna 15 s, leki i stymulant 2 s; ból wydłuża czynności rąk do ok. 1,6 raza.
+- **Opaska:** zatrzymuje całe krwawienie kończyny, ale noga zwalnia i hałasuje, ręka drży. Zdjęcie w obozie. Bandaż na krwotoku przesiąka (zostaje 60% krwawienia).
+- **Szyna:** efekty złamania albo skręcenia do 45% siły, ból 60%.
+- **Leki przeciwbólowe:** ok. 70% mniej bólu przez 10 minut, ale oględziny nie pokazują wtedy bólu.
+- **Stymulant:** przez 3 minuty skutki ran są słabsze o 60%, a zmęczenie narasta wolniej; tętno wyższe. Potem zjazd: +0,35 zmęczenia długiego. Krwawienia nie zatrzymuje.
+- **Gojenie idzie czasem gry** (teren, noc w obozie, podróż po mapie); skutki i ból słabną razem z nim, zagojona rana znika. Lekkie same: draśnięcie 4 h, stłuczenie 10 h, oparzone dłonie 12 h, rana cięta 16 h po opatrzeniu. Ciężkie (skręcenie, postrzał, krwotok, złamanie) w terenie się nie goją: leczenie w obozie zbija ich skutki do połowy, a do końca goją się w bazie 2–7 dni.
+- **Podróż:** z krwawieniem, które samo nie ustanie, nie da się ruszyć na mapę.
 - **Oględziny (I przytrzymane):** po chwili oglądania się sylwetka w kolorach (czerwony: krwawi, pomarańczowy: rana, żółty: opatrzone / w szynie / opaska) i opis słowami: „leje się krew”, „krwawi”, „sączy się”, „opatrunek przesiąka”, „w szynie”, „opaska założona 3 minuty temu”, „boli / bardzo boli”, plus stan ogólny z ilości krwi („lekko kręci się w głowie”, „jesteś blady, ręce drżą”, „ciemno przed oczami”). Bez liczb.
 
 ## Kod (`Strefa.Vitals`, `Runtime/Vitals/Wounds`)
 - `TreatmentSpec` (dane czynności: rodzaj, czas, siła opatrunku, opaska, szyna, leki) i `WoundCare` (bez MonoBehaviour: cele, odmowa, czas, skutek). Testy `HealingTests`.
 - `TreatmentAction : ItemAction` (komponent przedmiotu): domyślna akcja przedmiotu medycznego; `PocketInteraction` pyta o `Refusal` przed sięgnięciem i o `DurationFor` (czas zależny od bólu). Obie metody są wirtualne w `ItemAction`, inne akcje ich nie zmieniają.
+- Gojenie: `WoundsStatus.Heal(godziny gry, inBase)`, osobno od `Tick` (krew i ból liczą się w terenie w czasie rzeczywistym). Wołają je `PlayerWounds` (co klatkę, skala `GameClock`) i `CampNight.Pass` (obóz, podróż). `inBase: true` wywoła dopiero baza; dziś nikt tego nie robi. `Wound.Healing`, `Wound.CanHeal`, `WoundsStatus.BleedsUntilDressed`.
+- Stymulant: stan w `WoundsStatus` (`TakeStimulant`, `StimulantActive`).
 - `Wound`: `Bandaged` + `ResidualBleed` (co zostaje pod opatrunkiem), `Splinted`, `EffectScale`, `PainScale`. `WoundsStatus`: `BleedOf` (opaska na części ciała zeruje krwawienie), `HasTourniquet`, `RawPain` / `TotalPain` (po lekach), `TakePainkiller`, `PainMasked`.
 - `WoundDefinition`: `Splintable` (złamanie, skręcenie), `StopsBleedingOnPart` („rana” `tourniquet` = założona opaska).
 - `WoundInspection` (słowa, raporty części ciała) i `WoundInspectionView` (IMGUI, placeholder; klawisz I w `PlayerInputReader.InspectHeld`).
 
 ## Dane
-- Przedmioty (`ItemCatalogBuilder`): `bandage` (6 s, zatrzymuje do 5%/min), `gauze` (12 s, do 20%/min), `tourniquet` (4 s), `splint` (nowy, 1×2, 15 s), `painkillers` (2 s, 70%, 600 s). Wszystkie z tagiem `Consumable.Medical` (mieszczą się w IFAK).
+- Przedmioty (`ItemCatalogBuilder`): `bandage` (zatrzymuje do 5%/min), `tourniquet`, `splint` (1×2), `painkillers` (70%, 600 s), `stimulant` (180 s); bez akcji: `gauze`, `antiseptic`. Wszystkie z tagiem `Consumable.Medical` (mieszczą się w IFAK).
+- Gojenie w `WoundDefinition`: `HealHours`, `HealsOnlyDressed`, `Severe`; siła skutków po leczeniu w obozie: `CampSettings.TreatedEffectScale`.
 - Rany (`WoundCatalogBuilder`): `tourniquet` (opaska: ból 0,35 stały, noga ×0,75 prędkości, ręka drży).
 
 ## Pokój testowy
-`HealRoom` (x ≈ 31–39, z ≈ 48–73; `TestGymLayout.HealRoomOrigin`, za pokojem ran): czerwone pole „Zasadzka” leczy wszystko i zadaje krwotok w lewej nodze, złamanie prawej i ranę ciętą lewej ręki. Szafka medyczna (F) daje bandaż, gazę, opaskę, szynę i leki. Zadanie: opatrz się i dojdź korytarzem (20 m) do wyjścia. Zielone pole leczy wszystko.
+`HealRoom` (x ≈ 31–39, z ≈ 48–73; `TestGymLayout.HealRoomOrigin`, za pokojem ran): czerwone pole „Zasadzka” leczy wszystko i zadaje krwotok w lewej nodze, złamanie prawej i ranę ciętą lewej ręki. Szafka medyczna (F) daje bandaż, opaskę, szynę, leki i stymulant. Zadanie: opatrz się i dojdź korytarzem (20 m) do wyjścia. Zielone pole leczy wszystko.
 
 ## Dalej
-- Za długo założona opaska uszkadza kończynę, zakażenie od brudnego opatrunku. Zdjęcie opaski, porządne opatrzenie i sen: [oboz.md](oboz.md).
+- Zabiegi w obozie i bazie: minigry wyjęcia kuli i szycia, krótkie animacje odkażania, nastawienia i zdjęcia opaski; jakość zabiegu zmienia czas gojenia. Zakażenie nieodkażonej rany. Zdjęcie opaski, porządne opatrzenie i sen: [oboz.md](oboz.md).
 - Leczenie przerywane ruchem albo wymagające kucnięcia; wybór rany przez gracza (oględziny + wskazanie), gdy ran jest kilka.
 - Oględziny jako patrzenie na własne ręce i nogi w świecie zamiast panelu; efekty obrazu z kanałów `Pain` i `BloodLoss`.

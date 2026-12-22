@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Strefa.Vitals
 {
     /// <summary>
-    /// Akcja przedmiotu medycznego (bandaż, gaza, opaska uciskowa, szyna, leki): klawisz kieszeni wykonuje czynność
+    /// Akcja przedmiotu medycznego pierwszej pomocy (bandaż, opaska uciskowa, szyna, leki, stymulant): klawisz kieszeni wykonuje czynność
     /// na najgorszej pasującej ranie (<see cref="WoundCare"/>). Gdy nic nie da (np. nic nie krwawi), przedmiot zostaje w kieszeni.
     /// </summary>
     [Serializable]

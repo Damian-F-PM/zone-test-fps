@@ -48,6 +48,7 @@ namespace Strefa.Vitals
             if (status.KnownBleed > 0f) state += " Wciąż tracisz krew.";
             if (status.HasUnchecked) state += " Coś cię trafiło, nie wiesz jeszcze, jak mocno.";
             if (status.PainMasked) state += " Po lekach nic nie czujesz: ból nie mówi, co jest źle.";
+            if (status.StimulantActive) state += " Rozpiera cię energia, serce wali.";
             return state;
         }
 
@@ -89,7 +90,18 @@ namespace Strefa.Vitals
             else if (w.Bandaged) parts.Add("opatrzona");
             else if (status.HasTourniquet(w.Part) && w.Bleed > 0f) parts.Add("krwawienie zatrzymane opaską");
             if (w.Splinted) parts.Add("w szynie");
+            string healing = HealingWord(w);
+            if (healing != null) parts.Add(healing);
             return parts.Count == 0 ? $"{w.Definition.DisplayName}." : $"{w.Definition.DisplayName}: {string.Join(", ", parts)}.";
+        }
+
+        /// <summary>Gojenie słowami; ciężka rana bez leczenia mówi, że sama nie przejdzie.</summary>
+        public static string HealingWord(Wound w)
+        {
+            if (w?.Definition == null) return null;
+            if (w.Definition.Severe && !w.Cleaned) return "wymaga leczenia w obozie";
+            if (w.Definition.Severe && w.Healing <= 0f) return "do końca zagoi się w bazie";
+            return w.Healing >= 0.6f ? "prawie zagojona" : w.Healing >= 0.1f ? "goi się" : null;
         }
 
         private static PartSeverity SeverityOf(WoundsStatus status, Wound w)
