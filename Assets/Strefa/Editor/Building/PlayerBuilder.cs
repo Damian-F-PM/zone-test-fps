@@ -188,6 +188,8 @@ namespace Strefa.Editor.Building
             player.AddComponent<Strefa.Debugging.ArmoryInteraction>().Configure(input, camGo.transform, pockets, equipment, player.GetComponent<BackpackHandling>(), player.GetComponentInChildren<ModularWeapon>(true));
             player.AddComponent<Strefa.Debugging.MolleBench>().Configure(input, pockets, equipment, player.GetComponent<BackpackHandling>());
             player.AddComponent<Strefa.Debugging.GunsmithBench>().Configure(input, camGo.transform, pockets, equipment, player.GetComponentInChildren<ModularWeapon>(true));
+            // Hideout (F przy stole): ekran stacji, na razie czyszczenie broni.
+            player.AddComponent<Strefa.World.HideoutInteraction>().Configure(input, camGo.transform, pockets, player.GetComponentInChildren<ModularWeapon>(true));
             player.AddComponent<Strefa.Debugging.MirrorView>().Configure(input, pockets, equipment, motor, handler);
             return player;
         }
