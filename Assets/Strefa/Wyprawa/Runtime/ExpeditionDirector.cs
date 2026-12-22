@@ -253,6 +253,11 @@ namespace Strefa.Wyprawa
         public bool OpenMap()
         {
             if (_x == null) return false;
+            if (_wounds != null && _wounds.Status != null && _wounds.Status.BleedsUntilDressed)
+            {
+                Show("Krwawisz. Opatrz się, zanim ruszysz w drogę.", 4f);
+                return false;
+            }
             bool departed = _x.Departed;
             if (!_x.OpenMap()) return false;
             if (!departed && _x.Departed) StartClock();
@@ -458,7 +463,7 @@ namespace Strefa.Wyprawa
 
         private void AdvanceClock(float hours)
         {
-            if (hours > 0f) GameClock.Current.AdvanceGame(ExpeditionRules.GameSeconds(hours));
+            if (hours > 0f) CampNight.Pass(_vitals != null ? _vitals.Model : null, GameClock.Current, hours); // ciało żyje też w drodze
         }
 
         private void AddFatigue(float fatigue)

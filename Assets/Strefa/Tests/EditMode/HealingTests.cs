@@ -34,10 +34,11 @@ namespace Strefa.Tests
         }
 
         private static TreatmentSpec Bandage => new TreatmentSpec { Kind = TreatmentKind.Dressing, Seconds = 6f, StopsBleedUpTo = 0.05f, ResidualBleed = 0.6f };
-        private static TreatmentSpec Gauze => new TreatmentSpec { Kind = TreatmentKind.Dressing, Seconds = 12f, StopsBleedUpTo = 0.2f, ResidualBleed = 0.3f };
         private static TreatmentSpec Tourniquet => new TreatmentSpec { Kind = TreatmentKind.Tourniquet, Seconds = 4f, ConditionId = "tourniquet" };
         private static TreatmentSpec Splint => new TreatmentSpec { Kind = TreatmentKind.Splint, Seconds = 15f, SplintEffectScale = 0.45f, SplintPainScale = 0.6f };
+
         private static TreatmentSpec Pills => new TreatmentSpec { Kind = TreatmentKind.Painkiller, Seconds = 2f, PainRelief = 0.7f, ReliefSeconds = 600f };
+        private static TreatmentSpec Stim => new TreatmentSpec { Kind = TreatmentKind.Stimulant, Seconds = 2f, StimulantSeconds = 180f };
 
         private string Apply(WoundsStatus w, TreatmentSpec spec, out bool used) => WoundCare.Apply(w, spec, _c.Get, out used);
 
@@ -52,18 +53,20 @@ namespace Strefa.Tests
         }
 
         [Test]
-        public void Bandage_OnArtery_SoaksThrough_GauzeStopsIt()
+        public void Bandage_OnArtery_SoaksThrough_NeedsTourniquet()
         {
             Model(out var w);
-            w.Inflict(_c.Get("artery"), BodyPart.Torso);
+            w.Inflict(_c.Get("artery"), BodyPart.LeftArm);
             string msg = Apply(w, Bandage, out _);
             StringAssert.Contains("przesiąka", msg);
             Assert.AreEqual(0.15f * 0.6f, w.TotalBleed, 1e-4f, "Zwykły bandaż nie zatrzyma krwotoku");
-            StringAssert.Contains("gaza", WoundCare.Refusal(w, Bandage), "Drugi bandaż nic nie da");
+            StringAssert.Contains("opaska", WoundCare.Refusal(w, Bandage), "Drugi bandaż nic nie da");
 
-            Apply(w, Gauze, out bool used);
-            Assert.IsTrue(used, "Przesiąknięty opatrunek można upchnąć gazą");
-            Assert.AreEqual(0f, w.TotalBleed, 1e-6f, "Gaza hemostatyczna zatrzymuje krwotok");
+            Assert.IsTrue(w.BleedsUntilDressed);
+            Apply(w, Tourniquet, out bool used);
+            Assert.IsTrue(used);
+            Assert.AreEqual(0f, w.TotalBleed, 1e-6f);
+            Assert.IsFalse(w.BleedsUntilDressed);
         }
 
         [Test]
@@ -198,6 +201,81 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Stimulant_CarriesThroughWounds_ThenCrash()
+        {
+            var m = Model(out var w);
+            w.Inflict(_c.Get("fracture"), BodyPart.LeftLeg);
+            Run(m, 0.5f);
+            float slow = m.Get(WoundChannels.MoveSpeedScale);
+            Apply(w, Stim, out bool used);
+            Assert.IsTrue(used);
+            Run(m, 0.5f);
+            Assert.Greater(m.Get(WoundChannels.MoveSpeedScale), slow + 0.2f);
+            Assert.Less(m.Get(VitalChannels.FatigueRateScale), 1f);
+            Assert.IsNotNull(WoundCare.Refusal(w, Stim), "Druga dawka nic nie da");
+            var fatigue = m.Get<LongFatigueStatus>();
+            float before = fatigue.Value;
+            Run(m, 181f);
+            Assert.IsFalse(w.StimulantActive);
+            Assert.Greater(fatigue.Value, before + 0.25f, "Zjazd");
+            Assert.AreEqual(slow, m.Get(WoundChannels.MoveSpeedScale), 0.02f, "Złamanie wraca z pełną siłą");
+        }
+
+        [Test]
+        public void Heal_LightWounds_FadeAndDisappear()
+        {
+            var m = Model(out var w);
+            var bruise = w.Inflict(_c.Get("bruise"), BodyPart.LeftLeg);
+            Run(m, 0.5f);
+            float slow = m.Get(WoundChannels.MoveSpeedScale), pain = bruise.Pain;
+            Assert.AreEqual(0, w.Heal(5f));
+            Run(m, 0.5f);
+            Assert.Greater(m.Get(WoundChannels.MoveSpeedScale), slow, "Skutki słabną w miarę gojenia");
+            Assert.Less(bruise.Pain, pain * 0.6f);
+            StringAssert.Contains("goi się", WoundInspection.Inspect(w)[0].Lines[0]);
+            Assert.AreEqual(1, w.Heal(5f));
+            Assert.AreEqual(0, w.Wounds.Count);
+        }
+
+        [Test]
+        public void Heal_Laceration_OnlyWhenDressed()
+        {
+            Model(out var w);
+            var cut = w.Inflict(_c.Get("laceration"), BodyPart.LeftArm);
+            w.Heal(100f);
+            Assert.AreEqual(0f, cut.Healing);
+            Apply(w, Bandage, out _);
+            Assert.AreEqual(1, w.Heal(100f));
+        }
+
+        [Test]
+        public void Heal_SevereWound_NeedsTreatmentAndBase()
+        {
+            Model(out var w);
+            var gunshot = w.Inflict(_c.Get("gunshot"), BodyPart.LeftLeg);
+            Apply(w, Bandage, out _);
+            w.Heal(500f, inBase: true);
+            Assert.AreEqual(0f, gunshot.Healing, "Bandaż to tylko pierwsza pomoc");
+            StringAssert.Contains("wymaga leczenia", WoundInspection.Inspect(w)[0].Lines[0]);
+            gunshot.Cleaned = true;
+            w.Heal(500f);
+            Assert.AreEqual(0f, gunshot.Healing, "W terenie nie zagoi się do końca");
+            w.Heal(48f, inBase: true);
+            Assert.AreEqual(0.5f, gunshot.Healing, 1e-4f);
+            Assert.AreEqual(1, w.Heal(48f, inBase: true));
+        }
+
+        [Test]
+        public void Heal_NeverRemovesTourniquet()
+        {
+            Model(out var w);
+            w.Inflict(_c.Get("artery"), BodyPart.LeftLeg);
+            Apply(w, Tourniquet, out _);
+            w.Heal(1000f, inBase: true);
+            Assert.IsTrue(w.HasTourniquet(BodyPart.LeftLeg));
+        }
+
+        [Test]
         public void Ago_PolishPlural()
         {
             Assert.AreEqual("przed chwilą", WoundInspection.Ago(30f));
@@ -213,14 +291,16 @@ namespace Strefa.Tests
             var items = ItemCatalogBuilder.Build();
             try
             {
-                foreach (var (id, kind) in new[] { ("bandage", TreatmentKind.Dressing), ("gauze", TreatmentKind.Dressing), ("tourniquet", TreatmentKind.Tourniquet),
-                             ("splint", TreatmentKind.Splint), ("painkillers", TreatmentKind.Painkiller) })
+                foreach (var (id, kind) in new[] { ("bandage", TreatmentKind.Dressing), ("tourniquet", TreatmentKind.Tourniquet),
+                             ("splint", TreatmentKind.Splint), ("painkillers", TreatmentKind.Painkiller), ("stimulant", TreatmentKind.Stimulant) })
                 {
                     var action = items.Get<ItemDefinition>(id)?.FindComponent<TreatmentAction>();
                     Assert.IsNotNull(action, id);
                     Assert.AreEqual(kind, action.Spec.Kind, id);
                     Assert.AreSame(action, ItemActions.DefaultFor(items.Get<ItemDefinition>(id).CreateItem()), $"{id}: leczenie to domyślna akcja");
                 }
+                foreach (var id in new[] { "gauze", "antiseptic" })
+                    Assert.IsNull(items.Get<ItemDefinition>(id).FindComponent<TreatmentAction>(), $"{id}: tylko do leczenia w obozie");
                 Assert.IsNotNull(_c.Get("tourniquet"));
                 Assert.IsTrue(_c.Get("tourniquet").StopsBleedingOnPart);
                 Assert.IsTrue(_c.Get("fracture").Splintable);

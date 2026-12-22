@@ -88,6 +88,7 @@ namespace Strefa.World
                         w.ResidualBleed = 0f;
                         w.Cleaned = true;
                         w.PainScale *= s.TreatedPainScale;
+                        if (w.Definition.Severe) w.EffectScale = Mathf.Min(w.EffectScale, s.TreatedEffectScale);
                     }
                     message = $"Rany oczyszczone i opatrzone ({list.Count}). Nie krwawią, bolą mniej.";
                     break;
@@ -133,7 +134,11 @@ namespace Strefa.World
             {
                 var context = new ExertionContext();
                 for (float t = 0f; t < seconds && !wounds.Dead; t += StepSeconds)
-                    wounds.Tick(model, context, Mathf.Min(StepSeconds, seconds - t));
+                {
+                    float step = Mathf.Min(StepSeconds, seconds - t);
+                    wounds.Tick(model, context, step);
+                    wounds.Heal(step / 3600f);
+                }
             }
             clock?.AdvanceGame(seconds);
         }

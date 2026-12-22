@@ -56,6 +56,7 @@ namespace Strefa.Vitals
             _messageTimer -= Time.deltaTime;
             var status = Status;
             if (status == null) return;
+            status.Heal(Time.deltaTime * Strefa.World.GameClock.Current.Scale / 3600f); // gojenie idzie czasem gry
             bool bleeding = status.TotalBleed > 0f;
             if (_wasBleeding && !bleeding) Show("Krwawienie ustało.");
             _wasBleeding = bleeding;

@@ -88,6 +88,19 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void TreatWounds_HalvesSevereEffects_AndSleepHealsLightOnes()
+        {
+            var m = Model(out var w);
+            var gunshot = w.Inflict(_c.Get("gunshot"), BodyPart.LeftLeg);
+            w.Inflict(_c.Get("scratch"), BodyPart.LeftArm);
+            CampNight.Apply(_s, Act("treat"), m, new GameClock(22f, 1f));
+            Assert.AreEqual(_s.TreatedEffectScale, gunshot.EffectScale, 1e-4f);
+            CampNight.Apply(_s, Act("sleep"), m, new GameClock(23.5f, 1f));
+            Assert.AreEqual(1, w.Wounds.Count, "Draśnięcie zagoiło się przez noc, postrzał został");
+            Assert.AreSame(gunshot, w.Wounds[0]);
+        }
+
+        [Test]
         public void RemoveTourniquet_RestoresLimb_KeepsWoundDressed()
         {
             var m = Model(out var w);
@@ -128,6 +141,7 @@ namespace Strefa.Tests
             var wound = w.Inflict(_c.Get("fracture"), BodyPart.RightLeg);
             wound.Splinted = true;
             wound.EffectScale = 0.45f;
+            wound.Healing = 0.25f;
             w.Value = 0.9f;
             w.TakePainkiller(0.7f, 300f);
             m.Get<SleepDebtStatus>().Value = 0.4f;
@@ -145,6 +159,7 @@ namespace Strefa.Tests
             Assert.AreEqual(1, w2.Wounds.Count);
             Assert.IsTrue(w2.Wounds[0].Splinted);
             Assert.AreEqual(0.45f, w2.Wounds[0].EffectScale, 1e-4f);
+            Assert.AreEqual(0.25f, w2.Wounds[0].Healing, 1e-4f);
             Assert.AreEqual(300f, w2.PainkillerSeconds, 1e-3f);
             Assert.AreEqual(0.4f, m2.Get<SleepDebtStatus>().Value, 1e-4f);
             Assert.AreEqual(new Vector3(1f, 2f, 3f), save.Position);
