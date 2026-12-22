@@ -248,7 +248,9 @@ namespace Strefa.Editor.Inventory
             pants.Category = "Spodnie";
             pants.GreyboxColor = new Color(0.33f, 0.36f, 0.27f);
             pants.Coverage = Legs(c, WearLayer.Clothing, 1f);
-            pants.Model = WearableModel("Clothing_PantsCargo");
+            // Bojówki z generatora ubrań (16.12: stara powłoka Clothing_PantsCargo nie chowała nóg, skóra przebijała w ruchu):
+            // maska ciała chowa nogi pod spodniami, mapa zmarszczek kolana.
+            UseGeneratorModel(pants, "Gen_Spodnie", pants.GreyboxColor);
             pants.IntegratedPockets = new List<PocketSpec>
             {
                 new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).At(BodyZone.Hips, -0.17f, 0.03f, 0.04f),
@@ -804,24 +806,8 @@ namespace Strefa.Editor.Inventory
                 var d = Item<ClothingDefinition>(c, id, name, 2, 2, mass, tag);
                 d.Category = GeneratorCategory;
                 d.GreyboxColor = color;
-                d.Model = WearableModel(model);
                 d.Coverage = zones.Select(z => Zone(c, z, layer, insulation)).ToList();
-                string folder = Strefa.Editor.Building.WearableModelBinder.SourceFolder;
-                d.LayerData = new WearableLayerData
-                {
-                    HeightMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.wysokosc.png"),
-                    BodyMask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.maska.png"),
-                    BodyUvChannel = 2,
-                    // Rozwarcie nad oporządzeniem (generator 0.7.1: maska_ciala.warianty.rozwarcie), gdy rzecz je eksportuje.
-                    Open = new WearableLayerVariant
-                    {
-                        HeightMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.rozwarcie.wysokosc.png"),
-                        BodyMask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.rozwarcie.maska.png"),
-                        BodyUvChannel = VariantUvChannel($"{folder}{model}.ubranie.json", "rozwarcie", 3),
-                    },
-                };
-                d.Correctives = Correctives($"{folder}{model}.ubranie.json");
-                d.Wrinkles = ReadWrinkleMaps($"{folder}{model}.ubranie.json", folder, model, color);
+                UseGeneratorModel(d, model, color);
                 return d;
             }
             Gen("gen_shirt", "Koszula (generator)", "Gen_Koszula", 0.4f, "Clothing.Shirt", new Color(0.58f, 0.55f, 0.44f), WearLayer.Clothing, 1f, torso);
@@ -844,6 +830,31 @@ namespace Strefa.Editor.Inventory
                 new DrapeRegion(BodyZone.Abdomen, -1f, -0.07f), new DrapeRegion(BodyZone.Abdomen, 0.07f, 1f),
                 new DrapeRegion(BodyZone.Back), new DrapeRegion(BodyZone.LeftArm), new DrapeRegion(BodyZone.RightArm),
             };
+        }
+
+        /// <summary>
+        /// Model z generatora ubrań (Art/Characters/Wearables/&lt;model&gt;.*): FBX, mapy warstw (wysokość, maska ciała: gra chowa
+        /// pod rzeczą ciało i niższe warstwy), rozwarcie, klucze korekcyjne rąk i mapy zmarszczek (sekcje opisu .ubranie.json).
+        /// </summary>
+        private static void UseGeneratorModel(ClothingDefinition d, string model, Color color)
+        {
+            d.Model = WearableModel(model);
+            string folder = Strefa.Editor.Building.WearableModelBinder.SourceFolder;
+            d.LayerData = new WearableLayerData
+            {
+                HeightMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.wysokosc.png"),
+                BodyMask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.maska.png"),
+                BodyUvChannel = 2,
+                // Rozwarcie nad oporządzeniem (generator 0.7.1: maska_ciala.warianty.rozwarcie), gdy rzecz je eksportuje.
+                Open = new WearableLayerVariant
+                {
+                    HeightMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.rozwarcie.wysokosc.png"),
+                    BodyMask = AssetDatabase.LoadAssetAtPath<Texture2D>($"{folder}{model}.rozwarcie.maska.png"),
+                    BodyUvChannel = VariantUvChannel($"{folder}{model}.ubranie.json", "rozwarcie", 3),
+                },
+            };
+            d.Correctives = Correctives($"{folder}{model}.ubranie.json");
+            d.Wrinkles = ReadWrinkleMaps($"{folder}{model}.ubranie.json", folder, model, color);
         }
 
         [System.Serializable] private class OpisJson { public KorektyJson korekty; }

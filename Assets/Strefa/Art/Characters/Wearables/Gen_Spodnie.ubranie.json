@@ -1,0 +1,694 @@
+{
+ "format": "generator-ubran/opis",
+ "wersja": 1,
+ "nazwa": "Gen_Spodnie",
+ "typ": "spodnie",
+ "uklad_t_pozy": "FBX w T-pozie, układ świata Blendera po imporcie FBX (Z w górę, przód postaci +Y, lewa postaci −X, metry), jak wierzchołki siatek w FBX",
+ "warstwa": 1,
+ "odsuniecie_cm": 0.0,
+ "maska_ciala": {
+  "plik": "Gen_Spodnie.maska.png",
+  "rozdzielczosc": 512,
+  "siatka": "BaseBody",
+  "uv": "UVMap",
+  "znaczenie": "1 (biały) = ciało zakryte ubraniem we wszystkich pozach kontrolnych: nie rysować",
+  "pozy": [
+   "A",
+   "krok30",
+   "krok40",
+   "krok45",
+   "rozkrok",
+   "przysiad",
+   "rece_w_gore",
+   "rece_przod",
+   "skret",
+   "T"
+  ],
+  "margines_cm": 3.0,
+  "kat_stozka": 60.0,
+  "zakryte_wierzcholki": 1331,
+  "wierzcholki": 9102,
+  "zakryte_sciany": 1261,
+  "sciany": 9076,
+  "kosci": {
+   "Hips": 0.844,
+   "Spine": 0.321,
+   "Chest": 0.014,
+   "UpperChest": 0.001,
+   "LeftUpperLeg": 0.982,
+   "LeftLowerLeg": 0.825,
+   "LeftFoot": 0.051,
+   "RightUpperLeg": 0.997,
+   "RightLowerLeg": 0.788,
+   "RightFoot": 0.043
+  },
+  "zakryte_px": 35693,
+  "pokryte_px": 106808,
+  "czas_s": 2.31,
+  "uv_ubrania": {
+   "warstwa_uv": "UVCiala",
+   "kanal": 2,
+   "odl_max_cm": 7.9,
+   "odl_mediana_cm": 3.0,
+   "znaczenie": "UV BaseBody najbliższego punktu ciała: piksel ubrania ukryty, gdy maska ciała ubrania z wyższą warstwą ma tam 1 (szpej zasłania kurtkę zamiast przez nią przebijać)"
+  },
+  "wysokosc": {
+   "plik": "Gen_Spodnie.wysokosc.png",
+   "rozdzielczosc": 512,
+   "siatka": "BaseBody",
+   "uv": "UVMap",
+   "skala_mm": 1.0,
+   "kanaly": {
+    "R": "wysokość rzeczy nad skórą (z grubością)",
+    "G": "wysokość rzeczy pod spodem przy eksporcie (0 = skóra)",
+    "A": "255 = rzecz leży nad tym miejscem ciała"
+   },
+   "znaczenie": "gra po przebraniu przesuwa wierzchołek rzeczy wzdłuż normalnej ciała o max(R rzeczy założonych pod nią, w UVCiala) − G tej rzeczy (wypychanie wyższych warstw)",
+   "wierzcholki_ciala": 9102,
+   "pod_rzecza": 1585,
+   "wys_med_cm": 2.7,
+   "podklad_med_cm": null
+  }
+ },
+ "gniazda": [
+  {
+   "nazwa": "pas_pas_przod",
+   "obiekt": "Gniazdo_pas_pas_przod",
+   "typ": "pas",
+   "element": "pas",
+   "opis": "pas spodni: środek przodu",
+   "kosc": "Spine",
+   "poza": "T",
+   "pozycja": [
+    -0.0,
+    1.14,
+    0.15978
+   ],
+   "przod": [
+    -0.04432,
+    -0.09189,
+    0.99478
+   ],
+   "gora": [
+    -0.0,
+    0.99576,
+    0.09198
+   ],
+   "obrot": [
+    0.046025,
+    -0.022144,
+    -0.001021,
+    0.998694
+   ]
+  },
+  {
+   "nazwa": "pas_pas_biodro_L",
+   "obiekt": "Gniazdo_pas_pas_biodro_L",
+   "typ": "pas",
+   "element": "pas",
+   "opis": "pas spodni: lewe biodro (szlufka)",
+   "kosc": "Spine",
+   "poza": "T",
+   "pozycja": [
+    -0.1397,
+    1.13985,
+    0.11634
+   ],
+   "przod": [
+    -0.66557,
+    -0.07758,
+    0.74229
+   ],
+   "gora": [
+    -0.02807,
+    0.99648,
+    0.07899
+   ],
+   "obrot": [
+    0.041937,
+    -0.356507,
+    -0.000982,
+    0.933351
+   ]
+  },
+  {
+   "nazwa": "pas_pas_biodro_P",
+   "obiekt": "Gniazdo_pas_pas_biodro_P",
+   "typ": "pas",
+   "element": "pas",
+   "opis": "pas spodni: prawe biodro (szlufka)",
+   "kosc": "Spine",
+   "poza": "T",
+   "pozycja": [
+    0.1397,
+    1.13985,
+    0.11634
+   ],
+   "przod": [
+    0.66605,
+    -0.07756,
+    0.74186
+   ],
+   "gora": [
+    0.02807,
+    0.99648,
+    0.07899
+   ],
+   "obrot": [
+    0.041937,
+    0.356804,
+    0.000995,
+    0.933237
+   ]
+  },
+  {
+   "nazwa": "pas_pas_bok_L",
+   "obiekt": "Gniazdo_pas_pas_bok_L",
+   "typ": "pas",
+   "element": "pas",
+   "opis": "pas spodni: lewy bok",
+   "kosc": "Spine",
+   "poza": "T",
+   "pozycja": [
+    -0.16578,
+    1.13966,
+    0.04305
+   ],
+   "przod": [
+    -0.99365,
+    0.05936,
+    0.09558
+   ],
+   "gora": [
+    0.06861,
+    0.99296,
+    0.09656
+   ],
+   "obrot": [
+    0.012604,
+    -0.672346,
+    -0.057979,
+    0.737856
+   ]
+  },
+  {
+   "nazwa": "pas_pas_bok_P",
+   "obiekt": "Gniazdo_pas_pas_bok_P",
+   "typ": "pas",
+   "element": "pas",
+   "opis": "pas spodni: prawy bok",
+   "kosc": "Spine",
+   "poza": "T",
+   "pozycja": [
+    0.16578,
+    1.13966,
+    0.04305
+   ],
+   "przod": [
+    0.99395,
+    0.07636,
+    -0.07893
+   ],
+   "gora": [
+    -0.06861,
+    0.99296,
+    0.09656
+   ],
+   "obrot": [
+    0.007472,
+    0.734446,
+    0.058861,
+    0.676069
+   ]
+  },
+  {
+   "nazwa": "pas_pas_tyl",
+   "obiekt": "Gniazdo_pas_pas_tyl",
+   "typ": "pas",
+   "element": "pas",
+   "opis": "pas spodni: środek tyłu",
+   "kosc": "Spine",
+   "poza": "T",
+   "pozycja": [
+    0.00021,
+    1.14012,
+    -0.07794
+   ],
+   "przod": [
+    -0.04252,
+    0.43261,
+    -0.90058
+   ],
+   "gora": [
+    0.0,
+    0.90139,
+    0.433
+   ],
+   "obrot": [
+    0.004722,
+    -0.974816,
+    -0.221993,
+    0.020735
+   ]
+  },
+  {
+   "nazwa": "nogawka_L_udo",
+   "obiekt": "Gniazdo_nogawka_L_udo",
+   "typ": "ladownica",
+   "element": "nogawka_L",
+   "opis": "ładownica udowa: zewnętrzny bok uda",
+   "kosc": "LeftUpperLeg",
+   "poza": "T",
+   "pozycja": [
+    -0.19849,
+    0.66945,
+    -0.0
+   ],
+   "przod": [
+    -0.98589,
+    -0.1395,
+    0.09248
+   ],
+   "gora": [
+    -0.139,
+    0.99022,
+    0.01186
+   ],
+   "obrot": [
+    0.051305,
+    -0.671661,
+    0.047509,
+    0.737551
+   ]
+  },
+  {
+   "nazwa": "nogawka_P_udo",
+   "obiekt": "Gniazdo_nogawka_P_udo",
+   "typ": "ladownica",
+   "element": "nogawka_P",
+   "opis": "ładownica udowa: zewnętrzny bok uda",
+   "kosc": "RightUpperLeg",
+   "poza": "T",
+   "pozycja": [
+    0.19849,
+    0.66945,
+    -0.0
+   ],
+   "przod": [
+    0.9862,
+    -0.13733,
+    -0.09251
+   ],
+   "gora": [
+    0.139,
+    0.99022,
+    0.01186
+   ],
+   "obrot": [
+    0.05548,
+    0.737004,
+    -0.04256,
+    0.672261
+   ]
+  }
+ ],
+ "doszywki": [
+  {
+   "id": "k1",
+   "typ": "cargo",
+   "kategoria": "kieszen",
+   "odpruwalna": true,
+   "obiekt": "Gen_Spodnie__k1",
+   "gospodarz": "nogawka_L",
+   "miejsce": "udo_L",
+   "t": 18.452,
+   "kat": 90.0,
+   "szer_cm": 16.0,
+   "wys_cm": 19.0,
+   "slad": {
+    "ksztalt": "prostokat",
+    "szer_cm": 16.0,
+    "wys_cm": 19.0,
+    "zaokraglenie_cm": 1.0,
+    "obrot": 0.0,
+    "t_poza": {
+     "punkt": [
+      -0.19202,
+      -2e-05,
+      0.62366
+     ],
+     "normalna": [
+      -0.99004,
+      0.0,
+      -0.14075
+     ],
+     "styczna_gora": [
+      -0.14075,
+      -0.00593,
+      0.99003
+     ],
+     "styczna_obwod": [
+      0.0,
+      -1.0,
+      0.0
+     ]
+    },
+    "kosc": "LeftUpperLeg"
+   }
+  },
+  {
+   "id": "k2",
+   "typ": "cargo",
+   "kategoria": "kieszen",
+   "odpruwalna": true,
+   "obiekt": "Gen_Spodnie__k2",
+   "gospodarz": "nogawka_P",
+   "miejsce": "udo_P",
+   "t": 18.452,
+   "kat": -90.0,
+   "szer_cm": 16.0,
+   "wys_cm": 19.0,
+   "slad": {
+    "ksztalt": "prostokat",
+    "szer_cm": 16.0,
+    "wys_cm": 19.0,
+    "zaokraglenie_cm": 1.0,
+    "obrot": 0.0,
+    "t_poza": {
+     "punkt": [
+      0.19202,
+      -2e-05,
+      0.62366
+     ],
+     "normalna": [
+      0.99004,
+      -0.0,
+      -0.14075
+     ],
+     "styczna_gora": [
+      0.14075,
+      -0.00593,
+      0.99003
+     ],
+     "styczna_obwod": [
+      -0.0,
+      1.0,
+      0.0
+     ]
+    },
+    "kosc": "RightUpperLeg"
+   }
+  }
+ ],
+ "miejsca": [
+  {
+   "nazwa": "kolano_L",
+   "rodzaj": "kolano",
+   "strona": "L",
+   "element": "nogawka_L",
+   "t": 35.714,
+   "kat": 0.0,
+   "maks_szer_cm": 18.0,
+   "maks_wys_cm": 24.0,
+   "kosc": "LeftUpperLeg",
+   "rzutnia_poza_A": {
+    "punkt": [
+     0.1318,
+     -0.07371,
+     0.50112
+    ],
+    "normalna": [
+     0.01688,
+     -0.9703,
+     -0.24133
+    ],
+    "styczna_gora": [
+     -0.08731,
+     -0.24187,
+     0.96637
+    ],
+    "styczna_obwod": [
+     0.99756,
+     0.0,
+     0.06976
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     -0.10041,
+     0.07371,
+     0.5
+    ],
+    "normalna": [
+     -0.0,
+     0.9703,
+     -0.24192
+    ],
+    "styczna_gora": [
+     0.01968,
+     0.24187,
+     0.97011
+    ],
+    "styczna_obwod": [
+     -1.0,
+     -0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "nazwa": "kolano_P",
+   "rodzaj": "kolano",
+   "strona": "P",
+   "element": "nogawka_P",
+   "t": 35.714,
+   "kat": 0.0,
+   "maks_szer_cm": 18.0,
+   "maks_wys_cm": 24.0,
+   "kosc": "RightUpperLeg",
+   "rzutnia_poza_A": {
+    "punkt": [
+     -0.1318,
+     -0.07375,
+     0.50112
+    ],
+    "normalna": [
+     -0.01689,
+     -0.97023,
+     -0.2416
+    ],
+    "styczna_gora": [
+     0.08757,
+     -0.24214,
+     0.96628
+    ],
+    "styczna_obwod": [
+     0.99756,
+     -0.0,
+     -0.06976
+    ]
+   },
+   "t_poza": {
+    "punkt": [
+     0.10041,
+     0.07375,
+     0.5
+    ],
+    "normalna": [
+     0.0,
+     0.97023,
+     -0.24219
+    ],
+    "styczna_gora": [
+     -0.01995,
+     0.24214,
+     0.97004
+    ],
+    "styczna_obwod": [
+     -1.0,
+     0.0,
+     -0.0
+    ]
+   }
+  }
+ ],
+ "przelaczniki": [
+  {
+   "blendshape": "nogawki_podwiniete",
+   "parametr": "nogawka.podwiniecie",
+   "wartosc_bazy": 0.0,
+   "wartosc_ksztaltu": 10.0,
+   "opis": "nogawki podwinięte o 10 cm / opuszczone"
+  },
+  {
+   "blendshape": "nogawki_w_butach",
+   "parametr": "nogawka.w_butach",
+   "wartosc_bazy": 0.0,
+   "wartosc_ksztaltu": 1.0,
+   "opis": "nogawki w butach (nad cholewką nadmiar tkaniny) / na wierzch"
+  }
+ ],
+ "material": null,
+ "obuwie": null,
+ "polaczenia": null,
+ "molle": [],
+ "pas": [],
+ "ladownice": [],
+ "siatki_szycia": [],
+ "plecak": [],
+ "kamizelka": null,
+ "panele": [
+  {
+   "id": 0,
+   "nazwa": "pas",
+   "element": "pas",
+   "uv_prostokat": [
+    0.003,
+    0.96087,
+    0.63564,
+    0.997
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 5,
+   "nazwa": "przod",
+   "element": "nogawka_L",
+   "uv_prostokat": [
+    0.71236,
+    0.003,
+    0.92923,
+    0.75873
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 6,
+   "nazwa": "tyl",
+   "element": "nogawka_L",
+   "uv_prostokat": [
+    0.003,
+    0.003,
+    0.23201,
+    0.77504
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 7,
+   "nazwa": "przod",
+   "element": "nogawka_P",
+   "uv_prostokat": [
+    0.47573,
+    0.003,
+    0.70636,
+    0.76026
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 8,
+   "nazwa": "tyl",
+   "element": "nogawka_P",
+   "uv_prostokat": [
+    0.23801,
+    0.003,
+    0.46973,
+    0.77474
+   ],
+   "wyspy": 1,
+   "doszywka": false
+  },
+  {
+   "id": 9,
+   "nazwa": "calosc",
+   "element": "kieszen_k1",
+   "uv_prostokat": [
+    0.19606,
+    0.78104,
+    0.69616,
+    0.95486
+   ],
+   "wyspy": 2,
+   "doszywka": true
+  },
+  {
+   "id": 10,
+   "nazwa": "calosc",
+   "element": "kieszen_k2",
+   "uv_prostokat": [
+    0.003,
+    0.78104,
+    0.53965,
+    0.95488
+   ],
+   "wyspy": 2,
+   "doszywka": true
+  }
+ ],
+ "panele_grafu": null,
+ "normalne": {
+  "wersja": 1,
+  "uv": "UVMap",
+  "przestrzen": "styczna MikkTSpace, zielony +Y (OpenGL)",
+  "rozdzielczosc": 1024,
+  "sila": 1.8,
+  "baza": "Gen_Spodnie_Normal.png",
+  "maska": "Gen_Spodnie_Zmarszczki_maska.png",
+  "maska_kanaly": {
+   "R": "gora_L",
+   "G": "gora_P",
+   "B": "noga_L",
+   "A": "noga_P"
+  },
+  "zmarszczki": [
+   {
+    "id": "kolano",
+    "plik": "Gen_Spodnie_Zmarszczki_kolano.png",
+    "kanaly": {
+     "L": "B",
+     "P": "A"
+    },
+    "rodzaj": "zgiecie",
+    "kosci": {
+     "L": [
+      "LeftUpperLeg",
+      "LeftLowerLeg",
+      "LeftFoot"
+     ],
+     "P": [
+      "RightUpperLeg",
+      "RightLowerLeg",
+      "RightFoot"
+     ]
+    },
+    "kat_0": 0.0,
+    "kat_1": 90.0
+   }
+  ],
+  "waga": "smoothstep((kat - kat_0) / (kat_1 - kat_0)); zgiecie: kat miedzy kosc0->kosc1 i kosc1->kosc2, uniesienie: kat miedzy kosc0->kosc1 a kierunkiem w dol postaci",
+  "mieszanie": "xy = baza.xy + suma(m_i * (mapa_i.xy - baza.xy)), m_i = maska[kanaly.L]*w_L + maska[kanaly.P]*w_P, z = sqrt(1 - |xy|^2)",
+  "pomiar": {
+   "wierzcholki_geste": 21371,
+   "poziomy": 1,
+   "faldy_stale_s": 13.1,
+   "faldy_stale_mm": {
+    "p95": 6.51,
+    "max": 10.8
+   },
+   "kolano": {
+    "s": 16.4,
+    "strefa_wierzcholki": 4303,
+    "p95_mm": 7.7,
+    "max_mm": 13.51,
+    "roznica_od_bazy_p99_st": 27.2
+   },
+   "pokrycie_uv": 0.622,
+   "czas_s": 34.1
+  }
+ }
+}
