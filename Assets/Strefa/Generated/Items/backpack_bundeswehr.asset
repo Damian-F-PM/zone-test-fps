@@ -128,6 +128,12 @@ MonoBehaviour:
       BodyMask: {fileID: 0}
       BodyUvChannel: 3
   Correctives: []
+  Wrinkles:
+    NormalMap: {fileID: 0}
+    Mask: {fileID: 0}
+    FabricMap: {fileID: 0}
+    Material: {fileID: 0}
+    Entries: []
   Compartments:
   - Id: main
     DisplayName: "Komora g\u0142\xF3wna"

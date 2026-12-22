@@ -4,9 +4,6 @@ using UnityEngine;
 
 namespace Strefa.World
 {
-    /// <summary>Miejsce w obozie, z którego sięga się po czynności (scenka bez swobodnego chodzenia).</summary>
-    public enum CampSpotKind { Tent, Fire, Entrance }
-
     /// <summary>Co robi czynność w obozie.</summary>
     public enum CampActivityKind
     {
@@ -16,10 +13,10 @@ namespace Strefa.World
         RemoveTourniquet,
         /// <summary>Czyszczenie broni.</summary>
         ServiceWeapon,
-        /// <summary>Sen do świtu; na końcu zapis gry.</summary>
+        /// <summary>Czekanie do zmroku (sen jest możliwy dopiero w nocy).</summary>
+        WaitForDusk,
+        /// <summary>Sen do świtu; na końcu zapis stanu.</summary>
         Sleep,
-        /// <summary>Wczytanie ostatniego noclegu (test).</summary>
-        LoadSave,
     }
 
     /// <summary>Jedna czynność w obozie (dane).</summary>
@@ -28,15 +25,14 @@ namespace Strefa.World
     {
         public string Id = "activity";
         public string Label = "Czynność";
-        public CampSpotKind Spot = CampSpotKind.Fire;
         public CampActivityKind Kind;
-        [Tooltip("Czas nocy (godziny gry); sen trwa do świtu.")]
+        [Tooltip("Czas nocy (godziny gry); czekanie trwa do zmroku, sen do świtu.")]
         [Min(0f)] public float Hours = 1f;
 
         public CampActivity() { }
-        public CampActivity(string id, string label, CampSpotKind spot, CampActivityKind kind, float hours)
+        public CampActivity(string id, string label, CampActivityKind kind, float hours)
         {
-            Id = id; Label = label; Spot = spot; Kind = kind; Hours = hours;
+            Id = id; Label = label; Kind = kind; Hours = hours;
         }
     }
 
@@ -61,9 +57,20 @@ namespace Strefa.World
 
         public List<CampActivity> Activities = new List<CampActivity>();
 
-        public IEnumerable<CampActivity> At(CampSpotKind spot)
+        /// <summary>Ustawienia domyślne w pamięci (generator sceny zapisuje je jako asset).</summary>
+        public static CampSettings CreateDefault()
         {
-            foreach (var a in Activities) if (a != null && a.Spot == spot) yield return a;
+            var s = CreateInstance<CampSettings>();
+            s.name = "Oboz_MVP";
+            s.Activities = new List<CampActivity>
+            {
+                new CampActivity("treat", "Oczyść i opatrz rany", CampActivityKind.TreatWounds, 1.5f),
+                new CampActivity("tourniquet_off", "Zdejmij opaskę, opatrz ranę", CampActivityKind.RemoveTourniquet, 0.5f),
+                new CampActivity("weapon", "Wyczyść broń", CampActivityKind.ServiceWeapon, 1.5f),
+                new CampActivity("wait", "Czekaj do zmroku", CampActivityKind.WaitForDusk, 0f),
+                new CampActivity("sleep", "Śpij do świtu", CampActivityKind.Sleep, 0f),
+            };
+            return s;
         }
     }
 }

@@ -7,7 +7,7 @@ namespace Strefa.World
     /// <summary>
     /// Noc w obozie bez MonoBehaviour: czynności zjadają czas do świtu, a sen dostaje to, co zostało. Rany żyją dalej
     /// (krwawią, bolą coraz mniej, krew wraca), więc spanie z krwawiącą raną kończy się źle. Za krótki sen = niewyspanie.
-    /// Broń, zapis i wczytanie wykonuje komponent (<see cref="CampInteraction"/>); model liczy czas i ciało.
+    /// Czyszczenie broni i zapis wykonuje komponent, który pokazuje obóz; model liczy czas i ciało, nie zna widoku.
     /// </summary>
     public static class CampNight
     {
@@ -20,9 +20,13 @@ namespace Strefa.World
         /// <summary>Godziny do najbliższego świtu.</summary>
         public static float HoursUntilDawn(CampSettings s, float hour) => Mathf.Repeat(s.DawnHour - hour, 24f);
 
-        /// <summary>Czas czynności: sen trwa do świtu, reszta tyle, ile w danych.</summary>
-        public static float HoursOf(CampSettings s, CampActivity a, float hour) =>
-            a.Kind == CampActivityKind.Sleep ? HoursUntilDawn(s, hour) : a.Kind == CampActivityKind.LoadSave ? 0f : a.Hours;
+        /// <summary>Czas czynności: czekanie trwa do zmroku, sen do świtu, reszta tyle, ile w danych.</summary>
+        public static float HoursOf(CampSettings s, CampActivity a, float hour) => a.Kind switch
+        {
+            CampActivityKind.WaitForDusk => Mathf.Repeat(s.DuskHour - hour, 24f),
+            CampActivityKind.Sleep => HoursUntilDawn(s, hour),
+            _ => a.Hours,
+        };
 
         /// <summary>Rany do oczyszczenia i porządnego opatrzenia (bez samych opasek).</summary>
         public static List<Wound> UntreatedWounds(WoundsStatus wounds)
@@ -44,15 +48,15 @@ namespace Strefa.World
         }
 
         /// <summary>Powód, dla którego czynność teraz nic nie da; null = można.</summary>
-        public static string Refusal(CampSettings s, CampActivity a, float hour, WoundsStatus wounds, bool hasWeapon, bool hasSave)
+        public static string Refusal(CampSettings s, CampActivity a, float hour, WoundsStatus wounds, bool hasWeapon)
         {
             if (s == null || a == null) return "Brak danych obozu.";
             switch (a.Kind)
             {
                 case CampActivityKind.Sleep:
                     return IsNight(s, hour) ? null : $"Za wcześnie na sen: zmrok o {Clock(s.DuskHour)}.";
-                case CampActivityKind.LoadSave:
-                    return hasSave ? null : "Brak zapisu: najpierw prześpij noc.";
+                case CampActivityKind.WaitForDusk:
+                    return IsNight(s, hour) ? "Już jest noc." : null;
             }
             if (IsNight(s, hour) && a.Hours > HoursUntilDawn(s, hour)) return "Nie zdążysz przed świtem.";
             switch (a.Kind)
@@ -68,7 +72,7 @@ namespace Strefa.World
         }
 
         /// <summary>
-        /// Wykonuje czynność: upływ czasu (ciało i zegar), potem skutek. Zwraca opis; broń, zapis i wczytanie zostają dla komponentu.
+        /// Wykonuje czynność: upływ czasu (ciało i zegar), potem skutek. Zwraca opis; broń i zapis zostają dla komponentu.
         /// </summary>
         public static string Apply(CampSettings s, CampActivity a, VitalsModel model, GameClock clock)
         {
@@ -104,6 +108,9 @@ namespace Strefa.World
                     break;
                 case CampActivityKind.ServiceWeapon:
                     message = "Broń wyczyszczona.";
+                    break;
+                case CampActivityKind.WaitForDusk:
+                    message = "Zapadł zmrok.";
                     break;
             }
 

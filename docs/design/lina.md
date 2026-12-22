@@ -1,6 +1,6 @@
 # Lina: notatka techniczna
 
-Stan: pierwsza wersja (logika, interakcja, pokój testowy). Bez animacji dłoni i bez dźwięków; komunikaty tekstem, lina jako `LineRenderer`.
+Stan: niedokończone. Jest pierwsza wersja (logika, interakcja, pokój testowy). Bez animacji dłoni i bez dźwięków; komunikaty tekstem, lina jako `LineRenderer`.
 
 ## Zasada
 - **Lina w dłoni**: wyjęta z plecaka (na ziemi albo w rękach) zostaje w dłoni, broń wisi na pasie; B zakłada plecak z liną w dłoni. Do kieszeni na ciele lina 2×2 się nie mieści (X odpowiada komunikatem).

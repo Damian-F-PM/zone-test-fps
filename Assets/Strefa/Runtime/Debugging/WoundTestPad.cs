@@ -26,10 +26,6 @@ namespace Strefa.Debugging
         public bool ClearFirst;
         [Tooltip("Dodatkowe rany zadawane razem z pierwszą.")]
         public List<Hit> More = new List<Hit>();
-        [Tooltip("Ustaw godzinę gry (0..24); ujemne = nie zmieniaj (test obozu).")]
-        public float SetHour = -1f;
-        [Tooltip("Zabrudź broń gracza (+60%, test czyszczenia w obozie).")]
-        public bool DirtyWeapon;
         [Min(0.1f)] public float Radius = 0.5f;
 
         private PlayerWounds _player;
@@ -49,12 +45,6 @@ namespace Strefa.Debugging
                     if (ClearFirst) _player.Status?.Clear();
                     if (!string.IsNullOrEmpty(WoundId)) _player.Inflict(WoundId, Part);
                     foreach (var h in More) _player.Inflict(h.Id, h.Part);
-                    if (DirtyWeapon)
-                    {
-                        var weapon = _player.GetComponentInChildren<Strefa.Weapons.ModularWeapon>(true);
-                        if (weapon != null) weapon.AddCondition(0.6f, 0f);
-                    }
-                    if (SetHour >= 0f) { Strefa.World.GameClock.Current.SetHour(SetHour); _player.Show($"Godzina: {Strefa.World.GameClock.Current} (test)."); }
                 }
             }
             _inside = inside;
