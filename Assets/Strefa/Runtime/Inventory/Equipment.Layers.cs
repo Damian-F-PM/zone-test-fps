@@ -59,8 +59,9 @@ namespace Strefa.Inventory
             return true;
         }
 
-        /// <summary>Siatka źródłowa renderera: dla zamaskowanego ciała oryginał (powłoki z kodu budują się na pełnym ciele).</summary>
-        private Mesh SourceMesh(SkinnedMeshRenderer r) => r == _maskedBody && _bodyOriginal != null ? _bodyOriginal : r.sharedMesh;
+        /// <summary>Siatka źródłowa renderera: dla zamaskowanego ciała oryginał (powłoki z kodu budują się na pełnym ciele); null bez renderera (postać bez siatki ciała).</summary>
+        private Mesh SourceMesh(SkinnedMeshRenderer r) =>
+            r == null ? null : r == _maskedBody && _bodyOriginal != null ? _bodyOriginal : r.sharedMesh;
 
         /// <summary>Dopasowanie wszystkich rzeczy z danymi warstw do bieżącej kolejności.</summary>
         public void RefitLayers()
