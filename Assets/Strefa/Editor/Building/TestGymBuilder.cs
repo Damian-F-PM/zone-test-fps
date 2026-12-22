@@ -403,6 +403,7 @@ namespace Strefa.Editor.Building
             K.BuildArmory(catalog, ArmoryOrigin, K.ArmoryParts.All);
             K.BuildLayerRoom(catalog, L.LayerRoomOrigin);
             GunsmithBuilder.Build(Strefa.Editor.WeaponParts.WeaponPartCatalogBuilder.Generate());
+            Strefa.Editor.Hideout.HideoutBuilder.Build();
             BuildDarkRoom();
             BuildHealRoom(catalog);
             BuildHitRoom(catalog, L.HitRoomOrigin);

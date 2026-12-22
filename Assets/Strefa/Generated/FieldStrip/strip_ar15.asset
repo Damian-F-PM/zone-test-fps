@@ -1,0 +1,481 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e84f5135d3cb4a55abe15628373a27a3, type: 3}
+  m_Name: strip_ar15
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Weapons.FieldStripProcedure
+  Id: strip_ar15
+  DisplayName: Rodzina AR-15 (M4A1, M16)
+  RootParts:
+  - ar_lower
+  Parts:
+  - Id: lower
+    Name: Komora spustowa
+    Home:
+      serializedVersion: 2
+      x: 0.4
+      y: 0.44
+      width: 0.4
+      height: 0.12
+    Parent: 
+    ShownAfter: 
+    Layer: 1
+  - Id: stock
+    Name: Kolba
+    Home:
+      serializedVersion: 2
+      x: 0.1
+      y: 0.36
+      width: 0.3
+      height: 0.14
+    Parent: lower
+    ShownAfter: 
+    Layer: 1
+  - Id: grip
+    Name: Chwyt
+    Home:
+      serializedVersion: 2
+      x: 0.44
+      y: 0.56
+      width: 0.09
+      height: 0.18
+    Parent: lower
+    ShownAfter: 
+    Layer: 1
+  - Id: mag
+    Name: Magazynek
+    Home:
+      serializedVersion: 2
+      x: 0.66
+      y: 0.56
+      width: 0.11
+      height: 0.24
+    Parent: lower
+    ShownAfter: 
+    Layer: 2
+  - Id: pin_rear
+    Name: "Tylny ko\u0142ek"
+    Home:
+      serializedVersion: 2
+      x: 0.47
+      y: 0.445
+      width: 0.035
+      height: 0.035
+    Parent: lower
+    ShownAfter: 
+    Layer: 5
+  - Id: pin_front
+    Name: "Przedni ko\u0142ek"
+    Home:
+      serializedVersion: 2
+      x: 0.75
+      y: 0.445
+      width: 0.035
+      height: 0.035
+    Parent: lower
+    ShownAfter: 
+    Layer: 5
+  - Id: upper
+    Name: Komora zamkowa
+    Home:
+      serializedVersion: 2
+      x: 0.4
+      y: 0.32
+      width: 0.4
+      height: 0.12
+    Parent: 
+    ShownAfter: 
+    Layer: 2
+  - Id: barrel
+    Name: Lufa
+    Home:
+      serializedVersion: 2
+      x: 0.8
+      y: 0.37
+      width: 0.7
+      height: 0.04
+    Parent: upper
+    ShownAfter: 
+    Layer: 2
+  - Id: gas_tube
+    Name: Rurka gazowa
+    Home:
+      serializedVersion: 2
+      x: 0.8
+      y: 0.335
+      width: 0.35
+      height: 0.025
+    Parent: upper
+    ShownAfter: handguard
+    Layer: 2
+  - Id: handguard
+    Name: "\u0141o\u017Ce"
+    Home:
+      serializedVersion: 2
+      x: 0.8
+      y: 0.33
+      width: 0.4
+      height: 0.12
+    Parent: upper
+    ShownAfter: 
+    Layer: 4
+  - Id: charge
+    Name: "R\u0105czka prze\u0142adowania"
+    Home:
+      serializedVersion: 2
+      x: 0.36
+      y: 0.312
+      width: 0.16
+      height: 0.03
+    Parent: upper
+    ShownAfter: 
+    Layer: 5
+  - Id: carrier
+    Name: "Suwad\u0142o"
+    Home:
+      serializedVersion: 2
+      x: 0.45
+      y: 0.345
+      width: 0.3
+      height: 0.07
+    Parent: upper
+    ShownAfter: split
+    Layer: 3
+  - Id: cotter
+    Name: Zawleczka iglicy
+    Home:
+      serializedVersion: 2
+      x: 0.55
+      y: 0.36
+      width: 0.035
+      height: 0.035
+    Parent: carrier
+    ShownAfter: carrier
+    Layer: 6
+  - Id: firing_pin
+    Name: Iglica
+    Home:
+      serializedVersion: 2
+      x: 0.46
+      y: 0.367
+      width: 0.14
+      height: 0.022
+    Parent: carrier
+    ShownAfter: carrier
+    Layer: 4
+  - Id: cam
+    Name: "Ko\u0142ek steruj\u0105cy"
+    Home:
+      serializedVersion: 2
+      x: 0.64
+      y: 0.36
+      width: 0.04
+      height: 0.04
+    Parent: carrier
+    ShownAfter: carrier
+    Layer: 6
+  - Id: bolt
+    Name: Zamek
+    Home:
+      serializedVersion: 2
+      x: 0.71
+      y: 0.36
+      width: 0.11
+      height: 0.045
+    Parent: carrier
+    ShownAfter: carrier
+    Layer: 4
+  - Id: extractor
+    Name: "Wyci\u0105g"
+    Home:
+      serializedVersion: 2
+      x: 0.76
+      y: 0.37
+      width: 0.045
+      height: 0.025
+    Parent: bolt
+    ShownAfter: bolt
+    Layer: 7
+  - Id: spring
+    Name: "Bufor ze spr\u0119\u017Cyn\u0105"
+    Home:
+      serializedVersion: 2
+      x: 0.14
+      y: 0.4
+      width: 0.25
+      height: 0.045
+    Parent: stock
+    ShownAfter: split
+    Layer: 3
+  Steps:
+  - Id: mag
+    Label: Wyjmij magazynek
+    PartId: mag
+    Motion: 1
+    Direction: {x: 0, y: 1}
+    Amount: 0.18
+    After: []
+    Moves: 1
+    To: {x: 0.85, y: 0.56}
+    CheckOnly: 0
+  - Id: check
+    Label: "Odci\u0105gnij r\u0105czk\u0119 i sprawd\u017A komor\u0119 nabojow\u0105"
+    PartId: charge
+    Motion: 1
+    Direction: {x: -1, y: 0}
+    Amount: 0.12
+    After:
+    - mag
+    Moves: 0
+    To: {x: 0, y: 0}
+    CheckOnly: 1
+  - Id: handguard
+    Label: "Zdejmij \u0142o\u017Ce"
+    PartId: handguard
+    Motion: 1
+    Direction: {x: 0, y: -1}
+    Amount: 0.12
+    After:
+    - check
+    Moves: 1
+    To: {x: 1.55, y: 0.08}
+    CheckOnly: 0
+  - Id: pin_rear
+    Label: "Wypchnij tylny ko\u0142ek"
+    PartId: pin_rear
+    Motion: 0
+    Direction: {x: 1, y: 0}
+    Amount: 0.45
+    After:
+    - check
+    Moves: 0
+    To: {x: 0, y: 0}
+    CheckOnly: 0
+  - Id: pin_front
+    Label: "Wypchnij przedni ko\u0142ek"
+    PartId: pin_front
+    Motion: 0
+    Direction: {x: 1, y: 0}
+    Amount: 0.45
+    After:
+    - pin_rear
+    Moves: 0
+    To: {x: 0, y: 0}
+    CheckOnly: 0
+  - Id: split
+    Label: Rozdziel komory
+    PartId: upper
+    Motion: 1
+    Direction: {x: 0, y: -1}
+    Amount: 0.14
+    After:
+    - pin_front
+    Moves: 1
+    To: {x: 0.4, y: 0.1}
+    CheckOnly: 0
+  - Id: carrier
+    Label: "Wysu\u0144 suwad\u0142o z zamkiem"
+    PartId: carrier
+    Motion: 1
+    Direction: {x: -1, y: 0}
+    Amount: 0.25
+    After:
+    - split
+    Moves: 1
+    To: {x: 1, y: 0.4}
+    CheckOnly: 0
+  - Id: charge
+    Label: "Wyjmij r\u0105czk\u0119 prze\u0142adowania"
+    PartId: charge
+    Motion: 1
+    Direction: {x: -1, y: 0}
+    Amount: 0.12
+    After:
+    - carrier
+    Moves: 1
+    To: {x: 1.55, y: 0.27}
+    CheckOnly: 0
+  - Id: cotter
+    Label: "Wyci\u0105gnij zawleczk\u0119 iglicy"
+    PartId: cotter
+    Motion: 1
+    Direction: {x: 0, y: 1}
+    Amount: 0.08
+    After:
+    - carrier
+    Moves: 1
+    To: {x: 1, y: 0.58}
+    CheckOnly: 0
+  - Id: firing_pin
+    Label: "Wysu\u0144 iglic\u0119"
+    PartId: firing_pin
+    Motion: 1
+    Direction: {x: -1, y: 0}
+    Amount: 0.14
+    After:
+    - cotter
+    Moves: 1
+    To: {x: 1.1, y: 0.58}
+    CheckOnly: 0
+  - Id: cam
+    Label: "Obr\xF3\u0107 ko\u0142ek steruj\u0105cy i wyjmij go"
+    PartId: cam
+    Motion: 2
+    Direction: {x: 1, y: 0}
+    Amount: 90
+    After:
+    - firing_pin
+    Moves: 1
+    To: {x: 1.32, y: 0.575}
+    CheckOnly: 0
+  - Id: bolt
+    Label: "Wyjmij zamek z suwad\u0142a"
+    PartId: bolt
+    Motion: 1
+    Direction: {x: 1, y: 0}
+    Amount: 0.1
+    After:
+    - cam
+    Moves: 1
+    To: {x: 1.44, y: 0.41}
+    CheckOnly: 0
+  - Id: extractor
+    Label: "Wypchnij ko\u0142ek wyci\u0105gu i zdejmij wyci\u0105g"
+    PartId: extractor
+    Motion: 0
+    Direction: {x: 1, y: 0}
+    Amount: 0.6
+    After:
+    - bolt
+    Moves: 1
+    To: {x: 1.66, y: 0.42}
+    CheckOnly: 0
+  - Id: spring
+    Label: "Wci\u015Bnij zapadk\u0119 i wypu\u015B\u0107 powoli bufor ze spr\u0119\u017Cyn\u0105"
+    PartId: spring
+    Motion: 3
+    Direction: {x: 1, y: 0}
+    Amount: 0.28
+    After:
+    - split
+    Moves: 1
+    To: {x: 0.1, y: 0.86}
+    CheckOnly: 0
+  Jobs:
+  - Id: bore_brush
+    Label: "Przew\xF3d lufy szczotk\u0105"
+    PartId: barrel
+    Tool: 2
+    Strokes: 4
+    Path: upper/barrel
+    ExposedBy: carrier
+    After: []
+  - Id: chamber
+    Label: "Komora nabojowa szczotk\u0105"
+    PartId: barrel
+    Tool: 3
+    Strokes: 3
+    Path: upper/barrel
+    ExposedBy: carrier
+    After: []
+  - Id: bore_patch
+    Label: "Przew\xF3d lufy przecierakiem"
+    PartId: barrel
+    Tool: 4
+    Strokes: 3
+    Path: upper/barrel
+    ExposedBy: carrier
+    After:
+    - bore_brush
+    - chamber
+  - Id: bore_oil
+    Label: 'Lufa i komora nabojowa: cienko olejem'
+    PartId: barrel
+    Tool: 6
+    Strokes: 1
+    Path: upper/barrel
+    ExposedBy: carrier
+    After:
+    - bore_patch
+  - Id: gas_tube
+    Label: Rurka gazowa z wierzchu
+    PartId: gas_tube
+    Tool: 5
+    Strokes: 2
+    Path: upper
+    ExposedBy: handguard
+    After: []
+  - Id: upper
+    Label: "Wn\u0119trze komory zamkowej"
+    PartId: upper
+    Tool: 1
+    Strokes: 4
+    Path: upper
+    ExposedBy: carrier
+    After: []
+  - Id: upper_oil
+    Label: 'Komora zamkowa: cienko olejem'
+    PartId: upper
+    Tool: 6
+    Strokes: 1
+    Path: upper
+    ExposedBy: carrier
+    After:
+    - upper
+  - Id: carrier
+    Label: "Suwad\u0142o z nagaru"
+    PartId: carrier
+    Tool: 1
+    Strokes: 4
+    Path: upper/bolt
+    ExposedBy: carrier
+    After: []
+  - Id: bolt
+    Label: "Czo\u0142o i rygle zamka"
+    PartId: bolt
+    Tool: 1
+    Strokes: 4
+    Path: upper/bolt
+    ExposedBy: bolt
+    After: []
+  - Id: extractor
+    Label: "Pazur wyci\u0105gu"
+    PartId: extractor
+    Tool: 1
+    Strokes: 2
+    Path: upper/bolt
+    ExposedBy: extractor
+    After: []
+  - Id: carrier_oil
+    Label: "Suwad\u0142o: olej"
+    PartId: carrier
+    Tool: 6
+    Strokes: 2
+    Path: upper/bolt
+    ExposedBy: carrier
+    After:
+    - carrier
+  - Id: pin
+    Label: "Iglica szmatk\u0105"
+    PartId: firing_pin
+    Tool: 5
+    Strokes: 3
+    Path: upper/bolt/firing_pin
+    ExposedBy: firing_pin
+    After: []
+  - Id: spring
+    Label: "Spr\u0119\u017Cyna i bufor szmatk\u0105"
+    PartId: spring
+    Tool: 5
+    Strokes: 3
+    Path: buffer/spring
+    ExposedBy: spring
+    After: []
