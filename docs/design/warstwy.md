@@ -95,6 +95,8 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 - `BodyMeshBinder` przenosi wszystkie kanały UV (wcześniej tylko 0), więc `UVCiala` dociera do prefabu.
 - Rzeczy z generatora (wersja z PR 30 generatora, eksport 15.12; kurtka rozpięta z PR 32, z rozwarciem): `Art/Characters/Wearables/Gen_*.fbx` z mapami i opisem
   `.ubranie.json`; definicje `gen_shirt`, `gen_jacket`, `gen_lbv88`, `gen_jacket_open` (`ItemCatalogBuilder.GeneratorLayers`).
+- Spodnie bojówki (`pants_cargo`) od 17.12 mają model z generatora `Gen_Spodnie` (generator 0.8.0, preset bojówki, eksport 16.12)
+  zamiast starej powłoki `Clothing_PantsCargo`, która nie miała maski ciała, więc skóra nóg przebijała w ruchu (`ItemCatalogBuilder.UseGeneratorModel`).
 
 ## Kluczowe klasy
 `LayerOrder`, `LayerVariants`, `ArmCorrectives`, `Equipment.Correctives.cs`, `WornSet` (`Layered`, `MoveLayer`, `CycleInward`, `RankOf`, `AlwaysLast`), `LayerField`, `LayerStack`,
