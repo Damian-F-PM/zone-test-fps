@@ -12,6 +12,7 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Broń z podzespołów, brud i zużycie, tryby ognia (X) | [bron-modulowa.md](bron-modulowa.md) | rdzeń, AR-15 z części, tryby ognia |
 | Arsenał: 34 bronie z rzutów (modele z Kreatora FreeCAD), kaliber i pojemność magazynka | [arsenal.md](arsenal.md) | modele i amunicja, reszta statystyk później |
 | Rusznikarz: wymiana części z podglądem, szyny ustawiane na łożu i lufie, lasery, kolimator, luneta | [rusznikarz.md](rusznikarz.md) | druga wersja |
+| Hideout: ekran stacji (placeholder), czyszczenie broni z rozbieraniem na macie (AR-15) | [hideout.md](hideout.md) | pierwsza wersja (nieskompilowana) |
 | Montaż na opaski: latarka na łożu (trytytki, stalowe, ślimakowe, taśma), włącznik z tyłu albo pad żelowy, ciemna piwnica | [montaze-opaski.md](montaze-opaski.md) | pierwszy etap |
 | Zacięcia i magazynki | [zaciecia-i-magazynki.md](zaciecia-i-magazynki.md) | zacięcia podpięte, usuwanie placeholder |
 | Drzwi i zamki, hałas | [drzwi.md](drzwi.md) | pierwsza wersja |
