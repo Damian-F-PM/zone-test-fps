@@ -59,11 +59,11 @@ namespace Strefa.Wyprawa.Tests
             var clean = At(23f, new WoundsStatus());
             Assert.IsEmpty(clean.Body);
             Assert.IsFalse(Row(clean, CampActivityKind.TreatWounds).Enabled);
-            Assert.IsFalse(Row(clean, CampActivityKind.RemoveTourniquet).Enabled);
 
             var wounds = new WoundsStatus();
             var cut = ScriptableObject.CreateInstance<WoundDefinition>();
             cut.BleedPerMinute = 0.05f;
+            cut.Procedures.Add(ProcedureKind.Stitch);
             var strap = ScriptableObject.CreateInstance<WoundDefinition>();
             strap.StopsBleedingOnPart = true;
             wounds.Inflict(cut, BodyPart.RightArm);
@@ -72,7 +72,6 @@ namespace Strefa.Wyprawa.Tests
             Assert.IsTrue(s.Body.Any(l => l.Contains("Krwawisz")));
             Assert.IsTrue(s.Body.Any(l => l.Contains("opaskę")));
             Assert.IsTrue(Row(s, CampActivityKind.TreatWounds).Enabled);
-            Assert.IsTrue(Row(s, CampActivityKind.RemoveTourniquet).Enabled);
         }
 
         [Test]

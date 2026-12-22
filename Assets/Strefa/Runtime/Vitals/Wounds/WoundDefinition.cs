@@ -76,6 +76,8 @@ namespace Strefa.Vitals
         public bool HealsOnlyDressed;
         [Tooltip("Ciężka: w terenie się nie goi. Leczenie w obozie osłabia jej skutki, do końca goi się w bazie.")]
         public bool Severe;
+        [Tooltip("Zabiegi w obozie albo bazie, po kolei; pusta lista = nie wymaga leczenia.")]
+        public List<ProcedureKind> Procedures = new List<ProcedureKind>();
         [Tooltip("To nie rana, tylko opaska uciskowa: zatrzymuje krwawienie wszystkich ran na tej części ciała.")]
         public bool StopsBleedingOnPart;
 

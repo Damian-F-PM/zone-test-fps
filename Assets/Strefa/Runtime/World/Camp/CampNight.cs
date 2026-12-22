@@ -28,13 +28,13 @@ namespace Strefa.World
             _ => a.Hours,
         };
 
-        /// <summary>Rany do oczyszczenia i porządnego opatrzenia (bez samych opasek).</summary>
+        /// <summary>Rany, przy których został jakiś zabieg (bez samych opasek).</summary>
         public static List<Wound> UntreatedWounds(WoundsStatus wounds)
         {
             var list = new List<Wound>();
             if (wounds == null) return list;
             foreach (var w in wounds.Wounds)
-                if (!w.Cleaned && w.Definition != null && !w.Definition.StopsBleedingOnPart) list.Add(w);
+                if (WoundTreatment.Next(w) != null) list.Add(w);
             return list;
         }
 
@@ -62,9 +62,7 @@ namespace Strefa.World
             switch (a.Kind)
             {
                 case CampActivityKind.TreatWounds:
-                    return UntreatedWounds(wounds).Count > 0 ? null : "Nie ma ran do opatrzenia.";
-                case CampActivityKind.RemoveTourniquet:
-                    return Tourniquets(wounds).Count > 0 ? null : "Nie masz założonej opaski.";
+                    return UntreatedWounds(wounds).Count + Tourniquets(wounds).Count > 0 ? null : "Nie ma ran do opatrzenia.";
                 case CampActivityKind.ServiceWeapon:
                     return hasWeapon ? null : "Nie masz broni.";
             }
@@ -72,7 +70,7 @@ namespace Strefa.World
         }
 
         /// <summary>
-        /// Wykonuje czynność: upływ czasu (ciało i zegar), potem skutek. Zwraca opis; broń i zapis zostają dla komponentu.
+        /// Wykonuje czynność: upływ czasu (ciało i zegar), potem skutek. Zwraca opis; broń, zapis i leczenie (<see cref="TreatmentSession"/>) zostają dla komponentu.
         /// </summary>
         public static string Apply(CampSettings s, CampActivity a, VitalsModel model, GameClock clock)
         {
@@ -80,32 +78,8 @@ namespace Strefa.World
             float hours = HoursOf(s, a, clock != null ? clock.Hours : 0f);
             string message = null;
 
-            // Opatrunek działa od pierwszych minut, potem płynie czas czynności.
             switch (a.Kind)
             {
-                case CampActivityKind.TreatWounds:
-                {
-                    var list = UntreatedWounds(wounds);
-                    foreach (var w in list)
-                    {
-                        w.Bandaged = true;
-                        w.ResidualBleed = 0f;
-                        w.Cleaned = true;
-                        w.PainScale *= s.TreatedPainScale;
-                        if (w.Definition.Severe) w.EffectScale = Mathf.Min(w.EffectScale, s.TreatedEffectScale);
-                    }
-                    message = $"Rany oczyszczone i opatrzone ({list.Count}). Nie krwawią, bolą mniej.";
-                    break;
-                }
-                case CampActivityKind.RemoveTourniquet:
-                    foreach (var t in Tourniquets(wounds))
-                    {
-                        foreach (var w in wounds.Wounds)
-                            if (w.Part == t.Part && w != t && w.Definition != null && !w.Definition.StopsBleedingOnPart) { w.Bandaged = true; w.ResidualBleed = 0f; }
-                        wounds.Remove(t);
-                    }
-                    message = "Opaska zdjęta, rana pod nią porządnie opatrzona. Kończyna wraca do siebie.";
-                    break;
                 case CampActivityKind.ServiceWeapon:
                     message = "Broń wyczyszczona.";
                     break;

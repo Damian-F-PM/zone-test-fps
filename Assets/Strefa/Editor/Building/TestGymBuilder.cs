@@ -727,6 +727,19 @@ namespace Strefa.Editor.Building
                 if (d != null) cabinet.Items.Add(d);
             }
 
+            // Leczenie po wyprawie: pole zadaje postrzał z opaską i ranę ciętą, stół otwiera zabiegi z minigrami.
+            var back = GreyboxFactory.VisualBox("ReturnPad", root, new Vector3(-4f, 0.01f, -2.2f), new Vector3(1.2f, 0.02f, 1.2f), Quaternion.identity, padMat);
+            var rp = back.AddComponent<WoundTestPad>();
+            rp.ClearFirst = true;
+            rp.WoundId = "gunshot";
+            rp.Part = Strefa.Vitals.BodyPart.LeftLeg;
+            rp.More.Add(new WoundTestPad.Hit("tourniquet", Strefa.Vitals.BodyPart.LeftLeg));
+            rp.More.Add(new WoundTestPad.Hit("laceration", Strefa.Vitals.BodyPart.LeftArm));
+            CreateLabel(root, "Powrót z wyprawy", new Vector3(-4f, 0.8f, -2.2f));
+            var table = GreyboxFactory.Box("TreatmentTable", root, new Vector3(-2f, 0.45f, -2.2f), new Vector3(1.4f, 0.9f, 0.7f), white);
+            table.AddComponent<Strefa.World.TreatmentTable>();
+            CreateLabel(root, "STÓŁ OPATRUNKOWY (F)\nZADANIE: wylecz postrzał. Najpierw leki, czy od razu pęseta?", new Vector3(-2f, 1.6f, -2.2f));
+
             // Korytarz do wyjścia wzdłuż +Z (marsz z raną nogi trwa).
             float z0 = 2f;
             GreyboxFactory.Box("Corridor_W", root, new Vector3(-w / 2f - t / 2f, h / 2f, z0 + len / 2f), new Vector3(t, h, len), _wall);

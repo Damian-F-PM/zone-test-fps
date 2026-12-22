@@ -19,9 +19,12 @@ namespace Strefa.Vitals
         [Range(0f, 1f)] public float EffectScale = 1f;
         [Tooltip("Mnożnik bólu tej rany (szyna zmniejsza).")]
         [Range(0f, 1f)] public float PainScale = 1f;
-        [Tooltip("Oczyszczona i porządnie opatrzona w obozie.")] public bool Cleaned;
+        [Tooltip("Wszystkie zabiegi w obozie albo bazie zrobione.")] public bool Cleaned;
         [Tooltip("Postęp gojenia (0 = świeża, 1 = zagojona i znika). Skutki i ból słabną razem z nim.")]
         [Range(0f, 1f)] public float Healing;
+        [Tooltip("Ile zabiegów z listy rany już zrobiono.")] public int ProceduresDone;
+        [Tooltip("Suma jakości zrobionych zabiegów (każdy 0..1).")] public float QualitySum;
+        [Tooltip("Tempo gojenia (1 = zwykłe); po zabiegach zależy od ich jakości.")] public float HealRate = 1f;
         [Tooltip("Świeże trafienie, jeszcze nieobejrzane: zwykły interfejs mówi tylko „coś cię trafiło”, prawdę pokazują oględziny.")]
         public bool Unchecked;
         [Tooltip("Adrenalina po trafieniu: pozostały czas, przez który ból tej rany jest stłumiony (s).")]
@@ -219,7 +222,7 @@ namespace Strefa.Vitals
         {
             if (gameHours <= 0f) return 0;
             foreach (var w in wounds)
-                if (w.CanHeal(inBase)) w.Healing = Mathf.Clamp01(w.Healing + gameHours / w.Definition.HealHours);
+                if (w.CanHeal(inBase)) w.Healing = Mathf.Clamp01(w.Healing + gameHours * w.HealRate / w.Definition.HealHours);
             return wounds.RemoveAll(w => w.Healing >= 1f);
         }
 

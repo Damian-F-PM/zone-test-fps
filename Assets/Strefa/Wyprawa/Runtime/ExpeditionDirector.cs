@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Strefa.Inventory;
 using Strefa.Player;
+using Strefa.UI;
 using Strefa.Vitals;
 using Strefa.Weapons;
 using Strefa.World;
@@ -55,6 +56,7 @@ namespace Strefa.Wyprawa
         private CampScreen _campScreen;
         private CampSettings _camp;
         private string _campMessage;
+        private TreatmentPanel _treatment;
         /// <summary>Stan z ostatniego noclegu tej wyprawy (tylko w pamięci); śmierć do niego wraca.</summary>
         private CampSave _save;
         private ReportScreen _reportScreen;
@@ -169,6 +171,7 @@ namespace Strefa.Wyprawa
             if (_x == null) return;
             HookDeath();
             if (_transition) return;
+            if (_treatment != null && _treatment.Blocks) { _queued = ExpeditionCommand.None; return; }
             PollObjective();
             if (_screen != ExpeditionScreenKind.None)
             {
@@ -301,6 +304,13 @@ namespace Strefa.Wyprawa
         {
             var activity = _campScreen?.ActivityAt(index);
             if (activity == null || _vitals == null) return;
+            if (activity.Kind == CampActivityKind.TreatWounds)
+            {
+                _campMessage = "";
+                if (_treatment == null) _treatment = gameObject.AddComponent<TreatmentPanel>();
+                _treatment.Open(new TreatmentSession(_camp, _vitals.Model, GameClock.Current, HasItem, RemoveItem, seed: Environment.TickCount));
+                return;
+            }
             _campMessage = CampNight.Apply(_camp, activity, _vitals.Model, GameClock.Current);
             var status = _wounds != null ? _wounds.Status : null;
             if (status != null && status.Dead) return; // obsłuży OnDeath
@@ -755,6 +765,7 @@ namespace Strefa.Wyprawa
             _view.DrawHud(ExpeditionRules.HudLine(_x, _carrying, Clock));
             if (_screen == ExpeditionScreenKind.None && _focus != null && !_transition) _view.DrawHint($"{_focus.Label}   F: odprawa");
             _view.DrawFade(_fade);
+            if (_treatment != null && _treatment.IsOpen) return; // ekran leczenia zasłania obóz
             var cmd = ExpeditionCommand.None;
             switch (_screen)
             {

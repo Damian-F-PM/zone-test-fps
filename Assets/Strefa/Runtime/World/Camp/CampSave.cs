@@ -25,6 +25,9 @@ namespace Strefa.World
             public float PainScale = 1f;
             public bool Cleaned;
             public float Healing;
+            public int ProceduresDone;
+            public float QualitySum;
+            public float HealRate = 1f;
         }
 
         public int Day;
@@ -53,6 +56,7 @@ namespace Strefa.World
                     {
                         Id = w.Definition.Id, Part = w.Part, Age = w.Age, Bandaged = w.Bandaged, ResidualBleed = w.ResidualBleed,
                         Splinted = w.Splinted, EffectScale = w.EffectScale, PainScale = w.PainScale, Cleaned = w.Cleaned, Healing = w.Healing,
+                        ProceduresDone = w.ProceduresDone, QualitySum = w.QualitySum, HealRate = w.HealRate,
                     });
                 }
             }
@@ -80,6 +84,7 @@ namespace Strefa.World
                     {
                         Age = s.Age, Bandaged = s.Bandaged, ResidualBleed = s.ResidualBleed, Splinted = s.Splinted,
                         EffectScale = s.EffectScale, PainScale = s.PainScale, Cleaned = s.Cleaned, Healing = s.Healing,
+                        ProceduresDone = s.ProceduresDone, QualitySum = s.QualitySum, HealRate = s.HealRate,
                     });
                 }
             }
