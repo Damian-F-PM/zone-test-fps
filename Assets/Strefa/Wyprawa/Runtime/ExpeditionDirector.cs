@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Strefa.Inventory;
 using Strefa.Player;
@@ -14,7 +13,7 @@ namespace Strefa.Wyprawa
 {
     /// <summary>
     /// Prowadzi wyprawę w scenie (model <see cref="Expedition"/>): stół odprawy (F), obszary wyjścia (mapa podróży), podróż z zegarem,
-    /// niewyspaniem i zdarzeniami, przeniesienie gracza do obozu / lokacji, cel kontraktu, raport w bazie albo po śmierci.
+    /// niewyspaniem i zdarzeniami, przeniesienie gracza do lokacji, cel kontraktu, raport w bazie albo po śmierci.
     /// Dodaje się sam do obiektu z <see cref="ExpeditionSite"/> po załadowaniu sceny (generator sceny go nie zna).
     /// Ekrany rysuje wymienialny widok <see cref="IExpeditionView"/>; dane ekranów liczą modele z <c>ExpeditionScreens</c>.
     /// </summary>
@@ -66,12 +65,11 @@ namespace Strefa.Wyprawa
 
         private bool _uiOn, _prevHandsBusy, _prevPocketsBusy, _prevLocked, _prevMouseCaptured;
 
-        private Func<bool> _deathHandler, _prevDeath;
+        private Func<bool> _deathHandler;
 
         private bool _clockStarted;
         private int _startDay;
         private float _startSecond;
-        private DateTime _startedUtc;
 
         /// <summary>Model bieżącej wyprawy (null przed startem albo bez treści w <see cref="ExpeditionSite"/>).</summary>
         public Expedition Expedition => _x;
@@ -119,7 +117,6 @@ namespace Strefa.Wyprawa
             _x = new Expedition(_site.Map, _site.Contract, _site.Event, Environment.TickCount);
             _exits.Clear();
             _exits.AddRange(FindObjectsByType<ExpeditionExit>(FindObjectsSortMode.None));
-            _startedUtc = DateTime.UtcNow;
             TeleportTo(_site.BaseSpawn);
             Show("Baza organizacji. Kontrakt czeka na stole odprawy.", 5f);
         }
@@ -155,7 +152,7 @@ namespace Strefa.Wyprawa
 
         private void OnDestroy()
         {
-            if (_wounds != null && _deathHandler != null && _wounds.DeathHandler == _deathHandler) _wounds.DeathHandler = _prevDeath;
+            if (_wounds != null && _deathHandler != null && _wounds.DeathHandler == _deathHandler) _wounds.DeathHandler = null;
         }
 
         // ---------- Pętla ----------
@@ -404,7 +401,7 @@ namespace Strefa.Wyprawa
             _fade = to;
         }
 
-        /// <summary>Po dotarciu: przeniesienie do sceny punktu (baza, obóz, lokacja); punkt po drodze zostaje na mapie.</summary>
+        /// <summary>Po dotarciu: przeniesienie do sceny punktu (baza, lokacja); punkt po drodze zostaje na mapie.</summary>
         private void TeleportForArrival()
         {
             switch (_x.Phase)
@@ -413,7 +410,6 @@ namespace Strefa.Wyprawa
                 case ExpeditionPhase.Preparing:
                     TeleportTo(_site.BaseSpawn);
                     break;
-                case ExpeditionPhase.Camp:
                 case ExpeditionPhase.Location:
                     var spawn = _site.SpawnFor(_x.Node);
                     if (spawn != null) TeleportTo(spawn);
@@ -638,54 +634,25 @@ namespace Strefa.Wyprawa
             SetScreen(ExpeditionScreenKind.Report);
         }
 
-        /// <summary>Wpina się w <see cref="PlayerWounds.DeathHandler"/> przed poprzednią obsługą (obóz ustawia swoją w Start).</summary>
+        /// <summary>Wpina się w <see cref="PlayerWounds.DeathHandler"/>: śmierć na wyprawie kończy ją raportem.</summary>
         private void HookDeath()
         {
             if (_wounds == null) return;
-            if (_deathHandler == null) _deathHandler = OnDeath;
-            if (_wounds.DeathHandler == _deathHandler) return;
-            _prevDeath = _wounds.DeathHandler;
+            _deathHandler ??= OnDeath;
             _wounds.DeathHandler = _deathHandler;
         }
 
-        /// <summary>
-        /// Śmierć: najpierw poprzednia obsługa (powrót do noclegu z tej wyprawy); gdy jej nie ma albo zawiedzie, wyprawa kończy się raportem.
-        /// Zawsze zwraca true, żeby <see cref="PlayerWounds"/> nie leczył wszystkiego pod raportem.
-        /// </summary>
+        /// <summary>Śmierć kończy wyprawę raportem. True, żeby <see cref="PlayerWounds"/> nie leczył wszystkiego pod raportem.</summary>
         private bool OnDeath()
         {
-            if (_x == null) return _prevDeath != null && _prevDeath();
+            if (_x == null) return false;
             if (_x.Phase == ExpeditionPhase.Report) return true;
-            if (_prevDeath != null && PreviousHandlerAllowed() && _prevDeath())
-            {
-                StopAllCoroutines();
-                _transition = false;
-                _fade = 0f;
-                CloseScreen();
-                var camp = _x.Map.Nodes.FirstOrDefault(n => n != null && n.Kind == TravelNodeKind.Camp);
-                const string note = "Śmierć: powrót do ostatniego noclegu.";
-                if (camp == null || !_x.Relocate(camp.Id, note)) _x.Note(note);
-                _exitLatch = true;
-                return true;
-            }
             StopAllCoroutines();
             _transition = false;
             _fade = 0f;
             _x.Die("wykrwawienie");
             FinishReport();
             return true;
-        }
-
-        /// <summary>Obóz wczytuje nocleg tylko zapisany w tej wyprawie (plik z poprzedniej próby się nie liczy).</summary>
-        private bool PreviousHandlerAllowed()
-        {
-            if (!(_prevDeath.Target is CampInteraction)) return true;
-            try
-            {
-                string path = CampInteraction.SavePath;
-                return File.Exists(path) && File.GetLastWriteTimeUtc(path) >= _startedUtc;
-            }
-            catch (Exception) { return false; }
         }
 
         /// <summary>„Jeszcze raz”: wczytuje bieżącą scenę od nowa (nowa wyprawa).</summary>

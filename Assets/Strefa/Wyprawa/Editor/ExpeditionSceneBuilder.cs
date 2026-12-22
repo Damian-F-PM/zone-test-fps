@@ -19,8 +19,7 @@ namespace Strefa.Wyprawa
     /// Scena wyprawy (MVP): cała wyprawa w jednej scenie, obszary daleko od siebie (gracz przenoszony z mapy podróży).
     /// Lokacja „osiedle”: teren z mapy <see cref="MapName"/> w początku układu (bloki, koszary, wieś, drogi), wejście na drodze przy
     /// krawędzi, wyjścia pasami wzdłuż skraju, ciało kuriera z notatnikiem przy bloku, banda patrolująca wokół osiedla (NavMesh
-    /// i osłony w obszarze osiedla). Baza w <see cref="BaseOrigin"/> (stół odprawy, zbrojownia, brama), obóz w <see cref="CampOrigin"/>
-    /// (ognisko, namiot, skraj polany). Treść (kontrakt, mapa, zdarzenia z <see cref="MvpContent"/>) zapisana jako assety.
+    /// i osłony w obszarze osiedla). Baza w <see cref="BaseOrigin"/> (stół odprawy, zbrojownia, brama). Treść (kontrakt, mapa, zdarzenia z <see cref="MvpContent"/>) zapisana jako assety.
     /// Scena i zasoby w <c>.gitignore</c>: budują się z menu albo w trybie batch.
     /// </summary>
     public static class ExpeditionSceneBuilder
@@ -34,9 +33,8 @@ namespace Strefa.Wyprawa
         public const string ScenePath = ModuleFolder + "/Scenes/Wyprawa.unity";
         public const string MapName = "Przyklad";
 
-        /// <summary>Baza i obóz 2500 m od terenu i od siebie: dalej niż widzi kamera gracza (1000 m) i luneta (1500 m).</summary>
+        /// <summary>Baza 2500 m od terenu: dalej niż widzi kamera gracza (1000 m) i luneta (1500 m).</summary>
         public static readonly Vector3 BaseOrigin = new Vector3(-2500f, 0f, 0f);
-        public static readonly Vector3 CampOrigin = new Vector3(-2500f, 0f, 2500f);
 
         /// <summary>Wejście do lokacji: tyle metrów wzdłuż drogi od krawędzi mapy.</summary>
         public const float SpawnInset = 40f;
@@ -49,7 +47,6 @@ namespace Strefa.Wyprawa
 
         private const string EdgeExitLabel = "Skraj mapy: mapa podróży";
         private const string GateLabel = "Brama: wyjście na mapę";
-        private const string CampExitLabel = "Skraj polany: mapa podróży";
 
         [MenuItem("Strefa/Wyprawa (MVP)/Zbuduj scenę wyprawy", priority = 1)]
         public static void BuildFromMenu()
@@ -90,7 +87,6 @@ namespace Strefa.Wyprawa
             var locationSpawn = BuildLocation(catalog);
             site.Locations.Add(new LocationAnchor { NodeId = MvpContent.LocationId, Spawn = locationSpawn });
             site.BaseSpawn = BuildBase(catalog);
-            site.CampSpawn = BuildCampArea();
 
             var player = K.CreatePlayer(TestGymBuilder.GetOrCreateCarbineDefinition(), catalog);
             player.transform.SetPositionAndRotation(site.BaseSpawn.position, site.BaseSpawn.rotation);
@@ -355,41 +351,9 @@ namespace Strefa.Wyprawa
             return Point(root, "Wejscie_Baza", new Vector3(0f, 0.02f, 1f), 0f);
         }
 
-        // ───────────────────────────── Obóz ─────────────────────────────
-
-        /// <summary>Polana 50 × 50 m z obozem z TestGym (ognisko, namiot, wejście; bez pól testowych), drzewa wokół, skraj = wyjście.</summary>
-        private static Transform BuildCampArea()
-        {
-            var root = new GameObject("Polana").transform;
-            root.position = CampOrigin;
-            const float size = 50f, edge = 4f;
-            GreyboxFactory.Box("Ziemia", root, new Vector3(0f, -0.1f, 0f), new Vector3(size, 0.2f, size), Mat("Wyprawa_Trawa", new Color(0.36f, 0.45f, 0.24f)));
-            var trunk = Mat("Wyprawa_Pien", new Color(0.30f, 0.22f, 0.15f));
-            var crown = Mat("Wyprawa_Korona", new Color(0.18f, 0.28f, 0.16f));
-            for (int i = 0; i < 14; i++)
-            {
-                float a = i * Mathf.PI * 2f / 14f, r = 15f + (i * 7 % 5);
-                var at = new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r);
-                if (at.z < -12f && Mathf.Abs(at.x) < 6f) continue; // prześwit na południe, w stronę skraju
-                GreyboxFactory.Box($"Drzewo_{i:00}_Pien", root, at + new Vector3(0f, 2f, 0f), new Vector3(0.4f, 4f, 0.4f), trunk);
-                GreyboxFactory.VisualBox($"Drzewo_{i:00}_Korona", root, at + new Vector3(0f, 5.5f, 0f), new Vector3(3f, 3.5f, 3f), Quaternion.Euler(0f, i * 23f, 0f), crown);
-            }
-            K.MarkStatic(root);
-
-            var camp = TestGymBuilder.BuildCamp(CampOrigin, testRoom: false);
-            camp.SetParent(root, true);
-
-            var exits = new GameObject("Wyjscia").transform;
-            exits.SetParent(root, false);
-            foreach (var s in LocationLayout.EdgeExits(size, edge))
-                Exit(exits, $"Wyjscie_{s.Name}", CampExitLabel, new Vector3(s.Center.x - size / 2f, 0f, s.Center.y - size / 2f), s.HalfExtents);
-            Label(root, CampExitLabel, new Vector3(0f, 2.2f, -size / 2f + edge + 1f), yaw: 180f);
-            return Point(root, "Wejscie_Oboz", new Vector3(0f, 0.02f, -6f), 0f);
-        }
-
         // ───────────────────────────── Zrzuty ─────────────────────────────
 
-        /// <summary>Zrzuty otwartej sceny wyprawy: baza, obóz, wejście do lokacji, kurier z bliska, banda, osiedle z góry.</summary>
+        /// <summary>Zrzuty otwartej sceny wyprawy: baza, wejście do lokacji, kurier z bliska, banda, osiedle z góry.</summary>
         public static void Capture(string outDir)
         {
             Directory.CreateDirectory(outDir);
@@ -407,11 +371,6 @@ namespace Strefa.Wyprawa
                 var b = site.BaseSpawn.position;
                 views.Add(("01_baza", b + new Vector3(9f, 7f, -6f), b + new Vector3(-3f, 0.5f, 6f), true));
                 Eye("02_baza_oczy", site.BaseSpawn, 10f);
-            }
-            if (site.CampSpawn != null)
-            {
-                var c = site.CampSpawn.position;
-                views.Add(("03_oboz", c + new Vector3(5f, 3.5f, -4f), c + new Vector3(0f, 0.5f, 7f), true));
             }
             var location = site.Locations.Count > 0 ? site.Locations[0].Spawn : null;
             Eye("04_lokacja_wejscie", location, 60f);

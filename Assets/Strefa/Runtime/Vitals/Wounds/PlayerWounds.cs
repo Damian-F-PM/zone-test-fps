@@ -13,7 +13,7 @@ namespace Strefa.Vitals
     {
         [SerializeField] private PlayerVitals vitals;
         public WoundCatalog Catalog;
-        /// <summary>Obsługa śmierci (np. powrót do ostatniego noclegu); true = obsłużona. Bez niej: wszystko się leczy.</summary>
+        /// <summary>Obsługa śmierci (np. raport wyprawy); true = obsłużona. Bez niej: wszystko się leczy.</summary>
         public System.Func<bool> DeathHandler;
 
         private float _messageTimer;
@@ -62,7 +62,7 @@ namespace Strefa.Vitals
             if (status.Dead && (DeathHandler == null || !DeathHandler()))
             {
                 status.Clear();
-                Show("Wykrwawiłeś się. Brak noclegu do powrotu: wszystko wyleczone (test).", 6f);
+                Show("Wykrwawiłeś się. Wszystko wyleczone (test).", 6f);
             }
             DebugOverlay.SetLine("Rany", status.Describe());
         }

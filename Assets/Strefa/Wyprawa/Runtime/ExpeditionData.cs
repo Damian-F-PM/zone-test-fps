@@ -11,10 +11,8 @@ namespace Strefa.Wyprawa
         Base,
         /// <summary>Punkt po drodze: tylko wybór dalszej trasy.</summary>
         Waypoint,
-        /// <summary>Miejsce na obóz: scenka obozu (ognisko, namiot, sen z zapisem).</summary>
-        Camp,
         /// <summary>Lokacja FPP: wejście ładuje teren z mapy.</summary>
-        Location,
+        Location = 3, // wartość zapisana w assetach mapy; 2 było obozem
     }
 
     /// <summary>Rodzaj trasy: droga szybka i widoczna, las wolny i cichy, pole pomiędzy.</summary>

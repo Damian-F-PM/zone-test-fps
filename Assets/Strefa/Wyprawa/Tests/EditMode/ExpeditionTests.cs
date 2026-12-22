@@ -67,9 +67,8 @@ namespace Strefa.Wyprawa.Tests
             var x = New();
             x.AcceptContract();
             x.OpenMap();
-            x.Travel(RouteTo(x, MvpContent.CampId));
-            Assert.AreEqual(ExpeditionPhase.Camp, x.Phase);
-            Assert.IsTrue(x.OpenMap());
+            x.Travel(RouteTo(x, MvpContent.GladeId));
+            Assert.AreEqual(ExpeditionPhase.Map, x.Phase, "polana to punkt po drodze: od razu wybór trasy");
             x.Travel(RouteTo(x, MvpContent.LocationId));
             Assert.AreEqual(ExpeditionPhase.Location, x.Phase);
             x.OpenMap();
@@ -116,7 +115,7 @@ namespace Strefa.Wyprawa.Tests
             x.OpenMap();
             Assert.IsNotNull(x.Travel(RouteTo(x, MvpContent.CrossroadsId)).Event);
             x.Choose(1, _ => false);
-            Assert.IsNull(x.Travel(RouteTo(x, MvpContent.CampId)).Event);
+            Assert.IsNull(x.Travel(RouteTo(x, MvpContent.GladeId)).Event);
         }
 
         [Test]
@@ -127,12 +126,12 @@ namespace Strefa.Wyprawa.Tests
             var x = New();
             x.AcceptContract();
             x.OpenMap();
-            x.Travel(RouteTo(x, MvpContent.CampId));
+            x.Travel(RouteTo(x, MvpContent.GladeId));
             Assert.IsFalse(Expedition.CanChoose(ev.Options[0], _ => false));
             Assert.Throws<System.InvalidOperationException>(() => x.Choose(0, _ => false));
             var outcome = x.Choose(0, id => id == "bandage");
             Assert.AreEqual("bandage", outcome.ConsumeItemId);
-            Assert.AreEqual(ExpeditionPhase.Camp, x.Phase);
+            Assert.AreEqual(ExpeditionPhase.Map, x.Phase);
         }
 
         [Test]
@@ -183,8 +182,9 @@ namespace Strefa.Wyprawa.Tests
             x.PhaseChanged += (_, now) => seen.Add(now);
             x.AcceptContract();
             x.OpenMap();
-            x.Travel(RouteTo(x, MvpContent.CampId));
-            CollectionAssert.AreEqual(new[] { ExpeditionPhase.Preparing, ExpeditionPhase.Map, ExpeditionPhase.Camp }, seen);
+            x.Travel(RouteTo(x, MvpContent.GladeId));
+            x.Travel(RouteTo(x, MvpContent.LocationId));
+            CollectionAssert.AreEqual(new[] { ExpeditionPhase.Preparing, ExpeditionPhase.Map, ExpeditionPhase.Location }, seen);
         }
     }
 }

@@ -66,7 +66,6 @@ namespace Strefa.Wyprawa
         {
             ExpeditionPhase.Briefing => ExitResponse.NeedBriefing,
             ExpeditionPhase.Preparing => ExitResponse.OpenMap,
-            ExpeditionPhase.Camp => ExitResponse.OpenMap,
             ExpeditionPhase.Location => ExitResponse.OpenMap,
             _ => ExitResponse.None,
         };
@@ -82,7 +81,6 @@ namespace Strefa.Wyprawa
             ExpeditionPhase.Preparing => "pakowanie",
             ExpeditionPhase.Map => "mapa podróży",
             ExpeditionPhase.Event => "zdarzenie w drodze",
-            ExpeditionPhase.Camp => "obóz",
             ExpeditionPhase.Location => "lokacja",
             _ => "raport",
         };
@@ -90,7 +88,6 @@ namespace Strefa.Wyprawa
         public static string NodeKindName(TravelNodeKind kind) => kind switch
         {
             TravelNodeKind.Base => "baza",
-            TravelNodeKind.Camp => "obóz",
             TravelNodeKind.Location => "lokacja",
             _ => "po drodze",
         };

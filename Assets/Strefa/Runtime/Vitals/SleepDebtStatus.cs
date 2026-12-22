@@ -4,8 +4,8 @@ using UnityEngine;
 namespace Strefa.Vitals
 {
     /// <summary>
-    /// Niewyspanie po krótkim noclegu (0 = wyspany, 1 = noc bez snu). Drobna kara: lekkie drżenie i wolniejsze celowanie.
-    /// Zostaje do następnego noclegu (ustawia je obóz, <see cref="Strefa.World.CampNight"/>).
+    /// Niewyspanie (0 = wyspany, 1 = noc bez snu). Drobna kara: lekkie drżenie i wolniejsze celowanie.
+    /// Dokłada je zmęczenie z drogi na wyprawie; nic go jeszcze nie zdejmuje.
     /// </summary>
     [Serializable]
     public sealed class SleepDebtStatus : PlayerStatus
