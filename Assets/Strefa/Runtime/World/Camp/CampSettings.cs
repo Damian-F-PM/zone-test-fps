@@ -7,10 +7,8 @@ namespace Strefa.World
     /// <summary>Co robi czynność w obozie.</summary>
     public enum CampActivityKind
     {
-        /// <summary>Oczyszczenie i porządne opatrzenie ran: koniec krwawienia, mniej bólu.</summary>
+        /// <summary>Otwiera leczenie ran (<see cref="TreatmentSession"/>); czas liczą poszczególne zabiegi.</summary>
         TreatWounds,
-        /// <summary>Zdjęcie opaski uciskowej i opatrzenie rany pod nią: kończyna znowu sprawna.</summary>
-        RemoveTourniquet,
         /// <summary>Czyszczenie broni.</summary>
         ServiceWeapon,
         /// <summary>Czekanie do zmroku (sen jest możliwy dopiero w nocy).</summary>
@@ -52,6 +50,8 @@ namespace Strefa.World
         [Header("Leczenie w obozie")]
         [Tooltip("Mnożnik bólu ran po oczyszczeniu i porządnym opatrzeniu.")]
         [Range(0f, 1f)] public float TreatedPainScale = 0.7f;
+        [Tooltip("Siła skutków ciężkiej rany po leczeniu w obozie (do końca goi się w bazie).")]
+        [Range(0f, 1f)] public float TreatedEffectScale = 0.5f;
 
         public List<CampActivity> Activities = new List<CampActivity>();
 
@@ -62,8 +62,7 @@ namespace Strefa.World
             s.name = "Oboz_MVP";
             s.Activities = new List<CampActivity>
             {
-                new CampActivity("treat", "Oczyść i opatrz rany", CampActivityKind.TreatWounds, 1.5f),
-                new CampActivity("tourniquet_off", "Zdejmij opaskę, opatrz ranę", CampActivityKind.RemoveTourniquet, 0.5f),
+                new CampActivity("treat", "Lecz rany", CampActivityKind.TreatWounds, 0f),
                 new CampActivity("weapon", "Wyczyść broń", CampActivityKind.ServiceWeapon, 1.5f),
                 new CampActivity("wait", "Czekaj do zmroku", CampActivityKind.WaitForDusk, 0f),
                 new CampActivity("sleep", "Śpij do świtu", CampActivityKind.Sleep, 0f),

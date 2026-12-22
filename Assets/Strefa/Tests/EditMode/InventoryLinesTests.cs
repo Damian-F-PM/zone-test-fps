@@ -69,6 +69,7 @@ namespace Strefa.Tests
             }
             Assert.AreEqual(InventoryLine.Clothing, lines["documents"]);
             Assert.AreEqual(InventoryLine.Clothing, lines["painkillers"]);
+            Assert.AreEqual(InventoryLine.Clothing, lines["tourniquet"]);
             Assert.AreEqual(InventoryLine.Clothing, lines["crowbar_short"]);
             Assert.AreEqual(InventoryLine.Combat, lines["mag_stanag30"]);
             Assert.AreEqual(InventoryLine.Combat, lines["grenade_frag"]);

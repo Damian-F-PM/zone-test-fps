@@ -12,7 +12,7 @@ namespace Strefa.Wyprawa
         public bool Enabled;
         /// <summary>Powód blokady, null gdy dostępna.</summary>
         public string Reason;
-        /// <summary>Tekst przycisku: „1. Oczyść i opatrz rany (1,5 h)”.</summary>
+        /// <summary>Tekst przycisku: „1. Wyczyść broń (1,5 h)”.</summary>
         public string Text;
     }
 
@@ -57,7 +57,7 @@ namespace Strefa.Wyprawa
                 s._rows.Add(new CampActivityRow
                 {
                     Index = i, Activity = a, Enabled = reason == null, Reason = reason,
-                    Text = $"{i + 1}. {a.Label}" + (reason == null ? $" ({ExpeditionRules.Hours(hours)})" : ""),
+                    Text = $"{i + 1}. {a.Label}" + (reason == null && hours > 0f ? $" ({ExpeditionRules.Hours(hours)})" : ""),
                 });
             }
             return s;

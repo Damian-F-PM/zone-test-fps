@@ -691,8 +691,9 @@ namespace Strefa.Editor.Building
 
         /// <summary>
         /// Pokój testowy leczenia z zadaniem: zasadzka zadaje krwotok w lewej nodze, złamanie prawej i ranę ciętą ręki.
-        /// Opatrz się materiałami z szafki i dojdź korytarzem do wyjścia. Opaska szybka, ale noga drętwieje; gaza wolna,
-        /// ale noga zostaje sprawna; bandaż na krwotok przesiąka; szyna przyspiesza marsz; leki zagłuszają ból i oględziny.
+        /// Opatrz się materiałami z szafki i dojdź korytarzem do wyjścia. Krwotok: opaska (noga drętwieje), bandaż na nim przesiąka;
+        /// rana cięta: bandaż; złamanie: szyna przyspiesza marsz. Leki zagłuszają ból i oględziny,
+        /// stymulant niesie przez korytarz, ale potem przychodzi zjazd.
         /// </summary>
         private static void BuildHealRoom(Strefa.Editor.Inventory.ItemCatalog catalog)
         {
@@ -704,7 +705,7 @@ namespace Strefa.Editor.Building
             float len = L.HealCorridorLength, w = 2f, h = 2.4f, t = L.WallThickness;
 
             CreateLabel(root, "ZADANIE: wejdź na czerwone pole (zasadzka: krwotok, złamanie, rana cięta), opatrz się i dojdź do wyjścia.\n" +
-                "Szafka: bandaż, gaza, opaska, szyna, leki (F). Użycie: cyfrą z kieszeni. I (przytrzymaj): oględziny. Zielone pole leczy.",
+                "Szafka: bandaż, opaska, szyna, leki, stymulant (F). Użycie: cyfrą z kieszeni. I (przytrzymaj): oględziny. Zielone pole leczy.",
                 new Vector3(0f, 2.8f, -1.5f));
             var ambush = GreyboxFactory.VisualBox("AmbushPad", root, new Vector3(-2f, 0.01f, 0f), new Vector3(1.2f, 0.02f, 1.2f), Quaternion.identity, padMat);
             var pad = ambush.AddComponent<WoundTestPad>();
@@ -720,12 +721,25 @@ namespace Strefa.Editor.Building
             CreateLabel(root, "Wylecz\nwszystko", new Vector3(-4f, 0.8f, 0f));
 
             var cabinet = Station(root, "Szafka medyczna", ArmoryStationKind.Supplies, new Vector3(1.5f, 1.0f, 0.5f), new Vector3(1.0f, 1.2f, 0.4f), white,
-                "Szafka medyczna\nbandaż, gaza, opaska, szyna, leki");
-            foreach (var id in new[] { "bandage", "gauze", "tourniquet", "splint", "painkillers" })
+                "Szafka medyczna\nbandaż, opaska, szyna, leki, stymulant");
+            foreach (var id in new[] { "bandage", "tourniquet", "splint", "painkillers", "stimulant" })
             {
                 var d = catalog.Get<ItemDefinition>(id);
                 if (d != null) cabinet.Items.Add(d);
             }
+
+            // Leczenie po wyprawie: pole zadaje postrzał z opaską i ranę ciętą, stół otwiera zabiegi z minigrami.
+            var back = GreyboxFactory.VisualBox("ReturnPad", root, new Vector3(-4f, 0.01f, -2.2f), new Vector3(1.2f, 0.02f, 1.2f), Quaternion.identity, padMat);
+            var rp = back.AddComponent<WoundTestPad>();
+            rp.ClearFirst = true;
+            rp.WoundId = "gunshot";
+            rp.Part = Strefa.Vitals.BodyPart.LeftLeg;
+            rp.More.Add(new WoundTestPad.Hit("tourniquet", Strefa.Vitals.BodyPart.LeftLeg));
+            rp.More.Add(new WoundTestPad.Hit("laceration", Strefa.Vitals.BodyPart.LeftArm));
+            CreateLabel(root, "Powrót z wyprawy", new Vector3(-4f, 0.8f, -2.2f));
+            var table = GreyboxFactory.Box("TreatmentTable", root, new Vector3(-2f, 0.45f, -2.2f), new Vector3(1.4f, 0.9f, 0.7f), white);
+            table.AddComponent<Strefa.World.TreatmentTable>();
+            CreateLabel(root, "STÓŁ OPATRUNKOWY (F)\nZADANIE: wylecz postrzał. Najpierw leki, czy od razu pęseta?", new Vector3(-2f, 1.6f, -2.2f));
 
             // Korytarz do wyjścia wzdłuż +Z (marsz z raną nogi trwa).
             float z0 = 2f;
@@ -806,7 +820,7 @@ namespace Strefa.Editor.Building
 
             var cabinet = Station(root, "Szafka medyczna", ArmoryStationKind.Supplies, new Vector3(-hw - 0.8f, 1.0f, -1.2f), new Vector3(0.8f, 1.2f, 0.4f), white,
                 "Szafka\nopatrunki");
-            foreach (var id in new[] { "bandage", "gauze", "tourniquet", "painkillers" })
+            foreach (var id in new[] { "bandage", "tourniquet", "painkillers", "stimulant" })
             {
                 var d = catalog.Get<ItemDefinition>(id);
                 if (d != null) cabinet.Items.Add(d);

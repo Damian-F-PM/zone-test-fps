@@ -73,9 +73,36 @@ namespace Strefa.Editor.Wounds
             {
                 w.Splintable = w.Id == "fracture" || w.Id == "sprain";
                 w.StopsBleedingOnPart = w.Id == "tourniquet";
+                (w.HealHours, w.Severe) = HealingOf(w.Id);
+                w.HealsOnlyDressed = w.Id == "laceration";
+                w.Procedures = ProceduresOf(w.Id);
             }
             return c;
         }
+
+        /// <summary>Zabiegi w obozie albo bazie, po kolei. Stłuczenie ich nie potrzebuje.</summary>
+        private static List<ProcedureKind> ProceduresOf(string id) => id switch
+        {
+            "gunshot" => new List<ProcedureKind> { ProcedureKind.ExtractBullet, ProcedureKind.Disinfect, ProcedureKind.Stitch },
+            "artery" or "laceration" => new List<ProcedureKind> { ProcedureKind.Disinfect, ProcedureKind.Stitch },
+            "scratch" or "burn_hands" => new List<ProcedureKind> { ProcedureKind.Disinfect },
+            "fracture" or "sprain" => new List<ProcedureKind> { ProcedureKind.SetBone },
+            _ => new List<ProcedureKind>(),
+        };
+
+        /// <summary>Czas gojenia (godziny gry) i czy rana jest ciężka: lekkie goją się w drodze, ciężkie po leczeniu, w bazie.</summary>
+        private static (float hours, bool severe) HealingOf(string id) => id switch
+        {
+            "scratch" => (4f, false),
+            "bruise" => (10f, false),
+            "burn_hands" => (12f, false),
+            "laceration" => (16f, false),
+            "sprain" => (48f, true),
+            "gunshot" => (96f, true),
+            "artery" => (96f, true),
+            "fracture" => (168f, true),
+            _ => (0f, false), // opaska: znika dopiero po zdjęciu
+        };
 
         private static WoundEffect E(BodyRegion region, WoundEffectKind kind, float value) => new WoundEffect(region, kind, value);
 

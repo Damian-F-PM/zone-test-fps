@@ -70,6 +70,14 @@ namespace Strefa.Vitals
         [Header("Leczenie")]
         [Tooltip("Szyna pomaga (złamanie, skręcenie).")]
         public bool Splintable;
+        [Tooltip("Czas gojenia (godziny gry); 0 = nie goi się samo.")]
+        [Min(0f)] public float HealHours;
+        [Tooltip("Goi się dopiero po opatrzeniu (rana cięta).")]
+        public bool HealsOnlyDressed;
+        [Tooltip("Ciężka: w terenie się nie goi. Leczenie w obozie osłabia jej skutki, do końca goi się w bazie.")]
+        public bool Severe;
+        [Tooltip("Zabiegi w obozie albo bazie, po kolei; pusta lista = nie wymaga leczenia.")]
+        public List<ProcedureKind> Procedures = new List<ProcedureKind>();
         [Tooltip("To nie rana, tylko opaska uciskowa: zatrzymuje krwawienie wszystkich ran na tej części ciała.")]
         public bool StopsBleedingOnPart;
 

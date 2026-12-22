@@ -3,10 +3,10 @@ using UnityEngine;
 
 namespace Strefa.Vitals
 {
-    /// <summary>Rodzaj czynności leczenia w terenie.</summary>
+    /// <summary>Rodzaj czynności pierwszej pomocy: na każde obrażenie jeden oczywisty przedmiot.</summary>
     public enum TreatmentKind
     {
-        /// <summary>Opatrunek (bandaż, gaza): zatrzymuje krwawienie jednej rany; za słaby na krwotok przesiąka.</summary>
+        /// <summary>Bandaż: zatrzymuje krwawienie jednej rany; na krwotoku przesiąka.</summary>
         Dressing,
         /// <summary>Opaska uciskowa (staza) na kończynę: od razu zatrzymuje całe krwawienie tej kończyny, ale ją upośledza.</summary>
         Tourniquet,
@@ -14,6 +14,8 @@ namespace Strefa.Vitals
         Splint,
         /// <summary>Leki przeciwbólowe: mniej bólu na jakiś czas, ale oględziny przestają go pokazywać.</summary>
         Painkiller,
+        /// <summary>Stymulant: chwila sił mimo ran i zmęczenia, potem zjazd.</summary>
+        Stimulant,
     }
 
     /// <summary>Parametry jednej czynności leczenia (dane przedmiotu, <see cref="TreatmentAction"/>).</summary>
@@ -44,10 +46,13 @@ namespace Strefa.Vitals
         [Header("Leki przeciwbólowe")]
         [Range(0f, 1f)] public float PainRelief = 0.7f;
         [Min(0f)] public float ReliefSeconds = 600f;
+
+        [Header("Stymulant")]
+        [Min(0f)] public float StimulantSeconds = 180f;
     }
 
     /// <summary>
-    /// Leczenie w terenie bez MonoBehaviour: wybór rany, której dotyczy czynność (najgorsza pasująca), odmowa z powodem,
+    /// Pierwsza pomoc bez MonoBehaviour (rana zostaje, leczy się w obozie i bazie): wybór rany, której dotyczy czynność (najgorsza pasująca), odmowa z powodem,
     /// czas zależny od bólu i sam skutek. Gracz wybiera przedmiot, model wybiera ranę.
     /// </summary>
     public static class WoundCare
@@ -58,7 +63,7 @@ namespace Strefa.Vitals
 
         /// <summary>
         /// Rana do opatrzenia: najsilniej krwawiąca, na której ten opatrunek coś poprawi
-        /// (przesiąknięty bandaż na krwotoku można jeszcze upchnąć gazą, drugi bandaż nic nie da).
+        /// (drugi bandaż na przesiąknięty nic nie da).
         /// </summary>
         public static Wound DressingTarget(WoundsStatus status, TreatmentSpec spec)
         {
@@ -106,16 +111,22 @@ namespace Strefa.Vitals
             {
                 case TreatmentKind.Dressing:
                     if (DressingTarget(status, spec) != null) return null;
-                    return status.TotalBleed > 0f ? "Ten opatrunek nic tu nie da: potrzebna opaska albo gaza." : "Nic nie krwawi.";
+                    return status.TotalBleed > 0f ? NeedsMore(status) : "Nic nie krwawi.";
                 case TreatmentKind.Tourniquet:
                     if (TourniquetTarget(status) != null) return null;
                     return status.TotalBleed > 0f ? "Krwawi głowa albo tułów: opaski tam nie założysz, potrzebny opatrunek." : "Nic nie krwawi.";
                 case TreatmentKind.Splint:
                     return SplintTarget(status) == null ? "Nie ma złamania ani skręcenia do usztywnienia." : null;
+                case TreatmentKind.Stimulant:
+                    return status.StimulantActive ? "Stymulant jeszcze działa." : null;
                 default:
                     return null;
             }
         }
+
+        /// <summary>Co pomoże na krwawienie, którego bandaż nie zatrzyma.</summary>
+        private static string NeedsMore(WoundsStatus status) => TourniquetTarget(status) != null
+            ? "Bandaż tu nie wystarczy: potrzebna opaska uciskowa." : "Bandaż tu nie wystarczy: tę ranę trzeba opatrzyć w obozie.";
 
         /// <summary>Czas czynności: ból wydłuża (drżą ręce).</summary>
         public static float Duration(WoundsStatus status, TreatmentSpec spec) =>
@@ -140,7 +151,7 @@ namespace Strefa.Vitals
                     bool holds = w.ResidualBleed <= 0f;
                     used = true;
                     string where = $"{w.Definition.DisplayName} ({WoundDefinition.PartName(w.Part)})";
-                    return holds ? $"Opatrzone: {where}." : $"Opatrunek przesiąka: {where} wciąż krwawi. Potrzebna opaska albo gaza.";
+                    return holds ? $"Opatrzone: {where}." : $"Opatrunek przesiąka: {where} wciąż krwawi. {NeedsMore(status)}";
                 }
                 case TreatmentKind.Tourniquet:
                 {
@@ -159,6 +170,10 @@ namespace Strefa.Vitals
                     used = true;
                     return $"Szyna: {w.Definition.DisplayName} ({WoundDefinition.PartName(w.Part)}).";
                 }
+                case TreatmentKind.Stimulant:
+                    status.TakeStimulant(spec.StimulantSeconds);
+                    used = true;
+                    return "Stymulant działa. Nie czujesz zmęczenia, serce wali.";
                 default:
                     status.TakePainkiller(spec.PainRelief, spec.ReliefSeconds);
                     used = true;
