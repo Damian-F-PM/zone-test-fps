@@ -78,6 +78,12 @@ MonoBehaviour:
       BodyMask: {fileID: 0}
       BodyUvChannel: 3
   Correctives: []
+  Wrinkles:
+    NormalMap: {fileID: 0}
+    Mask: {fileID: 0}
+    FabricMap: {fileID: 0}
+    Material: {fileID: 0}
+    Entries: []
   IntegratedPockets:
   - Id: belly_left
     DisplayName: "Kiesze\u0144 lewa"
