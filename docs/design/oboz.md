@@ -14,5 +14,6 @@ Stan: placeholder jako ekran w wyprawie (Damian, 2026-12-22). Scenka FPP z PR #4
 - Generator wyprawy zapisuje ustawienia jako `Oboz_MVP.asset` (`ExpeditionSite.Camp`).
 
 ## Dalej
-- Obóz diegetyczny. Obóz działa tylko w scenie Wyprawa; w TestGym nie ma go, więc opaski się tam nie zdejmie.
+- Obóz diegetyczny jako scenka FPP: strefy na mapie (tunel, wieża zegarowa, strych, kiosk) i namiot rozstawiany w dowolnym miejscu; koncepcja w GDD, sekcja „Obóz”.
+- Obóz działa tylko w scenie Wyprawa; w TestGym nie ma go, więc opaski się tam nie zdejmie.
 - Zapis na dysk, ekwipunek w zapisie, nocne zdarzenia.
