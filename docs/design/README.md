@@ -36,9 +36,9 @@ Jedna krótka notatka na system: stan, kluczowe klasy, dane, otwarte kwestie. Ka
 | Leczenie w terenie (bandaż, gaza, opaska, szyna, leki) i oględziny (I) | [leczenie.md](leczenie.md) | niedokończone |
 | Trafienie gracza: miejsce zależne od sprzętu (płyta), wstrząs, rana nieobejrzana do oględzin, strzelec testowy | [trafienie-gracza.md](trafienie-gracza.md) | pierwsza wersja (nieskompilowana) |
 | Obraz retro i efekty stanu na pikselach | (brak) | wycofany (PR #47 cofnięty w PR #50), wróci później |
-| Obóz | (brak) | usunięty (pierwsza wersja z PR #48), do zrobienia od nowa |
+| Obóz (ekran czynności nocy, sen, powrót do noclegu) | [oboz.md](oboz.md) | placeholder jako ekran, wersja diegetyczna od nowa |
 | Rig postaci: szkielet, łańcuchy IK, wymiary postaci (preset, kości kształtu rozciągające ciało i ubrania), dłonie (rozstaw, kciuk, pozy jako assety, owijanie chwytu), nogi (krok proceduralny, IK stóp do ziemi) | [rig-postaci.md](rig-postaci.md) | etapy 1–3 |
 | Teren z fikcyjnej mapy topograficznej (QGIS → GeoJSON → Unity Terrain: poziomice, formy terenu, erozja, drogi, woda, las, bryły budynków) | [teren.md](teren.md) | pierwsza wersja |
-| Wyprawa (MVP całej gry): odprawa, mapa podróży ze zdarzeniami, lokacja, raport | [wyprawa.md](wyprawa.md) | rdzeń (model i treść) |
+| Wyprawa (MVP całej gry): odprawa, mapa podróży ze zdarzeniami, obóz, lokacja, raport | [wyprawa.md](wyprawa.md) | rdzeń (model i treść) |
 | Assety graficzne (modele, materiały, Blender) | [assety.md](assety.md) | greybox + modele z Blendera |
 | Strefa CAD: dodatek Blendera w stylu Fusion 360 (parametry, historia, relacje złożeniowe) | [blender-cad.md](blender-cad.md) | MVP |

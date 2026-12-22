@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Strefa.Runtime::Strefa.Vitals.WoundDefinition
   Id: tourniquet
   DisplayName: Opaska uciskowa
-  Description: "\u015Aci\u015Bni\u0119ta ko\u0144czyna: nie krwawi, ale dr\u0119twieje."
+  Description: "\u015Aci\u015Bni\u0119ta ko\u0144czyna: nie krwawi, ale dr\u0119twieje. Zdj\u0119cie dopiero w obozie."
   BleedPerMinute: 0
   ClotSeconds: 0
   Pain: 0.35

@@ -11,7 +11,7 @@ namespace Strefa.Wyprawa
     public static class MvpContent
     {
         public const string ObjectiveItemId = "courier_notebook";
-        public const string BaseId = "baza", CrossroadsId = "rozstaje", GladeId = "polana", LocationId = "osiedle";
+        public const string BaseId = "baza", CrossroadsId = "rozstaje", CampId = "polana", LocationId = "osiedle";
 
         public static ContractDefinition CreateContract()
         {
@@ -24,8 +24,8 @@ namespace Strefa.Wyprawa
                 "i wrócić przed zmrokiem. Nie wrócił. Ostatni raz odezwał się przez radio z bloków przy drodze, mówił, że ktoś " +
                 "kręci się po okolicy.\n\n" +
                 "Zadanie: znajdź kuriera i przynieś jego notatnik. Notatnik ważniejszy niż on sam, ale jeśli żyje, przyprowadź go.\n\n" +
-                "Droga przez rozstaje jest szybka, ale chodzą tam patrole. Lasem dłużej, za to cicho, przez polanę nad " +
-                "strugą. Spakuj się przy szafie i skrzyniach, potem brama.";
+                "Droga przez rozstaje jest szybka, ale chodzą tam patrole. Lasem dłużej, za to cicho; na polanie nad strugą można " +
+                "przenocować. Spakuj się przy szafie i skrzyniach, potem brama.";
             c.TargetNodeId = LocationId;
             c.ObjectiveItemId = ObjectiveItemId;
             c.ObjectiveName = "notatnik kuriera";
@@ -46,18 +46,18 @@ namespace Strefa.Wyprawa
                     Description = "Punkt wyjścia. Powrót tutaj kończy wyprawę raportem." },
                 new TravelNode { Id = CrossroadsId, Name = "Rozstaje przy kapliczce", Kind = TravelNodeKind.Waypoint, MapPosition = new Vector2(420f, 260f),
                     Description = "Skrzyżowanie dróg. Ślady opon." },
-                new TravelNode { Id = GladeId, Name = "Polana nad strugą", Kind = TravelNodeKind.Waypoint, MapPosition = new Vector2(400f, 600f),
-                    Description = "Osłonięta polana w lesie. Słychać wodę." },
+                new TravelNode { Id = CampId, Name = "Polana nad strugą", Kind = TravelNodeKind.Camp, MapPosition = new Vector2(400f, 600f),
+                    Description = "Osłonięta polana z miejscem na ognisko. Tu można przenocować." },
                 new TravelNode { Id = LocationId, Name = "Osiedle przy koszarach", Kind = TravelNodeKind.Location, MapPosition = new Vector2(800f, 760f),
                     Description = "Bloki przy drodze i stare koszary. Tu ostatnio odezwał się kurier." },
             };
             m.Routes = new List<TravelRoute>
             {
                 Route(BaseId, CrossroadsId, RouteKind.Road, 1.5f, 0.03f, 0.5f, "szybko, patrole", "patrol_drogowy", "porzucony_woz"),
-                Route(BaseId, GladeId, RouteKind.Forest, 4f, 0.08f, 0.6f, "wolno, cicho", "mgla_w_lesie", "ranny_wloczega"),
-                Route(CrossroadsId, GladeId, RouteKind.Field, 2f, 0.05f, 0.4f, "przez łąki", "porzucony_woz", "ranny_wloczega"),
+                Route(BaseId, CampId, RouteKind.Forest, 4f, 0.08f, 0.6f, "wolno, cicho", "mgla_w_lesie", "ranny_wloczega"),
+                Route(CrossroadsId, CampId, RouteKind.Field, 2f, 0.05f, 0.4f, "przez łąki", "porzucony_woz", "ranny_wloczega"),
                 Route(CrossroadsId, LocationId, RouteKind.Road, 2.5f, 0.05f, 0.6f, "szybko, barykady", "barykada", "patrol_drogowy"),
-                Route(GladeId, LocationId, RouteKind.Forest, 3f, 0.07f, 0.5f, "wolno, cicho", "mgla_w_lesie", "swieze_slady"),
+                Route(CampId, LocationId, RouteKind.Forest, 3f, 0.07f, 0.5f, "wolno, cicho", "mgla_w_lesie", "swieze_slady"),
             };
             return m;
         }

@@ -27,7 +27,7 @@ namespace Strefa.Wyprawa.Tests
         [Test]
         public void Route_text_names_kind_target_hours_and_note()
         {
-            var forest = _map.Routes.First(r => r.Connects(MvpContent.BaseId) && r.Connects(MvpContent.GladeId));
+            var forest = _map.Routes.First(r => r.Connects(MvpContent.BaseId) && r.Connects(MvpContent.CampId));
             Assert.AreEqual("Las → Polana nad strugą, 4 h, wolno, cicho", TravelMapScreen.RouteText(_map, MvpContent.BaseId, forest));
             var road = _map.Routes.First(r => r.Connects(MvpContent.BaseId) && r.Connects(MvpContent.CrossroadsId));
             Assert.AreEqual("Droga → Baza organizacji, 1,5 h, szybko, patrole", TravelMapScreen.RouteText(_map, MvpContent.CrossroadsId, road),
@@ -42,12 +42,12 @@ namespace Strefa.Wyprawa.Tests
             x.OpenMap();
             var s = TravelMapScreen.Build(x, "dzień 1, 10:00");
             Assert.AreEqual(2, s.Rows.Count, "z bazy: droga na rozstaje i las na polanę");
-            CollectionAssert.AreEquivalent(new[] { MvpContent.CrossroadsId, MvpContent.GladeId }, s.Rows.Select(r => r.TargetId));
+            CollectionAssert.AreEquivalent(new[] { MvpContent.CrossroadsId, MvpContent.CampId }, s.Rows.Select(r => r.TargetId));
             Assert.AreEqual(s.Rows[1].Route, s.RouteAt(1));
             Assert.IsNull(s.RouteAt(2));
             Assert.IsNull(s.RouteAt(-1));
             Assert.IsTrue(s.Nodes.Single(n => n.Id == MvpContent.BaseId).Current);
-            Assert.IsTrue(s.Nodes.Single(n => n.Id == MvpContent.GladeId).Reachable);
+            Assert.IsTrue(s.Nodes.Single(n => n.Id == MvpContent.CampId).Reachable);
             Assert.IsFalse(s.Nodes.Single(n => n.Id == MvpContent.LocationId).Reachable);
             Assert.AreEqual(_map.Routes.Count, s.Lines.Count);
             Assert.AreEqual(2, s.Lines.Count(l => l.Active));
@@ -182,7 +182,7 @@ namespace Strefa.Wyprawa.Tests
         public void Elapsed_hours_cross_midnight()
         {
             Assert.AreEqual(6f, ExpeditionRules.ElapsedHours(0, 21f * 3600f, 1, 3f * 3600f), 1e-4f);
-            Assert.AreEqual(0f, ExpeditionRules.ElapsedHours(1, 0f, 0, 0f), "cofnięty zegar nie daje ujemnych godzin");
+            Assert.AreEqual(0f, ExpeditionRules.ElapsedHours(1, 0f, 0, 0f), "cofnięty zegar (wczytany nocleg) nie daje ujemnych godzin");
         }
 
         [Test]
@@ -210,6 +210,7 @@ namespace Strefa.Wyprawa.Tests
         {
             Assert.AreEqual(ExitResponse.NeedBriefing, ExpeditionRules.OnExit(ExpeditionPhase.Briefing));
             Assert.AreEqual(ExitResponse.OpenMap, ExpeditionRules.OnExit(ExpeditionPhase.Preparing));
+            Assert.AreEqual(ExitResponse.None, ExpeditionRules.OnExit(ExpeditionPhase.Camp));
             Assert.AreEqual(ExitResponse.OpenMap, ExpeditionRules.OnExit(ExpeditionPhase.Location));
             Assert.AreEqual(ExitResponse.None, ExpeditionRules.OnExit(ExpeditionPhase.Map));
             Assert.AreEqual(ExitResponse.None, ExpeditionRules.OnExit(ExpeditionPhase.Report));
@@ -227,6 +228,26 @@ namespace Strefa.Wyprawa.Tests
             x.TakeObjective();
             StringAssert.Contains("notatnik kuriera: przy sobie", ExpeditionRules.HudLine(x, true, ""));
             StringAssert.Contains("notatnik kuriera: zgubiony", ExpeditionRules.HudLine(x, false, ""));
+        }
+
+        [Test]
+        public void Relocate_after_camp_reload_sets_node_and_phase()
+        {
+            foreach (var r in _map.Routes) r.EventChance = 0f;
+            var x = New();
+            x.AcceptContract();
+            x.OpenMap();
+            x.Travel(x.Routes().First(r => r.Other(x.NodeId) == MvpContent.CampId));
+            x.OpenMap();
+            x.Travel(x.Routes().First(r => r.Other(x.NodeId) == MvpContent.LocationId));
+            Assert.AreEqual(ExpeditionPhase.Location, x.Phase);
+            Assert.IsTrue(x.Relocate(MvpContent.CampId, "Śmierć: powrót do ostatniego noclegu."));
+            Assert.AreEqual(MvpContent.CampId, x.NodeId);
+            Assert.AreEqual(ExpeditionPhase.Camp, x.Phase);
+            Assert.AreEqual("Śmierć: powrót do ostatniego noclegu.", x.Log.Last().Text);
+            Assert.IsFalse(x.Relocate("nieznany"));
+            Assert.IsTrue(x.Relocate(MvpContent.BaseId));
+            Assert.AreEqual(ExpeditionPhase.Preparing, x.Phase, "przeniesienie do bazy to nie powrót z raportem");
         }
     }
 }

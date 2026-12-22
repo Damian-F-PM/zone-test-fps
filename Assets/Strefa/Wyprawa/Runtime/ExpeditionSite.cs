@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Strefa.World;
 using UnityEngine;
 
 namespace Strefa.Wyprawa
@@ -24,6 +25,8 @@ namespace Strefa.Wyprawa
         public List<TravelEventDefinition> Events = new List<TravelEventDefinition>();
         [Tooltip("Miejsce gracza w bazie (start wyprawy, powrót z mapy w bazie).")]
         public Transform BaseSpawn;
+        [Tooltip("Ustawienia obozu (noc, sen, czynności); obóz jest ekranem, nie ma miejsca w scenie.")]
+        public CampSettings Camp;
         public List<LocationAnchor> Locations = new List<LocationAnchor>();
 
         public TravelEventDefinition Event(string id)

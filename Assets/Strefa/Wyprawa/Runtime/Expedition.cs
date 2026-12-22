@@ -15,6 +15,8 @@ namespace Strefa.Wyprawa
         Map,
         /// <summary>Zdarzenie w drodze czeka na wybór.</summary>
         Event,
+        /// <summary>Obóz: ekran czynności nocy (bez scenki).</summary>
+        Camp,
         /// <summary>Lokacja FPP.</summary>
         Location,
         /// <summary>Koniec: raport (po powrocie do bazy albo po śmierci).</summary>
@@ -53,7 +55,7 @@ namespace Strefa.Wyprawa
     }
 
     /// <summary>
-    /// Model jednej wyprawy (bez MonoBehaviour): odprawa → pakowanie → mapa podróży (odcinki, zdarzenia) → lokacja → powrót
+    /// Model jednej wyprawy (bez MonoBehaviour): odprawa → pakowanie → mapa podróży (odcinki, zdarzenia) → obóz / lokacja → powrót
     /// do bazy → raport. Liczy czas i zmęczenie z podróży i prowadzi dziennik; nie dotyka sceny. Komponent sceny przesuwa zegar gry,
     /// dokłada zmęczenie do statusów, przenosi gracza i daje przedmioty według zwracanych wyników.
     /// </summary>
@@ -72,7 +74,7 @@ namespace Strefa.Wyprawa
         public string NodeId { get; private set; }
         public TravelNode Node => _map.Node(NodeId);
         public TravelMapDefinition Map => _map;
-        /// <summary>Godziny gry od wyjścia z bazy spędzone w podróży i na zdarzeniach (lokacja liczy się z zegara gry).</summary>
+        /// <summary>Godziny gry od wyjścia z bazy spędzone w podróży i na zdarzeniach (obóz i lokacja liczą się z zegara gry).</summary>
         public float TravelHours { get; private set; }
         public float FatigueGained { get; private set; }
         public TravelEventDefinition PendingEvent { get; private set; }
@@ -105,7 +107,7 @@ namespace Strefa.Wyprawa
             SetPhase(ExpeditionPhase.Preparing);
         }
 
-        /// <summary>Wyjście bramą bazy albo z lokacji: otwiera mapę podróży w bieżącym punkcie.</summary>
+        /// <summary>Wyjście bramą bazy z lokacji albo „Wróć na mapę” w obozie: otwiera mapę podróży w bieżącym punkcie.</summary>
         public bool OpenMap()
         {
             if (Phase == ExpeditionPhase.Briefing || Phase == ExpeditionPhase.Event || Phase == ExpeditionPhase.Report) return false;
@@ -114,7 +116,7 @@ namespace Strefa.Wyprawa
             return true;
         }
 
-        /// <summary>Powrót z mapy do sceny bieżącego punktu (rozmyślił się): baza albo lokacja.</summary>
+        /// <summary>Powrót z mapy do sceny bieżącego punktu (rozmyślił się): baza, obóz albo lokacja.</summary>
         public bool CloseMap()
         {
             if (Phase != ExpeditionPhase.Map) return false;
@@ -180,8 +182,25 @@ namespace Strefa.Wyprawa
             Write($"Zdobyto: {Contract?.ObjectiveName ?? "cel"}.");
         }
 
-        /// <summary>Wpis do dziennika z zewnątrz (np. starcie w lokacji).</summary>
+        /// <summary>Wpis do dziennika z zewnątrz (np. starcie w lokacji, nocleg).</summary>
         public void Note(string text) => Write(text);
+
+        /// <summary>
+        /// Gracz znalazł się w innym punkcie bez podróży (np. śmierć cofnęła go do noclegu): ustawia punkt i fazę jak przy powrocie
+        /// z mapy (bez raportu w bazie). Nic nie robi w raporcie albo przy nieznanym punkcie.
+        /// </summary>
+        public bool Relocate(string nodeId, string note = null)
+        {
+            var node = _map.Node(nodeId);
+            if (node == null || Phase == ExpeditionPhase.Report) return false;
+            PendingEvent = null;
+            _pendingRoute = null;
+            NodeId = nodeId;
+            _visited.Add(nodeId);
+            if (!string.IsNullOrEmpty(note)) Write(note);
+            SetPhase(PhaseFor(node.Kind, arriving: false));
+            return true;
+        }
 
         /// <summary>Śmierć: wyprawa kończy się raportem.</summary>
         public void Die(string cause = null)
@@ -214,6 +233,7 @@ namespace Strefa.Wyprawa
             switch (kind)
             {
                 case TravelNodeKind.Base: return Departed && arriving ? ExpeditionPhase.Report : ExpeditionPhase.Preparing;
+                case TravelNodeKind.Camp: return ExpeditionPhase.Camp;
                 case TravelNodeKind.Location: return ExpeditionPhase.Location;
                 default: return ExpeditionPhase.Map;
             }

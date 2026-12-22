@@ -112,13 +112,15 @@ namespace Strefa.Wyprawa
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
 
-        /// <summary>Kontrakt, mapa podróży i zdarzenia z <see cref="MvpContent"/> jako assety (świeże przy każdej budowie).</summary>
+        /// <summary>Kontrakt, mapa podróży i zdarzenia z <see cref="MvpContent"/> oraz ustawienia obozu jako assety (świeże przy każdej budowie).</summary>
         private static void SaveContent(ExpeditionSite site)
         {
             site.Contract = MvpContent.CreateContract();
             AssetDatabase.CreateAsset(site.Contract, $"{ContentFolder}/{site.Contract.name}.asset");
             site.Map = MvpContent.CreateMap();
             AssetDatabase.CreateAsset(site.Map, $"{ContentFolder}/{site.Map.name}.asset");
+            site.Camp = Strefa.World.CampSettings.CreateDefault();
+            AssetDatabase.CreateAsset(site.Camp, $"{ContentFolder}/{site.Camp.name}.asset");
             site.Events = MvpContent.CreateEvents();
             foreach (var e in site.Events) AssetDatabase.CreateAsset(e, $"{ContentFolder}/{e.name}.asset");
         }

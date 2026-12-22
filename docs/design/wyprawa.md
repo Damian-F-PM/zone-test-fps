@@ -2,12 +2,13 @@
 
 ## Stan
 Moduł `Assets/Strefa/Wyprawa` (asmdef `Strefa.Wyprawa`, `Strefa.Wyprawa.Editor`, `Strefa.Wyprawa.Tests.EditMode`).
-Jedna wyprawa: odprawa w bazie → pakowanie → mapa podróży (odcinki, zdarzenia w drodze) → lokacja → powrót do bazy → raport.
+Jedna wyprawa: odprawa w bazie → pakowanie → mapa podróży (odcinki, zdarzenia w drodze) → obóz / lokacja → powrót do bazy → raport.
 Całość w jednej scenie: obszary (baza, lokacje) leżą daleko od siebie, a wybór na mapie przenosi gracza, więc ekwipunek
 i stan ciała zostają bez zapisu między scenami. Scena i jej zasoby są generowane (w `.gitignore`, jak teren).
 
 ## Kluczowe klasy
-- `Expedition`: model wyprawy bez MonoBehaviour (fazy `ExpeditionPhase`, podróż, zdarzenia raz na wyprawę, dziennik, raport). Liczy godziny i zmęczenie z podróży; świat zmienia komponent sceny.
+- `Expedition`: model wyprawy bez MonoBehaviour (fazy `ExpeditionPhase`, podróż, zdarzenia raz na wyprawę, dziennik, raport,
+  `Relocate` po powrocie do noclegu). Liczy godziny i zmęczenie z podróży; świat zmienia komponent sceny.
 - Dane (ScriptableObject): `TravelMapDefinition` (punkty `TravelNode`, odcinki `TravelRoute`: droga / las / pole, godziny, zmęczenie,
   szansa i pula zdarzeń), `TravelEventDefinition` (opcje z kosztem, wymaganym i zużywanym przedmiotem, nagrodą, lekką raną),
   `ContractDefinition` (odprawa, cel jako id przedmiotu, termin, teksty raportu). Treść MVP: `MvpContent`.
@@ -19,7 +20,7 @@ i stan ciała zostają bez zapisu między scenami. Scena i jej zasoby są genero
   otwiera mapę (ponownie dopiero po wyjściu z obszaru). Trasa: zegar gry + godziny, niewyspanie + zmęczenie, zaciemnienie,
   zdarzenie (zużycie przedmiotu, przedmiot do kieszeni albo pod nogi, rana z katalogu), przeniesienie do `SpawnFor(punkt)`.
   Cel: co 0,25 s sprawdza, co gracz niesie (ręka, założone z kieszeniami, przedramię, plecak w rękach). Śmierć
-  (`PlayerWounds.DeathHandler`) kończy wyprawę raportem. Przy otwartym ekranie kursor
+  (`PlayerWounds.DeathHandler`): powrót do noclegu z tej wyprawy, bez niego raport. Przy otwartym ekranie kursor
   wolny, ruch, obrót i kieszenie wyłączone. HUD w lewym górnym rogu: faza, punkt, cel, zegar.
 - Ekrany (modele bez MonoBehaviour, testy EditMode): `BriefingScreen`, `TravelMapScreen` (wiersze tras „Las → Polana nad strugą,
   4 h, wolno, cicho”, układ planszy w prostokącie z zachowaniem proporcji, północ u góry), `EventScreen` (opcje z blokadą
@@ -40,7 +41,7 @@ Batch: `-executeMethod Strefa.Wyprawa.ExpeditionSceneBuilder.BuildBatch -quit`; 
   w obszarze ≥ 250 × 250 m wokół osiedla, osłony przy budynkach.
 - **Baza** (x = −2500, z = 0): plac w murze, stół odprawy (`BriefingTable` na rodzicu, kolider na blacie, „Odprawa: F”), zbrojownia
   (szafa, broń, oporządzenie, skrzynka), brama na północy z ogrodzonym podwórkiem = wyjście; gracz (`TestSceneKit.CreatePlayer`) na `BaseSpawn`.
-Polana nad strugą to na razie punkt po drodze bez sceny (dawniej obóz, usunięty, do zrobienia od nowa).
+- **Obóz** nie ma miejsca w scenie: to ekran na czarnym tle ([oboz.md](oboz.md)), a postać czeka w tym czasie w bazie.
 Obszary 2500 m od siebie: dalej niż zasięg kamery gracza (1000 m) i lunety (1500 m). Logika układu bez edytora: `LocationLayout` (testy).
 
 ## Zasady
@@ -49,5 +50,5 @@ Przedmioty dawane przez zdarzenia muszą mieć definicję w scenie albo wśród 
 
 ## Otwarte
 - Zrzut kuriera w edytorze pokazuje go stojącego (ragdoll pada dopiero w grze).
-- Zapis gry: nie ma go (był tylko nocleg w obozie). Niewyspania z drogi nic nie zdejmuje w trakcie wyprawy.
+- Zapis ekwipunku przy noclegu (dziś nocleg bez ekwipunku, tylko w pamięci).
 - Zegar gry płynie przy otwartej mapie; przeciwnicy nie są wstrzymywani.
