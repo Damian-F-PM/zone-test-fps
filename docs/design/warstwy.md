@@ -109,6 +109,7 @@ Spodnie, sweter i kurtka z wtyczki do Blendera (repo `nowy_generator_ubran`), po
 - **`WearableLayerData.Cloth`**: długie siatki to tkanina i chowają się wierzchołkami, siatki do 30 cm (kieszeń, łata, guzik) znikają w całości od 25% pod maską.
 - **Kolory** szwów, brzegów i guzików z sekcji `kolory` w `.ubranie.json`; tkanina matowa i dwustronna (`Greybox_Tkanina`), detale jednostronne.
 - Rzecz z maską ciała rzuca cień (dawniej ubrana postać rzucała tylko cień dłoni i stóp).
+- Cień dołu kurtki na spodniach ma z bliska poszarpane plamki (za mała rozdzielczość cienia w stosunku do szczeliny); siatka jest gładka.
 - Brak mapy wysokości: kamizelka i szelki nie podnoszą się na nową kurtkę i mogą się w nią wcinać.
 
 ## Kluczowe klasy
