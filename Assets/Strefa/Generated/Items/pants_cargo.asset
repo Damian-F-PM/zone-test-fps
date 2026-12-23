@@ -70,6 +70,7 @@ MonoBehaviour:
     HeightMap: {fileID: 2800000, guid: 9b7d0f2d945144db8f60c4e1e10045ea, type: 3}
     BodyMask: {fileID: 2800000, guid: 90bc9e4002c24f5c88f3800accf03bf2, type: 3}
     BodyUvChannel: 2
+    Cloth: 0
     Open:
       Shape: rozwarcie
       ReplacesShapes:
@@ -93,6 +94,9 @@ MonoBehaviour:
       BonesRight: 020000000400000006000000i
       Angle0: 0
       Angle1: 90
+  PieceColors: []
+  ClothMaterial: {fileID: 0}
+  DetailMaterial: {fileID: 0}
   IntegratedPockets:
   - Id: hip_left
     DisplayName: "Kiesze\u0144 biodrowa lewa"

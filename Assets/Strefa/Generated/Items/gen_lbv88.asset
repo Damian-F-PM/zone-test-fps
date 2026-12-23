@@ -58,6 +58,7 @@ MonoBehaviour:
     HeightMap: {fileID: 2800000, guid: 066748128eac4e8db86236d3bfdb7d78, type: 3}
     BodyMask: {fileID: 2800000, guid: 7a8756cdcc1741c0a501402725a806c9, type: 3}
     BodyUvChannel: 2
+    Cloth: 0
     Open:
       Shape: rozwarcie
       ReplacesShapes:
@@ -72,6 +73,9 @@ MonoBehaviour:
     FabricMap: {fileID: 0}
     Material: {fileID: 0}
     Entries: []
+  PieceColors: []
+  ClothMaterial: {fileID: 0}
+  DetailMaterial: {fileID: 0}
   IntegratedPockets:
   - Id: pouch_left
     DisplayName: "\u0141adownica lewa"

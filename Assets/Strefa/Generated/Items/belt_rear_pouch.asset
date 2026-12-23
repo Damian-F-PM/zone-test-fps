@@ -44,6 +44,7 @@ MonoBehaviour:
     HeightMap: {fileID: 0}
     BodyMask: {fileID: 0}
     BodyUvChannel: 2
+    Cloth: 0
     Open:
       Shape: rozwarcie
       ReplacesShapes:
@@ -58,6 +59,9 @@ MonoBehaviour:
     FabricMap: {fileID: 0}
     Material: {fileID: 0}
     Entries: []
+  PieceColors: []
+  ClothMaterial: {fileID: 0}
+  DetailMaterial: {fileID: 0}
   FixedPockets:
   - Id: rear
     DisplayName: "\u0141adownica na plecach"

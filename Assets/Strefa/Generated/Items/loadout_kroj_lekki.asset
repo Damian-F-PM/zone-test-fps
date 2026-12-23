@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1d1619502738ac48accfa61348ebf4c, type: 3}
+  m_Name: loadout_kroj_lekki
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.LoadoutDefinition
+  Entries:
+  - Wearable: {fileID: 11400000, guid: af0db925ac3de27409a1b3d878862043, type: 2}
+    Mounts: []
+    Contents: []
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 798dfac6d173ab2459897cb5a9057efb, type: 2}
+    Mounts: []
+    Contents: []
+    Attached: []

@@ -1,0 +1,255 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94e47f6187e09e940bc3e916a68793af, type: 3}
+  m_Name: kroj_zimowy_spodnie
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.ClothingDefinition
+  Id: kroj_zimowy_spodnie
+  DisplayName: "Boj\xF3wki (zimowy)"
+  ShortName: 
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Clothing.Pants
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.7
+  Components: []
+  Coverage:
+  - Zone: 6
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  - Zone: 10
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  - Zone: 11
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  - Zone: 12
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  - Zone: 13
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  GreyboxColor: {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+  Model: {fileID: 3029386066911707045, guid: fac2a277ef0dbff4b903f2313aee4654, type: 3}
+  MolleGrids: []
+  AttachPoints: []
+  Bulk:
+    Back: 0
+    Front: 0
+    Side: 0
+    Top: 0
+  LayerRank: 0
+  LayerData:
+    HeightMap: {fileID: 0}
+    BodyMask: {fileID: 2800000, guid: c5d188f6faeac064da6c8c1922e123b0, type: 3}
+    BodyUvChannel: 2
+    Cloth: 1
+    Open:
+      Shape: rozwarcie
+      ReplacesShapes:
+      - rozpieta
+      HeightMap: {fileID: 0}
+      BodyMask: {fileID: 0}
+      BodyUvChannel: 3
+  Correctives: []
+  Wrinkles:
+    NormalMap: {fileID: 0}
+    Mask: {fileID: 0}
+    FabricMap: {fileID: 0}
+    Material: {fileID: 0}
+    Entries: []
+  PieceColors:
+  - Mesh: Zimowy_BDU
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+  - Mesh: Zimowy_BDU_Cargo_R
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+  - Mesh: Zimowy_BDU_Knee_R
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+  - Mesh: Zimowy_BDU_Cargo_L
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+  - Mesh: Zimowy_BDU_Knee_L
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+  - Mesh: Zimowy_BDU_BeltLoop_01
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+  - Mesh: Zimowy_BDU_BeltLoop_02
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+  - Mesh: Zimowy_BDU_BeltLoop_03
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+  - Mesh: Zimowy_BDU_BeltLoop_04
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+  - Mesh: Zimowy_BDU_BeltLoop_05
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+  - Mesh: Zimowy_BDU_BeltLoop_06
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+  - Mesh: Zimowy_BDU_BeltLoop_07
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+  - Mesh: Zimowy_BDU_Fly
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+    - {r: 0.15885067, g: 0.1563668, b: 0.15594882, a: 1}
+  - Mesh: Zimowy_BDU_Hip_R
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+    - {r: 0.15885067, g: 0.1563668, b: 0.15594882, a: 1}
+  - Mesh: Zimowy_BDU_Rear_R
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+    - {r: 0.15885067, g: 0.1563668, b: 0.15594882, a: 1}
+  - Mesh: Zimowy_BDU_Hip_L
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+    - {r: 0.15885067, g: 0.1563668, b: 0.15594882, a: 1}
+  - Mesh: Zimowy_BDU_Rear_L
+    Slots:
+    - {r: 0.34919015, g: 0.35749114, b: 0.32272607, a: 1}
+    - {r: 0.24855617, g: 0.25254273, b: 0.22376978, a: 1}
+    - {r: 0.41659877, g: 0.41332597, b: 0.3958812, a: 1}
+    - {r: 0.15885067, g: 0.1563668, b: 0.15594882, a: 1}
+  ClothMaterial: {fileID: 2100000, guid: 099e06e4b04f1d640af258a46c90dfe2, type: 2}
+  DetailMaterial: {fileID: 2100000, guid: bce4efa82884e814989d15964a38cf00, type: 2}
+  IntegratedPockets:
+  - Id: hip_left
+    DisplayName: "Kiesze\u0144 biodrowa lewa"
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 6
+    LocalOffset: {x: -0.17, y: 0.03, z: 0.04}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
+    AttachNoise: 0
+    AttachDropChance: 0
+    Entries: []
+  - Id: hip_right
+    DisplayName: "Kiesze\u0144 biodrowa prawa"
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 6
+    LocalOffset: {x: 0.17, y: 0.03, z: 0.04}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
+    AttachNoise: 0
+    AttachDropChance: 0
+    Entries: []
+  - Id: ifak
+    DisplayName: Cargo lewe udo (IFAK)
+    Grid: {x: 2, y: 2}
+    Accepts:
+      Any:
+      - Consumable.Medical
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 10
+    LocalOffset: {x: -0.12, y: -0.24, z: 0.02}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
+    AttachNoise: 0
+    AttachDropChance: 0
+    Entries: []
+  - Id: cargo_right
+    DisplayName: Cargo prawe udo
+    Grid: {x: 2, y: 1}
+    Accepts:
+      Any: []
+      None: []
+    AllowRotation: 1
+    Packing: []
+    Access: 0
+    Zone: 11
+    LocalOffset: {x: 0.12, y: -0.24, z: 0.02}
+    Mount: 0
+    MaxSlots: 0
+    Outward: {x: 0, y: 0, z: 1}
+    AttachUpright: 0
+    AttachNoise: 0
+    AttachDropChance: 0
+    Entries: []
+  Category: "Nowy kr\xF3j"
+  Drapes: []
+  Parts: []
+  references:
+    version: 2
+    RefIds: []

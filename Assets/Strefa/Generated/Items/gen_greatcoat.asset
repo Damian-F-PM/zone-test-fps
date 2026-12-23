@@ -70,6 +70,7 @@ MonoBehaviour:
     HeightMap: {fileID: 2800000, guid: aba354090d4f49619639419235a38a79, type: 3}
     BodyMask: {fileID: 2800000, guid: a826192a8db74e359a492b5f8f0ac157, type: 3}
     BodyUvChannel: 2
+    Cloth: 0
     Open:
       Shape: rozwarcie
       ReplacesShapes:
@@ -137,6 +138,9 @@ MonoBehaviour:
       BonesRight: 0e00000010000000i
       Angle0: 40
       Angle1: 150
+  PieceColors: []
+  ClothMaterial: {fileID: 0}
+  DetailMaterial: {fileID: 0}
   IntegratedPockets: []
   Category: Warstwy (generator)
   Drapes: []
