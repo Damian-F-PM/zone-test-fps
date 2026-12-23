@@ -126,6 +126,8 @@ namespace Strefa.Editor.Building
 
             // Skręt ramion po solverach (siatka przedramienia idzie za skrętem dłoni).
             MannequinBuilder.AddArmTwist(player);
+            // Kości rękawu: połowa wychylenia ramienia (okrycia mają na nich wagi pod pachą); po skręcie, przed korektami szpeju.
+            MannequinBuilder.AddSleeveRoots(player);
 
             var solver = player.AddComponent<FirstPersonBodySolver>();
             solver.ConfigurePoints(look, handler, camGo.transform, eye, pocket, rightHint, leftHint, leftRest);
