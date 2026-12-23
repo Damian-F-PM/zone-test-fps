@@ -63,6 +63,7 @@ namespace Strefa.Inventory
         public void UpdateCorrectives()
         {
             if (animator == null) return;
+            UpdateGarmentShapes();
             var root = animator.transform;
             foreach (var v in _visuals.Values)
                 foreach (var b in v.Correctives)

@@ -30,6 +30,16 @@ namespace Strefa.Editor.Building
             return material;
         }
 
+        /// <summary>Tkanina ubrań z wtyczki kroju: matowa; główne siatki dwustronne (widać spód mankietu i dołu kurtki), detale nie. Kolor daje gra.</summary>
+        public static Material GetOrCreateCloth(bool twoSided)
+        {
+            var material = GetOrCreate(twoSided ? "Greybox_Tkanina" : "Greybox_TkaninaDetal", Color.white);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0.12f);
+            if (material.HasProperty("_Cull")) material.SetFloat("_Cull", (float)(twoSided ? UnityEngine.Rendering.CullMode.Off : UnityEngine.Rendering.CullMode.Back));
+            material.doubleSidedGI = twoSided;
+            return material;
+        }
+
         /// <summary>URP Lit, a gdy URP nie jest dostępny, shader zastępczy (żeby nic nie było różowe).</summary>
         private static Shader FindShader()
         {

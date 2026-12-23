@@ -21,6 +21,8 @@ namespace Strefa.Inventory.Layers
         public readonly bool[] Present;
         public readonly UvGrid Mask;
         public readonly bool[] Covers;
+        /// <summary>Gdzie rzecz chowa ubrania pod sobą (G maski: szerszy margines przy brzegach niż dla skóry). Stare maski: to samo co skóra.</summary>
+        public readonly bool[] CoversClothes;
         /// <summary>Grubość materiału (m): spód rzeczy leży na wysokości <see cref="Top"/> − grubość.</summary>
         public readonly float Thickness;
 
@@ -28,20 +30,20 @@ namespace Strefa.Inventory.Layers
         public bool HasMask => Covers != null;
 
         public LayerField(UvGrid heights, float[] top, float[] under, bool[] present, UvGrid mask = default, bool[] covers = null,
-            float thickness = DefaultThickness)
+            float thickness = DefaultThickness, bool[] coversClothes = null)
         {
-            Heights = heights; Top = top; Under = under; Present = present; Mask = mask; Covers = covers; Thickness = thickness;
+            Heights = heights; Top = top; Under = under; Present = present; Mask = mask; Covers = covers; CoversClothes = coversClothes ?? covers; Thickness = thickness;
         }
 
         /// <summary>
-        /// Z pikseli RGBA (4 bajty na teksel, wiersz 0 = v 0): mapa wysokości i/lub maska ciała (próg 0,5 kanału R).
+        /// Z pikseli RGBA (4 bajty na teksel, wiersz 0 = v 0): mapa wysokości i/lub maska ciała (próg 0,5; R chowa skórę, G ubrania pod spodem).
         /// </summary>
         public static LayerField FromPixels(int heightWidth, int heightHeight, byte[] heightRgba, int maskWidth = 0, int maskHeight = 0, byte[] maskRgba = null,
             float metersPerLevel = MetersPerLevel, float thickness = DefaultThickness)
         {
             UvGrid hg = default, mg = default;
             float[] top = null, under = null;
-            bool[] present = null, covers = null;
+            bool[] present = null, covers = null, clothes = null;
             if (heightRgba != null && heightRgba.Length >= heightWidth * heightHeight * 4 && heightWidth > 0 && heightHeight > 0)
             {
                 hg = new UvGrid(heightWidth, heightHeight);
@@ -57,9 +59,14 @@ namespace Strefa.Inventory.Layers
             {
                 mg = new UvGrid(maskWidth, maskHeight);
                 covers = new bool[mg.Count];
-                for (int i = 0; i < mg.Count; i++) covers[i] = maskRgba[i * 4] > 127;
+                clothes = new bool[mg.Count];
+                for (int i = 0; i < mg.Count; i++)
+                {
+                    covers[i] = maskRgba[i * 4] > 127;
+                    clothes[i] = maskRgba[i * 4 + 1] > 127;
+                }
             }
-            return new LayerField(hg, top, under, present, mg, covers, thickness);
+            return new LayerField(hg, top, under, present, mg, covers, thickness, clothes);
         }
 
         /// <summary>
@@ -93,5 +100,8 @@ namespace Strefa.Inventory.Layers
 
         /// <summary>Maska ciała zakrywa punkt UV (najbliższy teksel, bez szukania obok: maska ma już margines 3 cm).</summary>
         public bool CoversAt(Vector2 uv) => Covers != null && Covers[Mask.Index(uv)];
+
+        /// <summary>Rzecz chowa w punkcie UV ubrania pod sobą (kanał G maski).</summary>
+        public bool CoversClothesAt(Vector2 uv) => CoversClothes != null && CoversClothes[Mask.Index(uv)];
     }
 }

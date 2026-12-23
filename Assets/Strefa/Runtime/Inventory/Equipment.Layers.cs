@@ -233,12 +233,15 @@ namespace Strefa.Inventory
                     weights[s] = smr.GetBlendShapeWeight(s);
                 }
                 var variant = data.Open != null && data.Open.IsSet ? data.Open : null;
+                bool detail = data.IsDetail(mesh);
                 return new LayerTarget
                 {
                     Renderer = smr, Vertices = mesh.vertices, Triangles = tris, _baseUv = uv, AllTriangles = all.ToArray(),
                     _openUv = variant != null ? BodyUvOf(mesh, variant.BodyUvChannel) : null, _variant = variant,
                     _shapeNames = names, _shapeDeltas = deltas, _baseWeights = weights,
-                    WholeRigid = (mesh.name.Contains("__") || smr.name.Contains("__")) && mesh.vertexCount <= LayerFit.DefaultRigidMaxVertices,
+                    MaskShare = detail ? LayerFit.SmallPartCoveredShare : 0.5f,
+                    RigidMax = data.Cloth && !detail ? 0 : LayerFit.DefaultRigidMaxVertices,
+                    WholeRigid = data.Cloth ? detail : (mesh.name.Contains("__") || smr.name.Contains("__")) && mesh.vertexCount <= LayerFit.DefaultRigidMaxVertices,
                 };
             }
 
@@ -281,6 +284,10 @@ namespace Strefa.Inventory
 
             /// <summary>Osobny obiekt <c>rzecz__część</c> z generatora (ładownica z klapką, pas, doszywka): sztywny w całości.</summary>
             public bool WholeRigid;
+            /// <summary>Do ilu wierzchołków spójny kawałek jest sztywny; 0 = sama tkanina (<see cref="WearableLayerData.Cloth"/>).</summary>
+            public int RigidMax;
+            /// <summary>Od jakiej części wierzchołków pod maską wyższej rzeczy sztywny kawałek znika w całości.</summary>
+            public float MaskShare;
 
             /// <summary>Wypchnięcie (bez ukrywania): nowe położenia wierzchołków, wysokości do podniesienia wierzchu.</summary>
             public LayerFit.Result Move(LayerStack stack, int layer, SkinnedMeshRenderer body, Mesh bodyMesh, BodyNormalAtlas atlas)
@@ -298,7 +305,7 @@ namespace Strefa.Inventory
                 }
                 // Dopasowanie na kształcie, który widać (z kluczami kształtu); do siatki idzie różnica, GPU doda klucze z powrotem.
                 var posed = Posed();
-                var fit = LayerFit.Fit(stack, layer, posed, BodyUv, normalAt, AllTriangles, bodyPointAt: pointAt, hide: false, wholeRigid: WholeRigid);
+                var fit = LayerFit.Fit(stack, layer, posed, BodyUv, normalAt, AllTriangles, RigidMax, bodyPointAt: pointAt, hide: false, wholeRigid: WholeRigid);
                 var mesh = Renderer.sharedMesh;
                 mesh.vertices = ReferenceEquals(posed, Vertices) ? fit.Vertices ?? Vertices : LayerVariants.Unposed(Vertices, posed, fit.Vertices);
                 mesh.RecalculateBounds();
@@ -309,7 +316,7 @@ namespace Strefa.Inventory
             public void Hide(LayerStack stack, int layer, LayerFit.Result fit)
             {
                 if (Renderer == null || Renderer.sharedMesh == null) return;
-                LayerFit.Hide(stack, layer, BodyUv, fit);
+                LayerFit.Hide(stack, layer, BodyUv, fit, MaskShare);
                 var mesh = Renderer.sharedMesh;
                 for (int s = 0; s < Triangles.Length && s < mesh.subMeshCount; s++)
                     mesh.SetTriangles(LayerFit.VisibleTriangles(Triangles[s], fit.Hidden), s);

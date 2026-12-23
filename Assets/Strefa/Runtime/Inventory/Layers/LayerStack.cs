@@ -438,7 +438,7 @@ namespace Strefa.Inventory.Layers
         public bool HiddenAt(int layer, Vector2 uv)
         {
             for (int k = Mathf.Max(0, layer + 1); k < _layers.Count; k++)
-                if (_layers[k] != null && _layers[k].CoversAt(uv)) return true;
+                if (_layers[k] != null && (layer < 0 ? _layers[k].CoversAt(uv) : _layers[k].CoversClothesAt(uv))) return true;
             return false;
         }
 

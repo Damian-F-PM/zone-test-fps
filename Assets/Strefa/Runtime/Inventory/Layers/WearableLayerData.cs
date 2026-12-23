@@ -1,4 +1,5 @@
 using System;
+using Strefa.Inventory.Layers;
 using UnityEngine;
 
 namespace Strefa.Inventory
@@ -17,11 +18,22 @@ namespace Strefa.Inventory
         public Texture2D BodyMask;
         [Tooltip("Kanał UV siatki z UV ciała (generator: UVCiala = kanał 2, po UVMap i Wzor).")]
         public int BodyUvChannel = 2;
+        [Tooltip("Krój z wtyczki: siatki dłuższe niż 30 cm to sama tkanina i chowają się pod wyższą rzeczą wierzchołkami, a krótsze (kieszeń z guzikiem) w całości. " +
+                 "Bez tego lekka siatka swetra liczyłaby się jako sztywny kawałek i znikała cała pod kurtką.")]
+        public bool Cloth;
         [Tooltip("Rozwarcie rozpiętego okrycia nad oporządzeniem (generator: maska_ciala.warianty.rozwarcie). Włącza się samo, " +
                  "gdy pod rzeczą jest pancerz albo oporządzenie: poły szerzej, widać ładownice.")]
         public WearableLayerVariant Open = new WearableLayerVariant();
 
         public bool IsSet => HeightMap != null || BodyMask != null;
+
+        /// <summary>Drobna siatka kroju z wtyczki (kieszeń, łata, szlufka), a nie główna tkanina.</summary>
+        public bool IsDetail(Mesh mesh)
+        {
+            if (!Cloth || mesh == null) return false;
+            var s = mesh.bounds.size;
+            return Mathf.Max(s.x, Mathf.Max(s.y, s.z)) <= LayerFit.LongPart;
+        }
     }
 
     /// <summary>

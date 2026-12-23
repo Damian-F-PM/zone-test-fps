@@ -54,7 +54,8 @@ namespace Strefa.Editor.Building
 
         /// <summary>
         /// Buduje od zera zawsze wszystkie sceny testowe (nowe identyfikatory w scenach i zasobach): TestGym (wszystko naraz),
-        /// Strzelnicę (<see cref="WeaponRangeBuilder"/>), Tor przeszkód (<see cref="ObstacleCourseSceneBuilder"/>) i Przeciwników (<see cref="EnemySceneBuilder"/>).
+        /// Strzelnicę (<see cref="WeaponRangeBuilder"/>), Tor przeszkód (<see cref="ObstacleCourseSceneBuilder"/>), Przeciwników (<see cref="EnemySceneBuilder"/>)
+        /// i Ubrania (<see cref="ClothingSceneBuilder"/>).
         /// Wszystkie składają się z tych samych klocków (<see cref="TestSceneKit"/>), więc budują się razem i nie rozjeżdżają.
         /// </summary>
         public static Scene BuildForced()
@@ -63,6 +64,7 @@ namespace Strefa.Editor.Building
             WeaponRangeBuilder.Build();
             ObstacleCourseSceneBuilder.Build();
             EnemySceneBuilder.Build();
+            ClothingSceneBuilder.Build();
             // Odcisk liczony po budowie: import modeli w trakcie mógł poprawić ich ustawienia.
             File.WriteAllText(FingerprintPath, BuildFingerprint.ComputeFromDisk("Assets/Strefa") + "\n");
             AssetDatabase.ImportAsset(FingerprintPath);
@@ -70,7 +72,7 @@ namespace Strefa.Editor.Building
         }
 
         /// <summary>Wszystkie sceny testowe na dysku (brak którejkolwiek wymusza przebudowę).</summary>
-        public static readonly string[] AllScenePaths = { ScenePath, WeaponRangeBuilder.ScenePath, ObstacleCourseSceneBuilder.ScenePath, EnemySceneBuilder.ScenePath };
+        public static readonly string[] AllScenePaths = { ScenePath, WeaponRangeBuilder.ScenePath, ObstacleCourseSceneBuilder.ScenePath, EnemySceneBuilder.ScenePath, ClothingSceneBuilder.ScenePath };
 
         /// <summary>Sama scena TestGym: wszystkie pokoje testowe, zbrojownia, rusznikarz, strzelnica z panelem strojenia (F1, schowany).</summary>
         private static Scene BuildGym()

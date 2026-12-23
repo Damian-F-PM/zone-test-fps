@@ -61,6 +61,6 @@ namespace Strefa.Inventory
         }
 
         /// <summary>Klucze korekcyjne nie wchodzą do dopasowania warstw (zmieniają się co klatkę).</summary>
-        public static bool IsCorrective(string shape) => shape != null && shape.StartsWith("korekta_");
+        public static bool IsCorrective(string shape) => shape != null && (shape.StartsWith("korekta_") || GarmentCorrectives.TryParse(shape, out _));
     }
 }

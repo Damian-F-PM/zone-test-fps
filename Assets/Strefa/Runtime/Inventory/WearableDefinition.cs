@@ -4,6 +4,14 @@ using UnityEngine;
 
 namespace Strefa.Inventory
 {
+    /// <summary>Kolory slotów jednej siatki modelu (opis .ubranie.json, sekcja kolory).</summary>
+    [Serializable]
+    public sealed class PieceColors
+    {
+        public string Mesh;
+        public List<Color> Slots = new List<Color>();
+    }
+
     /// <summary>Element zakładany na rig: zajmuje strefy na warstwach i może mieć kieszenie.</summary>
     public abstract class WearableDefinition : ItemDefinition
     {
@@ -31,6 +39,20 @@ namespace Strefa.Inventory
         [Tooltip("Fałdy w ruchu (generator, sekcja normalne): normal mapa, maska stref i mapy zmarszczek pozy; materiał slotu " +
                  "tkaniny z shaderem Strefa/Ubranie, wagi co klatkę z kątów stawów (ClothWrinkles).")]
         public WrinkleMaps Wrinkles = new WrinkleMaps();
+
+        [Tooltip("Kolory slotów materiałów poszczególnych siatek (wtyczka kroju: szwy, brzegi, guziki). Puste: odcienie koloru tkaniny z GearModel.")]
+        public List<PieceColors> PieceColors = new List<PieceColors>();
+        [Tooltip("Materiał siatek zamiast greyboxu gracza (tkanina: matowa, dwustronna, żeby było widać spód kołnierza i mankietów).")]
+        public Material ClothMaterial;
+        [Tooltip("Jak wyżej, dla drobnych siatek leżących na tkaninie (kieszenie, łaty): jednostronny, bez własnego cienia, bo prześwitywałyby.")]
+        public Material DetailMaterial;
+
+        /// <summary>Kolor slotu <paramref name="slot"/> siatki o nazwie <paramref name="mesh"/>.</summary>
+        public Color ColorOf(string mesh, int slot)
+        {
+            var piece = PieceColors?.Find(p => p.Mesh == mesh);
+            return piece != null && slot < piece.Slots.Count ? piece.Slots[slot] : GearModel.SlotColor(GreyboxColor, slot);
+        }
 
         /// <summary>Kieszenie, które element ma od razu (wszyte lub komory). Sloty montażowe osobno.</summary>
         public abstract IEnumerable<PocketSpec> BuiltInPockets();

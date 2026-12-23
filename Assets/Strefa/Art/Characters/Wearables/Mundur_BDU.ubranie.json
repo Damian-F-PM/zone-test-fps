@@ -1,0 +1,468 @@
+{
+  "preset": {
+    "segments": 20,
+    "waist_z": 1.1,
+    "cargo_z": 0.688,
+    "calf_multiplier": 1.6,
+    "disabled": [],
+    "hem": "straight",
+    "cut": {
+      "step": 0.02,
+      "hem_z": 0.1,
+      "thigh_width": 0.33,
+      "knee_width": 0.262,
+      "hem_width": 0.225,
+      "straight": 0.9,
+      "hang": 1.0,
+      "seat": 0.8,
+      "clearance": 0.01,
+      "hip_ease": 0.024,
+      "waist_ease": 0.009,
+      "cuff_height": 0.03,
+      "cuff_thickness": 0.003,
+      "knee_bulge": 0.006
+    },
+    "folds": {
+      "seed": 124,
+      "strength": 1.4
+    },
+    "uklad": {
+      "extra": 0.03,
+      "frames": 45,
+      "strength": 0.85,
+      "stiffness": 12.0,
+      "bending": 0.35
+    },
+    "ukladaj": true
+  },
+  "body_uv_channel": 2,
+  "mask": "Mundur_BDU.maska.png",
+  "kolory": [
+    {
+      "siatka": "Mundur_BDU",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Cargo_R",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Knee_R",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Cargo_L",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Knee_L",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_BeltLoop_01",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_BeltLoop_02",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_BeltLoop_03",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_BeltLoop_04",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_BeltLoop_05",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_BeltLoop_06",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_BeltLoop_07",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Fly",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13,
+        0.031,
+        0.035,
+        0.021
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Hip_R",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13,
+        0.031,
+        0.035,
+        0.021
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Rear_R",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13,
+        0.031,
+        0.035,
+        0.021
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Hip_L",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13,
+        0.031,
+        0.035,
+        0.021
+      ]
+    },
+    {
+      "siatka": "Mundur_BDU_Rear_L",
+      "sloty": [
+        0.143,
+        0.174,
+        0.085,
+        0.072,
+        0.086,
+        0.041,
+        0.207,
+        0.236,
+        0.13,
+        0.031,
+        0.035,
+        0.021
+      ]
+    }
+  ],
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "UpperChest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "LeftThumbProximal",
+    "LeftThumbIntermediate",
+    "LeftThumbDistal",
+    "LeftIndexProximal",
+    "LeftIndexIntermediate",
+    "LeftIndexDistal",
+    "LeftMiddleProximal",
+    "LeftMiddleIntermediate",
+    "LeftMiddleDistal",
+    "LeftRingProximal",
+    "LeftRingIntermediate",
+    "LeftRingDistal",
+    "LeftLittleProximal",
+    "LeftLittleIntermediate",
+    "LeftLittleDistal",
+    "LeftLowerArmTwist",
+    "LeftUpperArmTwist",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "RightThumbProximal",
+    "RightThumbIntermediate",
+    "RightThumbDistal",
+    "RightIndexProximal",
+    "RightIndexIntermediate",
+    "RightIndexDistal",
+    "RightMiddleProximal",
+    "RightMiddleIntermediate",
+    "RightMiddleDistal",
+    "RightRingProximal",
+    "RightRingIntermediate",
+    "RightRingDistal",
+    "RightLittleProximal",
+    "RightLittleIntermediate",
+    "RightLittleDistal",
+    "RightLowerArmTwist",
+    "RightUpperArmTwist",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes"
+  ],
+  "pieces": {
+    "Mundur_BDU": {
+      "triangles": 2592,
+      "shapes": [
+        "Knee_Right_030",
+        "Knee_Right_060",
+        "Knee_Right_090",
+        "Knee_Right_120",
+        "Knee_Left_030",
+        "Knee_Left_060",
+        "Knee_Left_090",
+        "Knee_Left_120",
+        "Hip_Right_085",
+        "Hip_Left_085",
+        "Hip_Both_085"
+      ]
+    },
+    "Mundur_BDU_Cargo_R": {
+      "triangles": 576,
+      "shapes": [
+        "Knee_Right_030",
+        "Knee_Right_060",
+        "Knee_Right_090",
+        "Knee_Right_120",
+        "Hip_Right_085"
+      ]
+    },
+    "Mundur_BDU_Knee_R": {
+      "triangles": 208,
+      "shapes": [
+        "Knee_Right_030",
+        "Knee_Right_060",
+        "Knee_Right_090",
+        "Knee_Right_120"
+      ]
+    },
+    "Mundur_BDU_Cargo_L": {
+      "triangles": 576,
+      "shapes": [
+        "Knee_Left_030",
+        "Knee_Left_060",
+        "Knee_Left_090",
+        "Knee_Left_120",
+        "Hip_Left_085"
+      ]
+    },
+    "Mundur_BDU_Knee_L": {
+      "triangles": 208,
+      "shapes": [
+        "Knee_Left_030",
+        "Knee_Left_060",
+        "Knee_Left_090",
+        "Knee_Left_120"
+      ]
+    },
+    "Mundur_BDU_BeltLoop_01": {
+      "triangles": 44,
+      "shapes": [
+        "Hip_Right_085",
+        "Hip_Both_085"
+      ]
+    },
+    "Mundur_BDU_BeltLoop_02": {
+      "triangles": 44,
+      "shapes": [
+        "Hip_Right_085"
+      ]
+    },
+    "Mundur_BDU_BeltLoop_03": {
+      "triangles": 44,
+      "shapes": [
+        "Hip_Right_085"
+      ]
+    },
+    "Mundur_BDU_BeltLoop_04": {
+      "triangles": 44,
+      "shapes": []
+    },
+    "Mundur_BDU_BeltLoop_05": {
+      "triangles": 44,
+      "shapes": [
+        "Hip_Left_085"
+      ]
+    },
+    "Mundur_BDU_BeltLoop_06": {
+      "triangles": 44,
+      "shapes": [
+        "Hip_Left_085"
+      ]
+    },
+    "Mundur_BDU_BeltLoop_07": {
+      "triangles": 44,
+      "shapes": [
+        "Hip_Left_085",
+        "Hip_Both_085"
+      ]
+    },
+    "Mundur_BDU_Fly": {
+      "triangles": 146,
+      "shapes": [
+        "Hip_Right_085",
+        "Hip_Left_085",
+        "Hip_Both_085"
+      ]
+    },
+    "Mundur_BDU_Hip_R": {
+      "triangles": 100,
+      "shapes": [
+        "Hip_Right_085"
+      ]
+    },
+    "Mundur_BDU_Rear_R": {
+      "triangles": 154,
+      "shapes": [
+        "Hip_Right_085"
+      ]
+    },
+    "Mundur_BDU_Hip_L": {
+      "triangles": 100,
+      "shapes": [
+        "Hip_Left_085"
+      ]
+    },
+    "Mundur_BDU_Rear_L": {
+      "triangles": 154,
+      "shapes": [
+        "Hip_Left_085"
+      ]
+    }
+  }
+}

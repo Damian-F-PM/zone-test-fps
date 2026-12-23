@@ -98,6 +98,19 @@ obiekty, tylne ściany niewidoczne jak w Unity), przesunięcia i maski policzone
 - Spodnie bojówki (`pants_cargo`) od 17.12 mają model z generatora `Gen_Spodnie` (generator 0.8.0, preset bojówki, eksport 16.12)
   zamiast starej powłoki `Clothing_PantsCargo`, która nie miała maski ciała, więc skóra nóg przebijała w ruchu (`ItemCatalogBuilder.UseGeneratorModel`).
 
+## Ubrania z wtyczki kroju
+Spodnie, sweter i kurtka z wtyczki do Blendera (repo `nowy_generator_ubran`), po trzy na komplet: `Lekki`, `Mundur`, `Zimowy`
+(`ItemCatalogBuilder.CutOutfits`, w lustrze „Nowy krój”). Scena do oglądania: `Ubrania` (`sceny-testowe.md`).
+
+- **Klucze korekcyjne** barków, łokci, bioder i kolan rozpoznaje się po nazwie w siatce (`Knee_Left_060`, `Arm_Right_Down`, `Hip_Both_085`);
+  wagi co klatkę z kątów stawów, tymi samymi wzorami co w Blenderze (`GarmentCorrectives`, `Equipment.GarmentShapes.cs`).
+- **Maska** `<nazwa>.maska.png`: R chowa skórę, G chowa niższe ubrania. G ma szerszy margines przy brzegach, żeby spod kurtki nie znikał sweter
+  widoczny w wycięciu kołnierza. Stare maski mają oba kanały równe, więc działają jak dotąd.
+- **`WearableLayerData.Cloth`**: długie siatki to tkanina i chowają się wierzchołkami, siatki do 30 cm (kieszeń, łata, guzik) znikają w całości od 25% pod maską.
+- **Kolory** szwów, brzegów i guzików z sekcji `kolory` w `.ubranie.json`; tkanina matowa i dwustronna (`Greybox_Tkanina`), detale jednostronne.
+- Rzecz z maską ciała rzuca cień (dawniej ubrana postać rzucała tylko cień dłoni i stóp).
+- Brak mapy wysokości: kamizelka i szelki nie podnoszą się na nową kurtkę i mogą się w nią wcinać.
+
 ## Kluczowe klasy
 `LayerOrder`, `LayerVariants`, `ArmCorrectives`, `Equipment.Correctives.cs`, `WornSet` (`Layered`, `MoveLayer`, `CycleInward`, `RankOf`, `AlwaysLast`), `LayerField`, `LayerStack`,
 `BodyNormalAtlas` (normalne ciała w UV, 256²), `LayerFit`, `Equipment.Layers.cs` (`RefitLayers`, `LayerTarget`),

@@ -20,6 +20,9 @@ namespace Strefa.Editor.Inventory
         /// <summary>Zestawy przeciwników (manekiny na podwórku): bandyta, żołnierz, z plecakiem.</summary>
         public readonly List<LoadoutDefinition> EnemyLoadouts = new List<LoadoutDefinition>();
 
+        /// <summary>Komplety z wtyczki kroju dla manekinów sceny Ubrania, w kolejności <see cref="ItemCatalogBuilder.Outfits"/>.</summary>
+        public readonly List<LoadoutDefinition> OutfitLoadouts = new List<LoadoutDefinition>();
+
         public LoadoutDefinition EnemyLoadout(string id) => EnemyLoadouts.Find(l => l != null && l.name == id);
         public readonly List<ItemDefinition> Items = new List<ItemDefinition>();
 
@@ -38,6 +41,7 @@ namespace Strefa.Editor.Inventory
             yield return BallisticProtection;
             if (Loadout != null) yield return Loadout;
             foreach (var l in EnemyLoadouts) yield return l;
+            foreach (var l in OutfitLoadouts) yield return l;
             foreach (var i in Items) yield return i;
         }
     }
@@ -460,6 +464,7 @@ namespace Strefa.Editor.Inventory
             mounts.Add(new LoadoutDefinition.Mount { SlotId = "side_right@0,0", Pouch = small });
 
             EnemyGear(c);
+            CutOutfits(c);
             return c;
         }
 
@@ -832,6 +837,78 @@ namespace Strefa.Editor.Inventory
             };
         }
 
+        /// <summary>Kategoria w lustrze ubrań z wtyczki kroju do Blendera.</summary>
+        public const string CutCategory = "Nowy krój";
+
+        /// <summary>Komplet z wtyczki kroju: przedrostek plików w Art/Characters/Wearables, nazwa i co nosi manekin.</summary>
+        public readonly struct Outfit
+        {
+            public readonly string Key, Name;
+            public readonly bool WearsJacket;
+
+            public Outfit(string key, string name, bool wearsJacket) { Key = key; Name = name; WearsJacket = wearsJacket; }
+
+            public string Id(string piece) => $"kroj_{Key.ToLowerInvariant()}_{piece}";
+            public string Loadout => $"loadout_kroj_{Key.ToLowerInvariant()}";
+        }
+
+        public static readonly Outfit[] Outfits =
+        {
+            new Outfit("Lekki", "dopasowany", false),
+            new Outfit("Mundur", "mundur polowy", true),
+            new Outfit("Zimowy", "zimowy", true),
+        };
+
+        /// <summary>
+        /// Spodnie, sweter i kurtka z wtyczki kroju (repo nowy_generator_ubran, „Eksportuj do gry”): FBX z kluczami korekcyjnymi
+        /// i maska (R chowa skórę, G ubrania pod spodem). Bez mapy wysokości: szpej nie podnosi się na kurtkę.
+        /// </summary>
+        private static void CutOutfits(ItemCatalog c)
+        {
+            var torso = new[] { BodyZone.Chest, BodyZone.Abdomen, BodyZone.Back, BodyZone.LeftArm, BodyZone.RightArm };
+            ClothingDefinition Piece(string id, string name, string model, float mass, string tag)
+            {
+                var d = Item<ClothingDefinition>(c, id, name, 2, 2, mass, tag);
+                d.Category = CutCategory;
+                d.PieceColors = ReadPieceColors($"{Strefa.Editor.Building.WearableModelBinder.SourceFolder}{model}.ubranie.json");
+                if (d.PieceColors.Count > 0 && d.PieceColors[0].Slots.Count > 0) d.GreyboxColor = d.PieceColors[0].Slots[0];
+                d.ClothMaterial = _saveAssets ? Strefa.Editor.Building.MaterialLibrary.GetOrCreateCloth(true) : null;
+                d.DetailMaterial = _saveAssets ? Strefa.Editor.Building.MaterialLibrary.GetOrCreateCloth(false) : null;
+                UseGeneratorModel(d, model, d.GreyboxColor);
+                d.LayerData.Cloth = true;
+                return d;
+            }
+            c.OutfitLoadouts.Clear();
+            foreach (var o in Outfits)
+            {
+                var trousers = Piece(o.Id("spodnie"), $"Bojówki ({o.Name})", $"{o.Key}_BDU", 0.7f, "Clothing.Pants");
+                trousers.Coverage = Legs(c, WearLayer.Clothing, 1f);
+                trousers.IntegratedPockets = new List<PocketSpec>
+                {
+                    new PocketSpec("hip_left", "Kieszeń biodrowa lewa", 2, 1).At(BodyZone.Hips, -0.17f, 0.03f, 0.04f),
+                    new PocketSpec("hip_right", "Kieszeń biodrowa prawa", 2, 1).At(BodyZone.Hips, 0.17f, 0.03f, 0.04f),
+                    new PocketSpec(InventoryLines.IfakPocketId, "Cargo lewe udo (IFAK)", 2, 2).WithAccepts(TagFilter.Of("Consumable.Medical")).At(BodyZone.LeftThigh, -0.12f, -0.24f, 0.02f),
+                    new PocketSpec("cargo_right", "Cargo prawe udo", 2, 1).At(BodyZone.RightThigh, 0.12f, -0.24f, 0.02f),
+                };
+                var sweater = Piece(o.Id("sweter"), $"Sweter ({o.Name})", $"{o.Key}_Sweter", 0.6f, "Clothing.Shirt");
+                sweater.Coverage = torso.Select(z => Zone(c, z, WearLayer.Clothing, 2f)).ToList();
+                sweater.IntegratedPockets = new List<PocketSpec>();
+                var jacket = Piece(o.Id("kurtka"), $"Kurtka polowa ({o.Name})", $"{o.Key}_Kurtka", 1.2f, "Clothing.Jacket");
+                jacket.Coverage = torso.Select(z => Zone(c, z, WearLayer.Outer, 2f)).ToList();
+                jacket.IntegratedPockets = new List<PocketSpec>
+                {
+                    new PocketSpec("lower_left", "Kieszeń dolna lewa", 2, 1).At(BodyZone.Abdomen, -0.12f, -0.08f, 0.17f),
+                    new PocketSpec("lower_right", "Kieszeń dolna prawa", 2, 1).At(BodyZone.Abdomen, 0.12f, -0.08f, 0.17f),
+                    new PocketSpec("chest_left", "Kieszeń na piersi lewa", 1, 1).At(BodyZone.Chest, -0.09f, 0.08f, 0.16f),
+                    new PocketSpec("chest_right", "Kieszeń na piersi prawa", 1, 1).At(BodyZone.Chest, 0.09f, 0.08f, 0.16f),
+                };
+                var set = Make<LoadoutDefinition>(o.Loadout);
+                set.Entries = new List<LoadoutDefinition.Entry> { Entry(trousers), Entry(sweater) };
+                if (o.WearsJacket) set.Entries.Add(Entry(jacket));
+                c.OutfitLoadouts.Add(set);
+            }
+        }
+
         /// <summary>
         /// Model z generatora ubrań (Art/Characters/Wearables/&lt;model&gt;.*): FBX, mapy warstw (wysokość, maska ciała: gra chowa
         /// pod rzeczą ciało i niższe warstwy), rozwarcie, klucze korekcyjne rąk i mapy zmarszczek (sekcje opisu .ubranie.json).
@@ -855,6 +932,26 @@ namespace Strefa.Editor.Inventory
             };
             d.Correctives = Correctives($"{folder}{model}.ubranie.json");
             d.Wrinkles = ReadWrinkleMaps($"{folder}{model}.ubranie.json", folder, model, color);
+        }
+
+        [System.Serializable] private class KoloryOpisJson { public List<KolorJson> kolory; }
+        [System.Serializable] private class KolorJson { public string siatka; public float[] sloty; }
+
+        /// <summary>Kolory slotów każdej siatki z opisu wtyczki kroju (liniowe trójki RGB jak w Blenderze → kolory Unity).</summary>
+        private static List<PieceColors> ReadPieceColors(string jsonPath)
+        {
+            var result = new List<PieceColors>();
+            if (!File.Exists(jsonPath)) return result;
+            var opis = JsonUtility.FromJson<KoloryOpisJson>(File.ReadAllText(jsonPath));
+            if (opis?.kolory == null) return result;
+            foreach (var k in opis.kolory)
+            {
+                var piece = new PieceColors { Mesh = k.siatka };
+                for (int i = 0; k.sloty != null && i + 2 < k.sloty.Length; i += 3)
+                    piece.Slots.Add(new Color(k.sloty[i], k.sloty[i + 1], k.sloty[i + 2]).gamma);
+                result.Add(piece);
+            }
+            return result;
         }
 
         [System.Serializable] private class OpisJson { public KorektyJson korekty; }

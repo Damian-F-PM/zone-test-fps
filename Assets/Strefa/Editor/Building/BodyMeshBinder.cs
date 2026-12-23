@@ -260,13 +260,17 @@ namespace Strefa.Editor.Building
                         yield return Matrix4x4.Scale(new Vector3(mirror, 1f, 1f)) * Matrix4x4.Rotate(Quaternion.Euler(0f, yaw, 0f) * up);
         }
 
-        private static Mesh SaveMesh(Mesh mesh)
+        /// <summary>Zapisuje siatkę w Generated; istniejący plik nadpisuje w miejscu (GUID zostaje, więc sceny i prefaby trzymają odwołania).</summary>
+        public static Mesh SaveMesh(Mesh mesh)
         {
             Directory.CreateDirectory(GeneratedFolder);
             string path = $"{GeneratedFolder}/{mesh.name}.asset";
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing != null)
             {
+                // Bez czyszczenia siatka z wagami kości o tej samej liczbie wierzchołków dostaje nowe trójkąty, a zostaje przy starych
+                // wierzchołkach (podarte detale po podmianie FBX).
+                existing.Clear(false);
                 EditorUtility.CopySerialized(mesh, existing);
                 Object.DestroyImmediate(mesh);
                 EditorUtility.SetDirty(existing);

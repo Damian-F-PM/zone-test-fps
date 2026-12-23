@@ -200,7 +200,7 @@ namespace Strefa.Inventory.Layers
         /// w całości, gdy ukryta jest większość jego wierzchołków albo (z wysokościami) gdy prawie cały leży pod wierzchem
         /// wyższej rzeczy (ładownica pod połą rozpiętej kurtki, gdzie kurtka nie dotyka ciała i nie ma maski).
         /// </summary>
-        public static void Hide(LayerStack stack, int layer, IReadOnlyList<Vector2> bodyUv, Result result)
+        public static void Hide(LayerStack stack, int layer, IReadOnlyList<Vector2> bodyUv, Result result, float maskShare = 0.5f)
         {
             if (stack == null || bodyUv == null || result == null) return;
             int n = bodyUv.Count;
@@ -238,7 +238,7 @@ namespace Strefa.Inventory.Layers
                     float share = result.WholeRigid ? (flat ? FlattenCoveredShare : WholeRigidCoveredShare) : (flat ? WholeRigidCoveredShare : RigidCoveredShare);
                     // Mały kawałek (klamra) pod nieruchomą połą chowa się już przy ćwierci pod nią (inaczej przebijał połę).
                     float fixedShare = fixedCover > 0 && Extent(result, part) < SmallPart ? SmallPartCoveredShare : share;
-                    bool all = h * 2 > part.Count || (known > 0 && covered >= share * part.Count) || fixedCover >= fixedShare * part.Count;
+                    bool all = h > maskShare * part.Count || (known > 0 && covered >= share * part.Count) || fixedCover >= fixedShare * part.Count;
                     foreach (int i in part) hidden[i] = all;
                 }
             // Nakładanie: miękki szpej (panele, taśmy, klamry na nich) pod nieruchomą połą chowa się wierzchołkami; sztywne

@@ -137,9 +137,13 @@ namespace Strefa.Inventory
             /// <summary>Mapy zmarszczek (generator, sekcja normalne): wagi shadera ustawiane co klatkę z kątów stawów.</summary>
             public readonly List<WrinkleBinding> Wrinkles = new List<WrinkleBinding>();
 
+            /// <summary>Klucze korekcyjne z wtyczki kroju (barki, łokcie, biodra, kolana): ustawiane co klatkę z kątów stawów.</summary>
+            public readonly List<GarmentBinding> Garments = new List<GarmentBinding>();
+
             public void Destroy()
             {
                 Fits.Clear();
+                Garments.Clear();
                 Correctives.Clear();
                 Wrinkles.Clear();
                 foreach (var p in Parts)
@@ -189,6 +193,7 @@ namespace Strefa.Inventory
             foreach (var smr in surfaces) visual.Parts.Add(smr.gameObject);
             BindCorrectives(def, surfaces, visual.Correctives);
             BindWrinkles(def, surfaces, color, visual.Wrinkles);
+            BindGarmentShapes(surfaces, visual.Garments);
             if (def.LayerData != null && def.LayerData.IsSet)
                 foreach (var smr in surfaces)
                 {
@@ -367,14 +372,18 @@ namespace Strefa.Inventory
                 smr.rootBone = source.rootBone != null ? FindDeep(animator.transform, source.rootBone.name) : null;
                 if (smr.rootBone == null) smr.rootBone = bones[0];
                 smr.updateWhenOffscreen = true;
-                smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                bool detail = def.LayerData != null && def.LayerData.IsDetail(source.sharedMesh);
+                // Rzecz z maską chowa ciało pod sobą, więc sama musi rzucać cień (inaczej zostaje cień dłoni i stóp).
+                smr.shadowCastingMode = def.LayerData?.BodyMask != null && !detail ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
                 int slots = GearModel.SlotCount(smr);
                 // Slot 0 (tkanina) rzeczy z normal mapami: materiał Strefa/Ubranie z teksturami rzeczy (Equipment.Wrinkles).
                 var fabric = FabricMaterial(def, source);
-                if (greyboxMaterial != null || fabric != null)
+                var own = detail && def.DetailMaterial != null ? def.DetailMaterial : def.ClothMaterial;
+                var plain = own != null ? own : greyboxMaterial;
+                if (plain != null || fabric != null)
                 {
                     var mats = new Material[slots];
-                    for (int i = 0; i < slots; i++) mats[i] = i == 0 && fabric != null ? fabric : greyboxMaterial != null ? greyboxMaterial : fabric;
+                    for (int i = 0; i < slots; i++) mats[i] = i == 0 && fabric != null ? fabric : plain != null ? plain : fabric;
                     smr.sharedMaterials = mats;
                 }
                 else smr.sharedMaterials = source.sharedMaterials;
@@ -383,7 +392,7 @@ namespace Strefa.Inventory
                 int colored = Mathf.Min(slots, smr.sharedMaterials.Length);
                 for (int i = 0; i < colored; i++)
                 {
-                    var c = GearModel.SlotColor(color, i);
+                    var c = def.ColorOf(source.name, i);
                     _block.Clear();
                     _block.SetColor("_BaseColor", c);
                     _block.SetColor("_Color", c);
