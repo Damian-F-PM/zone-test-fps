@@ -25,6 +25,11 @@ więc ten sam kod daje ten sam wynik, a gracz (składany kodem z kilkudziesięci
 Broń toru przeszkód (`Generated/Weapons/Rifle_M16_TorPrzeszkod.asset`) to kopia strojenia `Rifle_AR15.asset` z jedną
 konfiguracją `preset_m16a2`, odświeżana przy każdej budowie (strojenie AR-15 przechodzi na M16 toru).
 
+## Cienie
+
+`Settings/URP_Pipeline.asset`, wspólne dla wszystkich scen: słońce rzuca cień do 50 m w czterech strefach (kaskadach), mapa 4096, miękkie krawędzie.
+Jedna strefa z mapą 2048 dawała z bliska poszarpane plamki, np. pod dołem kurtki. Gdy zabraknie wydajności: najpierw mapa 2048, potem miękkie cienie.
+
 ## Otwarte kwestie
 
 - Skróty szybkiego dostępu przejdą w osobnym PR (tryb ognia); sceny i napisy celowo ich nie wymieniają.
