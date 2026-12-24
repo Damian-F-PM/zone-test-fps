@@ -882,6 +882,7 @@ namespace Strefa.Editor.Inventory
             foreach (var o in Outfits)
             {
                 var trousers = Piece(o.Id("spodnie"), $"Bojówki ({o.Name})", $"{o.Key}_BDU", 0.7f, "Clothing.Pants");
+                trousers.LayerRank = 1.4f; // pod swetrem także wtedy, gdy zakładane po nim (inaczej maska spodni wycina ściągacz)
                 trousers.Coverage = Legs(c, WearLayer.Clothing, 1f);
                 trousers.IntegratedPockets = new List<PocketSpec>
                 {

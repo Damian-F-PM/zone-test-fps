@@ -30,8 +30,8 @@ namespace Strefa.Tests
         /// Poprawa kroju = obniż próg. 0 skóra, 1 spodnie, 2 sweter, 3 kurtka.
         /// </summary>
         private static readonly int[,] MaxPoking = { { 0, 14, 2, 2 }, { 0, 0, 2, 10 }, { 0, 0, 0, 36 } };
-        /// <summary>Największe wydłużenie krawędzi na warstwę. Kurtka ma duże przez klęk: poła między nogami.</summary>
-        private static readonly float[] MaxStretch = { 0f, 3f, 2.4f, 5.2f };
+        /// <summary>Największe wydłużenie krawędzi na warstwę.</summary>
+        private static readonly float[] MaxStretch = { 0f, 2.9f, 2.3f, 3f };
 
         private sealed class Piece
         {
@@ -62,6 +62,7 @@ namespace Strefa.Tests
             var figures = Object.FindObjectsByType<OutfitPoses>(FindObjectsInactive.Exclude).OrderBy(f => f.name).ToArray();
             Assert.AreEqual(3, figures.Length);
             var pieces = figures.Select(Pieces).ToArray();
+            Assert.AreEqual(2, pieces.Count(p => p.Any(x => x.Layer == 3 && x.Main)), "kurtkę noszą dwie sylwetki");
             var csv = new StringBuilder("sylwetka;poza;para;punkty;przebite;najglebiej_mm\n");
             var errors = new List<string>();
             bool backfaces = Physics.queriesHitBackfaces;

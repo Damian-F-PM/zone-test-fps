@@ -100,6 +100,17 @@ namespace Strefa.Tests
         }
 
         [Test]
+        public void Trousers_GoUnderSweater_EvenWhenPutOnLater()
+        {
+            foreach (var set in ItemCatalogBuilder.Build().OutfitLoadouts)
+            {
+                WearableDefinition trousers = set.Entries[0].Wearable, sweater = set.Entries[1].Wearable;
+                float sweaterRank = WornSet.RankOf(sweater);
+                Assert.Less(LayerOrder.KeyForNew(new[] { (1f, sweaterRank, false) }, WornSet.RankOf(trousers)), 1f, set.name);
+            }
+        }
+
+        [Test]
         public void Figures_ThreeDifferentBodies_OnePerOutfit()
         {
             var figures = ClothingSceneBuilder.Figures;

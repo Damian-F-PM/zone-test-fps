@@ -439,6 +439,7 @@
       "triangles": 114,
       "shapes": [
         "Hip_Right_085",
+        "Hip_Left_085",
         "Hip_Both_085",
         "Arm_Right_Down"
       ]
@@ -461,6 +462,7 @@
     "Lekki_Kurtka_Lower_L": {
       "triangles": 114,
       "shapes": [
+        "Hip_Right_085",
         "Hip_Left_085",
         "Hip_Both_085",
         "Arm_Left_Down"

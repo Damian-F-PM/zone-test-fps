@@ -401,6 +401,7 @@
         "Hip_Both_085",
         "Arm_Right_Down",
         "Arm_Right_Forward",
+        "Elbow_Right_060",
         "Elbow_Right_120",
         "Arm_Left_Down",
         "Arm_Left_Forward",
@@ -439,6 +440,7 @@
       "triangles": 114,
       "shapes": [
         "Hip_Right_085",
+        "Hip_Left_085",
         "Hip_Both_085",
         "Arm_Right_Down"
       ]
@@ -461,6 +463,7 @@
     "Mundur_Kurtka_Lower_L": {
       "triangles": 114,
       "shapes": [
+        "Hip_Right_085",
         "Hip_Left_085",
         "Hip_Both_085",
         "Arm_Left_Down"
