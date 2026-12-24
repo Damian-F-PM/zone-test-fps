@@ -65,7 +65,7 @@ MonoBehaviour:
     Front: 0
     Side: 0
     Top: 0
-  LayerRank: 0
+  LayerRank: 1.4
   LayerData:
     HeightMap: {fileID: 0}
     BodyMask: {fileID: 2800000, guid: 8c46d89dfcede3f40bf314520928e76a, type: 3}
