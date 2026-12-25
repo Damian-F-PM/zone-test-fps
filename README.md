@@ -94,3 +94,11 @@ Notatki techniczne systemów: `docs/design/` (indeks: `docs/design/README.md`). 
 - `docs/design` — krótkie notatki techniczne per system (indeks: `docs/design/README.md`).
 - `docs/superpowers/plans` — plany etapów.
 - `CLAUDE.md` — architektura i zasady pracy dla Claude.
+
+## Ubrania i dźwięk
+
+W scenie `Ubrania` trzy sylwetki korzystają z kompletów Lekki, Mundur i Zimowy oraz wspólnych rękawiczek i butów. W wersji Windows otwórz przymiarkę argumentem `-ubrania`. Bez niego startuje TestGym.
+
+- [Generator Blendera i testy integracyjne](https://github.com/Damian-F-PM/nowy_generator_ubran) korzystają z manekina `ArtSource/Characters/BaseBody_Fitted.blend`. [Opis warstw](docs/design/warstwy.md).
+- [Audio Lab](https://github.com/Damian-F-PM/nowy_generator_ubran/tree/main/AudioLab) eksportuje pięć plików WAV do banku `Assets/Strefa/Art/Audio/ShotLab`. Zachowaj pliki .meta podczas podmiany nagrań. Obecny zestaw demonstracyjny powstał z syntetycznej próbki Sound. WeaponDefinition przechowuje referencje do nagrań, a WeaponShotAudio korzysta z impulsu odrzutu.
+- [Kroki i ambient z bibliotek CC0](docs/design/audio-ruch-CC0.md) działają niezależnie od profili strzałów. FootstepSurface pozwala przypisać rodzaj podłoża do kolidera.
