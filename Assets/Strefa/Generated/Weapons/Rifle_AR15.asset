@@ -86,6 +86,13 @@ MonoBehaviour:
   ZeroDistance: 50
   MaxRange: 300
   FireInterval: 0.1
+  ShotClips:
+  - {fileID: 8300000, guid: d8e51bbc8036468d9e3c035de255f066, type: 3}
+  - {fileID: 8300000, guid: 5b91047fcfb5487aa9988e7663bf7fda, type: 3}
+  - {fileID: 8300000, guid: 41fb15e828ca4482bd79b35adf38b78b, type: 3}
+  SuppressedClip: {fileID: 8300000, guid: 861fb6f586f5439c9c6da170aa43ec32, type: 3}
+  ActionClip: {fileID: 8300000, guid: 87b49e086a8245a0a0793ea0ce07933d, type: 3}
+  ShotVolume: 0.55
   Forcing:
     BulletMass: 4
     MuzzleVelocity: 920

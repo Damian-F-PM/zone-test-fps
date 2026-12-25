@@ -189,6 +189,7 @@ namespace Strefa.Inventory
                 if (pocket != null)
                 {
                     PocketTouched?.Invoke(pocket);
+                    if (touchSound == null) touchSound = Resources.Load<AudioClip>("Strefa/Movement/Cloth/0");
                     if (touchSound != null) AudioSource.PlayClipAtPoint(touchSound, transform.TransformPoint(BodyTouch.PointOf(_touchPoint, stature, touchSettings.GearThickness).point), 0.5f);
                 }
             }

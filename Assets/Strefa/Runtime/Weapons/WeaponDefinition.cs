@@ -86,6 +86,12 @@ namespace Strefa.Weapons
         [Tooltip("Najkrótszy odstęp między strzałami (s). Ogień pojedynczy: jeden strzał na kliknięcie.")]
         public float FireInterval = 0.1f;
 
+        [Header("Audio Lab")]
+        public AudioClip[] ShotClips = Array.Empty<AudioClip>();
+        public AudioClip SuppressedClip;
+        public AudioClip ActionClip;
+        [Range(0f, 1f)] public float ShotVolume = .55f;
+
         [Header("Odrzut: wymuszenie i układ z regulatorami PID")]
         public RecoilForcing Forcing = new RecoilForcing();
         [Tooltip("Ramię podrzutu (m): oś lufy nad punktem podparcia (kolba, przy pistolecie nadgarstek) razem z dźwignią strzelca. Jedna definicja dla całego arsenału, więc wartość pośrednia: 0,12 daje pistoletowi ok. 1°, strzelbie ok. 5°.")]

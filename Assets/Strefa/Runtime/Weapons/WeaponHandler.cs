@@ -144,11 +144,13 @@ namespace Strefa.Weapons
         }
 
         /// <summary>Impuls odrzutu po strzale (wywołuje WeaponShooter).</summary>
-        public void AddRecoil()
+        public void AddRecoil() => AddRecoil(ShotMomentum);
+
+        internal void AddRecoil(float momentum)
         {
             if (weapon == null || weapon.Definition == null) return;
             var def = weapon.Definition;
-            _recoil.Fire(def.Forcing, ShotMomentum, Random.Range(-1f, 1f));
+            _recoil.Fire(def.Forcing, momentum, Random.Range(-1f, 1f));
             LastShotTime = Time.time;
         }
 

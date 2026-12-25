@@ -20,8 +20,8 @@ namespace Strefa.Tests
     public sealed class ClothingPosesTests
     {
         private const string ScenePath = "Assets/Strefa/Scenes/Ubrania.unity";
-        /// <summary>Jak głęboko pod punktem szukać tkaniny, która powinna go zakrywać; płycej niż grubość palca, żeby dłoń przy udzie się nie liczyła.</summary>
-        private const float Reach = 0.01f;
+        // Powyżej 10 mm promień może trafić np. w sąsiedni rękaw. Raportuj te trafienia oddzielnie.
+        private const float Near = 0.01f, Reach = 0.03f;
         /// <summary>Płytsze wystawanie jest niewidoczne z odległości rozmowy.</summary>
         private const float Visible = 0.0015f;
 
@@ -61,9 +61,11 @@ namespace Strefa.Tests
             yield return null;
             var figures = Object.FindObjectsByType<OutfitPoses>(FindObjectsInactive.Exclude).OrderBy(f => f.name).ToArray();
             Assert.AreEqual(3, figures.Length);
+            CollectionAssert.AreEquivalent(new[] { "Sylwetka_Szczupla", "Sylwetka_Przecietna", "Sylwetka_Krepa" }, figures.Select(f => f.name));
+            Assert.GreaterOrEqual(OutfitPoses.All.Length, 7);
+            CollectionAssert.AllItemsAreUnique(OutfitPoses.All.Select(p => p.Name));
             var pieces = figures.Select(Pieces).ToArray();
-            Assert.AreEqual(2, pieces.Count(p => p.Any(x => x.Layer == 3 && x.Main)), "kurtkę noszą dwie sylwetki");
-            var csv = new StringBuilder("sylwetka;poza;para;punkty;przebite;najglebiej_mm\n");
+            var csv = new StringBuilder("sylwetka;poza;para;punkty;przebite;najglebiej_mm;trafienia_10_30_mm;max_10_30_mm;rozciag_promile;max_rozciag\n");
             var errors = new List<string>();
             bool backfaces = Physics.queriesHitBackfaces;
             Physics.queriesHitBackfaces = true;
@@ -78,19 +80,24 @@ namespace Strefa.Tests
                         string where = $"{figures[i].name};{OutfitPoses.All[p].Name}";
                         foreach (var piece in pieces[i]) Bake(piece);
                         Physics.SyncTransforms();
-                        foreach (var outer in pieces[i].Where(x => x.Layer > 0 && x.Main))
+                        foreach (var outer in pieces[i].Where(x => x.Main))
+                        {
+                            var totals = new int[outer.Layer];
                             foreach (var inner in pieces[i].Where(x => x.Layer < outer.Layer))
                             {
-                                var (points, poked, deepest) = Poking(inner, outer);
-                                if (poked > MaxPoking[inner.Layer, outer.Layer])
-                                    errors.Add($"{where}: {inner.Name} wystaje przez {outer.Name} w {poked} punktach, do {deepest * 1000f:0.0} mm");
-                                csv.AppendLine($"{where};{inner.Name}>{outer.Name};{points};{poked};{deepest * 1000f:0.0}");
+                                var (points, poked, deepest, far, farthest) = Poking(inner, outer);
+                                totals[inner.Layer] += poked;
+                                csv.AppendLine($"{where};{inner.Name}>{outer.Name};{points};{poked};{deepest * 1000f:0.0};{far};{farthest * 1000f:0.0};;");
                             }
+                            for (int layer = 0; layer < totals.Length; layer++)
+                                if (totals[layer] > MaxPoking[layer, outer.Layer])
+                                    errors.Add($"{where}: warstwa {layer} wystaje przez {outer.Name} w {totals[layer]} punktach");
+                        }
                         foreach (var cloth in pieces[i].Where(x => x.Layer > 0))
                         {
                             var (share, max) = Stretch(cloth);
                             if (max > MaxStretch[cloth.Layer]) errors.Add($"{where}: {cloth.Name} rozciągnięte {max:0.0} raza");
-                            csv.AppendLine($"{where};rozciag {cloth.Name};{cloth.Baked.vertexCount};{share * 1000f:0};{max:0.00}");
+                            csv.AppendLine($"{where};rozciag {cloth.Name};{cloth.Baked.vertexCount};;;;;{share * 1000f:0};{max:0.00}");
                         }
                     }
                 }
@@ -110,6 +117,8 @@ namespace Strefa.Tests
             foreach (var smr in figure.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 if (!smr.enabled || smr.sharedMesh == null) continue;
+                if (smr.name.StartsWith("kroj_buty_") || smr.name.StartsWith("kroj_rekawiczki_"))
+                    continue; // Hands and feet are separate zones, not bare skin.
                 int layer = smr.name.Contains("_spodnie_") ? 1 : smr.name.Contains("_sweter_") ? 2 : smr.name.Contains("_kurtka_") ? 3 : 0;
                 bool main = layer > 0 && (smr.name.EndsWith("_BDU_Shell") || smr.name.EndsWith("_Sweter_Shell") || smr.name.EndsWith("_Kurtka_Shell"));
                 var go = new GameObject("Przymiarka_" + smr.name);
@@ -119,7 +128,15 @@ namespace Strefa.Tests
                 _made.Add(go); _made.Add(piece.Baked);
                 list.Add(piece);
             }
-            for (int layer = 0; layer <= 2; layer++) Assert.IsTrue(list.Any(p => p.Layer == layer), $"{figure.name}: brak warstwy {layer}");
+            foreach (string prefix in new[] { "kroj_buty_", "kroj_rekawiczki_" })
+                Assert.IsTrue(figure.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r =>
+                    r.enabled && r.name.StartsWith(prefix) && r.sharedMesh != null && r.sharedMesh.vertexCount > 0), figure.name + prefix);
+            Assert.AreEqual(1, list.Count(p => p.Name == "BaseBody"), $"{figure.name}: brak ciała");
+            for (int layer = 1; layer <= 3; layer++)
+            {
+                int expected = layer == 3 && figure.name == "Sylwetka_Szczupla" ? 0 : 1;
+                Assert.AreEqual(expected, list.Count(p => p.Layer == layer && p.Main), $"{figure.name}: główna siatka warstwy {layer}");
+            }
             return list;
         }
 
@@ -129,6 +146,12 @@ namespace Strefa.Tests
         private static void Bake(Piece piece)
         {
             piece.Renderer.BakeMesh(piece.Baked, true);
+            if (piece.Main || piece.Name == "BaseBody")
+            {
+                Assert.IsTrue(piece.Renderer.enabled && piece.Renderer.gameObject.activeInHierarchy, piece.Name);
+                Assert.IsNotEmpty(piece.Baked.triangles, piece.Name);
+                Assert.AreEqual(piece.Baked.vertexCount, piece.Baked.normals.Length, piece.Name);
+            }
             var m = piece.Renderer.transform.localToWorldMatrix;
             piece.Baked.vertices = piece.Baked.vertices.Select(m.MultiplyPoint3x4).ToArray();
             piece.Baked.normals = piece.Baked.normals.Select(n => m.MultiplyVector(n).normalized).ToArray();
@@ -139,20 +162,51 @@ namespace Strefa.Tests
         }
 
         /// <summary>Widoczne punkty niższej warstwy leżące nad wyższą: promień w głąb od punktu trafia w tkaninę, która miała być na wierzchu.</summary>
-        private static (int points, int poked, float deepest) Poking(Piece inner, Piece outer)
+        private static (int points, int poked, float deepest, int far, float farthest) Poking(Piece inner, Piece outer)
         {
             var v = inner.Baked.vertices; var n = inner.Baked.normals;
             var seen = new HashSet<Vector3>();
-            int points = 0, poked = 0; float deepest = 0f;
+            int points = 0, poked = 0, far = 0;
+            float deepest = 0f, farthest = 0f;
             foreach (int i in inner.Baked.triangles)
             {
                 if ((i < inner.Hand.Length && inner.Hand[i]) || !seen.Add(v[i])) continue;
                 points++;
                 if (!outer.Collider.Raycast(new Ray(v[i], -n[i]), out var hit, Reach) || hit.distance < Visible) continue;
+                if (hit.distance > Near)
+                {
+                    if (Vector3.Dot(hit.normal, n[i]) > 0.5f)
+                    {
+                        far++;
+                        farthest = Mathf.Max(farthest, hit.distance);
+                    }
+                    continue;
+                }
                 poked++;
                 deepest = Mathf.Max(deepest, hit.distance);
             }
-            return (points, poked, deepest);
+            return (points, poked, deepest, far, farthest);
+        }
+
+        [Test]
+        public void Poking_SeparatesDeepHitsFromSurfaceContact()
+        {
+            var go = new GameObject("Przymiarka_test");
+            var outside = new Mesh();
+            var inside = new Mesh();
+            _made.Add(go); _made.Add(outside); _made.Add(inside);
+            outside.vertices = new[] { Vector3.zero, Vector3.right, Vector3.up };
+            outside.triangles = new[] { 0, 1, 2 };
+            var collider = go.AddComponent<MeshCollider>();
+            collider.sharedMesh = outside;
+            inside.vertices = new[] { new Vector3(.1f, .1f, .001f), new Vector3(.4f, .1f, .009f), new Vector3(.1f, .4f, .011f) };
+            inside.triangles = new[] { 0, 1, 2 };
+            inside.normals = new[] { Vector3.forward, Vector3.forward, Vector3.forward };
+            var result = Poking(new Piece { Baked = inside, Hand = System.Array.Empty<bool>() }, new Piece { Collider = collider });
+            Assert.AreEqual(3, result.points);
+            Assert.AreEqual(1, result.poked);
+            Assert.AreEqual(1, result.far);
+            Assert.AreEqual(.011f, result.farthest, 1e-5f);
         }
 
         /// <summary>Krawędzie wydłużone ponad dwa razy względem kroju (i o ponad 1 cm): udział i największe wydłużenie.</summary>

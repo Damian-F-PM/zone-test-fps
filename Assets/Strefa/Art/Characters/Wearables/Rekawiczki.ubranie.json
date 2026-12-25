@@ -1,0 +1,116 @@
+{
+  "preset": {
+    "thickness": 0.002,
+    "cuff": 0.045,
+    "pads": true
+  },
+  "body_uv_channel": 2,
+  "mask": "Rekawiczki.maska.png",
+  "kolory": [
+    {
+      "siatka": "Rekawiczki",
+      "sloty": [
+        0.072,
+        0.066,
+        0.052,
+        0.03,
+        0.028,
+        0.024,
+        0.115,
+        0.105,
+        0.082
+      ]
+    },
+    {
+      "siatka": "Rekawiczki.Pasek",
+      "sloty": [
+        0.03,
+        0.028,
+        0.024,
+        0.115,
+        0.105,
+        0.082
+      ]
+    },
+    {
+      "siatka": "Rekawiczki.Wzmocnienia",
+      "sloty": [
+        0.115,
+        0.105,
+        0.082
+      ]
+    }
+  ],
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "UpperChest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "LeftThumbProximal",
+    "LeftThumbIntermediate",
+    "LeftThumbDistal",
+    "LeftIndexProximal",
+    "LeftIndexIntermediate",
+    "LeftIndexDistal",
+    "LeftMiddleProximal",
+    "LeftMiddleIntermediate",
+    "LeftMiddleDistal",
+    "LeftRingProximal",
+    "LeftRingIntermediate",
+    "LeftRingDistal",
+    "LeftLittleProximal",
+    "LeftLittleIntermediate",
+    "LeftLittleDistal",
+    "LeftLowerArmTwist",
+    "LeftUpperArmTwist",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "RightThumbProximal",
+    "RightThumbIntermediate",
+    "RightThumbDistal",
+    "RightIndexProximal",
+    "RightIndexIntermediate",
+    "RightIndexDistal",
+    "RightMiddleProximal",
+    "RightMiddleIntermediate",
+    "RightMiddleDistal",
+    "RightRingProximal",
+    "RightRingIntermediate",
+    "RightRingDistal",
+    "RightLittleProximal",
+    "RightLittleIntermediate",
+    "RightLittleDistal",
+    "RightLowerArmTwist",
+    "RightUpperArmTwist",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes"
+  ],
+  "pieces": {
+    "Rekawiczki": {
+      "triangles": 7112,
+      "shapes": []
+    },
+    "Rekawiczki.Pasek": {
+      "triangles": 308,
+      "shapes": []
+    },
+    "Rekawiczki.Wzmocnienia": {
+      "triangles": 1120,
+      "shapes": []
+    }
+  }
+}

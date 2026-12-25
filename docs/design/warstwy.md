@@ -110,7 +110,7 @@ Spodnie, sweter i kurtka z wtyczki do Blendera (repo `nowy_generator_ubran`), po
 - **Kolory** szwów, brzegów i guzików z sekcji `kolory` w `.ubranie.json`; tkanina matowa i dwustronna (`Greybox_Tkanina`), detale jednostronne.
 - Rzecz z maską ciała rzuca cień (dawniej ubrana postać rzucała tylko cień dłoni i stóp).
 - Spodnie mają rangę 1,4, więc wchodzą pod sweter także wtedy, gdy zakłada się je po nim.
-- **Automatyczna przymiarka** (`ClothingPosesTests`, PlayMode): trzy sylwetki, siedem póz, progi przebić i rozciągnięcia; wyniki w `Logs/przymiarka.csv`.
+- **Automatyczna przymiarka** (`ClothingPosesTests`, PlayMode) wymaga trzech konkretnych sylwetek, co najmniej siedmiu różnych póz, ciała i właściwych powłok ubrań z widocznymi trójkątami. W `Logs/przymiarka.csv` liczy trafienia od 1,5 do 10 mm łącznie dla każdej pary warstw wraz z detalami. Trafienia powyżej 10 do 30 mm przy zbliżonych normalnych zapisuje osobno do oględzin, bo promień może trafić np. w drugi rękaw. Wiersze rozciągnięcia podają promile krawędzi wydłużonych ponad dwukrotnie i największy iloraz długości. Oba pomiary uwzględniają wydłużenie o co najmniej 1 cm.
 - Brak mapy wysokości: kamizelka i szelki nie podnoszą się na nową kurtkę i mogą się w nią wcinać.
 
 ## Kluczowe klasy

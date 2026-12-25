@@ -31,6 +31,7 @@ namespace Strefa.Weapons
         private bool _pressed, _held, _switchMode;
         private MaterialPropertyBlock _markBlock;
 
+        private readonly WeaponShotAudio _audio = new WeaponShotAudio();
         private readonly ShotEvent _shot = new ShotEvent();
 
         /// <summary>Źródło hałasu strzału gracza w <see cref="NoiseBus"/>.</summary>
@@ -166,7 +167,9 @@ namespace Strefa.Weapons
                 DebugOverlay.SetLine("Strzał", $"#{ShotsFired}: pudło");
             }
 
-            handler.AddRecoil();
+            float momentum = handler.ShotMomentum;
+            handler.AddRecoil(momentum);
+            _audio.Play(gameObject, rig, momentum, ShotsFired);
             Flash(rig.Muzzle);
             NoiseBus.Emit(origin, shotNoiseRadius, ShotNoiseSource);
         }

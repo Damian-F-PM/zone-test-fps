@@ -1,0 +1,147 @@
+{
+  "preset": {
+    "height": 0.19,
+    "clearance": 0.006,
+    "sole": 0.022,
+    "laces": true
+  },
+  "body_uv_channel": 2,
+  "mask": "Buty.maska.png",
+  "kolory": [
+    {
+      "siatka": "Buty",
+      "sloty": [
+        0.07,
+        0.046,
+        0.028,
+        0.026,
+        0.025,
+        0.023,
+        0.105,
+        0.072,
+        0.045
+      ]
+    },
+    {
+      "siatka": "Buty.Wzmocnienia",
+      "sloty": [
+        0.07,
+        0.046,
+        0.028,
+        0.105,
+        0.072,
+        0.045
+      ]
+    },
+    {
+      "siatka": "Buty.Podeszwa",
+      "sloty": [
+        0.026,
+        0.025,
+        0.023,
+        0.105,
+        0.072,
+        0.045
+      ]
+    },
+    {
+      "siatka": "Buty.Sznurowadla",
+      "sloty": [
+        0.075,
+        0.066,
+        0.05
+      ]
+    },
+    {
+      "siatka": "Buty.Oczka",
+      "sloty": [
+        0.026,
+        0.025,
+        0.023,
+        0.075,
+        0.066,
+        0.05
+      ]
+    }
+  ],
+  "bones": [
+    "Hips",
+    "Spine",
+    "Chest",
+    "UpperChest",
+    "Neck",
+    "Head",
+    "LeftShoulder",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "LeftThumbProximal",
+    "LeftThumbIntermediate",
+    "LeftThumbDistal",
+    "LeftIndexProximal",
+    "LeftIndexIntermediate",
+    "LeftIndexDistal",
+    "LeftMiddleProximal",
+    "LeftMiddleIntermediate",
+    "LeftMiddleDistal",
+    "LeftRingProximal",
+    "LeftRingIntermediate",
+    "LeftRingDistal",
+    "LeftLittleProximal",
+    "LeftLittleIntermediate",
+    "LeftLittleDistal",
+    "LeftLowerArmTwist",
+    "LeftUpperArmTwist",
+    "RightShoulder",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "RightThumbProximal",
+    "RightThumbIntermediate",
+    "RightThumbDistal",
+    "RightIndexProximal",
+    "RightIndexIntermediate",
+    "RightIndexDistal",
+    "RightMiddleProximal",
+    "RightMiddleIntermediate",
+    "RightMiddleDistal",
+    "RightRingProximal",
+    "RightRingIntermediate",
+    "RightRingDistal",
+    "RightLittleProximal",
+    "RightLittleIntermediate",
+    "RightLittleDistal",
+    "RightLowerArmTwist",
+    "RightUpperArmTwist",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "LeftToes",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot",
+    "RightToes"
+  ],
+  "pieces": {
+    "Buty": {
+      "triangles": 2120,
+      "shapes": []
+    },
+    "Buty.Wzmocnienia": {
+      "triangles": 1208,
+      "shapes": []
+    },
+    "Buty.Podeszwa": {
+      "triangles": 1932,
+      "shapes": []
+    },
+    "Buty.Sznurowadla": {
+      "triangles": 1532,
+      "shapes": []
+    },
+    "Buty.Oczka": {
+      "triangles": 840,
+      "shapes": []
+    }
+  }
+}

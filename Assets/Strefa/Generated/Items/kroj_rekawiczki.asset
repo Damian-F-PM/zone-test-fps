@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94e47f6187e09e940bc3e916a68793af, type: 3}
+  m_Name: kroj_rekawiczki
+  m_EditorClassIdentifier: Strefa.Runtime::Strefa.Inventory.ClothingDefinition
+  Id: kroj_rekawiczki
+  DisplayName: Rękawiczki taktyczne
+  ShortName: 
+  Size: {x: 2, y: 2}
+  MaxStack: 1
+  Tags:
+    tags:
+    - Clothing.Gloves
+  Properties:
+    values:
+    - Property: {fileID: 11400000, guid: 867bca69ed8dfb347b678b5dea44f456, type: 2}
+      Value: 0.15
+  Components: []
+  Coverage:
+  - Zone: 9
+    Layer: 1
+    Properties:
+      values:
+      - Property: {fileID: 11400000, guid: a99822c5c9d1416488232e511ab3715c, type: 2}
+        Value: 1
+  GreyboxColor: {r: 0.29748523, g: 0.28493488, b: 0.25278953, a: 1}
+  Model: {fileID: 5465202852606761057, guid: ae327f9647c77e340a2b4fb99c05da55, type: 3}
+  MolleGrids: []
+  AttachPoints: []
+  Bulk:
+    Back: 0
+    Front: 0
+    Side: 0
+    Top: 0
+  LayerRank: 0
+  LayerData:
+    HeightMap: {fileID: 0}
+    BodyMask: {fileID: 2800000, guid: bb8e76a5ff0424b439660e4df37ab383, type: 3}
+    BodyUvChannel: 2
+    Cloth: 1
+    Open:
+      Shape: rozwarcie
+      ReplacesShapes:
+      - rozpieta
+      HeightMap: {fileID: 0}
+      BodyMask: {fileID: 0}
+      BodyUvChannel: 3
+  Correctives: []
+  Wrinkles:
+    NormalMap: {fileID: 0}
+    Mask: {fileID: 0}
+    FabricMap: {fileID: 0}
+    Material: {fileID: 0}
+    Entries: []
+  PieceColors:
+  - Mesh: Rekawiczki
+    Slots:
+    - {r: 0.29748523, g: 0.28493488, b: 0.25278953, a: 1}
+    - {r: 0.18974826, g: 0.18281263, b: 0.16801828, a: 1}
+    - {r: 0.37342668, g: 0.35749114, b: 0.31711298, a: 1}
+  - Mesh: Rekawiczki.Pasek
+    Slots:
+    - {r: 0.18974826, g: 0.18281263, b: 0.16801828, a: 1}
+    - {r: 0.37342668, g: 0.35749114, b: 0.31711298, a: 1}
+  - Mesh: Rekawiczki.Wzmocnienia
+    Slots:
+    - {r: 0.37342668, g: 0.35749114, b: 0.31711298, a: 1}
+  ClothMaterial: {fileID: 2100000, guid: 099e06e4b04f1d640af258a46c90dfe2, type: 2}
+  DetailMaterial: {fileID: 2100000, guid: bce4efa82884e814989d15964a38cf00, type: 2}
+  IntegratedPockets: []
+  Category: "Nowy kr\xF3j"
+  Drapes: []
+  Parts: []
+  references:
+    version: 2
+    RefIds: []

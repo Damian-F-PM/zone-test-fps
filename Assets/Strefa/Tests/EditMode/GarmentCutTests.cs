@@ -80,13 +80,15 @@ namespace Strefa.Tests
             for (int i = 0; i < catalog.OutfitLoadouts.Count; i++)
             {
                 var worn = catalog.OutfitLoadouts[i].Entries.Select(e => (ClothingDefinition)e.Wearable).ToList();
-                Assert.AreEqual(ItemCatalogBuilder.Outfits[i].WearsJacket ? 3 : 2, worn.Count);
+                Assert.AreEqual(ItemCatalogBuilder.Outfits[i].WearsJacket ? 5 : 4, worn.Count);
                 foreach (var d in worn)
                 {
                     Assert.IsNotNull(d.LayerData?.BodyMask, d.Id + ": maska");
                     Assert.IsTrue(d.LayerData.Cloth, d.Id);
                     var meshes = d.Model.GetComponentsInChildren<SkinnedMeshRenderer>(true).Select(r => r.sharedMesh).ToList();
-                    Assert.IsTrue(meshes.Any(m => Enumerable.Range(0, m.blendShapeCount)
+                    if (d.Id == "kroj_buty" || d.Id == "kroj_rekawiczki")
+                        Assert.IsTrue(meshes.Any(m => m.boneWeights.Length == m.vertexCount && m.vertexCount > 0), d.Id);
+                    else Assert.IsTrue(meshes.Any(m => Enumerable.Range(0, m.blendShapeCount)
                         .Any(s => GarmentCorrectives.TryParse(m.GetBlendShapeName(s), out _))), d.Id + ": klucze korekcyjne");
                     foreach (var r in d.Model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                     {

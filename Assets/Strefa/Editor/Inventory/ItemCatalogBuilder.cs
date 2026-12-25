@@ -116,7 +116,7 @@ namespace Strefa.Editor.Inventory
                 Stanag, Ammo556,
                 "Liquid.Water", "Consumable.Drink", "Consumable.Medical", "Explosive.Grenade",
                 "Pouch.Magazine.Rifle", "Pouch.Small", "Pouch.Grenade", "Pouch.Medical", "Pouch.Admin",
-                "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt", "Clothing.Jacket",
+                "Clothing.Boots", "Clothing.Pants", "Clothing.Overalls", "Clothing.Shirt", "Clothing.Jacket",
                 "Gear.ChestRig", "Gear.PlateCarrier", "Backpack",
                 "Tool.Lockpick", "Tool.Crowbar", "Tool.Rope", "Clothing.Gloves",
                 "Documents", "Survival.Fire", "Survival.Food", "Survival.Knife",
@@ -878,6 +878,10 @@ namespace Strefa.Editor.Inventory
                 d.LayerData.Cloth = true;
                 return d;
             }
+            var gloves = Piece("kroj_rekawiczki", "Rękawiczki taktyczne", "Rekawiczki", .15f, "Clothing.Gloves");
+            gloves.Coverage = new List<ZoneCoverage> { Zone(c, BodyZone.Hands, WearLayer.Clothing, 1f) };
+            var boots = Piece("kroj_buty", "Buty terenowe", "Buty", 1.2f, "Clothing.Boots");
+            boots.Coverage = new List<ZoneCoverage> { Zone(c, BodyZone.Feet, WearLayer.Clothing, 1f) };
             c.OutfitLoadouts.Clear();
             foreach (var o in Outfits)
             {
@@ -906,6 +910,8 @@ namespace Strefa.Editor.Inventory
                 var set = Make<LoadoutDefinition>(o.Loadout);
                 set.Entries = new List<LoadoutDefinition.Entry> { Entry(trousers), Entry(sweater) };
                 if (o.WearsJacket) set.Entries.Add(Entry(jacket));
+                set.Entries.Add(Entry(gloves));
+                set.Entries.Add(Entry(boots));
                 c.OutfitLoadouts.Add(set);
             }
         }

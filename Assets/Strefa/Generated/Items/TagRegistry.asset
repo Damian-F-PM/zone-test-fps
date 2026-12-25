@@ -24,6 +24,7 @@ MonoBehaviour:
   - Pouch.Grenade
   - Pouch.Medical
   - Pouch.Admin
+  - Clothing.Boots
   - Clothing.Pants
   - Clothing.Overalls
   - Clothing.Shirt

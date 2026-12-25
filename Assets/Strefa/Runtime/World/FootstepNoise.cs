@@ -40,14 +40,38 @@ namespace Strefa.World
 
         public void Configure(PlayerMotor playerMotor, PlayerVitals playerVitals) { motor = playerMotor; vitals = playerVitals; }
 
-        private void Start() => _last = transform.position;
+        private MovementAudio _audio;
+        private float _airTime;
+        private bool _wasGrounded;
+
+        private void Start()
+        {
+            _last = transform.position;
+            if (motor != null && !TryGetComponent(out _audio)) _audio = gameObject.AddComponent<MovementAudio>();
+        }
 
         private void Update()
         {
             var p = transform.position;
             var d = p - _last;
             _last = p;
-            if (motor == null || motor.ExternalControl || !motor.Grounded) { _distance = 0f; return; }
+            if (motor == null || motor.ExternalControl)
+            {
+                _distance = _airTime = 0f;
+                _wasGrounded = false;
+                return;
+            }
+            if (!motor.Grounded)
+            {
+                if (_wasGrounded && d.y > .001f && _audio) _audio.Step(_last, 3f, false);
+                _wasGrounded = false;
+                _airTime += Time.deltaTime;
+                _distance = 0f;
+                return;
+            }
+            if (_airTime > .15f && _audio) _audio.Land(p, false);
+            _airTime = 0f;
+            _wasGrounded = true;
             d.y = 0f;
             _distance += Mathf.Min(d.magnitude, 1f);
             if (_distance < Settings.StepLength) return;
@@ -55,6 +79,7 @@ namespace Strefa.World
             float scale = vitals != null ? vitals.Get(WoundChannels.FootstepNoiseScale) : 1f;
             float rattle = vitals != null ? vitals.Get(AttachmentHazards.RattleChannel) : 1f;
             float r = FootstepMath.Radius(motor.Speed, motor.Low, motor.Settings.WalkSpeed, motor.Settings.SprintSpeed, Settings, scale * rattle);
+            if (r > 0.05f && _audio) _audio.Step(p, r, rattle > 1.01f);
             if (r > 0.05f) NoiseBus.Emit(p, r, scale > 1.05f ? "kroki (kuleje)" : rattle > 1.01f ? "kroki (brzęk przypiętych rzeczy)" : "kroki");
         }
     }

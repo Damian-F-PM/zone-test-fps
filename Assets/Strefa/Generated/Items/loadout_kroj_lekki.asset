@@ -21,3 +21,11 @@ MonoBehaviour:
     Mounts: []
     Contents: []
     Attached: []
+  - Wearable: {fileID: 11400000, guid: 975c383dbf968a1439c5b67a238acc82, type: 2}
+    Mounts: []
+    Contents: []
+    Attached: []
+  - Wearable: {fileID: 11400000, guid: 28e63883f7fae3b44ac843e297226c6e, type: 2}
+    Mounts: []
+    Contents: []
+    Attached: []

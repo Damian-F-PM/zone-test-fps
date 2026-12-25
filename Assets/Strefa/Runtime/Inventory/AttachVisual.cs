@@ -22,11 +22,11 @@ namespace Strefa.Inventory
         private static bool _clinkLoaded;
         private static AudioClip _clink;
 
-        /// <summary>Ścieżka w <c>Resources</c> dźwięku brzęku (np. <c>Assets/Strefa/Resources/Strefa/Audio/AttachClink.wav</c>).</summary>
-        public const string ClinkResourcePath = "Strefa/Audio/AttachClink";
+        /// <summary>Ścieżka w <c>Resources</c> dźwięku brzęku (np. <c>Assets/Strefa/Resources/Strefa/Movement/Gear/0.wav</c>).</summary>
+        public const string ClinkResourcePath = "Strefa/Movement/Gear/0";
 
         /// <summary>
-        /// Dźwięk brzęku przypiętej rzeczy. Na razie brak (cisza): wystarczy wrzucić plik pod <see cref="ClinkResourcePath"/>
+        /// Dźwięk brzęku przypiętej rzeczy. Domyślnie klip z banku ruchu. Można podmienić plik pod <see cref="ClinkResourcePath"/>
         /// albo ustawić tę właściwość z kodu. Null = brzęk liczony (kołysanie, <see cref="ClinkCount"/>), ale niesłyszalny.
         /// </summary>
         public static AudioClip ClinkClip
@@ -66,7 +66,7 @@ namespace Strefa.Inventory
             UpdateSway();
         }
 
-        /// <summary>Kołysanie z przyspieszenia punktu i brzęk przy zawróceniu (tylko karabińczyk; dźwięk z <see cref="ClinkClip"/>, na razie brak).</summary>
+        /// <summary>Kołysanie z przyspieszenia punktu i brzęk przy zawróceniu (tylko karabińczyk; dźwięk z <see cref="ClinkClip"/>).</summary>
         private void UpdateSway()
         {
             float dt = Time.deltaTime;
